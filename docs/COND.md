@@ -32,7 +32,9 @@ python3 -I tools/tr8patch.py TR8_UPD.BIN TR8_UPD_cond.BIN --patch cond
 
 Flash as described in [UPDATE.md](UPDATE.md) (back up first).
 
-In TR-REC, with an instrument selected:
+In TR-REC, with an instrument selected. **TR-REC and the instrument button do not have to be held**:
+press them as usual to choose the mode and the instrument, then release them. TAP is the only
+button to hold.
 
 | Gesture | Result |
 |---|---|

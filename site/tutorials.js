@@ -178,7 +178,7 @@ export const TUTORIALS = {
       tab: "Conditional trigs",
       intro: "Give a step a condition: it plays only on some passes of the pattern ({{1-2}}: the first pass of every two), or with a probability ({{P 50}}: half of the time).",
       steps: [
-        "In [[TR-REC]], select the closed hi-hat [[CH]] and put it on all 16 steps.",
+        "Press [[TR-REC]], select the closed hi-hat [[CH]] and put it on all 16 steps. You do not have to hold these two buttons: [[TAP]] is the only button to hold.",
         "Hold [[TAP]] and turn the [[SCATTER]] dial to the right until the display shows {{1-2}}. Keep [[TAP]] held.",
         "Press pad [[5]]. The pad turns red: step 5 has the condition. Release [[TAP]].",
         "Press [[START]]: step 5 plays on every other pass.",
@@ -207,7 +207,7 @@ export const TUTORIALS = {
       tab: "Trigs conditionnels",
       intro: "Donnez une condition à un pas : il ne joue qu'à certains passages du pattern ({{1-2}} : le premier passage sur deux), ou avec une probabilité ({{P 50}} : une fois sur deux).",
       steps: [
-        "En [[TR-REC]], sélectionnez le charleston fermé [[CH]] et placez-le sur les 16 pas.",
+        "Appuyez sur [[TR-REC]], sélectionnez le charleston fermé [[CH]] et placez-le sur les 16 pas. Il n'est pas nécessaire de maintenir ces deux boutons : seul [[TAP]] se maintient.",
         "Maintenez [[TAP]] et tournez la molette [[SCATTER]] vers la droite jusqu'à ce que l'écran affiche {{1-2}}. Gardez [[TAP]] enfoncé.",
         "Appuyez sur le pad [[5]]. Le pad devient rouge : le pas 5 a la condition. Relâchez [[TAP]].",
         "Appuyez sur [[START]] : le pas 5 joue un passage sur deux.",
