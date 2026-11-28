@@ -150,6 +150,15 @@ function renderMods() {
     const tag = card.querySelector(".tag");
     tag.textContent = MSG[lang][p.status === "tested" ? "tested" : "experimental"];
     tag.classList.toggle("exp", p.status !== "tested");
+    const credit = card.querySelector(".mod-credit");
+    for (const c of p.credits ?? []) {
+      const who = el("a", null, c.name);
+      who.href = `https://github.com/${c.login}`;
+      who.target = "_blank";
+      who.rel = "noopener";
+      credit.append(el("span", null, `${c.role[lang]} `, who));
+      credit.hidden = false;
+    }
     const doc = card.querySelector(".mod-doc");
     doc.href = REPO + p.doc;
     doc.textContent = `${MSG[lang].doc} →`;

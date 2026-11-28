@@ -97,6 +97,8 @@ h2 { margin: 0 0 6px; display: flex; align-items: center; gap: 12px; font: 600 2
 .mod-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .mod-title { font: 600 20px/1.15 "Barlow Condensed", sans-serif; letter-spacing: .03em; }
 .mod-text { color: var(--muted); font-size: 15px; }
+.mod-credit { display: grid; gap: 2px; padding-left: 10px; border-left: 2px solid var(--green); font-size: 15px; font-weight: 600; }
+.mod-credit[hidden] { display: none; }
 .mod-doc { font-size: 14px; margin-top: auto; }
 .tag { flex: none; font: 600 12px "Barlow Condensed", sans-serif; letter-spacing: .12em; text-transform: uppercase; padding: 2px 7px; border-radius: 2px; color: #0b0d07; background: var(--green); }
 .tag.exp { background: var(--orange); }

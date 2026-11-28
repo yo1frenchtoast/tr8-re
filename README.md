@@ -18,6 +18,16 @@ accepts.
 > update never rewrites the boot loader or the updater, so the original firmware can always be
 > flashed again ([docs/UPDATE.md](docs/UPDATE.md)), except after a power cut during the flash.
 
+## Credits
+
+- **Bar chain** ([docs/CHAIN.md](docs/CHAIN.md)): designed and written by Andrei Dabrakou
+  ([andrdobr666](https://github.com/andrdobr666)), including the flash log, the image build that
+  combines it with motion and poly, and its tests
+  ([pull request #1](https://github.com/yo1frenchtoast/tr8-re/pull/1)).
+- **Conditional trigs** ([docs/COND.md](docs/COND.md)): idea and request by
+  [jkanizzle](https://github.com/jkanizzle): Elektron-style A:B and probability per step, quick to
+  set while playing ([issue #4](https://github.com/yo1frenchtoast/tr8-re/issues/4)).
+
 ## Status
 
 | Topic | State |
@@ -110,16 +120,6 @@ tests/run_all.sh "$F"                                # build every patch, run al
 
 `firmware/`, `work/` and `analysis/` are git-ignored: they hold Roland code or output derived from
 it and must never be committed.
-
-## Credits
-
-- **Bar chain** ([docs/CHAIN.md](docs/CHAIN.md)): designed and written by Andrei Dabrakou
-  ([andrdobr666](https://github.com/andrdobr666)), including the flash log, the image build that
-  combines it with motion and poly, and its tests
-  ([pull request #1](https://github.com/yo1frenchtoast/tr8-re/pull/1)).
-- **Conditional trigs** ([docs/COND.md](docs/COND.md)): idea and request by
-  [jkanizzle](https://github.com/jkanizzle): Elektron-style A:B and probability per step, quick to
-  set while playing ([issue #4](https://github.com/yo1frenchtoast/tr8-re/issues/4)).
 
 ## License
 

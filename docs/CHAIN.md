@@ -1,5 +1,8 @@
 # Bar chain: up to eight bars per pattern, a sequence per variation side
 
+Designed and written by Andrei Dabrakou ([andrdobr666](https://github.com/andrdobr666)),
+[pull request #1](https://github.com/yo1frenchtoast/tr8-re/pull/1).
+
 Play a pattern as **up to eight bars**, each with its **own A and B step set**. Hold VARIATION A
 and press pad 1..8 to pick a bar and its A side, hold VARIATION B and press pad 1..8 for the same
 bar on its B side. A bar that has not been recorded is the pattern itself (its A steps on the A side,

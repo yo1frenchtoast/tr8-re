@@ -368,16 +368,22 @@ down in the patch document.
 data, checked by every reader in every task, and a test that fills the table with garbage before
 the load.
 
-**Credits.** Every request is credited: a feature, an idea or a bug report that leads to a change
-names its author, with a link to their GitHub profile and to the issue or pull request. Do it in
-the same change as the work, in these places:
+**Credits.** A permanent rule of this project ([CLAUDE.md](../CLAUDE.md) "Permanent rule:
+credits"). Every feature, idea or bug report that leads to a change names its author, as do code
+and tests on a unit, with a link to their GitHub profile and to the issue or pull request. The
+credit is put forward. Do it in the same change as the work:
 
-- [README.md](../README.md) "Credits" (a feature or an idea);
-- the introduction of the patch document;
-- the [CHANGELOG.md](../CHANGELOG.md) entry, which is also the release notes.
+1. add the entry to `tools/credits.py`, then run `python3 -I tools/build_site.py` (the web flasher
+   shows it on the feature's card);
+2. [README.md](../README.md) "Credits", the first section;
+3. the introduction of the patch document;
+4. the [CHANGELOG.md](../CHANGELOG.md) entry, first under the feature's heading (it is also the
+   release notes);
+5. the reply on their issue or pull request.
 
-Say what the person did (idea, request, report, code, test on their unit) and nothing more. Write
-a profile link, not an `@` mention, unless they are to be notified.
+Say what the person did and nothing more. Write a profile link, not an `@` mention, unless they
+are to be notified. Never remove or shorten an existing credit. `tests/check_credits.py` checks
+points 1 to 4.
 
 **Releases.** A release is made only when a set of changes passed on the unit. Write its entry at
 the top of [CHANGELOG.md](../CHANGELOG.md) (new features, fixes, what was checked on the unit),

@@ -1,0 +1,14 @@
+"""Who is credited for what (CLAUDE.md "Permanent rule: credits").
+
+One entry per feature, idea or report that led to a change. Entries are only added: never remove
+one or shorten what it says. tools/build_site.py shows them on the web flasher's mod cards;
+tests/check_credits.py checks that every one is also in the README, the patch document and the
+CHANGELOG.
+"""
+CREDITS = [
+    # feature: the web flasher card it appears on; doc: the patch document.
+    {"feature": "chain", "doc": "docs/CHAIN.md", "name": "Andrei Dabrakou", "login": "andrdobr666",
+     "role": {"en": "Designed and written by", "fr": "Conçu et écrit par"}},
+    {"feature": "cond", "doc": "docs/COND.md", "name": "jkanizzle", "login": "jkanizzle",
+     "role": {"en": "Idea and request by", "fr": "Idée et demande de"}},
+]

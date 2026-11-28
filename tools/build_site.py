@@ -12,6 +12,7 @@ SHA-256 of the supported application.
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tr8patch
+from credits import CREDITS
 
 ROOT = tr8patch.ROOT
 
@@ -112,6 +113,7 @@ def main():
         pay = json.load(open(os.path.join(ROOT, spec["payload"])))
         out["patches"][name] = dict(
             meta,
+            credits=[c for c in CREDITS if c["feature"] in meta["provides"]],
             sites=[{"addr": a, "orig": o.hex(), "repl": {"bytes": r.hex()} if isinstance(r, bytes) else r}
                    for a, o, r in spec["sites"]],
             allowed=spec["allowed"], keep=spec["keep"],

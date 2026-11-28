@@ -93,6 +93,9 @@ your own copy of Roland's update file.
 
 ### Bar chain ([docs/CHAIN.md](docs/CHAIN.md))
 
+Designed and written by Andrei Dabrakou ([andrdobr666](https://github.com/andrdobr666)). Thank
+you!
+
 - Up to eight bars per pattern, each with its own A and B steps. A plays bars 1..Na, B plays
   bars 1..Nb, A+B (hold one and press the other) plays the A bars and then the B bars.
 - Hold A or B + pad 1..8 to select a bar and make the side at least that long;

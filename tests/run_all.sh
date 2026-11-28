@@ -54,6 +54,8 @@ done
 # The firmware's flash and MIDI drivers on the register models (tests/periph.py), stock and grown image
 printf '%-14s ' "periph";      $PY tests/emu_periph.py work/patched/appA.bin | tail -1
 printf '%-14s ' "  + mpc";     $PY tests/emu_periph.py work/patched_mpc/appA.bin | tail -1
+# Credits are a permanent rule (CLAUDE.md)
+printf '%-14s ' "credits";     $PY -I tests/check_credits.py | tail -1
 # Web flasher: same output as tr8patch.py (needs Node 18+; skipped without it)
 if command -v node > /dev/null; then
     $PY -I tools/build_site.py > /dev/null
