@@ -51,6 +51,17 @@
 
 #define NI 11
 
+/* Linked with the conditional trigs (patches/cond/build.sh), they come next in the hook chain:
+ * poly picks the step of each instrument, cond decides whether it plays. */
+#ifdef WITH_COND
+#include "cond.h"
+#define NEXT_TRIGGER cond_trig
+#define NEXT_RUN     cond_run
+#else
+#define NEXT_TRIGGER TR8_FN_TRIGGER
+#define NEXT_RUN     TR8_FN_PLAYER_RUN
+#endif
+
 volatile uint32_t poly_n;     /* advances since the last start or stop */
 
 /* Length of instrument i in the current pattern: 0 = follow the pattern, else 1..16. */
@@ -167,7 +178,7 @@ int poly_cursor(void *db, int idx, int def)
 void poly_run(void *p, int a, int run)
 {
     poly_n = 0;                                   /* the next advance is every head's step 1 */
-    TR8_FN_PLAYER_RUN(p, a, run);
+    NEXT_RUN(p, a, run);
 }
 
 uint32_t poly_trig(volatile uint32_t *p, int step, int flam)
@@ -184,11 +195,11 @@ uint32_t poly_trig(volatile uint32_t *p, int step, int flam)
             s = -1;                               /* held-step list picks the step: leave it alone */
     }
     if ((unsigned)s > 15)
-        return TR8_FN_TRIGGER(p, step, flam);
+        return NEXT_TRIGGER(p, step, flam);
 
     uint32_t saved[NI * 3];
     swap(p, s, saved, 0, n);
-    uint32_t r = TR8_FN_TRIGGER(p, step, flam);
+    uint32_t r = NEXT_TRIGGER(p, step, flam);
     swap(p, s, saved, 1, n);
     return r;
 }

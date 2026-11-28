@@ -5,10 +5,9 @@
   tr8patch.py TR8_UPD.BIN --check                  only verify that the input is supported
   tr8patch.py --list                               list the available patches
 
-Each combination of features has its own NAME: motion, poly, chain, motion-poly, motion-chain,
-poly-chain and motion-poly-chain. The motion-* variants share hook sites and code space, so only
-one of them can be applied; the chain lives in the application image and combines with the cave
-patches. --list prints every name with its description.
+Each combination of features has its own NAME: motion, poly, chain and cond (conditional trigs),
+and their combinations, named in that order (motion-poly, chain-cond, motion-poly-chain-cond...).
+Apply one of them only. --list prints every name with its description.
 
 No Roland code is shipped here: the patcher reads the original file, checks it is exactly
 the supported version, rewrites a few instructions, adds the payload and rebuilds the
@@ -21,7 +20,7 @@ import tr8fw
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 0x60000000
 # Release of this project (CHANGELOG.md). The web flasher shows it (site/patches.json "release").
-RELEASE = "1.1"
+RELEASE = "1.2"
 APPA_SHA256 = "3685edab8bbeaef8752df9ef08a73a9fd2a2e69ba8210016132f6d141f6b452e"  # v1.61, decompressed
 
 def thumb_bl(src, dst, link=True):
@@ -147,10 +146,9 @@ PATCHES["motion-poly"] = {
     ],
 }
 
-# Conditional trigs (patches/cond/cond.c, docs/COND.md). Code and table in the application image
-# after the chain's region, with the same pool move as the chain. Standalone for now: it shares
-# the trigger sites with poly and the button dispatch with the chain.
-COND_IMAGE = (0x60283200, 0x60286200)
+# Conditional trigs (patches/cond/cond.c, docs/COND.md). Code in the application image after the
+# chain's region, the condition table in patch RAM after it, with the same pool move as the chain.
+COND_IMAGE = (0x60283200, 0x60290988)
 PATCHES["cond"] = {
     "doc": "Conditional trigs: hold TAP, turn SCATTER, press a pad (docs/COND.md)",
     "payload": "patches/cond/payload.json",
@@ -170,6 +168,7 @@ PATCHES["cond"] = {
         (0x6001776C, thumb_bl(0x6001776C, 0x6004BB4C), "cond_led4"),    # palette pad setter
         (0x60017E18, thumb_bl(0x60017E18, 0x6004BB4C), "cond_led4"),    # raw pad setter (copy)
         (0x60017E3A, thumb_bl(0x60017E3A, 0x6004BB4C), "cond_led4"),    # palette pad setter (copy)
+        (0x60019F38, thumb_bl(0x60019F38, 0x60016D00), "cond_tick"),    # screen tick: load and save
         (0x600104A8, struct.pack("<I", 0x60280988), struct.pack("<I", 0x60290988)),  # RTOS pool +64 KB
     ],
 }
@@ -203,6 +202,34 @@ for _name, _payload, _others in (
         "sites": _merge_sites(*(PATCHES[o]["sites"] for o in _others), _chain_sites),
     }
 
+# Conditional trigs with the other features (docs/COMBO.md, "With conditional trigs"). Poly and
+# the chain keep the hook sites they share with cond and call it in place of the firmware.
+_COND_INNER = {"poly_trig", "poly_run", "chain_press", "chain_release", "chain_led4"}
+
+def _with_cond(base):
+    sites = {s[0]: s for s in PATCHES[base]["sites"]}
+    for site in PATCHES["cond"]["sites"]:
+        old = sites.setdefault(site[0], site)
+        if old[2] != site[2] and old[2] not in _COND_INNER:
+            sys.exit(f"{base} + cond: site 0x{site[0]:08x} is taken by {old[2]}")
+    return [sites[a] for a in sorted(sites)]
+
+for _base, _doc in (
+        ("motion", "motion recording"),
+        ("poly", "per-instrument length"),
+        ("motion-poly", "motion recording + per-instrument length"),
+        ("chain", "bar chain"),
+        ("motion-chain", "bar chain + motion recording"),
+        ("poly-chain", "bar chain + per-instrument length"),
+        ("motion-poly-chain", "bar chain + motion recording + per-instrument length")):
+    PATCHES[_base + "-cond"] = {
+        "doc": f"Conditional trigs + {_doc} together (docs/COND.md, docs/COMBO.md)",
+        "payload": f"patches/cond/payload_{_base.replace('-', '_')}.json",
+        "allowed": PATCHES[_base]["allowed"] + [COND_IMAGE],
+        "keep": PATCHES[_base]["keep"],
+        "sites": _with_cond(_base),
+    }
+
 def load_app(img):
     m = tr8fw.parse(img, dict(tr8fw.MODULES)["appA"])
     if not m["name"].startswith("TR-8:Appli      18-0926_11:19:43"):
@@ -215,16 +242,17 @@ def load_app(img):
     return bytearray(app)
 
 # The updater erases and writes only the blocks first..last of the trailer, one 4 KB sector each
-# (FINDINGS section 3). The bar chain keeps its flash log and scratch block in 0x3DA000..0x3DFFFF,
-# which the v1.61 file fills with 0xFF padding. A patched file ends its range at block 0x3D9, so
-# flashing another build keeps the bars; Roland's own file still rewrites them.
-KEEP_FROM = 0x3DA
+# (FINDINGS section 3). The conditional trigs keep their log in 0x3C2000..0x3D9FFF and the bar
+# chain its log and scratch block in 0x3DA000..0x3DFFFF, which the v1.61 file fills with 0xFF
+# padding. A patched file ends its range at block 0x3C1, so flashing another build keeps both;
+# Roland's own file still rewrites them.
+KEEP_FROM = 0x3C2
 
 def keep_log(out):
-    """End the trailer's block range below the chain log; only padding is left out."""
+    """End the trailer's block range below the patches' logs; only padding is left out."""
     first, last, bsz, total = tr8fw.trailer(out)
     if any(b != 0xFF for b in out[KEEP_FROM * bsz:(last + 1) * bsz]):
-        sys.exit("blocks above 0x3D9 are not padding: refusing to shorten the update range")
+        sys.exit("blocks above 0x3C1 are not padding: refusing to shorten the update range")
     struct.pack_into("<I", out, len(out) - 12, KEEP_FROM - 1)
 
 def check_container(img, last_block=0x3DF):

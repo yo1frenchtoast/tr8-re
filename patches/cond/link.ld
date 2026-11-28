@@ -1,13 +1,19 @@
-/* Conditional trigs live in the application image above the firmware bss, like the bar chain
-   (patches/chain/link.ld), and start where the chain's region ends (0x60283200) so that the two
-   can be combined later. The patcher grows the image to cover the region and moves the RTOS pool
-   start from 0x60280988 to 0x60290988 (literal 0x600104A8). */
+/* Conditional trigs, alone or with the bar chain, linked as one image (build.sh).
+   CHAIN: the bar chain's region (patches/chain/link.ld); empty without chain.o.
+   COND:  above it, up to the moved RTOS pool start 0x60290988. Code and small state are in the
+   application image (the patcher grows it); the condition table (.ram_cond, 45 KB) is patch RAM
+   outside the image, filled from flash at the first screen tick. */
 MEMORY {
-  IMAGE (rwx) : ORIGIN = 0x60283200, LENGTH = 0x3000
+  CHAIN (rwx) : ORIGIN = 0x60281200, LENGTH = 0x2000
+  COND  (rwx) : ORIGIN = 0x60283200, LENGTH = 0x60290988 - 0x60283200
 }
 SECTIONS {
-  .text : { *(.text*) *(.rodata*) } > IMAGE
-  .data : { *(.data*) } > IMAGE
-  .bss  : { *(.bss*) *(COMMON) } > IMAGE
-  /DISCARD/ : { *(.ARM.*) *(.comment) }
+  .text      : { chain.o(.text* .rodata*) } > CHAIN
+  .data      : { chain.o(.data*) } > CHAIN
+  .bss       : { chain.o(.bss* COMMON) } > CHAIN
+  .cond_text : { *(.text*) *(.rodata*) } > COND
+  .cond_data : { *(.data*) } > COND
+  .cond_bss  : { *(.bss*) *(COMMON) } > COND
+  .ram_cond (NOLOAD) : ALIGN(4) { *(.ram_cond) } > COND
+  /DISCARD/  : { *(.ARM.*) *(.comment) }
 }

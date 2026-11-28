@@ -84,8 +84,10 @@ Runs from flash at `0x01000000`. Main flow at `0x01000B7A`:
    and compared. Each block is erased on its own with the SPI sector erase `0x20` (4 KB,
    `FUN_60003B5E`) and then programmed (`FUN_60004E56`); nothing outside first..last is touched,
    and the trailer check compares nothing with a fixed block number. [code] The patcher therefore
-   writes `last = 0x3D9` in every file it builds: the blocks above are `0xFF` padding in Roland's
-   file and hold the bar chain's flash log (`0x3DA000`-`0x3DFFFF`), which a reflash then keeps.
+   writes `last = 0x3C1` in every file it builds: the blocks above are `0xFF` padding in Roland's
+   file and hold the logs of the conditional trigs (`0x3C2000`-`0x3D9FFF`) and of the bar chain
+   (`0x3DA000`-`0x3DFFFF`), which a reflash then keeps. Builds of v1.1 and earlier wrote `0x3D9`.
+   [hyp: the firmware does not use `0x3C2000`-`0x3D9FFF`]
 4. Verify (`FUN_60004F3E`): re-reads the three modules from flash and compares each byte-sum with
    header +0x34. A mismatch is error 6. The display shows the sums.
 
@@ -388,9 +390,28 @@ unused flash at `0x3DB000`-`0x3DFFFF` (five blocks of 32 entries, entry *i* at
 [CHAIN.md](CHAIN.md) "Storage"). A pattern with no side sequence keeps the stock commit.
 Roland's update file erases that range (its trailer names blocks `0x30`-`0x3DF`, section 3), so
 the bars are lost on a stock update, while the two side lengths survive in the user area. Files
-written by `tr8patch.py` and the web flasher end the range at block `0x3D9`, so they keep it. The raw primitives used are `FUN_60003E54(off, len, src)` (program, chunks <=
+written by `tr8patch.py` and the web flasher end the range below it (now block `0x3C1`), so they keep it. The raw primitives used are `FUN_60003E54(off, len, src)` (program, chunks <=
 0x100, 4-byte words), `FUN_60003EA2(off, len, dst)` (read through the mapping at `off + 0x03000000`)
 and `FUN_60003EDA(off)` (erase 4 KB); each saves and restores the flash mapping itself.
+
+**They have no lock either.** The firmware's own store writes the flash from one place,
+`FUN_60010BB6`, called by the storage poll `FUN_60010F6C` that the system task
+(`sys\task_sys.cpp`, priority 20) runs (registered as `FUN_60011F88`). The poll sets the byte at
+`0x6027F558` before the write session and clears it at a later poll that finds nothing to write
+[code]. The panel task (15) and the sequencer (10) preempt that task, so a payload that programs or
+erases from the panel task can interrupt a stock write session, and its `FUN_600108BA` would then
+protect the chip under the stock store [code; not seen on a unit]. The poll runs from a cyclic
+handler of period 10 (`FUN_60011016`), so the byte clears soon after a write. The conditional
+trigs skip their work while it is set ([COND.md](COND.md) "Storage"); the bar chain sleeps until it
+clears ([CHAIN.md](CHAIN.md) "Storage").
+
+**Sleeping.** The kernel call `0x0100129C` (wrapper `0x6004B854`) is uITRON `dly_tsk`: one
+argument, `E_CTX` outside a task, a timeout queue [code]. The firmware polls with
+`dly_tsk(1)` up to 500 times (`FUN_60012352`, `FUN_60012386`).
+
+**The screen tick.** `FUN_60019F2A` calls `FUN_60016D00(screen, 50)` at `0x60019F38` from a
+periodic HMI event (`FUN_60013566`), in the panel task [code]: it counts down the display timers
+and serves the repaint bits.
 
 **They do not touch block protection, and that is a trap.** While the chip's status register
 protects the array, a program or an erase is silently dropped — no error, the data simply does not

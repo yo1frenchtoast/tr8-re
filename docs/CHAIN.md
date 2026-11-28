@@ -125,6 +125,9 @@ entry, nothing to change) is not written. If the chip refuses a write the displa
 and the length stays as it was; the bars already written are hidden past the length and are
 overwritten by the retry.
 
+With [conditional trigs](COND.md) in the same build, each bar has its own conditions: expand and
+copy A to B carry them with the steps ([COND.md](COND.md) "With the bar chain").
+
 ## A typical session
 
 1. On pattern 1, hold **A** and press pads **1, 2, 3, 4** in turn: the panel selects bar 1, 2, 3,
@@ -484,9 +487,9 @@ collide; a future combined build can use both. The earlier build's indices 15/16
 `0x137`) are no longer read or written. The updater erases and writes only the blocks named in
 the file's trailer, one 4 KB sector each (FINDINGS section 3). Roland's file names
 `0x30000`-`0x3DFFFF`, which erases the log, so the bars fall back to the pattern after a stock
-update. Every file the patcher (or the web flasher) writes ends that range at block `0x3D9`
-(`0x3D9FFF`): the log and its scratch block, `0x3DA000`-`0x3DFFFF`, which Roland's file only fills
-with `0xFF` padding, are not touched, so flashing another build keeps the bars. The side lengths
+update. Every file the patcher (or the web flasher) writes ends that range below
+`0x3DA000` (at block `0x3C1`, below the conditional trigs' log; `0x3D9` up to v1.1): the log and its scratch block,
+`0x3DA000`-`0x3DFFFF`, which Roland's file only fills with `0xFF` padding, are not touched, so flashing another build keeps the bars. The side lengths
 survive either way, because they are ordinary pattern parameters in the
 user area (stock firmware ignores them). Another patch must not claim `0x3DA000`-`0x3DFFFF` while
 this one is installed (see "What is lost, and when").
@@ -504,7 +507,7 @@ the pattern's own steps.
 | Power cut while saving a bar | The newest save only, and only if its program was torn. Every older bar survives; a cut during compaction is finished from the scratch block on the next boot. | Unchanged | Unchanged |
 | Power cut or dropped write during an expand or a copy A to B | The bars written before it stay in the log, hidden past the old length; the next expand overwrites them | Unchanged | Unchanged: the length is set only after every bar was written |
 | A program the chip drops | The bar being saved is retried by the next save. If it fails during a compaction, the compaction stops before anything is lost, the scratch block keeps the rest, saves are refused until the next boot, and that boot recovers them from it. | Unchanged | Unchanged |
-| Flash another build made by this patcher or the web flasher | **Kept**: its update ends at block `0x3D9` and never touches `0x3DA000`-`0x3DFFFF` [code; unit: hardware test below, passed]. A build that has no chain ignores the log and keeps it for the next chain build. | Unchanged | Unchanged |
+| Flash another build made by this patcher or the web flasher | **Kept**: its update ends below `0x3DA000` and never touches `0x3DA000`-`0x3DFFFF` [code; unit: hardware test below, passed]. A build that has no chain ignores the log and keeps it for the next chain build. | Unchanged | Unchanged |
 | Flash stock firmware | **Lost**: Roland's file rewrites flash `0x30000`-`0x3DFFFF`. | Pattern edits made while that pattern had a chain lived only in the log, so they revert to the last stock save; patterns with no chain were saved normally. Kits are untouched. | Kept in flash but ignored by stock firmware; they become usable again if this build is flashed back with the same data intact |
 | Flash a file from another tool | Same as stock firmware if its trailer still ends at block `0x3DF`; any patch that claims `0x3DA000`-`0x3DFFFF` collides with the log. | As above | As above |
 | Firmware update (Roland) | **Lost**, same rewrite. | Patterns and kits survive (they are above the rewritten blocks); bar edits revert as above | Kept in the user area, ignored by stock firmware |
@@ -515,6 +518,12 @@ That is why a stock reflash loses bars — and with them the edits made while a 
 never the patterns' stock step content. Builds made before this change (trailer up to `0x3DF`)
 erase the log once more when they are flashed; from the first build with the short range on, the
 bars are kept.
+
+**The firmware's own store** writes the flash from the system task, which the panel task
+preempts, and the flash primitives have no lock (FINDINGS section 6). Before every read, erase and
+program, the chain sleeps (`dly_tsk`) while the store's busy byte `0x6027F558` is set, 500 sleeps
+at most. In the panel task that lets the store finish. Builds up to v1.1 did not wait; no fault
+from it was reported. Emulated, not yet checked on a unit.
 
 ### Code space
 

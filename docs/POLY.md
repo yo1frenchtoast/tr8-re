@@ -53,6 +53,9 @@ saves pattern edits automatically). A pattern that was never given a length play
   cannot predict it. The scatter does
   not write that list [code], so the lengths stay on under scatter [unit: hardware test 7].
 
+With [conditional trigs](COND.md) in the same build, an instrument with a length takes the
+condition of the step it really plays and counts its own loops.
+
 ## How it works
 
 The step trigger `FUN_600262F2(P, step, flam)` owns the play position (`P[0x66]`). With step -1

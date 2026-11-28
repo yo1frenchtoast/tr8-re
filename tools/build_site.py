@@ -83,6 +83,26 @@ SHOWN["motion-poly-chain"] = dict(_chain("Bar chain + motion + polyrhythm",
                                          "Les trois mods dans un seul firmware."),
                                   provides=["motion", "poly", "chain"])
 
+# Conditional trigs, alone and with every combination of the mods above (docs/COND.md "Status").
+_COND_TEXT = {
+    "en": "Give a step a condition: play on pass A of every B passes, or with a probability. Hold "
+          "TAP, choose with the SCATTER dial, press the step's pad. Saved in flash.",
+    "fr": "Donnez une condition à un pas : jouer au passage A sur B, ou avec une probabilité. "
+          "Maintenez TAP, choisissez avec la molette SCATTER, appuyez sur le pad du pas. "
+          "Sauvegardé en flash.",
+}
+SHOWN["cond"] = dict(group="image", provides=["cond"], status="tested", doc="docs/COND.md",
+                     title={"en": "Conditional trigs", "fr": "Trigs conditionnels"},
+                     text=_COND_TEXT)
+for _base in [n for n in SHOWN if n != "cond"]:
+    _meta = SHOWN[_base]
+    SHOWN[_base + "-cond"] = dict(
+        group="image", provides=_meta["provides"] + ["cond"], status="tested",
+        doc="docs/COMBO.md",
+        title={k: v + (" + conditional trigs" if k == "en" else " + trigs conditionnels")
+               for k, v in _meta["title"].items()},
+        text={k: _meta["text"][k] + " " + _COND_TEXT[k] for k in _meta["text"]})
+
 
 def main():
     out = {"app_sha256": tr8patch.APPA_SHA256, "app_name": "TR-8:Appli      18-0926_11:19:43",

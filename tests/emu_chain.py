@@ -160,6 +160,7 @@ log = []
 WRITES = {"prog": 0, "erase": 0}        # flash traffic, to check that playback stays quiet
 READS = {"n": 0}                        # flash reads, to check that the sequencer has none
 held = set()
+SETUP_OVR = {}                          # Setup values the conditional-trig scenarios need
 STUBS = {0x60013168: "held", 0x60015980: "text", 0x6001B8D6: "set_last", 0x6000E152: "apply",
          0x60013B34: "press", 0x60013B56: "release", 0x600095F0: "restart",
          0x6001B736: "ptn_get", 0x6001B280: "f", 0x6001B12E: "setup_get",
@@ -176,9 +177,9 @@ def hook(uc, addr, size, _):
         if name == "held":
             ret = 1 if r0 in held else 0
         elif name == "setup_get":
-            ret = 0xFFFFFFFF if r1 == 3 else 0
+            ret = SETUP_OVR.get(r1, 0xFFFFFFFF if r1 == 3 else 0)
         elif name == "ptn_get":
-            ret = 15
+            ret = 0 if SETUP_OVR and r1 == 0 else 15  # word 0 = VARI: the side TR-REC edits
         elif name == "set_last":
             log.append(("set_last", r1))
         elif name == "apply":
@@ -269,7 +270,8 @@ def expect(name, got, want):
 # (0x60149B8C). An earlier build wrote it into the Setup database handle (0x60149F38), which
 # corrupted the database and froze the whole unit (see docs/CHAIN.md, hardware fifth build).
 CODE = b"".join(bytes.fromhex(r["data"]) for r in pay["regions"]
-                if r["section"].startswith(".text"))
+                if r["section"] == ".text" and r["addr"] >= 0x60200000 or r["addr"] == 0x60011150
+                and "--probe" in sys.argv)
 expect("build: the payload never references the Setup database object",
        struct.pack("<I", SETUP_DB) in CODE, False)
 if "--probe" not in sys.argv:
@@ -280,8 +282,11 @@ if "--probe" not in sys.argv:
     # image to cover them and the RTOS pool start (literal 0x600104A8) moves by 64 KB. There is
     # no patch RAM: the payload is written into the image, and the boot zero-fill cannot reach it.
     bss_end, pool = 0x60280987, 0x60290988
-    codes = [(r["addr"], r["addr"] + len(r["data"]) // 2) for r in pay["regions"]]
-    expect("image: the payload has no patch RAM section", pay.get("ram"), None)
+    # (a combined payload also has cave regions; with the conditional trigs, patch RAM)
+    codes = [(r["addr"], r["addr"] + len(r["data"]) // 2) for r in pay["regions"] if r["addr"] > bss_end]
+    expect("image: patch RAM only with the conditional trigs, and below the moved pool",
+           ("cond_tab" in S or not pay.get("ram"),
+            all(r["addr"] + r["size"] <= pool for r in pay.get("ram", []))), (True, True))
     expect("image: the code and state sit above the firmware bss and below the moved pool",
            (codes[0][0] > bss_end, codes[-1][1] < pool), (True, True))
     expect("image: the RTOS pool start moved from 0x60280988 to 0x60290988",
@@ -1783,5 +1788,198 @@ w32(RUN, 1)
 start(vari=0); panel()
 expect("display: a pattern with no sequence keeps the stock display", SHOWN, [])
 w32(RUN, 0)
+
+# --- the firmware is writing its own data (FINDINGS section 6) ------------------------------
+# Its store runs in a lower-priority task: the chain sleeps (dly_tsk, wrapper 0x6004B854) until the
+# busy byte clears, and touches the flash only then.
+if "--probe" not in sys.argv:
+    BUSY = 0x6027F558
+    slept = {"n": 0, "release": None, "traffic": 0}
+
+    def traffic():
+        return WRITES["prog"] + WRITES["erase"] + READS["n"]
+
+    def on_dly(uc, addr, size, _):
+        if not slept["n"]:
+            slept["traffic"] = traffic()
+        slept["n"] += 1
+        if slept["n"] == slept["release"]:
+            uc.mem_write(BUSY, b"\x00")
+        uc.reg_write(UC_ARM_REG_R0, 0)
+        uc.reg_write(UC_ARM_REG_PC, uc.reg_read(UC_ARM_REG_LR) | 1)
+    uc.hook_add(UC_HOOK_CODE, on_dly, begin=0x6004B854, end=0x6004B854)
+
+    def save_while_busy(release):
+        fresh(counts=(1, 0))
+        w32(slot_addr(0) + 4 * 4, 0x1234)
+        slept.update(n=0, release=release, traffic=0)
+        uc.mem_write(BUSY, b"\x01")
+        before = traffic()
+        call(S["chain_commit"], 0, 4, 1, 0)
+        uc.mem_write(BUSY, b"\x00")
+        return before
+
+    before = save_while_busy(7)
+    expect("busy store: the save sleeps until it is done, no flash access meanwhile",
+           (slept["n"], slept["traffic"] - before), (7, 0))
+    expect("... then the bar is stored", (bar_entry(0, 0) or {}).get("rows", [(0, 0)])[0][0], 0x1234)
+    before = save_while_busy(None)
+    expect("busy byte never cleared: 500 sleeps, then the save goes on",
+           (slept["n"] >= 500, (bar_entry(0, 0) or {}).get("rows", [(0, 0)])[0][0]), (True, 0x1234))
+
+# --- with the conditional trigs (docs/COND.md, "With the bar chain") ------------------------
+if "cond_tab" in S:
+    TAP, PLAYER, INST, POS, LAST_P, RUN_P = 0x2E, 0x70008000, 0x21, 0x66, 3, 1
+    NI, BD = 11, 0
+    TAB = S["cond_tab"]
+
+    def cond(bar, step, value=None, v=0, row=BD, pat=0):
+        a = TAB + (((pat * 8 + bar) * 2 + v) * NI + row) * 16 + step
+        if value is not None:
+            uc.mem_write(a, struct.pack("b", value))
+        return struct.unpack("b", uc.mem_read(a, 1))[0]
+
+    def long_call(fn, *args):
+        """As call(), for the first screen tick: it reads the whole condition log."""
+        for reg, v in zip((UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3), args):
+            uc.reg_write(reg, v & 0xFFFFFFFF)
+        uc.reg_write(UC_ARM_REG_SP, 0x7000E000)
+        uc.reg_write(UC_ARM_REG_LR, RET | 1)
+        uc.emu_start(fn | 1, RET, count=40000000)
+        assert uc.reg_read(UC_ARM_REG_PC) == RET
+
+    def cond_boot():
+        for name in (".cond_bss", ".cond_data"):
+            if name in REGIONS:
+                uc.mem_write(REGIONS[name][0], b"\0" * len(REGIONS[name][1]))
+        uc.mem_write(TAB, b"\xA5" * (16 * 8 * 2 * NI * 16))     # patch RAM holds garbage at boot
+        uc.mem_write(0x70006000, bytes(0x80))
+        long_call(S["cond_tick"], 0x70006000, 50)
+
+    def ticks(n=12):
+        for _ in range(n):
+            call(S["cond_tick"], 0x70006000, 50)
+
+    def stored(bar, v=0, pat=0):
+        """Newest record of (pattern, bar, variation) in the log, as 176 bytes."""
+        best = None
+        for i in range(24 * 16):
+            o = 0x3C2000 + i * 256
+            w = struct.unpack_from("<48I", FL, o)
+            if w[0] == 0x32444E43 and w[2] == (pat * 8 + bar) * 2 + v and (best is None or w[1] > best[0]):
+                best = (w[1], bytes(FL[o + 16:o + 192]))
+        return best[1] if best else bytes(176)
+
+    def player():
+        for i in range(0x80):
+            w32(PLAYER + 4 * i, 0)
+        w32(PLAYER + 4 * LAST_P, 15)
+        uc.mem_write(PLAYER + 0x1DA, struct.pack("<h", -1))
+        w32(PLAYER + 4 * (INST + BD), 1)          # BD on step 1
+        w32(PLAYER + 4 * RUN_P, 1)
+        w32(PLAYER + 4 * POS, 15)
+
+    def one_bar():
+        """Play 16 steps; True if BD fired on step 1."""
+        hit = False
+        for k in range(16):
+            m = call(S["cond_trig"], PLAYER, -1, 0)
+            if k == 0:
+                hit = bool(m >> BD & 1)
+        return hit
+
+    SETUP_OVR.update({7: 4, 8: 1})                # TR-REC (mode 0), BD row shown
+    fresh(counts=(2, 0))
+    w32(VARI, 0)
+    w32(0x60149F38 + 0x10, 0)                     # edit side = VARI (Ptn word 0)
+    w32(slot_addr(0), 0)
+    w32(0x60143DC4, 0)                            # Setup[2] in RAM: pattern 0
+    cond_boot()
+    expect("cond: the table is filled at the first tick", any(uc.mem_read(TAB, 45056)), False)
+
+    cond(0, 0, 2)                                 # bar 1, step 1: 2:2
+    cond(1, 0, 1)                                 # bar 2, step 1: 1:2
+    player()
+    call(S["cond_run"], PLAYER, 0, 1)
+    w32(RUN, 1)
+    got = []
+    start(vari=0)
+    for k in range(8):
+        got.append((r8(S["chain_row"]), one_bar()))
+        wrap()
+    expect("cond: each bar has its own conditions and counts its own passes",
+           got, [(0, False), (1, True), (0, True), (1, False)] * 2)
+    expect("cond: the bar in the player is the chain's", call(S["chain_play_bar"]), r8(S["chain_row"]))
+    other = 1 - call(S["chain_play_bar"])
+    press(other + 1, A)
+    expect("cond: a bar selected while playing is in the player at once",
+           call(S["chain_play_bar"]), other)
+    w32(RUN, 0)
+    set_counts(0, 0)
+    start(vari=0)
+    expect("cond: without a sequence the pattern's own conditions (bar 1) apply",
+           call(S["chain_play_bar"]), 0)
+
+    # gestures: TAP + pad goes to the bar being edited (ptn_get: steps 1-4 on)
+    fresh(counts=(2, 0))
+    w32(slot_addr(0), 0)
+    cond_boot()
+    uc.mem_write(S["cond_sel"], struct.pack("b", 2))
+    press(2, A)                                   # bar 2 is the working copy
+    expect("cond: the bar edited is the one selected", call(S["chain_edit_bar"]), 1)
+    got = press(3, TAP)
+    expect("cond: TAP + pad gives the step of that bar the condition",
+           (cond(1, 2), cond(0, 2), ("press", 2) in got), (2, 0, False))
+    release(3)
+    press(1, A)
+    expect("cond: A + pad still selects a bar, conditions untouched",
+           (call(S["chain_edit_bar"]), cond(1, 2)), (0, 2))
+    press(4, TAP)
+    release(4)
+
+    def led(p, *buttons):
+        return led_call(RAW_SETTERS[0][0], PAD(p), 1, 7, 7, held=buttons)
+    held_leds = [led(p, TAP)[0][3:] for p in (1, 4)]
+    expect("cond: TAP held shows the edited bar's conditions (step 4 blinks, step 1 none)",
+           held_leds, [(1, 9, 2), (1, 0, 4)])
+    expect("cond: A held still shows the bar row", led(1, A), L(PAD(1), *BLINK))
+
+    call(S["cond_release"], TAP)
+    ticks()
+    expect("cond: both bars are stored under their own key",
+           (stored(1)[2], stored(0)[3], stored(0)[2]), (2, 2, 0))
+
+    # expand bars and copy A -> B carry the conditions
+    fresh(counts=(2, 0))
+    w32(slot_addr(0), 0)
+    cond_boot()
+    cond(0, 0, 3); cond(1, 5, -2, row=7)
+    tap_last(A)                                   # bars 1-2 -> 3-4
+    expect("cond: expanding the bars copies their conditions",
+           (cond(2, 0), cond(3, 5, row=7), cond(3, 0)), (3, -2, 0))
+    ticks()
+    expect("cond: ... and stores them", (stored(2)[0], stored(3)[7 * 16 + 5]), (3, 0xFE))
+    tap_last(A, B)
+    expect("cond: copy A->B copies every bar's conditions to its B side",
+           (cond(0, 0, v=1), cond(1, 5, v=1, row=7), cond(2, 0, v=1)), (3, -2, 3))
+    ticks()
+    expect("cond: ... and stores them", stored(1, v=1)[7 * 16 + 5], 0xFE)
+
+    # expand steps: one bar of 8 steps
+    fresh(last_a=7, counts=(0, 0))
+    w32(slot_addr(0), 0)
+    cond_boot()
+    cond(0, 0, 4); cond(0, 7, 5)
+    cond(0, 9, 6)                                 # left over past the end: replaced by the copy
+    tap_last(A)
+    expect("cond: doubling the steps copies their conditions",
+           (cond(0, 8), cond(0, 15), cond(0, 9), cond(0, 0)), (4, 5, 0, 4))
+
+    # a power cycle brings back every bar
+    ticks()
+    cond_boot()
+    expect("cond: after a power cycle the conditions of the bar are there",
+           (cond(0, 8), cond(0, 15)), (4, 5))
+    SETUP_OVR.clear()
 
 print("FAILED" if fails else "ALL PASS"); sys.exit(1 if fails else 0)

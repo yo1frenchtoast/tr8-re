@@ -1,5 +1,6 @@
 // Tutorials shown in the "Use your mods" section, one per feature (the "provides" names of
-// patches.json). Source: docs/MOTION.md, docs/POLY.md, docs/CHAIN.md ("Use"); keep them in step.
+// patches.json). Source: docs/MOTION.md, docs/POLY.md, docs/CHAIN.md, docs/COND.md ("Use"); keep
+// them in step.
 // Markup in the strings: [[X]] is a button or control on the TR-8, {{X}} is display text.
 
 export const TUTORIALS = {
@@ -167,6 +168,68 @@ export const TUTORIALS = {
         "Le doublement copie le côté après sa fin : 4 pas deviennent 8, puis 16, puis 2, 4 et 8 mesures. 3 mesures deviennent 6. Un côté de 8 mesures affiche {{FULL}}. Seul le côté maintenu change. Si vous appuyez sur un pad avant de relâcher [[LAST STEP]], rien n'est doublé et le pad fonctionne comme avant.",
         "Les mesures sont sauvegardées dans la mémoire flash de la TR-8 et survivent à l'extinction et à l'installation d'un autre firmware construit ici. Une mise à jour Roland, ou l'installation du fichier officiel, les efface. La sauvegarde USB ne les contient pas.",
         "Si l'écran affiche {{FAIL}}, une mesure n'a pas été sauvegardée : éteignez et rallumez la TR-8, puis vérifiez la mesure.",
+      ],
+    },
+  },
+
+  cond: {
+    doc: "docs/COND.md",
+    en: {
+      tab: "Conditional trigs",
+      intro: "Give a step a condition: it plays only on some passes of the pattern ({{1-2}}: the first pass of every two), or with a probability ({{P 50}}: half of the time).",
+      steps: [
+        "In [[TR-REC]], select the closed hi-hat [[CH]] and put it on all 16 steps.",
+        "Hold [[TAP]] and turn the [[SCATTER]] dial to the right until the display shows {{1-2}}. Keep [[TAP]] held.",
+        "Press pad [[5]]. The pad turns red: step 5 has the condition. Release [[TAP]].",
+        "Press [[START]]: step 5 plays on every other pass.",
+        "To remove it, hold [[TAP]] and press pad [[5]] again while the dial still shows {{1-2}}.",
+      ],
+      gestures: [
+        ["Hold [[TAP]] + turn [[SCATTER]]", "Choose the condition. The scatter does not change"],
+        ["Hold [[TAP]] + pad of a step that is on", "The step gets the condition. The step is not toggled"],
+        ["The same with the same condition, or with {{OFF}}", "The condition is removed"],
+        ["Hold [[TAP]] + pad of a step that is off", "Nothing ({{----}})"],
+        ["Turn the dial left of {{OFF}}", "Probability: {{P 90}}, {{P 75}}, {{P 50}}, {{P 33}}, {{P 25}}, {{P 10}}"],
+        ["Turn the dial right of {{OFF}}", "Ratio A of B: {{1-2}}, {{2-2}}, {{1-3}} … {{8-8}}"],
+      ],
+      notes: [
+        "While [[TAP]] is held, the pads show the selected instrument: green = step without condition, red = step with one, blinking red = its condition is the one on the dial.",
+        "A condition belongs to one step of one instrument, in variation A or B of one pattern. Passes are counted from [[START]].",
+        "Turning a step off removes its condition.",
+        "With the bar chain, each bar has its own conditions, and {{1-2}} on a bar means every other time that bar comes back. A new bar has no condition; expanding with [[LAST STEP]] and copying A to B carry them.",
+        "With per-instrument length, an instrument with its own length counts its own loops.",
+        "Conditions are saved in flash when you release [[TAP]]. With the pattern lock on, they are saved at the first [[TAP]] release after the lock is off.",
+        "They survive power off and installing a firmware built here (version 1.2 or later). A Roland update, the official file or an older build erases them. The USB backup does not contain them, and a pattern copy does not carry them.",
+        "If the display shows {{FAIL}}, a change was not saved: press and release [[TAP]] to try again.",
+      ],
+    },
+    fr: {
+      tab: "Trigs conditionnels",
+      intro: "Donnez une condition à un pas : il ne joue qu'à certains passages du pattern ({{1-2}} : le premier passage sur deux), ou avec une probabilité ({{P 50}} : une fois sur deux).",
+      steps: [
+        "En [[TR-REC]], sélectionnez le charleston fermé [[CH]] et placez-le sur les 16 pas.",
+        "Maintenez [[TAP]] et tournez la molette [[SCATTER]] vers la droite jusqu'à ce que l'écran affiche {{1-2}}. Gardez [[TAP]] enfoncé.",
+        "Appuyez sur le pad [[5]]. Le pad devient rouge : le pas 5 a la condition. Relâchez [[TAP]].",
+        "Appuyez sur [[START]] : le pas 5 joue un passage sur deux.",
+        "Pour l'enlever, maintenez [[TAP]] et appuyez à nouveau sur le pad [[5]], la molette toujours sur {{1-2}}.",
+      ],
+      gestures: [
+        ["Maintenir [[TAP]] + tourner [[SCATTER]]", "Choisit la condition. Le scatter ne change pas"],
+        ["Maintenir [[TAP]] + pad d'un pas allumé", "Le pas reçoit la condition. Il n'est ni ajouté ni enlevé"],
+        ["Le même geste avec la même condition, ou avec {{OFF}}", "La condition est enlevée"],
+        ["Maintenir [[TAP]] + pad d'un pas éteint", "Rien ({{----}})"],
+        ["Molette à gauche de {{OFF}}", "Probabilité : {{P 90}}, {{P 75}}, {{P 50}}, {{P 33}}, {{P 25}}, {{P 10}}"],
+        ["Molette à droite de {{OFF}}", "Ratio A sur B : {{1-2}}, {{2-2}}, {{1-3}} … {{8-8}}"],
+      ],
+      notes: [
+        "Tant que [[TAP]] est maintenu, les pads montrent l'instrument sélectionné : vert = pas sans condition, rouge = pas avec condition, rouge clignotant = sa condition est celle de la molette.",
+        "Une condition appartient à un pas d'un instrument, dans la variation A ou B d'un pattern. Les passages sont comptés depuis [[START]].",
+        "Éteindre un pas enlève sa condition.",
+        "Avec la chaîne de mesures, chaque mesure a ses propres conditions, et {{1-2}} sur une mesure veut dire une fois sur deux quand cette mesure revient. Une nouvelle mesure n'a pas de condition ; le doublement avec [[LAST STEP]] et la copie de A vers B les emportent.",
+        "Avec la longueur par instrument, un instrument qui a sa propre longueur compte ses propres boucles.",
+        "Les conditions sont sauvegardées en flash quand vous relâchez [[TAP]]. Avec le verrouillage des patterns, elles le sont au premier relâchement de [[TAP]] après le déverrouillage.",
+        "Elles survivent à l'extinction et à l'installation d'un firmware construit ici (version 1.2 ou plus). Une mise à jour Roland, le fichier officiel ou une version plus ancienne les effacent. La sauvegarde USB ne les contient pas, et la copie d'un pattern ne les emporte pas.",
+        "Si l'écran affiche {{FAIL}}, un changement n'a pas été sauvegardé : appuyez sur [[TAP]] et relâchez pour réessayer.",
       ],
     },
   },

@@ -30,14 +30,14 @@ accepts.
 | **Motion + per-instrument length together** | **Works on a real TR-8** ([docs/COMBO.md](docs/COMBO.md)) |
 | **Bar chain (more than two bars)** | Hold A or B + a pad 1..8 to paint a bar and set that side's length (`A/B + CLEAR + pad n` shrinks it), A+B + pad sets both. Each side plays its own bars in order and A+B plays A then B. The step view follows the bar you hear; while A or B is held the pads show that side's bars. Saved with each pattern. **Works on a real TR-8**, alone and together with motion and poly (one firmware), and is in the web flasher. A/B + tap LAST STEP expands a side (steps 4 -> 8 -> 16, then bars 1 -> 2 -> 4 -> 8), A+B + tap LAST STEP copies A to B ([docs/CHAIN.md](docs/CHAIN.md)) |
 | **Bar chain + motion, + poly, or both** | One firmware, one payload and one set of hook sites; the chain no longer takes the developer-dump region ([docs/CHAIN.md](docs/CHAIN.md), [docs/COMBO.md](docs/COMBO.md)) |
-| **Conditional trigs** | **Works on a real TR-8** (full checklist not done): in TR-REC, hold TAP, turn SCATTER to choose A:B or a probability, press a pad; while TAP is held the pads show the conditions. RAM only, standalone ([docs/COND.md](docs/COND.md)) |
+| **Conditional trigs** | **Works on a real TR-8**, alone and with all the other mods: in TR-REC, hold TAP, turn SCATTER to choose A:B or a probability, press a pad; while TAP is held the pads show the conditions. Saved in flash. Combines with the other mods (per bar with the chain, per loop with the per-instrument length) ([docs/COND.md](docs/COND.md)) |
 | Web flasher | Same output as `tr8patch.py`, byte for byte (`tests/site_check.mjs`) |
 | Per-pattern saved motion, more than two bars | Assessed; the bar chain is implemented ([docs/FEASIBILITY.md](docs/FEASIBILITY.md), [docs/CHAIN.md](docs/CHAIN.md)) |
 
 ## Use a patch
 
 The easiest way is the [web flasher](https://yo1frenchtoast.github.io/tr8-re/): tick any
-combination of the three mods and it builds the firmware for exactly that set. With Python 3
+combination of the four mods and it builds the firmware for exactly that set. With Python 3
 instead:
 
 1. Download the TR-8 system program v1.61 from Roland and unzip it (`tr8_sys_v161/TR8_UPD.BIN`).
@@ -83,7 +83,7 @@ tests/run_all.sh "$F"                                # build every patch, run al
 | [docs/COMBO.md](docs/COMBO.md) | Motion + per-instrument length together: memory layout, hardware checklist |
 | [docs/POLY.md](docs/POLY.md) | Per-instrument length (polyrhythm): use, how it works, storage per pattern, test history |
 | [docs/CHAIN.md](docs/CHAIN.md) | Bar chain (more than two bars): gestures, display, how it works, storage, test history |
-| [docs/COND.md](docs/COND.md) | Conditional trigs (test build): use, how it works, hardware checklist |
+| [docs/COND.md](docs/COND.md) | Conditional trigs: use, combinations, how it works, storage, hardware checklists |
 | [docs/DEVELOPING.md](docs/DEVELOPING.md) | Guide for writing new features |
 | [docs/FINDINGS.md](docs/FINDINGS.md) | Firmware reference: file format, boot, memory map, sequencer, controls, buttons, parameters, display, code space |
 | [docs/FEASIBILITY.md](docs/FEASIBILITY.md) | Assessment of further features |
@@ -103,7 +103,7 @@ tests/run_all.sh "$F"                                # build every patch, run al
 | `patches/motion/` | Motion recording: `motion.c`, hardware probe `probe.c`, `link.ld`, `build.sh`, generated `payload*.json` |
 | `patches/poly/` | Per-instrument length: `poly.c`, `link.ld`, `build.sh`, generated `payload.json` |
 | `patches/chain/` | Bar chain (image build): `chain.c`, `link.ld`, `probe.c`/`probe.ld`, `build.sh`, generated `payload*.json` (chain and its combinations) |
-| `patches/cond/` | Conditional trigs: `cond.c`, `link.ld`, `build.sh`, generated `payload.json` |
+| `patches/cond/` | Conditional trigs: `cond.c`, `store.c`, `cond.h`, `link*.ld`, `build.sh`, generated `payload*.json` (cond and its combinations) |
 | `patches/combo/` | Motion + poly: `ram.c` (patch RAM), `link.ld`, `build.sh`, generated `payload.json` |
 | `site/` | Web flasher (static page, `tr8patch.js` = JS port of the patcher) |
 | `tests/` | Unicorn emulation tests, `site_check.mjs` (web flasher = Python output) and `run_all.sh` |

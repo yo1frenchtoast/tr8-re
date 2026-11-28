@@ -68,6 +68,25 @@
  */
 #include "tr8_v161.h"
 
+/* Linked with the conditional trigs (patches/cond/build.sh), they come next in the hook chain
+ * after the chain's press, release and pad LED hooks, and follow the bars the chain copies. */
+#ifdef WITH_COND
+#include "cond.h"
+#define NEXT_PRESS   cond_press
+#define NEXT_RELEASE cond_release
+#define NEXT_LED     cond_led4
+#else
+#define NEXT_PRESS   TR8_FN_BTN_PRESS
+#define NEXT_RELEASE TR8_FN_BTN_RELEASE
+#define NEXT_LED     TR8_FN_LED_SET
+#endif
+
+#ifdef WITH_COND
+#define COND_GESTURE() (TR8_BTN_HELD(TR8_BTN_TAP) == 1)   /* the display shows a condition */
+#else
+#define COND_GESTURE() 0
+#endif
+
 #define NBARS  8
 #define ROWS   26
 #define CHAIN_COUNTS 17           /* Ptn2 id 0x138: A bars | B bars << 4 */
@@ -103,6 +122,22 @@ typedef void (*fl_sess_fn)(void);
 #define F_PROG  ((fl_prog_fn)0x60003E55)
 #define F_READ  ((fl_read_fn)0x60003EA3)
 #define F_ERASE ((fl_erase_fn)0x60003EDB)
+
+/* The firmware's own store writes the flash from the system task, which the panel task (where all
+ * of the code below runs) preempts, and the primitives have no lock (FINDINGS section 6). Before
+ * any flash access, sleep while that store is writing; it can only start again while the panel
+ * task sleeps or waits. The limit keeps the panel alive if the byte never clears. */
+static void fl_wait(void)
+{
+    for (int i = 0; i < 500 && TR8_STORE_BUSY; i++)
+        TR8_FN_DLY(1);
+}
+
+static void fl_read(uint32_t off, int len, void *dst)
+{
+    fl_wait();
+    F_READ(off, len, dst);
+}
 
 /* Sequencer task only (see the "Tasks" note in the header). */
 volatile uint8_t chain_pos;      /* position in this pass, 0..na+nb-1 (A+B) or 0..n-1 (A/B) */
@@ -176,6 +211,7 @@ static void cache_put(int bar, const uint32_t *e)
  * a write is pending and never left unprotected when the payload returns to the panel. */
 static void fl_erase(uint32_t off)
 {
+    fl_wait();
     F_BEGIN();
     F_ERASE(off);
     F_END();
@@ -183,6 +219,7 @@ static void fl_erase(uint32_t off)
 
 static void fl_write(uint32_t off)
 {
+    fl_wait();
     F_BEGIN();
     F_PROG(off, ENTB, ebuf);
     F_END();
@@ -192,7 +229,7 @@ static void fl_write(uint32_t off)
 static int fl_put(int i)
 {
     fl_write(ent_off(i));
-    F_READ(ent_off(i), 4, ebuf);           /* word 0 again: is the magic really there? */
+    fl_read(ent_off(i), 4, ebuf);           /* word 0 again: is the magic really there? */
     return ebuf[0] == EMAGIC;
 }
 
@@ -241,7 +278,7 @@ static int find_free(void)
     int n = 0;
 
     while (n < NENT) {
-        F_READ(ent_off(wr_i), 4, ebuf);
+        fl_read(ent_off(wr_i), 4, ebuf);
         if (ebuf[0] == 0xFFFFFFFFu)
             return 1;
         wr_i = (uint8_t)((wr_i + 1) % NENT);
@@ -266,7 +303,7 @@ static void store_init(void)
         tab[i] = 0;
     wr_i = 0;
     for (i = NENT - 1; i >= 0; i--) {
-        F_READ(ent_off(i), ENTB, ebuf);
+        fl_read(ent_off(i), ENTB, ebuf);
         if (!eok(ebuf, -1)) {
             wr_i = (uint8_t)i;      /* any erased slot will do; the appends go here */
             continue;
@@ -281,7 +318,7 @@ static void store_init(void)
             tab[k] = (uint8_t)(i + 1);
             continue;
         }
-        F_READ(ent_off(tab[k] - 1), ENTB, ebuf);   /* the entry known so far */
+        fl_read(ent_off(tab[k] - 1), ENTB, ebuf);   /* the entry known so far */
         if (eok(ebuf, -1) && (int16_t)(w - (ebuf[1] & 0xFFFF)) > 0)
             tab[k] = (uint8_t)(i + 1);
     }
@@ -292,7 +329,7 @@ static void store_init(void)
      * stored before the cut is lost. A duplicate that the log still has is ignored: the scan
      * above already chose the newest copy. */
     for (i = 0; i < EPB; i++) {
-        F_READ(FL_SCR + (uint32_t)i * ENTB, ENTB, ebuf);
+        fl_read(FL_SCR + (uint32_t)i * ENTB, ENTB, ebuf);
         if (!eok(ebuf, -1))
             continue;
         w = ebuf[1] & 0xFFFF;
@@ -307,7 +344,7 @@ static void store_init(void)
             flash_bad = 1;          /* no free slot: keep the scratch block, it holds the rest */
             break;
         }
-        F_READ(FL_SCR + (uint32_t)i * ENTB, ENTB, ebuf);   /* find_free() used ebuf */
+        fl_read(FL_SCR + (uint32_t)i * ENTB, ENTB, ebuf);   /* find_free() used ebuf */
         if (!eok(ebuf, -1))
             continue;
         if (!fl_put((int)wr_i)) {
@@ -343,12 +380,12 @@ static int store_gc(void)
     fl_erase(FL_SCR);
     for (i = 0; i < EPB; i++) {
         int idx = blk * EPB + i;
-        F_READ(ent_off(idx), ENTB, ebuf);
+        fl_read(ent_off(idx), ENTB, ebuf);
         if (!eok(ebuf, -1))            /* erased or torn: its key is not an index */
             continue;
         if (tab[k = ekey(ebuf)] == idx + 1) {
             fl_write(FL_SCR + (uint32_t)n * ENTB);
-            F_READ(FL_SCR + (uint32_t)n * ENTB, ENTB, ebuf);
+            fl_read(FL_SCR + (uint32_t)n * ENTB, ENTB, ebuf);
             if (!eok(ebuf, -1)) {      /* the copy did not land: the block is still whole */
                 flash_bad = 1;
                 return 0;
@@ -358,7 +395,7 @@ static int store_gc(void)
     }
     fl_erase(FL_BASE + (uint32_t)blk * 0x1000u);
     for (i = 0; i < n; i++) {
-        F_READ(FL_SCR + (uint32_t)i * ENTB, ENTB, ebuf);
+        fl_read(FL_SCR + (uint32_t)i * ENTB, ENTB, ebuf);
         k = ekey(ebuf);
         if (!fl_put(blk * EPB + i)) {  /* the rest is only in the scratch block */
             flash_bad = 1;
@@ -406,7 +443,7 @@ static int bar_put(int pat, int bar, const volatile uint32_t *s)
     if (flash_bad)
         return 0;
     idx = wr_i;
-    F_READ(ent_off((int)idx), 4, ebuf);
+    fl_read(ent_off((int)idx), 4, ebuf);
     if (ebuf[0] != 0xFFFFFFFFu) {          /* block still in use: reclaim one */
         if (!store_gc())
             return 0;                      /* index untouched */
@@ -459,7 +496,7 @@ static void slot_load(int pat, int bar, int side)
 
     wc_bar = 0xFF;                     /* the sequencer uses the cache until the copy is done */
     if (idx) {
-        F_READ(ent_off(idx - 1), ENTB, ebuf);
+        fl_read(ent_off(idx - 1), ENTB, ebuf);
         if (eok(ebuf, pat * NBARS + bar)) {
             for (i = 0; i < ROWS; i++) {
                 d[4 + 2 * i] = ebuf[4 + i] & 0xFFFF;
@@ -593,7 +630,7 @@ static void cache_load(int pat)
         const uint32_t *e = 0;
 
         if (t) {
-            F_READ(ent_off(t - 1), ENTB, ebuf);
+            fl_read(ent_off(t - 1), ENTB, ebuf);
             if (eok(ebuf, pat * NBARS + i))
                 e = ebuf;
         }
@@ -636,6 +673,31 @@ static void sync(void)
     }
 }
 
+#ifdef WITH_COND
+static volatile uint8_t seq_bar;  /* sequencer: bar it put in the player struct, 0 = pattern */
+static volatile uint8_t seq_jump; /* sequencer: chain_jump at that moment */
+
+/* Bar whose steps are in the player struct. A bar select loads it there at once (chain_edit), so
+ * a jump the sequencer has not reached yet wins over its own last bar. Reads only. */
+int chain_play_bar(void)
+{
+    uint8_t j = chain_jump;
+
+    if (j != seq_jump)
+        return (j & 0x0F) ? (j & 0x0F) - 1 : 0;
+    return seq_bar;
+}
+
+/* Bar whose steps the pads and TR-REC show. Panel task. */
+int chain_edit_bar(void)
+{
+    return inited && (clen(0) || clen(1)) ? cur_bar : 0;
+}
+#define PLAYS(bar) (seq_jump = chain_jump, seq_bar = (uint8_t)(bar))
+#else
+#define PLAYS(bar) ((void)0)
+#endif
+
 /* Replaces "bl FUN_6000E404" at 0x60009614: choose the bar and the side of this pass.
  * A plays bars 1..Na, B bars 1..Nb, A+B the A sequence then the B one; all start at bar 1. */
 void chain_var(void *obj)
@@ -648,6 +710,7 @@ void chain_var(void *obj)
      * to catch up; the next bar boundary uses the chain. No flash access from here. */
     if (!inited || (int)(area_slot(TR8_AREA_SETUP, 0)[TR8_SETUP_PATTERN] & 0xF) != (int)cur_pat) {
         *TR8_HMI_PANEL |= TR8_HMI_REPAINT_PADS;
+        PLAYS(0);
         TR8_FN_VARIATION(obj);
 #ifdef CHAIN_DEBUG
         show4(0x2D2D2D49u);                     /* "I---": the panel has not seen the pattern */
@@ -658,6 +721,7 @@ void chain_var(void *obj)
     na = clen(0);
     nb = clen(1);
     if ((!na && !nb) || (v == 0 && !na) || (v == 1 && !nb)) {
+        PLAYS(0);
         TR8_FN_VARIATION(obj);                  /* side was never selected: stock */
 #ifdef CHAIN_DEBUG
         show4('S' | ((uint32_t)('0' + (v & 7)) << 8) | ((uint32_t)('0' + na) << 16) |
@@ -703,6 +767,7 @@ void chain_var(void *obj)
             bar = pos;
         }
     }
+    PLAYS(bar);
     chain_pos = (uint8_t)pos;
     struct_bar(cur_pat, bar);
     TR8_SEQ_VARIATION = (uint32_t)side;
@@ -776,7 +841,7 @@ void chain_view(void *obj)
          * show their own text) and not over a FAIL. */
         if (TR8_SEQ_RUNNING && (clen(0) || clen(1)) && pass != shown_pass) {
             shown_pass = pass;
-            if (!text_hold && TR8_BTN_HELD(TR8_BTN_VARI_A) != 1 &&
+            if (!text_hold && TR8_BTN_HELD(TR8_BTN_VARI_A) != 1 && !COND_GESTURE() &&
                 TR8_BTN_HELD(TR8_BTN_VARI_B) != 1)
                 show_play(bar + 1, side, clen(side));
         }
@@ -830,7 +895,7 @@ void chain_led4(void *obj, int led, int a, int b, int c)
             c = p == cur ? 6 : 2;          /* head: yellow, other bars: green, off: 2 */
         }
     }
-    TR8_FN_LED_SET(obj, led, a, b, c);
+    NEXT_LED(obj, led, a, b, c);
 }
 
 /* A or B + pad 1..8: make bar n the working copy and paint it with that side; that side becomes
@@ -928,7 +993,7 @@ static void bar_src(int bar, uint32_t *o)
     if (bar == (int)wc_bar) {
         src = area_slot(TR8_AREA_PATTERN, 0);
     } else if (t) {
-        F_READ(ent_off(t - 1), ENTB, ebuf);
+        fl_read(ent_off(t - 1), ENTB, ebuf);
         if (eok(ebuf, k)) {
             for (i = 0; i < ROWS; i++) {
                 o[4 + 2 * i] = ebuf[4 + i] & 0xFFFF;
@@ -1033,6 +1098,9 @@ static int expand_steps(int s)
             TR8_HMI_SET(TR8_HMI_PTN, 4 + 2 * i + s, (int)nm, 0);
     }
     TR8_HMI_SET(TR8_HMI_PTN, 2 + s, L + c - 1, 0);
+#ifdef WITH_COND
+    cond_copy_steps(cur_pat, s, L, c);
+#endif
     show_steps(s, L + c);
     return 1;
 }
@@ -1064,6 +1132,10 @@ static void expand_bars(int s)
     }
     reload(n, n + c);
     set_len(s, n + c);
+#ifdef WITH_COND
+    for (k = 0; k < c; k++)
+        cond_copy(cur_pat, k, s, n + k, s);
+#endif
     show4((uint32_t)('A' + s) | (0x20u << 8) | ((uint32_t)'b' << 16) |
           ((uint32_t)('0' + n + c) << 24));    /* "A b4" */
 }
@@ -1088,6 +1160,9 @@ __attribute__((noinline)) static void chain_copy_ab(void)
         for (i = 0; i < ROWS; i++)
             TR8_HMI_SET(TR8_HMI_PTN, 5 + 2 * i, (int)(wc[4 + 2 * i] & 0xFFFF), 0);
         TR8_HMI_SET(TR8_HMI_PTN, 3, (int)(wc[2] & 0xFF), 0);
+#ifdef WITH_COND
+        cond_copy(cur_pat, 0, 0, 0, 1);
+#endif
         show_ab(1);
         return;
     }
@@ -1104,6 +1179,10 @@ __attribute__((noinline)) static void chain_copy_ab(void)
     }
     reload(0, n);
     set_len(1, n);
+#ifdef WITH_COND
+    for (k = 0; k < n; k++)
+        cond_copy(cur_pat, k, 0, k, 1);
+#endif
     show_ab(n);
 }
 
@@ -1131,7 +1210,7 @@ int chain_press(int id)
         }
     }
 stock:
-    return TR8_FN_BTN_PRESS(id);
+    return NEXT_PRESS(id);
 }
 
 /* Replaces "bl FUN_60013B56" at 0x600137D2: button release, id in r0. */
@@ -1143,7 +1222,7 @@ int chain_release(int id)
         chain_swallow &= (uint8_t)~(1u << id);
         return 0;                              /* the press was taken: swallow the release too */
     }
-    r = TR8_FN_BTN_RELEASE(id);
+    r = NEXT_RELEASE(id);
     if (id == TR8_BTN_LAST_STEP && expand_armed) {
         int g = expand_armed;
 

@@ -80,7 +80,7 @@ with motion in `motion-poly` ([COMBO.md](COMBO.md)), works on the unit.
 | Idea | Difficulty | Notes |
 |---|---|---|
 | Per-step parameter locks (one value per step for one control) | Medium | Same mechanism as motion (`TR8_POST_CTRL` per step); only the input gesture changes |
-| Probability / conditional trigs | Medium | Works on the unit, RAM only: [COND.md](COND.md). It filters the step bit at the step trigger; saving needs a store of its own |
+| Probability / conditional trigs | Medium | Works on the unit: [COND.md](COND.md). It filters the step bit at the step trigger; its own flash log saves the conditions |
 | Random / LFO on a control | Easy-medium | Per-step hook + `TR8_POST_CTRL`; no storage needed |
 | Extra MIDI CC mappings | Unknown | Receive path not traced (FINDINGS open question 8) |
 | Show values or names on the display | Easy-medium | `TR8_DISPLAY_TEXT` exists; the screen redraws over it |

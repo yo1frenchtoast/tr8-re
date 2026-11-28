@@ -133,6 +133,37 @@ typedef int (*tr8_dial_fn)(int enc, int delta);
 typedef int (*tr8_side_fn)(void);
 #define TR8_FN_EDIT_SIDE ((tr8_side_fn)0x60018D7B)               /* [code] FUN_60018D7A          */
 
+/* ---------------------------------------------------------------- screen tick and flash */
+
+/* The panel's periodic screen tick: counts down the display timers, then serves the repaint
+ * bits. Called at 0x60019F38 from an HMI event (panel task). */
+typedef void (*tr8_tick_fn)(void *obj, int elapsed);
+#define TR8_FN_TICK ((tr8_tick_fn)0x60016D01)                    /* [code] FUN_60016D00          */
+
+/* Raw flash (FINDINGS section 6), offsets from 0x03000000. Program and erase need a write
+ * session (BEGIN: unprotect; END: protect). Program <= 0x100 bytes inside one page; reads go in
+ * words. No lock: see TR8_STORE_BUSY. */
+typedef void (*tr8_fl_prog_fn)(uint32_t off, int len, const void *src);
+typedef void (*tr8_fl_read_fn)(uint32_t off, int len, void *dst);
+typedef void (*tr8_fl_erase_fn)(uint32_t off);
+typedef void (*tr8_fl_sess_fn)(void);
+#define TR8_FL_BEGIN ((tr8_fl_sess_fn)0x600108AB)                /* [code] FUN_600108AA          */
+#define TR8_FL_END   ((tr8_fl_sess_fn)0x600108BB)                /* [code] FUN_600108BA          */
+#define TR8_FL_PROG  ((tr8_fl_prog_fn)0x60003E55)                /* [code] FUN_60003E54          */
+#define TR8_FL_READ  ((tr8_fl_read_fn)0x60003EA3)                /* [code] FUN_60003EA2          */
+#define TR8_FL_ERASE ((tr8_fl_erase_fn)0x60003EDB)               /* [code] FUN_60003EDA          */
+/* Set by the storage manager (FUN_60010F6C, system task) before the firmware's own store writes
+ * the flash, and cleared at a later poll that finds nothing to write. */
+#define TR8_STORE_BUSY (*(volatile uint8_t *)0x6027F558)         /* [code]                       */
+/* uITRON dly_tsk(ticks), through its wrapper in the image. Does nothing (E_CTX) outside a task.
+ * The firmware polls with it ("sleep 1, check again", 500 times at most: FUN_60012352). */
+typedef int (*tr8_dly_fn)(int ticks);
+#define TR8_FN_DLY ((tr8_dly_fn)0x6004B855)                      /* [code] kernel 0x0100129C     */
+
+/* System database (area 0): index = global id. 0x27 is the Pattern Lock (FINDINGS section 6). */
+#define TR8_HMI_SYSTEM  ((void *)0x6007ED20)                     /* [code]                       */
+#define TR8_SYSTEM_LOCK 0x27                                     /* [code]                       */
+
 /* ---------------------------------------------------------------- parameters */
 
 /* Parameter storage (FINDINGS section 6). Every area is a table of 32-bit values, one per

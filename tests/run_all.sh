@@ -35,7 +35,22 @@ run poly-chain patched_poly_chain emu_chain.py
 printf '%-14s ' "  + poly";    $PY tests/emu_poly.py work/patched_poly_chain/appA.bin | tail -1
 run motion-poly-chain patched_mpc emu_chain.py
 printf '%-14s ' "  + combo";   $PY tests/emu_combo.py work/patched_mpc/appA.bin --payload patches/chain/payload_motion_poly.json | tail -1
-run cond         patched_cond  emu_cond.py
+# Conditional trigs, alone and with each combination of the other features. Every build runs its
+# own feature tests (the chain test has the scenarios with conditions per bar).
+for base in "" motion poly motion-poly chain motion-chain poly-chain motion-poly-chain; do
+    name=${base:+$base-}cond
+    file=${base//-/_}
+    payload=patches/cond/payload${file:+_$file}.json
+    dir=patched_${name//-/_}
+    run "$name" "$dir" emu_cond.py --payload "$payload"
+    for t in motion poly chain combo; do
+        case $t in
+            combo) [[ $base == *motion-poly* ]] || continue ;;
+            *)     [[ $base == *$t* ]] || continue ;;
+        esac
+        printf '%-14s ' "  + $t"; $PY "tests/emu_$t.py" "work/$dir/appA.bin" --payload "$payload" | tail -1
+    done
+done
 # The firmware's flash and MIDI drivers on the register models (tests/periph.py), stock and grown image
 printf '%-14s ' "periph";      $PY tests/emu_periph.py work/patched/appA.bin | tail -1
 printf '%-14s ' "  + mpc";     $PY tests/emu_periph.py work/patched_mpc/appA.bin | tail -1
@@ -45,5 +60,6 @@ if command -v node > /dev/null; then
     git diff --quiet site/patches.json 2> /dev/null || echo "note: site/patches.json changed, commit it with the payloads"
     printf '%-14s ' "site"; node tests/site_check.mjs "$IN" work/TR8_UPD_motion.BIN work/TR8_UPD_poly.BIN \
         work/TR8_UPD_motion_poly.BIN work/TR8_UPD_chain.BIN work/TR8_UPD_motion_chain.BIN \
-        work/TR8_UPD_poly_chain.BIN work/TR8_UPD_motion_poly_chain.BIN | tail -1
+        work/TR8_UPD_poly_chain.BIN work/TR8_UPD_motion_poly_chain.BIN \
+        work/TR8_UPD_cond.BIN work/TR8_UPD_*_cond.BIN | tail -1
 fi

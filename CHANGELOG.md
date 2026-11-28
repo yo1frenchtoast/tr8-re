@@ -8,6 +8,34 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 "Unit" means checked on a real TR-8; everything is also checked in emulation
 (`tests/run_all.sh`).
 
+## v1.2 (2026-11-29)
+
+### Conditional trigs, "cond" ([docs/COND.md](docs/COND.md))
+
+Requested in [issue #4](https://github.com/yo1frenchtoast/tr8-re/issues/4).
+
+- **New:** give a step a condition, A:B (B = 2 to 8) or a probability (90 to 10 %). In TR-REC,
+  hold TAP, choose with the SCATTER dial, press the step's pad. While TAP is held the pads show the
+  conditions of the selected instrument. Unit: passed.
+- **New:** conditions are saved in flash. Unit: passed.
+- **New:** combines with motion, per-instrument length and the bar chain (`--patch
+  motion-poly-chain-cond` and the six others), and is in the web flasher. With the chain, each bar
+  has its own conditions; with per-instrument length, an instrument counts its own loops. Unit:
+  `cond` and `motion-poly-chain-cond` passed; the six other combinations are checked in
+  emulation.
+
+### Bar chain ([docs/CHAIN.md](docs/CHAIN.md))
+
+- **Fixed:** a save or a load of the bars could fall during the TR-8's own write of patterns and
+  settings, which the flash does not protect against. The chain now waits for it. Never reported
+  on a unit; checked in emulation.
+
+### Updating from v1.1
+
+- Bars, lengths, patterns and kits are kept.
+- Files built from this version leave flash `0x3C2000`-`0x3DFFFF` alone. Flashing an older build
+  afterwards erases the conditions.
+
 ## v1.1 (2026-11-18)
 
 Three display changes, all checked on the unit, and corrected documents after a full poly retest.

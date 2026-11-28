@@ -65,6 +65,33 @@ while the patch RAM ends at `0x60281183`.
 | `0x60010482` `bl FUN_60010430` (pool setup) | `bl ram_init` |
 | `0x600104A8` literal `0x60280988` (pool start) | `0x60290988` |
 
+## With conditional trigs
+
+[Conditional trigs](COND.md) combine with each of the builds above and with each single mod:
+
+| Build | `--patch` | Payload (`patches/cond/`) |
+|---|---|---|
+| cond + motion | `motion-cond` | `payload_motion.json` |
+| cond + poly | `poly-cond` | `payload_poly.json` |
+| cond + motion + poly | `motion-poly-cond` | `payload_motion_poly.json` |
+| cond + chain | `chain-cond` | `payload_chain.json` |
+| cond + chain + motion | `motion-chain-cond` | `payload_motion_chain.json` |
+| cond + chain + poly | `poly-chain-cond` | `payload_poly_chain.json` |
+| all | `motion-poly-chain-cond` | `payload_motion_poly_chain.json` |
+
+Unlike the others, `cond` shares hook sites with `poly` (step trigger, start/stop) and with the
+chain (button press and release, pad LEDs). Those parts are compiled with `-DWITH_COND` and
+**linked into one payload** by `patches/cond/build.sh`: the other mod keeps the site and calls
+`cond`, which calls the firmware. `tr8patch.py` drops `cond`'s own entry for a shared site. Motion
+shares no site and is merged as above, except with poly, where both are linked as in
+`patches/combo`.
+
+`cond` lives in the application image at `0x60283200`, above the chain's region; its 45 KB table
+is patch RAM after it, all below the moved pool start `0x60290988`. It uses none of the
+developer-dump space. Behaviour of the combinations: [COND.md](COND.md) "With the bar chain" and
+"With the per-instrument length". Status: `motion-poly-chain-cond` works on a real TR-8 (2026-11-29, [COND.md](COND.md) hardware
+test 3); the other six are checked in emulation.
+
 ## Tests
 
 - `tests/emu_combo.py`: patch RAM zeroed at boot (and nothing around it), pool created at

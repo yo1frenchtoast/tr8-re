@@ -217,6 +217,11 @@ Use these rules:
 3. **No buffer or variable that two tasks write.** Give each task its own buffer. A value that
    one task writes and the other only reads must be one aligned word or byte, written last, after
    the data it describes.
+4. **No flash access while the firmware writes its own data.** Its store runs in the system task
+   (priority 20), which a panel-task payload can preempt in the middle of a write session. Skip
+   the work while the byte `TR8_STORE_BUSY` is set and try again later, or sleep with
+   `TR8_FN_DLY` until it clears, with a limit (FINDINGS.md section 6).
+   Test: set the byte, check that the payload reads and writes nothing until it clears.
 
 ## 4. Testing
 
@@ -344,6 +349,19 @@ because the updater needs step [1] held at power-on.
 6. Before a pull request, read section 7 (if the patch stores data), the pitfalls in section 5
    and [CLAUDE.md](../CLAUDE.md) "Review criteria": a review checks the same list.
 7. Flash, test, record the result.
+
+**Combining with another patch.** Two patches that hook the same site cannot be merged as separate
+payloads. Link them into one: the outer patch keeps the site and calls the inner one through a
+macro (`NEXT_TRIGGER`, `NEXT_PRESS`...) that names the firmware when the patch is built alone. Run
+each feature's own tests on every combined image, and check that both still work through the shared
+hook (`patches/cond/build.sh`, [COMBO.md](COMBO.md) "With conditional trigs"). Data a feature keys
+by something the other feature changes (a bar, a loop length) needs its own decision: write it
+down in the patch document.
+
+**Patch RAM** is not zeroed at boot. A table there needs a "loaded" flag in the zeroed image
+data, checked by every reader in every task, and a test that fills the table with garbage before
+the load.
+
 8. To offer it on the web flasher, add it to `SHOWN` in `tools/build_site.py`, run
    `python3 -I tools/build_site.py` and commit `site/patches.json`. `tests/run_all.sh` checks that
    the site builds the same file as `tr8patch.py` (needs Node). Add a tutorial for a new feature

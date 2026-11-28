@@ -4,15 +4,30 @@ Give a step a condition, as on Elektron machines: it plays only on some passes o
 (A:B) or with a probability. Requested in
 [issue #4](https://github.com/yo1frenchtoast/tr8-re/issues/4).
 
-Status: **works on a real TR-8**: the gesture, the playback and the pad display (2026-11-28, see
-"History"). The checklist below has not been gone through one check at a time. Standalone:
-it does not combine with motion, poly or the bar chain yet, and it is not in the web flasher.
+Status: **works on a real TR-8**, alone (`cond`) and with all the other mods
+(`motion-poly-chain-cond`): reported on 2026-11-29 for the current version, conditions per bar and
+storage included. It is one report for the whole of it: the hardware checklists below have no
+result per check. The six other combinations have not been flashed; they are checked in emulation.
 
 ## Use
+
+With the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) (from version 1.2), tick
+"Conditional trigs" and any other mod. Or:
 
 ```sh
 python3 -I tools/tr8patch.py TR8_UPD.BIN TR8_UPD_cond.BIN --patch cond
 ```
+
+| Mods wanted with the conditions | `--patch` |
+|---|---|
+| none | `cond` |
+| motion | `motion-cond` |
+| per-instrument length | `poly-cond` |
+| motion + per-instrument length | `motion-poly-cond` |
+| bar chain | `chain-cond` |
+| bar chain + motion | `motion-chain-cond` |
+| bar chain + per-instrument length | `poly-chain-cond` |
+| all of them | `motion-poly-chain-cond` |
 
 Flash as described in [UPDATE.md](UPDATE.md) (back up first).
 
@@ -24,7 +39,7 @@ In TR-REC, with an instrument selected:
 | Hold **TAP**, press pad **n** (a step that is on) | Step n gets the condition. The step is not toggled |
 | The same with the same condition again, or with `OFF` | The condition is removed |
 | Hold **TAP**, press a pad that is off | Nothing; the display shows `----` |
-| Release TAP | The display and the pads go back to the screen |
+| Release TAP | The display and the pads go back to the screen; the changes are saved |
 
 Pressing TAP shows the dial's value on the display. While TAP is held, the pads show the
 conditions of the selected instrument (the steps that are on turn from red to green):
@@ -54,8 +69,37 @@ The dial keeps its value, so several steps can get the same condition one after 
 - Flam and weak note follow the decision of their step.
 - A step that a button press turns off (its pad, or CLEAR + instrument) loses its condition.
 - The step loop (TR-REC + INST PLAY, hold pads) plays the steps as written.
-- **Conditions are kept in RAM only: they are lost at power off.** Patterns and kits are not
-  changed, so nothing else is lost on a power cut, a reflash or another patch.
+- Conditions are saved in flash and come back at power on ("Storage"). Patterns and kits are not
+  changed.
+- They are saved when TAP is released, and when a press turns off a step that had one. With the
+  Pattern Lock on (PTN SELECT + TEMPO), nothing is written: the conditions play from RAM and are
+  saved at the first TAP release after the lock is off. A power off before that loses the changes.
+- `FAIL` on the display: the flash did not take a write. The conditions stay in RAM; the next
+  TAP release tries again.
+
+## With the bar chain
+
+- **Each bar has its own conditions.** TAP + pad gives the condition to the bar you edit (the one
+  whose steps the pads show).
+- **A:B counts the passes of that bar.** Each time the bar comes back is one pass, so with a phrase
+  of four bars, `1-2` on a step of bar 2 plays every other time the phrase reaches bar 2. A bar on
+  side A and the same bar on side B count separately.
+- A side or pattern with no bar sequence uses the conditions of bar 1.
+- **A new bar has no condition**, even when it plays the pattern's own steps. The bar chain's
+  expand (side + tap LAST STEP: steps or bars) and copy A to B carry the conditions with the
+  steps.
+- Shortening a side keeps the conditions of the hidden bars, as it keeps their steps.
+- While TAP is held, the display shows the condition instead of the bar number.
+
+## With the per-instrument length
+
+- An instrument with its own length takes the condition of **the step it really plays**, not of
+  the pattern position.
+- Its A:B counts **its own loops**: with a length of 12, `2-2` plays on its 2nd, 4th, ... loop,
+  whatever the pattern does.
+- Instruments without a length follow the pattern's passes.
+- With the bar chain as well, the conditions are those of the bar that plays. An instrument with
+  a length counts its loops from Start, through the bar changes.
 
 ## How it works
 
@@ -73,13 +117,24 @@ calls the firmware, then puts the masks back (only where nobody changed them mea
 | `0x600137D2` | `bl FUN_60013B56` (button release) | `bl cond_release` | panel |
 | `0x6001363A` | `bl FUN_60013FB0` (rotary encoder) | `bl cond_dial` | panel |
 | `0x60017748`, `0x6001776C`, `0x60017E18`, `0x60017E3A` | `bl FUN_6004BB4C` (the four pad LED setters) | `bl cond_led4` | panel |
+| `0x60019F38` | `bl FUN_60016D00` (screen tick, every 50 ms) | `bl cond_tick` | panel |
 | `0x600104A8` | literal `0x60280988` (RTOS pool start) | `0x60290988` | boot |
 
+**Shared hooks in the combined builds.** The other mod keeps its sites and calls `cond` where it
+called the firmware (built with `-DWITH_COND`): `poly_trig` -> `cond_trig`, `poly_run` ->
+`cond_run`, `chain_press` -> `cond_press`, `chain_release` -> `cond_release`, `chain_led4` ->
+`cond_led4`. The dial, the screen tick and the pool literal stay `cond`'s own. `cond` reads the
+bar from `chain_play_bar` / `chain_edit_bar` (`-DWITH_CHAIN`) and the length and advance count
+from `poly.c` (`-DWITH_POLY`). `chain_play_bar` is the bar the chain last put in the player, or
+the bar selected since then.
+
 **Shared state** (DEVELOPING.md section 3). The panel writes the condition table one byte per
-step; the sequencer only reads it. `cond_state` (last step and the pass counts of A and B) and the
-random counter are single words changed atomically, because the restart on the fly runs the tick
+step; the sequencer only reads it, and only once it is loaded. `cond_last` (last step played),
+`cond_pass` (one pass count per variation and bar) and the
+random counter are words changed atomically, because the restart on the fly runs the tick
 in the panel task. `cond_mute`, the decision a flam hit reuses, is one word stored at each
-advance. The current pattern is read from RAM (Setup[2]). No flash access.
+advance. The current pattern is read from RAM (Setup[2]). The flash is read and written by
+`cond_tick` (panel) only: no flash access from the sequencer.
 
 **A new pass** is an advance to step 1 from another step. The pass counts are kept from 1 to 840,
 the smallest number that every B from 2 to 8 divides.
@@ -87,18 +142,69 @@ the smallest number that every B from 2 to 8 divides.
 **Instrument order.** The table follows the pattern step rows (`Setup[7] - 4`). Rows 5 and 6
 drive the player masks 6 and 5 [code: checked in emulation with `FUN_6000E152`].
 
-**Code space.** The payload is in the application image after the bar chain's region:
-`.text` at `0x60283200` (about 1.4 KB), `.bss` with the 5632-byte table after it, inside
-`0x60283200`-`0x60286200`. The patcher grows the image and moves the RTOS pool start, the method
-the bar chain uses on the unit ([FINDINGS.md](FINDINGS.md) section 12).
+**Memory.** Code and small variables are in the application image from `0x60283200` (about
+3.5 KB). The table, 16 patterns x 8 bars x 2 variations x 11 instruments x 16 steps = 45056 bytes,
+is patch RAM right after them (section `.ram_cond`, not part of the image, filled from flash). Both
+are below the moved RTOS pool start `0x60290988` (the method of the bar chain,
+[FINDINGS.md](FINDINGS.md) section 12). Patch RAM holds garbage at power on: no condition applies
+and no gesture writes until the table is loaded.
+
+## Storage
+
+`patches/cond/store.c`, rules of [DEVELOPING.md](DEVELOPING.md) section 7.
+
+**Place.** Flash `0x3C2000`-`0x3D9FFF`, twenty-four 4 KB blocks of sixteen 256-byte slots, below
+the bar chain's log. Roland's file only holds `0xFF` padding there, and every file that
+`tr8patch.py` or the web flasher builds now ends its update range at block `0x3C1`. [hyp: nothing
+in the firmware uses that range; it is above the last application module, which ends at
+`0x2F4000`, and below the user area at `0x3E0000`.]
+
+**Record.** One slot: magic `CND2`, 32-bit sequence number, key ((pattern x 8 + bar) x 2 +
+variation, 256 keys), checksum (FNV-1a), then the 176 condition bytes of that pattern, bar and
+variation (192 bytes, inside one flash page). The newest valid record of a key wins. Removing the
+last condition writes a record of zeros. A build without the bar chain uses bar 1 only, with the
+same keys, so changing build keeps the conditions.
+
+**Ring.** One block is kept erased. When the head block is full, the head moves to the erased
+block, then the block with the fewest current records is reclaimed: they are copied to the head,
+and only then the block is erased. 256 keys in 23 blocks (368 slots) always leave room. A cut
+during a reclaim is finished at the next save. If many cuts in a row filled the head with torn
+slots, the head (which then holds only copies) is erased and the reclaim starts again.
+
+**Load.** At the first screen tick, every slot is read and checked. A byte outside the list of
+conditions is dropped. Until then the gestures do nothing.
+
+**Write.** One record per screen tick, read back after programming. A failed write changes no
+index, keeps the key dirty and shows `FAIL`.
+
+**The firmware's own store.** The firmware writes its patterns and settings from the system task
+(priority 20), which the panel task preempts, and the flash primitives have no lock
+([FINDINGS.md](FINDINGS.md) section 6). `store_tick` does not touch the flash while the store's
+busy byte `0x6027F558` is set; it tries again at the next tick. [code]
+
+**What is lost, and when** (rule 6). Patterns and kits are not touched by this patch.
+
+| Event | Conditions |
+|---|---|
+| Power off after TAP is released | Kept |
+| Power off with TAP still held, or with the Pattern Lock on | The changes not yet written are lost; older ones are kept |
+| Power off right after a bar expand or copy | The copies of conditions not yet written are lost (one record per 50 ms: under a second in the usual case) |
+| Power cut while saving | The record being written keeps its old value; every other record is kept |
+| A write the chip drops | Kept in RAM, `FAIL` shown, tried again at the next TAP release |
+| Flash a build made by this version of the patcher or later, with conditions | Kept, whatever the other mods |
+| Flash such a build without conditions | Kept in flash, not used. Edits made to the bars meanwhile do not move them |
+| Flash a build made by v1.1 or earlier, or by another tool whose range reaches `0x3C2` | Lost |
+| Flash stock firmware, or a Roland firmware update | Lost |
+| USB backup and restore | Not in the backup: a restore does not bring them back |
+
+The test builds made before 2026-11-28 (four blocks at `0x3D6000`, magic `CND1`) used another
+place: conditions saved with them are not read.
 
 ## Limitations
 
-- RAM only.
 - The pads do not show which condition a step has: turn the dial until it blinks. `TAP + pad`
   with the dial on `OFF` removes any condition.
 - While TAP is held the pads do not show the play cursor.
-- Not combined with motion, poly or the bar chain; not in the web flasher.
 - No FILL, PRE, NEI, 1ST or "not A:B" conditions.
 - A pattern of one step does not count passes: A:B stays at pass 1.
 - Conditions do not follow a pattern copy, and a pattern CLEAR outside TR-REC does not remove them
@@ -116,12 +222,24 @@ replaces the levels of pads 1-16: off `(0, 0, 2)`, green `(1, 9, 2)`, red `(1, 9
 
 ## Tests
 
-`tests/emu_cond.py` runs the firmware's own step trigger through the hook, the pad gestures
+`tests/emu_cond.py` runs on `cond` and on every combined build (`--payload`). It runs the
+firmware's own step trigger through the hook, the pad gestures
 through the firmware's press dispatch and TR-REC pad handler, CLEAR + instrument through its
 button handler, and the dial from its encoder event handler. It does not show that the encoder
-event or the TAP button behave on the unit as assumed.
+event or the TAP button behave on the unit as assumed. On a build with the per-instrument length
+it goes through `poly_trig` and checks the step and the loop count of an instrument with a length.
 
-## Hardware test 1 (in progress)
+`tests/emu_chain.py`, on the four builds with the bar chain, checks the conditions per bar: each
+bar's own conditions and pass count during playback, the bar edited by TAP + pad, the pad display,
+expand and copy, and the bars after a power cycle. The other mods' tests run on every combined
+build too.
+
+The storage tests run the firmware's own flash drivers on the flash model of `tests/periph.py`:
+power cut during and after every program and erase of a run with reclaims, cuts in a row during
+one reclaim, dropped programs, bad slots, sequence wrap, a full ring, the busy byte and the
+Pattern Lock. They do not show the chip's behaviour or the timing on the unit.
+
+## Hardware test 1 (no result per check)
 
 Use a pattern you can change. BD on steps 1, 5, 9, 13; CH on every step.
 
@@ -141,6 +259,40 @@ Use a pattern you can change. BD on steps 1, 5, 9, 13; CH on every step.
 | 12 | Tap tempo (TAP several times) and the scatter, without the gesture | As stock | - |
 | 13 | MIDI out to a monitor | Note whether refused steps still send notes | - |
 
+## Hardware test 2: saving (no result per check)
+
+| # | Action | Expected | If not |
+|---|---|---|---|
+| 1 | Flash, switch on | Normal start, no freeze | Recover with step [1] at power-on |
+| 2 | Set `1-2` on a BD step, release TAP, wait 2 s, power off and on | The condition is there (TAP: red pad) and plays | Note whether `FAIL` appeared |
+| 3 | The same with a B step and on another pattern | Both come back | - |
+| 4 | Set and remove conditions while playing | No gap in the sound, no freeze of the panel | Note when it happens |
+| 5 | About 60 changes, one TAP release each (crosses a block erase) | No gap, no `FAIL`; all there after a power cycle | Note the change at which it happens |
+| 6 | Write a pattern change (PTN SELECT), and release TAP at the same moment | The pattern and the conditions are both saved | Note which is lost |
+| 7 | Turn off a step that has a condition, power cycle, turn it on | No condition | - |
+| 8 | Send Start by MIDI right after power on, without touching the panel | The conditions play | - |
+| 9 | Pattern Lock on, set a condition, power cycle | Gone; the older ones are there | - |
+| 10 | Flash the same file again | Conditions kept | - |
+
+## Hardware test 3: combinations and bars (reported working, 2026-11-29)
+
+Flash `motion-poly-chain-cond` (all mods). Use patterns you can change.
+
+| # | Action | Expected | If not |
+|---|---|---|---|
+| 1 | Switch on, play patterns for a few minutes, change patterns and kits | Normal start and sound, no freeze | Recover with step [1] at power-on |
+| 2 | Checks 2-8 of "Hardware test 1" on a pattern with no bars | As with `cond` alone | Note what differs |
+| 3 | A + pads 1, 2 (two bars). `2-2` on a BD step of bar 1 only | That step on the 2nd, 4th time bar 1 plays; bar 2 has no condition | Note the bar and the passes |
+| 4 | `1-2` on a step of bar 2, play | Every other time bar 2 comes back | Same |
+| 5 | While TAP is held, check the display and the pads; then A + pad to change bar | The condition on the display (not `A1-2`); pads of the bar edited | Note what the display shows |
+| 6 | A + tap LAST STEP (bars 2 -> 4), then look at bar 3 with TAP | Bar 3 has the conditions of bar 1 | - |
+| 7 | A + B + tap LAST STEP, then look at side B | Same conditions as side A | - |
+| 8 | CH: length 12 (LAST STEP + CH + pad 12), `2-2` on CH step 1, pattern of 16 | CH step 1 every 24 steps, from the 13th | Note the steps that sound |
+| 9 | Record a knob motion while conditions play | Both at once | - |
+| 10 | Wait 2 s, power off and on | Bars, lengths and conditions are back | Note which is lost, and any `FAIL` |
+| 11 | Edit chained bars while the TR-8 saves (edit a pattern, then A + pad at once) | No `FAIL`, nothing lost | - |
+| 12 | Flash another combination with conditions (for example `cond`) | Conditions of bar 1 kept | - |
+
 ## History
 
 - Test build, emulation tests pass.
@@ -150,3 +302,11 @@ Use a pattern you can change. BD on steps 1, 5, 9, 13; CH on every step.
 - Pads show the conditions while TAP is held (`cond_led4`), and pressing TAP shows the dial's
   value. Emulation tests pass.
 - Second run on the unit (2026-11-28): reported as working perfectly.
+- Conditions saved in flash (`store.c`). Emulation tests pass.
+- Third run on the unit (2026-11-28), with saving: reported as working (no check-by-check report
+  of test 2).
+- 2026-11-28: conditions per bar with the bar chain, per-instrument loops with poly, the seven
+  combined builds, the web flasher entry. The log moved to twenty-four blocks at `0x3C2000` (256
+  keys) and the table to patch RAM. Emulation tests pass.
+- Run on the unit (2026-11-29) with the test files `motion-poly-chain-cond` and `cond`: the user
+  reported that everything works.

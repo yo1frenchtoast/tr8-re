@@ -28,7 +28,7 @@ Payloads are C for Cortex-M3 (`patches/<name>/`), hooked into the firmware by `b
 A review of a patch checks these points. An author checks them before opening a pull request.
 
 1. **Tasks** (DEVELOPING.md section 3, "Task context"): the patch document lists the task of each
-   hook. No flash access from the sequencer task. No buffer or variable that two tasks write.
+   hook. No flash access from the sequencer task, nor while the firmware's own store is writing. No buffer or variable that two tasks write.
 2. **Stored data** (DEVELOPING.md section 7): power-cut safety at every flash step, no RAM state
    change on a failed write, every slot checked before use, sequence-number wrap, and a statement
    of what is lost on a power cut, a stock reflash, another patch and a firmware update.

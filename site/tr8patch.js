@@ -107,9 +107,10 @@ function trailer(img) {
   return { first: u32(img, t), last: u32(img, t + 4), bsz: u32(img, t + 8), total: u32(img, t + 12) };
 }
 
-// A patched file ends the updater's block range at 0x3D9 so that a reflash keeps the bar chain's
-// flash log (0x3DA000..0x3DFFFF, 0xFF padding in Roland's file); see tools/tr8patch.py keep_log.
-const KEEP_FROM = 0x3da;
+// A patched file ends the updater's block range at 0x3C1 so that a reflash keeps the logs of the
+// conditional trigs and the bar chain (0x3C2000..0x3DFFFF, 0xFF padding in Roland's file); see
+// tools/tr8patch.py keep_log.
+const KEEP_FROM = 0x3c2;
 
 export function checkContainer(img, lastBlock = 0x3df) {
   if (img.length < 0x300000) throw new PatchError("file too small: not a TR-8 TR8_UPD.BIN");
