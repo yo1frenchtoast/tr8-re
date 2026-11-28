@@ -12,7 +12,8 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 
 ### Conditional trigs, "cond" ([docs/COND.md](docs/COND.md))
 
-Requested in [issue #4](https://github.com/yo1frenchtoast/tr8-re/issues/4).
+Idea and request by [jkanizzle](https://github.com/jkanizzle) in
+[issue #4](https://github.com/yo1frenchtoast/tr8-re/issues/4). Thank you!
 
 - **New:** give a step a condition, A:B (B = 2 to 8) or a probability (90 to 10 %). In TR-REC,
   hold TAP, choose with the SCATTER dial, press the step's pad. While TAP is held the pads show the

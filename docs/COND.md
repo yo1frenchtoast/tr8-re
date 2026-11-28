@@ -1,7 +1,8 @@
 # Conditional trigs (A:B and probability)
 
 Give a step a condition, as on Elektron machines: it plays only on some passes of the pattern
-(A:B) or with a probability. Requested in
+(A:B) or with a probability. Idea and request by
+[jkanizzle](https://github.com/jkanizzle) in
 [issue #4](https://github.com/yo1frenchtoast/tr8-re/issues/4).
 
 Status: **works on a real TR-8**, alone (`cond`) and with all the other mods

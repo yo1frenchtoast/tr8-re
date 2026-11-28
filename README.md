@@ -117,6 +117,9 @@ it and must never be committed.
   ([andrdobr666](https://github.com/andrdobr666)), including the flash log, the image build that
   combines it with motion and poly, and its tests
   ([pull request #1](https://github.com/yo1frenchtoast/tr8-re/pull/1)).
+- **Conditional trigs** ([docs/COND.md](docs/COND.md)): idea and request by
+  [jkanizzle](https://github.com/jkanizzle): Elektron-style A:B and probability per step, quick to
+  set while playing ([issue #4](https://github.com/yo1frenchtoast/tr8-re/issues/4)).
 
 ## License
 
