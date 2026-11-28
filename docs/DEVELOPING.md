@@ -349,6 +349,12 @@ because the updater needs step [1] held at power-on.
 6. Before a pull request, read section 7 (if the patch stores data), the pitfalls in section 5
    and [CLAUDE.md](../CLAUDE.md) "Review criteria": a review checks the same list.
 7. Flash, test, record the result.
+8. To offer it on the web flasher, add it to `SHOWN` in `tools/build_site.py`, run
+   `python3 -I tools/build_site.py` and commit `site/patches.json`. `tests/run_all.sh` checks that
+   the site builds the same file as `tr8patch.py` (needs Node). Add a tutorial for a new feature
+   to `site/tutorials.js` (English and French, taken from the "Use" section of its document), and
+   update it when the gestures change. Pushing `site/` to `main` publishes it
+   (`.github/workflows/pages.yml`).
 
 **Combining with another patch.** Two patches that hook the same site cannot be merged as separate
 payloads. Link them into one: the outer patch keeps the site and calls the inner one through a
@@ -362,12 +368,16 @@ down in the patch document.
 data, checked by every reader in every task, and a test that fills the table with garbage before
 the load.
 
-8. To offer it on the web flasher, add it to `SHOWN` in `tools/build_site.py`, run
-   `python3 -I tools/build_site.py` and commit `site/patches.json`. `tests/run_all.sh` checks that
-   the site builds the same file as `tr8patch.py` (needs Node). Add a tutorial for a new feature
-   to `site/tutorials.js` (English and French, taken from the "Use" section of its document), and
-   update it when the gestures change. Pushing `site/` to `main` publishes it
-   (`.github/workflows/pages.yml`).
+**Credits.** Every request is credited: a feature, an idea or a bug report that leads to a change
+names its author, with a link to their GitHub profile and to the issue or pull request. Do it in
+the same change as the work, in these places:
+
+- [README.md](../README.md) "Credits" (a feature or an idea);
+- the introduction of the patch document;
+- the [CHANGELOG.md](../CHANGELOG.md) entry, which is also the release notes.
+
+Say what the person did (idea, request, report, code, test on their unit) and nothing more. Write
+a profile link, not an `@` mention, unless they are to be notified.
 
 **Releases.** A release is made only when a set of changes passed on the unit. Write its entry at
 the top of [CHANGELOG.md](../CHANGELOG.md) (new features, fixes, what was checked on the unit),

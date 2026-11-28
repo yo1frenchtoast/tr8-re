@@ -22,6 +22,8 @@ Payloads are C for Cortex-M3 (`patches/<name>/`), hooked into the firmware by `b
 - Run `tests/run_all.sh <path to TR8_UPD.BIN>` before you say a change works. Emulation passing
   is not proof that the unit works: say which one you checked.
 - Run Python with `-I`.
+- Credit every request: when a change comes from someone's request, idea or bug report, name them
+  with a link to their profile and to the issue (DEVELOPING.md section 6, "Credits").
 
 ## Review criteria
 
