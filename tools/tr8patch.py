@@ -147,6 +147,33 @@ PATCHES["motion-poly"] = {
     ],
 }
 
+# Conditional trigs (patches/cond/cond.c, docs/COND.md). Code and table in the application image
+# after the chain's region, with the same pool move as the chain. Standalone for now: it shares
+# the trigger sites with poly and the button dispatch with the chain.
+COND_IMAGE = (0x60283200, 0x60286200)
+PATCHES["cond"] = {
+    "doc": "Conditional trigs: hold TAP, turn SCATTER, press a pad (docs/COND.md)",
+    "payload": "patches/cond/payload.json",
+    "allowed": [COND_IMAGE],
+    "keep": [],
+    "sites": [
+        (0x60009800, thumb_bl(0x60009800, 0x600262F2), "cond_trig"),    # step advance (pre-step path)
+        (0x6000985A, thumb_bl(0x6000985A, 0x600262F2), "cond_trig"),    # step advance
+        (0x60009884, thumb_bl(0x60009884, 0x600262F2), "cond_trig"),    # step advance at counter 0
+        (0x60009A50, thumb_bl(0x60009A50, 0x600262F2), "cond_trig"),    # delayed flam hit
+        (0x6000966E, thumb_bl(0x6000966E, 0x60026894), "cond_run"),     # sequencer start
+        (0x600096AE, thumb_bl(0x600096AE, 0x60026894), "cond_run"),     # sequencer stop
+        (0x60013842, thumb_bl(0x60013842, 0x60013B34), "cond_press"),   # button press: before the screen
+        (0x600137D2, thumb_bl(0x600137D2, 0x60013B56), "cond_release"), # button release
+        (0x6001363A, thumb_bl(0x6001363A, 0x60013FB0), "cond_dial"),    # rotary encoders
+        (0x60017748, thumb_bl(0x60017748, 0x6004BB4C), "cond_led4"),    # raw pad setter
+        (0x6001776C, thumb_bl(0x6001776C, 0x6004BB4C), "cond_led4"),    # palette pad setter
+        (0x60017E18, thumb_bl(0x60017E18, 0x6004BB4C), "cond_led4"),    # raw pad setter (copy)
+        (0x60017E3A, thumb_bl(0x60017E3A, 0x6004BB4C), "cond_led4"),    # palette pad setter (copy)
+        (0x600104A8, struct.pack("<I", 0x60280988), struct.pack("<I", 0x60290988)),  # RTOS pool +64 KB
+    ],
+}
+
 def _merge_sites(*lists):
     """Union of hook lists; two lists may name the same site only with the same replacement."""
     out = {}

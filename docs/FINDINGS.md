@@ -565,6 +565,12 @@ is still in `r6` there, so a hook on the `bl FUN_60013168` at `0x600199F6` can r
 
 ### Step trigger
 
+**Pattern rows and player masks** [code: emulation of `FUN_6000E152`, `tests/emu_cond.py`]. The
+step rows of a pattern (and the records of the pattern struct) are not in the same order as the
+player masks: row 5 (`STEP_RS`) is written to the mask of player instrument 6 and row 6
+(`STEP_HC`) to that of instrument 5. The other nine rows match. `Setup[7] - 4` is the row whose
+steps TR-REC edits. `FUN_60018D7A()` returns the variation (0 = A, 1 = B) that it shows and edits.
+
 The masks that play are copies in the **player object `P = 0x6014A164`** (`uint32_t` words),
 written by `FUN_6000E152` and the change handlers (setters `FUN_60026AAE`... ) [code]:
 
@@ -690,6 +696,12 @@ BD tune (id 8) is [unit] (used in the motion tests).
    `FUN_6001446A(ctx, id, value)` (another control -> HMI parameter map) unless the knob redirect
    byte `0x6007E580` is set. **`FUN_6001446A` is not on the normal path**: the first motion
    prototype hooked it and recorded nothing. [unit]
+
+**Encoder events** [code]. The HMI event handler at `0x60013610` takes `{type, s16 encoder,
+s16 delta}`: unless a modal state is set, it offers the event to the active screen
+(`FUN_60013242`) and, if the screen declines it, calls `FUN_60013FB0(encoder, delta)`
+(`bl` at `0x6001363A`). The conditional-trig patch hooks that call ([COND.md](COND.md)); in
+TR-REC the SCATTER dial (encoder 0) reaches it with TAP held [unit].
 
 ### Scatter
 

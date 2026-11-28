@@ -122,6 +122,17 @@ typedef int (*tr8_btn_fn)(int id);
 #define TR8_FN_BTN_PRESS   ((tr8_btn_fn)0x60013B35)              /* [code] FUN_60013B34          */
 #define TR8_FN_BTN_RELEASE ((tr8_btn_fn)0x60013B57)              /* [code] FUN_60013B56          */
 
+#define TR8_BTN_TAP       0x2E        /* [unit] held + START/STOP restarts the pattern           */
+
+/* Rotary encoder handler FUN_60013FB0(encoder, delta), reached from the HMI event when the
+ * active screen declines it (bl at 0x6001363A). Encoder 0 is the SCATTER dial. */
+typedef int (*tr8_dial_fn)(int enc, int delta);
+#define TR8_FN_DIAL ((tr8_dial_fn)0x60013FB1)                    /* [unit] FUN_60013FB0, COND.md */
+
+/* FUN_60018D7A: the variation (0 = A, 1 = B) whose steps TR-REC shows and edits. */
+typedef int (*tr8_side_fn)(void);
+#define TR8_FN_EDIT_SIDE ((tr8_side_fn)0x60018D7B)               /* [code] FUN_60018D7A          */
+
 /* ---------------------------------------------------------------- parameters */
 
 /* Parameter storage (FINDINGS section 6). Every area is a table of 32-bit values, one per
@@ -140,6 +151,8 @@ typedef void (*tr8_pctx_fn)(void *ctx, int area, int slot);
                                 /*      4..55 = 26 pairs (A mask, B mask) per step row     */
 #define TR8_AREA_PTN2    6      /* Ptn2: weak accent, flams, spare ids (POLY.md)           */
 #define TR8_SETUP_PATTERN 2     /* [code] Setup[2]: pattern that slot 0 belongs to         */
+/* The same word read directly (area 1 slot 0), for code that must not call the HMI getter. */
+#define TR8_SETUP_CUR_PATTERN (*(volatile uint32_t *)0x60143DC4)  /* [code]                      */
 #define TR8_SETUP_PENDING 3     /* [code] Setup[3]: pattern to load (-1 = none)            */
 #define TR8_SETUP_DISPLAY 0xF   /* [code] Setup[0xF]: pattern number shown by the panel    */
 
@@ -235,6 +248,7 @@ typedef void (*tr8_ptn2_set_fn)(void *db, int idx, int value);
 /* Setup[7] = selected row: row button - 0x1D (0..3 AC RV EC SC, 4.. the instruments in button
  * order, see TR8_BTN_INST). Written by FUN_6001961E with Setup[8] = 1 on every row press. */
 #define TR8_SETUP_ROW  7                                        /* [code]                       */
+#define TR8_SETUP_ROWSHOWN 8   /* [code] 1 = the step pads show the selected row               */
 
 /* Sound parameters travel as internal MIDI control changes {0x0B, 0xB0, cc, value}.
  * The cc numbers are the TR-8 MIDI implementation numbers (BD tune = 20, ...). */
