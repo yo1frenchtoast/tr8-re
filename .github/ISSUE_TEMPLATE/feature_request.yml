@@ -1,0 +1,34 @@
+name: Feature request
+description: Suggest something you would like your TR-8 to do.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea! You can write in English or in French.
+        If it becomes a feature, you are credited for it: in the README, the documents, the release
+        notes and on the web flasher.
+  - type: textarea
+    id: wish
+    attributes:
+      label: What would you like the TR-8 to do?
+      placeholder: For example, a condition on a step so that it plays only one pass out of two.
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: How would you use it?
+      description: When you play, program or perform. This helps to choose the buttons and the behaviour.
+  - type: textarea
+    id: gesture
+    attributes:
+      label: Buttons or gestures you have in mind
+      description: Optional. Other machines that do something similar are a good reference too.
+  - type: checkboxes
+    id: testing
+    attributes:
+      label: Testing
+      description: Optional. No programming needed.
+      options:
+        - label: I have a TR-8 and can try a test build on it.

@@ -132,7 +132,12 @@ h2 { margin: 0 0 6px; display: flex; align-items: center; gap: 12px; font: 600 2
 .howto { margin: 4px 0 0; padding-left: 22px; display: grid; gap: 6px; }
 .howto li::marker { color: var(--green); font-weight: 600; }
 
-/* faq + footer */
+/* faq, feature requests + footer */
+.ideas { margin: 0 0 40px; }
+.ideas h2 { margin-bottom: 8px; }
+.ideas .btn { display: inline-block; margin-right: 18px; }
+.ideas .btn:hover { text-decoration: none; }
+.ideas-list { display: inline-block; padding: 8px 0; }
 .faq { margin: 40px 0; }
 .faq h2 { margin-bottom: 12px; }
 details { border-top: 1px solid var(--line); padding: 12px 0; }

@@ -28,6 +28,13 @@ accepts.
   [jkanizzle](https://github.com/jkanizzle): Elektron-style A:B and probability per step, quick to
   set while playing ([issue #4](https://github.com/yo1frenchtoast/tr8-re/issues/4)).
 
+## Request a feature
+
+Something you would like your TR-8 to do?
+[Open a feature request](https://github.com/yo1frenchtoast/tr8-re/issues/new?template=feature_request.yml)
+(also linked at the bottom of the web flasher). No programming needed, and ideas that become
+features are credited.
+
 ## Status
 
 | Topic | State |
