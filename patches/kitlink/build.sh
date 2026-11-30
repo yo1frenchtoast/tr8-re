@@ -11,7 +11,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 CC="clang --target=thumbv7m-none-eabi -mcpu=cortex-m3 -mthumb -Oz -ffreestanding -fno-builtin \
     -fno-common -ffunction-sections -fdata-sections -nostdlib -Wall -Wextra -I../include"
-SYMS="kitlink_tick kitlink_kit kitlink_ctl"
+SYMS="kitlink_tick kitlink_kit kitlink_ctl kitlink_pad kitlink_led"
 $CC -c kitlink.c -o kitlink.o
 $CC -c store.c -o store.o
 ld.lld -T link.ld --gc-sections -e kitlink_tick $(printf -- '-u %s ' $SYMS) kitlink.o store.o -o kitlink.elf

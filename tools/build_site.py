@@ -111,11 +111,14 @@ _KIT_TEXT = {
     "en": "Hold PTN SELECT and press KIT: the pattern keeps the kit in use and the values of the "
           "knobs and faders (all but the master volume). Changing to it loads its kit and brings "
           "each control back; a knob or fader acts again once it reaches the recalled value. "
-          "Several patterns can share a kit.",
+          "Several patterns can share a kit. In PTN SELECT their pads are green; a double press on "
+          "a pad changes to the pattern without bringing its state back.",
     "fr": "Maintenez PTN SELECT et appuyez sur KIT : le pattern garde le kit en cours et les "
           "valeurs des potards et faders (sauf le volume général). Passer à ce pattern charge son "
           "kit et remet chaque contrôle à sa valeur ; un potard ou fader agit à nouveau quand il "
-          "atteint la valeur rappelée. Plusieurs patterns peuvent partager un kit.",
+          "atteint la valeur rappelée. Plusieurs patterns peuvent partager un kit. En PTN SELECT, "
+          "leurs pads sont verts ; un double appui sur un pad change de pattern sans rappeler son "
+          "état.",
 }
 SHOWN["kitlink"] = dict(group="image", provides=["kitlink"], status="experimental", doc="docs/KITLINK.md",
                         title={"en": "Pattern memory", "fr": "Mémoire du pattern"},

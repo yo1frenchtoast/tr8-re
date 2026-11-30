@@ -11,6 +11,7 @@ Status: **beta.**
   owner's TR-8 (2026-11-30), with the `motion-poly-chain-cond-kitlink` build.
 - The controls (snapshot, recall, catch, flash log) passed hardware tests 9-15 on the owner's
   TR-8 (2026-11-30). Test 16 (an older build, then this one again) is not done.
+- The double press and the pad colour (tests 17-20) are emulation only.
 - Every build is checked in emulation (`tests/run_all.sh`).
 - The beta web flasher is at <https://yo1frenchtoast.github.io/tr8-re/beta/kitlink/>
   (DEVELOPING.md, "Beta builds").
@@ -32,6 +33,8 @@ Every other build has a `-kitlink` variant (`motion-poly-chain-cond-kitlink`, ..
 | Leave the controls still for 2 s on a pattern with memory | Its snapshot is taken too, so a power cut keeps the last values. |
 | Change to a pattern with memory | Its kit is loaded. Then each control takes its value from the snapshot, through the firmware's own control path: the sound, the effects, the shuffle and the tempo fine follow. |
 | Turn a knob or fader that is not caught | Nothing happens until its position reaches the recalled value, or passes it. From then on it acts as usual. Each control is caught on its own. |
+| Double press on a pattern pad in PTN SELECT (the same pad twice within 0.3 s) | The change is stock, even if the pattern has memory: no kit load, no recall. The pattern's snapshot is kept: it takes the values in use only if a control is moved by hand on that pattern (then as usual: on leaving it, or after 2 s). |
+| PTN SELECT | The pads of the patterns with memory are green. The pad of the pattern in use, a pending pattern and the patterns of a chain keep their stock colours. |
 | Change to a pattern without memory | Nothing changes, as on a stock TR-8. The controls keep the values in use, and a control that is not caught yet stays not caught. |
 | KIT + pad | Unchanged: choose any kit by hand. The next change to a pattern with memory loads that pattern's kit again. |
 
@@ -59,7 +62,7 @@ parameter does not change the controls' value table [hyp], so it is not part of 
 
 ## How it works
 
-`patches/kitlink/kitlink.c` and `store.c`. Three hooks, all in the panel task (DEVELOPING.md
+`patches/kitlink/kitlink.c` and `store.c`. Five hooks, all in the panel task (DEVELOPING.md
 section 3):
 
 | Hook | Site | Task | Tag |
@@ -67,6 +70,8 @@ section 3):
 | `kitlink_kit` | `0x600196FE`, `bl FUN_600186FA` in the KIT case of the global button handler `FUN_6001961E`, replaced by `b.w` | panel | [code] |
 | `kitlink_tick` | `0x60019F56`, `bl FUN_6001B12E` (Setup index `0x15`) in the screen tick `FUN_60019F2A`, every 50 ms | panel | [code] |
 | `kitlink_ctl` | `0x600138A0`, `bl FUN_6001A27C` (the modal check) at the top of the control handler `0x60013892` | panel | [code] |
+| `kitlink_pad` | `0x6004CE08`, `bl FUN_600186FA` (Setup[3] = pad) for a bare pad in the PTN SELECT screen's press handler `FUN_6004CCEC` | panel | [code] |
+| `kitlink_led` | `0x60016554`, `bl FUN_6001774E` in the PTN SELECT pad loop (mode 1) of the step LED painter `FUN_60016386` | panel | [code] |
 
 No other patch uses these sites, so kitlink combines with every build: the sites are the union and
 the payload is a merge (`patches/kitlink/build.sh`, `tools/merge_payloads.py`).
@@ -82,6 +87,30 @@ ends at `0x6028F74C`.
   not change.
 - Otherwise it calls the setter with the original arguments and returns to `0x60019702` (stock KIT).
 - Until the snapshots are read from flash (the first ticks), the press is always the stock KIT.
+
+**Double press.** In the PTN SELECT screen, a pad pressed alone (no LAST STEP, CLEAR or PTN
+SELECT held, and only one pad held) sets Setup[3], the pattern chosen, at `0x6004CE08`. When
+Setup[3] is already that pad, the handler first writes -1 and then the pad again: a second press of
+the same pad chooses the same pattern again and does nothing else [code]. Two pads held at once
+make a stock pattern chain (`FUN_60018CE8`), which does not reach that call. `kitlink_pad` notes
+the pad and resets a tick counter, then calls the setter. The same pad again within 6 ticks
+(0.3 s) marks a double press for that pattern.
+- Each pattern change is handled only 6 ticks after the last pad press, so the second press can
+  come first. While playing, the change comes at the end of the pass, so this adds no delay in
+  practice; when stopped, the recall comes 0.3 s after the press.
+- A change to the double-pressed pattern is stock: no kit load and no recall. The pattern is then
+  marked "bare": its snapshot is not taken (on leaving, nor after 2 s) until a control is moved by
+  hand (an event within 16 of the physical position, that goes through). Motion playback does not
+  count as a hand move.
+- A double press on the pattern in use is forgotten after 0.3 s. A single press of another pad
+  clears the mark.
+
+**Pad colour.** In PTN SELECT (Setup[0] = 1) the painter `FUN_60016386` gives each pattern pad a
+palette colour (table `0x6006061C`) [code]: `0x00` the play position, `0x0C`/`0x0D` the pattern in
+use, `0x0F` the pending pattern (`0x10` when stopped), `0x10` a pattern of the chain, `0x0E` the others, `0x11` in
+another state (`0x6001677C` = 2 or 3). `kitlink_led` replaces `0x0E` by `0x2A` (green, [unit] in
+the LAST STEP view) for a pattern with memory, then calls `FUN_6001774E`, so the chain's LED hook
+inside it still runs.
 
 **The pattern change.** At each tick `kitlink_tick` compares Setup[2] (the pattern in use) with the
 pattern it saw last. This catches both kinds of change:
@@ -213,7 +242,7 @@ DEVELOPING.md section 7:
 
 ## Tests
 
-`tests/emu_kitlink.py` (75 checks) runs on `kitlink` and on each of the 15 `-kitlink`
+`tests/emu_kitlink.py` (94 checks) runs on `kitlink` and on each of the 15 `-kitlink`
 combinations. `tests/run_all.sh` also runs the tests of the combined features on each combined
 image.
 
@@ -251,6 +280,12 @@ Covered:
   - the shuffle knob (centre detent);
   - an event far from the position (motion playback) goes through;
   - a pattern without memory leaves the waiting controls waiting;
+- double press and pad colour:
+  - a single press: nothing in the 0.3 s after it, then the recall;
+  - a double press: no kit load, no recall; the snapshot is kept when nothing is moved, and takes
+    the values in use after a hand move;
+  - a double press on the pattern in use is forgotten;
+  - the colour of a pattern with memory, and the stock colours of the others;
 - storage:
   - the records;
   - a power cycle;
@@ -280,7 +315,7 @@ Kit link, passed on the owner's TR-8 (`motion-poly-chain-cond-kitlink`, 2026-11-
 | 7 | PTN SELECT held + KIT on pattern 2 | ` OFF`; switching to 2 no longer changes the kit |
 | 8 | KIT alone, KIT + pad, MIDI Program Change | Stock behaviour |
 
-Controls, tests 9-15 passed on the owner's TR-8 (2026-11-30); test 16 to do:
+Controls, tests 9-15 passed on the owner's TR-8 (2026-11-30); tests 16-20 to do:
 
 | # | Do | Expect |
 |---|---|---|
@@ -292,6 +327,10 @@ Controls, tests 9-15 passed on the owner's TR-8 (2026-11-30); test 16 to do:
 | 14 | Change a knob on 1, wait 3 s, power off and on, go to 2 then 1 | The value comes back |
 | 15 | The master volume | Never changes at a pattern change |
 | 16 | Flash an older build, then this one again | The links come back; the snapshots are empty |
+| 17 | PTN SELECT with memory on patterns 1 and 2, not on 3 | Pads 1 and 2 green (the pad in use keeps its colour), 3 stock |
+| 18 | Stopped, on pattern 1: single press on pad 2 | Pattern 2 with its kit and knobs, about 0.3 s after the press |
+| 19 | Stopped and playing: double press on pad 1 from pattern 2 | Pattern 1 plays with pattern 2's kit and knobs. Back to 2 then 1 with single presses: pattern 1's own state comes back |
+| 20 | Double press on pad 1, move BD tune, single press on pad 2, then pad 1 | Pattern 1 now has the values that were in use, with the move |
 
 ## History
 
@@ -303,3 +342,6 @@ Controls, tests 9-15 passed on the owner's TR-8 (2026-11-30); test 16 to do:
   Electribe. This added the control snapshot, the recall, the catch, the flash log at `0x3BA000`,
   and the end of the update range at block `0x3B9` for every build. The hardware tests 9-15 passed
   on the owner's TR-8 the same day; no glitch heard at the recall while playing.
+- 2026-11-30: Guntheriscariot asked to choose at each change whether the state comes back. Added
+  the double press (a stock change) and the green pads of the patterns with memory in PTN SELECT.
+  Emulation only.

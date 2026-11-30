@@ -13,6 +13,11 @@
  *                                  takes its value from the snapshot, through the firmware's own
  *                                  control path.
  *   change to a pattern without memory -> nothing changes (stock behaviour).
+ *   double press on a pattern pad (PTN SELECT, the same pad twice within 0.3 s) -> the change
+ *                                  is stock even if the pattern has memory: no kit load, no recall.
+ *                                  The pattern's snapshot is kept until a control is moved on it.
+ *   PTN SELECT pads -> the patterns with memory are green (the stock colour of other patterns
+ *                                  otherwise; current, pending and chained pads stay stock).
  *   catch: after a recall, a knob or fader whose physical position differs from the recalled
  *          value does nothing until it reaches that value; then it acts as usual.
  *
@@ -29,6 +34,10 @@
  *   kitlink_ctl  replaces "bl FUN_6001A27C" (modal check) at 0x600138A0, the top of the HMI
  *                control handler 0x60013892 (panel task): drops the moves of a control that is
  *                not caught.
+ *   kitlink_pad  replaces "bl FUN_600186FA" (Setup[3] = pad) at 0x6004CE08, a bare pad press in
+ *                the PTN SELECT screen's press handler FUN_6004CCEC (panel task): times the press.
+ *   kitlink_led  replaces "bl FUN_6001774E" at 0x60016554, the PTN SELECT pad loop of the step
+ *                LED painter FUN_60016386 (panel task): the colour of a pattern with memory.
  * No flash access of our own outside store.c; the kit and effect commits are the firmware's own
  * (FUN_6001AA3C, FUN_6001BDD0), whose writes the system task's storage poll performs.
  */
@@ -40,6 +49,9 @@
 #define FOREIGN    16               /* an event this far from the physical position is not a move */
 #define FAIL_TICKS 20               /* "FAIL" stays one second */
 #define QUIET_TICKS 40              /* controls still for 2 s: snapshot of the pattern in use */
+#define DOUBLE_TICKS 6              /* a second press of the same pad within 0.3 s: double press */
+#define COL_OTHER  0x0E             /* stock PTN SELECT colour of a pattern that is not in use */
+#define COL_MEMORY TR8_COL_IN       /* green: a pattern with memory */
 
 /* Panel task only. */
 static uint8_t links[NPAT];      /* kit + 1 of each pattern, 0 = no memory (mirror of Ptn2 index 0) */
@@ -50,6 +62,11 @@ static uint8_t target[NCTL];     /* recalled value of each control */
 static uint8_t side[NCTL];       /* 0 caught; 1 the control must go up to target; 2 down */
 static uint8_t echo[NCTL];       /* 1 while our own recall event for this control is on its way */
 static uint8_t quiet;            /* ticks since the last control event; QUIET_TICKS + 1 = taken */
+static uint8_t since_pad = 0xFF; /* ticks since the last PTN SELECT pad press (saturates) */
+static int8_t last_press = -1;   /* pad of that press */
+static int8_t skip_pad = -1;     /* pattern chosen by a double press: changed to without recall */
+static uint8_t bare;             /* the pattern in use was entered by a double press and no control
+                                    was moved since: the controls are not its own, keep its snapshot */
 
 /* Physical position of control id (1..48), or -1 when the ADC has not sent it yet. */
 static int phys(int id)
@@ -152,18 +169,32 @@ static void poll(void)
         text_up = 0;
         *TR8_HMI_PANEL |= TR8_HMI_REPAINT;    /* the screen draws its own text again */
     }
-    if (quiet <= QUIET_TICKS && ++quiet == QUIET_TICKS && links[last_pat])
+    if (since_pad < 0xFF)
+        since_pad++;
+    if (quiet <= QUIET_TICKS && ++quiet == QUIET_TICKS && links[last_pat] && !bare)
         take(last_pat);                       /* kept over a power cut without a pattern change */
-    if ((unsigned)pat >= NPAT || pat == last_pat)
+    if ((unsigned)pat >= NPAT || pat == last_pat) {
+        if (skip_pad == last_pat && since_pad >= DOUBLE_TICKS)
+            skip_pad = -1;                    /* double press on the pattern in use: nothing */
         return;
-    if (links[last_pat])
-        take(last_pat);
-    last_pat = (int8_t)pat;
-    if (links[pat]) {
-        use_kit(links[pat] - 1);
-        if (have >> pat & 1)
-            recall(pat);
     }
+    if (since_pad < DOUBLE_TICKS)
+        return;                               /* a second press may follow: decide after it */
+    int skip = skip_pad == pat;
+    skip_pad = -1;
+    if (links[last_pat] && !bare)
+        take(last_pat);
+    bare = 0;
+    last_pat = (int8_t)pat;
+    if (!links[pat])
+        return;
+    if (skip) {
+        bare = 1;                             /* stock change: the kit and controls stay */
+        return;
+    }
+    use_kit(links[pat] - 1);
+    if (have >> pat & 1)
+        recall(pat);
 }
 
 /* Replaces "bl FUN_6001B12E" at 0x60019F56 (Setup index 0x15, playing) in the screen tick. */
@@ -194,12 +225,16 @@ int kitlink_ctl_c(int id, int value)
         echo[c] = 0;                           /* our recall */
         return 0;
     }
-    if (caught(c, p))
-        return 0;
-    /* Not caught. A move of this control carries its physical position; an event far from it
-     * comes from elsewhere (motion playback, ...) and goes through. */
+    /* A move of this control carries its physical position; an event far from it comes from
+     * elsewhere (motion playback, ...). */
     int d = value - p;
-    return d >= -FOREIGN && d <= FOREIGN;
+    int mine = p >= 0 && d >= -FOREIGN && d <= FOREIGN;
+    if (caught(c, p)) {
+        if (mine)
+            bare = 0;                          /* moved by hand: the controls are now its own */
+        return 0;
+    }
+    return mine;                               /* not caught: drop a move, pass the others */
 }
 
 /* "L  2" .. "L 16": the kit a pattern is linked to (1-based, as on the panel). */
@@ -233,6 +268,7 @@ int kitlink_kit_c(void)
     } else if ((unsigned)kit < NKIT) {
         links[pat] = (uint8_t)(kit + 1);
         TR8_PTN2_SET(0, LINK_IDX, kit + 1);
+        bare = 0;
         take(pat);                       /* the kit and the controls are already in use */
         show_kit(kit);
     } else {
@@ -283,4 +319,27 @@ __attribute__((naked)) void kitlink_ctl(void)
         "movs r0, #1\n"
         "bx lr\n"
         ".ltorg\n");
+}
+
+/* Replaces "bl FUN_600186FA" at 0x6004CE08: the PTN SELECT screen sets Setup[3] (the pattern
+ * chosen) to a bare pad. The same pad again within DOUBLE_TICKS is a double press: the change to
+ * that pattern will be stock. Then the stock setter. */
+void kitlink_pad(void *db, int idx, int pad, int arg)
+{
+    if (last_pat >= 0) {
+        skip_pad = (int8_t)(pad == last_press && since_pad < DOUBLE_TICKS ? pad : -1);
+        last_press = (int8_t)pad;
+        since_pad = 0;
+    }
+    TR8_HMI_SET(db, idx, pad, arg);
+}
+
+/* Replaces "bl FUN_6001774E" at 0x60016554 (PTN SELECT pads, led = 0x1D + pattern): a pattern
+ * with memory that has the stock "other pattern" colour gets its own. */
+void kitlink_led(int led, unsigned colour)
+{
+    unsigned p = (unsigned)(led - TR8_LED_STEP(0));
+    if (colour == COL_OTHER && last_pat >= 0 && p < NPAT && links[p])
+        colour = COL_MEMORY;
+    TR8_FN_STEP_LED(led, colour);
 }
