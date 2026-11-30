@@ -233,6 +233,26 @@ Consequence for emulation: the core and the NVIC are standard, but no emulator h
 these peripherals. Each model must come from its driver in the fast code
 ([DEVELOPING.md](DEVELOPING.md), section 4, "Limits of the emulation").
 
+**Limits for new sound engines.** Issue #7 (idea from wtkdwc) asks for more drum engines, for
+example ports of Mutable Instruments Plaits or Braids, or of the Sonic Potions / Erica LXR. The
+facts above stop this today:
+
+- The sound is made on the DSP side, not by the code that patches change. The driver
+  `esc2_dsp_drv` and the task `dsp_firm\task_dsp.cpp` (task 11, section 5) exist [code]; the
+  DSP interface is probably `0x40100000`-`0x40101FFF` [hyp]. Where the DSP is (in the ESC2 or
+  elsewhere) is not known.
+- No path is known from ARM code to the audio outputs. The format of the DSP's code and of the
+  audio data it receives, if it receives any, are not known (section 13, question 11).
+- There is no FPU [code]. Plaits uses `float` and runs on a Cortex-M4F at 168 MHz, so software
+  floating point on this core would be too slow [hyp]. Braids uses fixed point and ran on a
+  72 MHz Cortex-M3, but the ESC2 clock and the CPU time that the RTOS tasks leave free are not
+  known.
+- A closed engine (for example the Elektron Machinedrum) cannot be ported.
+
+The practical way to add sounds is to use the sample engine that the TR-8 already has:
+andrdobr666's experimental module <https://github.com/andrdobr666/tr8-samples> does this. It is
+not part of this repository.
+
 ## 5. Application structure
 
 C++, task based (RTOS in the fast code). Source paths in assert strings:
@@ -987,3 +1007,6 @@ HMI index 0x12 / 10 (`FUN_600089E6`).
    as `FUN_60015906`.
 10. Effects (section 6, "Effects"): what the value -1 means; whether the setup-mode KIT button writes System id `0x16`. Scatter: what
     the 0x124-byte type records hold.
+11. How does the DSP receive its code and its audio data? Can ARM code send it audio samples?
+    The answer decides if a new sound engine is possible (section 4, "Limits for new sound
+    engines").
