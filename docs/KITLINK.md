@@ -11,7 +11,8 @@ Status: **beta.**
   owner's TR-8 (2026-11-30), with the `motion-poly-chain-cond-kitlink` build.
 - The controls (snapshot, recall, catch, flash log) passed hardware tests 9-15 on the owner's
   TR-8 (2026-11-30). Test 16 (an older build, then this one again) is not done.
-- The double press and the pad colour (tests 17-20) are emulation only.
+- The double press and the pad colour passed hardware tests 17-20 on the owner's TR-8
+  (2026-11-30).
 - Every build is checked in emulation (`tests/run_all.sh`).
 - The beta web flasher is at <https://yo1frenchtoast.github.io/tr8-re/beta/kitlink/>
   (DEVELOPING.md, "Beta builds").
@@ -108,8 +109,8 @@ the pad and resets a tick counter, then calls the setter. The same pad again wit
 **Pad colour.** In PTN SELECT (Setup[0] = 1) the painter `FUN_60016386` gives each pattern pad a
 palette colour (table `0x6006061C`) [code]: `0x00` the play position, `0x0C`/`0x0D` the pattern in
 use, `0x0F` the pending pattern (`0x10` when stopped), `0x10` a pattern of the chain, `0x0E` the others, `0x11` in
-another state (`0x6001677C` = 2 or 3). `kitlink_led` replaces `0x0E` by `0x2A` (green, [unit] in
-the LAST STEP view) for a pattern with memory, then calls `FUN_6001774E`, so the chain's LED hook
+another state (`0x6001677C` = 2 or 3). `kitlink_led` replaces `0x0E` by `0x2A` (green [unit], also in
+PTN SELECT: hardware test 17) for a pattern with memory, then calls `FUN_6001774E`, so the chain's LED hook
 inside it still runs.
 
 **The pattern change.** At each tick `kitlink_tick` compares Setup[2] (the pattern in use) with the
@@ -315,7 +316,7 @@ Kit link, passed on the owner's TR-8 (`motion-poly-chain-cond-kitlink`, 2026-11-
 | 7 | PTN SELECT held + KIT on pattern 2 | ` OFF`; switching to 2 no longer changes the kit |
 | 8 | KIT alone, KIT + pad, MIDI Program Change | Stock behaviour |
 
-Controls, tests 9-15 passed on the owner's TR-8 (2026-11-30); tests 16-20 to do:
+Controls, tests 9-15 and 17-20 passed on the owner's TR-8 (2026-11-30); test 16 to do:
 
 | # | Do | Expect |
 |---|---|---|
@@ -344,4 +345,4 @@ Controls, tests 9-15 passed on the owner's TR-8 (2026-11-30); tests 16-20 to do:
   on the owner's TR-8 the same day; no glitch heard at the recall while playing.
 - 2026-11-30: Guntheriscariot asked to choose at each change whether the state comes back. Added
   the double press (a stock change) and the green pads of the patterns with memory in PTN SELECT.
-  Emulation only.
+  The hardware tests 17-20 passed on the owner's TR-8 the same day.
