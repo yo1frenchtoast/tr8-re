@@ -23,8 +23,10 @@ const BUTTONS = {
   ...Object.fromEntries(Array.from({ length: 16 }, (_, i) => [`pad${i + 1}`, [PAD_X(i), 258, 19, 30, String(i + 1), "above"]])),
 };
 const DIAL = [431, 55, 18];
+// Knobs a tutorial turns: id: [x, y, radius, label]. Their angle is frame.knobs[id] (degrees).
+const KNOBS = { bdtune: [80, 85, 7.5, "TUNE"] };
 
-export const CONTROLS = [...Object.keys(BUTTONS), "dial"];
+export const CONTROLS = [...Object.keys(BUTTONS), "dial", ...Object.keys(KNOBS)];
 
 const SVG = "http://www.w3.org/2000/svg";
 function svg(tag, attrs, ...kids) {
@@ -58,7 +60,10 @@ function drawPanel() {
   // instrument columns
   for (const [x, w] of [[92.75, 46.5], [144.5, 47], [183.25, 21.5], [208.5, 21], [234.5, 21], [260, 21],
                         [285.5, 21], [323, 45], [364, 18], [387.5, 20]]) box(x, 72, w, 4);
-  for (const x of [80, 105.75, 131.25, 157, ...INST_X.slice(2)]) { knob(x, 85, 7.5); knob(x, 110, 7.5); }
+  for (const x of [80, 105.75, 131.25, 157, ...INST_X.slice(2)]) {
+    if (!Object.values(KNOBS).some(([kx, ky]) => kx === x && ky === 85)) knob(x, 85, 7.5);
+    knob(x, 110, 7.5);
+  }
   INST_X.forEach((x) => {
     line(x, 131, x, 179, "tr-slot");
     box(x, 155, 15, 11);
@@ -100,7 +105,15 @@ function drawPanel() {
   const display = text(431, 122.5, "", "tr-digits");
   box(431, 118, 44, 16, "tr-display");
 
-  const parts = { dial, pointer, display };
+  const parts = { dial, pointer, display, pointers: {} };
+  for (const [id, [x, y, r, label]] of Object.entries(KNOBS)) {
+    const needle = svg("line", { x1: x, y1: y, x2: x, y2: y - r + 1, class: "tr-pointer" });
+    needle.style.transformOrigin = `${x}px ${y}px`;
+    parts[id] = svg("g", { class: "tr-ctl", "data-id": id },
+                    svg("circle", { cx: x, cy: y, r, class: "tr-face" }), needle);
+    parts.pointers[id] = needle;
+    root.append(parts[id], text(x, y + r + 7, label, "tr-small"));
+  }
   root.append(display);
   for (const [id, [x, y, w, h, label, place]] of Object.entries(BUTTONS)) {
     const pad = id.startsWith("pad");
@@ -145,13 +158,17 @@ function draw(parts, frame, holdLabel) {
   }
   parts.display.textContent = frame.display;
   parts.pointer.style.transform = `rotate(${frame.dial}deg)`;
+  for (const [id, needle] of Object.entries(parts.pointers))
+    needle.style.transform = `rotate(${frame.knobs[id] ?? 0}deg)`;
   parts.holds.replaceChildren(...frame.held.map((id) => {
-    const [x, y, , h, , place] = BUTTONS[id];
+    const [x, y, w, h, , place] = BUTTONS[id];
     const width = holdLabel.length * 5.2 + 8;
-    const top = place === "above" ? y + h / 2 + 1 : y - h / 2 - 11;   // away from the button's name
+    // away from the button's name; CLEAR's tag goes right, above it would hide TR-REC
+    const top = id === "clear" ? y - 4.75 : place === "above" ? y + h / 2 + 1 : y - h / 2 - 11;
+    const mid = id === "clear" ? x + w / 2 + 3 + width / 2 : x;
     return svg("g", { class: "tr-hold" },
-               svg("rect", { x: x - width / 2, y: top, width, height: 9.5, rx: 2 }),
-               text(x, top + 7.5, holdLabel, "tr-holdtext"));
+               svg("rect", { x: mid - width / 2, y: top, width, height: 9.5, rx: 2 }),
+               text(mid, top + 7.5, holdLabel, "tr-holdtext"));
   }));
 }
 

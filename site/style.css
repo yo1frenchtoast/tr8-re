@@ -207,6 +207,7 @@ samp { font: 500 .9em "JetBrains Mono", monospace; white-space: pre; padding: 0 
 .tr-frame { fill: none; stroke: #2f3437; stroke-width: 1.5; }
 .tr-ctl.held text, .tr-ctl.hit text { fill: #0b0d07; }
 .tr-pointer { stroke: var(--white); stroke-width: 2.5; stroke-linecap: round; transition: transform .5s; }
+[data-id="bdtune"] .tr-pointer { stroke-width: 2; transition-duration: .15s; }
 .tr-turn { fill: none; stroke: var(--green); stroke-width: 1.5; opacity: 0; }
 .tr-display { fill: #160807; stroke: #4a5156; }
 .tr .tr-digits { font: 500 13px "JetBrains Mono", monospace; letter-spacing: 0; fill: #ff7a3c; white-space: pre; }

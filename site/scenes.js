@@ -3,6 +3,7 @@
 // Control ids: panel.js. Pads: 16 characters, "." off, "r" step on, and while TAP is held
 // "g" step without condition, "R" with one, "B" its condition is the dial's value (blinks).
 // Frame fields: lit, held (with a "hold" tag), blink (buttons that blink), tap, sound, dial,
+// knobs {id: angle},
 // display, pads, cursor (the step that plays, -1 none), badge {en, fr}, ms.
 
 const TEMPO = "128.0";
@@ -15,7 +16,7 @@ const set = (pads, i, c) => pads.slice(0, i) + c + pads.slice(i + 1);
 // frame; everything else stays until changed. `still` is the frame shown when paused.
 function step(first, changes, still) {
   const frames = [];
-  let state = { ms: 900, lit: [], held: [], blink: [], dial: 0, display: TEMPO, pads: OFF, cursor: -1, badge: null };
+  let state = { ms: 900, lit: [], held: [], blink: [], dial: 0, knobs: {}, display: TEMPO, pads: OFF, cursor: -1, badge: null };
   for (const change of [first, ...changes]) {
     state = { ...state, tap: [], sound: [], ms: 900, ...change };
     frames.push(state);
@@ -133,7 +134,64 @@ function removeLength() {
   ], 2);
 }
 
+// Motion recording (docs/MOTION.md "Use"): BD on steps 1, 5, 9, 13; the BD TUNE knob is recorded.
+const BD = "r...r...r...r...";
+const MOVE = [0, 25, 50, 75, 100, 120, 100, 75, 50, 25, 0, -25, -50, -75, -50, -25];
+const NEW = [...MOVE.slice(0, 8), -100, -120, -100, -60, -20, 20, 60, 30];   // touched on steps 9..16
+const PLAYING = { lit: ["start"], pads: BD };
+
+// One pass of the pattern: per step, the knob angle and whether a hand is on it.
+function pass(badge, angle, touched = () => false, extra = {}) {
+  return Array.from({ length: 16 }, (_, i) => ({
+    cursor: i, sound: i % 4 === 0 ? ["BD"] : [], ms: 190, knobs: { bdtune: angle(i) },
+    lit: touched(i) ? ["start", "bdtune"] : ["start"],
+    ...(i === 0 ? { badge } : {}), ...extra,
+  }));
+}
+const both = (en, fr) => ({ en, fr });
+
+function startPattern() {
+  return step({ pads: BD }, [
+    { tap: ["start"], lit: ["start"], ms: 400 },
+    ...pass(both("Pass 1", "Passage 1"), () => 0),
+  ], 4);
+}
+
+function recordMove() {
+  return step({ ...PLAYING }, [
+    ...pass(both("Hold TR-REC, turn TUNE", "TR-REC maintenu, TUNE tourné"), (i) => MOVE[i], () => true, { held: ["trrec"] }),
+    { held: [], cursor: -1, lit: ["start"], badge: null, ms: 900 },
+  ], 6);
+}
+
+function playMove() {
+  return step({ ...PLAYING, knobs: { bdtune: MOVE[15] } }, [
+    ...pass(both("Next pass: the knob moves by itself", "Passage suivant : le potentiomètre bouge seul"), (i) => MOVE[i]),
+    ...pass(both("And at every pass", "Et à chaque passage"), (i) => MOVE[i]),
+  ], 5);
+}
+
+function replaceMove() {
+  return step({ ...PLAYING, knobs: { bdtune: MOVE[15] } }, [
+    ...pass(both("Hold TR-REC, turn TUNE on steps 9 to 16", "TR-REC maintenu, TUNE tourné aux pas 9 à 16"),
+            (i) => NEW[i], (i) => i >= 8, { held: ["trrec"] }),
+    ...pass(both("Steps 9 to 16 have the new values", "Les pas 9 à 16 ont les nouvelles valeurs"), (i) => NEW[i],
+            () => false, { held: [] }),
+  ], 26);
+}
+
+function eraseMove() {
+  const turn = { held: ["clear"], lit: ["start", "bdtune"], cursor: -1, badge: null };
+  return step({ ...PLAYING, knobs: { bdtune: NEW[15] } }, [
+    { ...turn, ms: 700 },
+    { ...turn, knobs: { bdtune: 0 }, ms: 1000 },
+    { held: [], lit: ["start"], ms: 400 },
+    ...pass(both("Motion erased: the knob stays still", "Mouvement effacé : le potentiomètre ne bouge plus"), () => 0),
+  ], 1);
+}
+
 export const SCENES = {
+  motion: [startPattern(), recordMove(), playMove(), replaceMove(), eraseMove()],
   poly: [putStepOne(), setLength(), playThree(), showLength(), removeLength()],
   cond: [selectAndFill(), chooseCondition(), giveCondition(), playPasses(), removeCondition()],
 };

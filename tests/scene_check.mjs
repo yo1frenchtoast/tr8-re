@@ -15,7 +15,7 @@ for (const [mod, scene] of Object.entries(SCENES)) {
     expect(`${mod}: one scene per step of the ${lang} tutorial`, TUTORIALS[mod]?.[lang].steps.length === scene.length);
   const frames = scene.flatMap((s) => s.frames);
   expect(`${mod}: only controls of the panel`,
-         frames.every((f) => [...f.lit, ...f.held, ...f.blink, ...f.tap, ...f.sound].every((id) => CONTROLS.includes(id))));
+         frames.every((f) => [...Object.keys(f.knobs), ...f.lit, ...f.held, ...f.blink, ...f.tap, ...f.sound].every((id) => CONTROLS.includes(id))));
   expect(`${mod}: 16 pads of known colours`, frames.every((f) => /^[.rgRB]{16}$/.test(f.pads)));
   expect(`${mod}: texts fit the display`, frames.every((f) => f.display.length <= 5));
   expect(`${mod}: badges in both languages`, frames.every((f) => !f.badge || (f.badge.en && f.badge.fr)));
@@ -42,6 +42,19 @@ expect("poly: LAST STEP blinks while CH has a length, released",
        [poly[2], poly[3]].every((s) => s.frames.every((f) => !released(f) || f.blink.includes("last"))));
 expect("poly: LAST STEP does not blink before the length or after LOFF",
        [poly[0].frames, poly[1].frames.slice(0, 2), poly[4].frames.slice(1)].every((fs) => fs.every((f) => !f.blink.length)));
+
+// Motion recording (docs/MOTION.md "Use")
+const motion = SCENES.motion;
+const angles = (s, from = 0) => s.frames.filter((f) => f.cursor >= 0).slice(from, from + 16).map((f) => f.knobs.bdtune);
+const recorded = angles(motion[1]);
+expect("motion: the next passes play the recorded move", angles(motion[2]).join() === recorded.join()
+       && angles(motion[2], 16).join() === recorded.join());
+const rerecorded = angles(motion[3]);
+expect("motion: a new recording replaces only the touched steps",
+       rerecorded.slice(0, 8).join() === recorded.slice(0, 8).join() && angles(motion[3], 16).join() === rerecorded.join());
+expect("motion: TUNE is lit only while a hand turns it, with TR-REC or CLEAR held",
+       motion.every((s) => s.frames.every((f) => !f.lit.includes("bdtune") || f.held.length)));
+expect("motion: after CLEAR the knob does not move", new Set(angles(motion[4])).size === 1);
 
 console.log(fails ? "FAILED" : "ALL PASS");
 process.exit(fails ? 1 : 0);
