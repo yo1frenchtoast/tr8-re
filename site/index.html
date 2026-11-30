@@ -25,6 +25,12 @@
 </header>
 
 <main class="wrap">
+  <aside class="beta-banner" id="beta-banner" hidden>
+    <strong data-i18n="beta.banner">Beta build, not merged yet.</strong>
+    <span id="beta-what"></span>
+    <span data-i18n="beta.banner2">Back up your patterns and kits (USB backup) and report what you see on the issue.</span>
+    <a href="../../" data-i18n="beta.back">Back to the stable flasher</a>
+  </aside>
   <section class="hero">
     <p class="kicker" data-i18n="hero.kicker">Rhythm performer · system v1.61</p>
     <h1 data-i18n="hero.title">New features for your TR-8</h1>
@@ -94,6 +100,12 @@
     <p class="hint" data-i18n="idea.text">Tell us what you would like your TR-8 to do. The button opens a short form on GitHub (a free account is needed), and ideas that become features are credited.</p>
     <a class="btn" href="https://github.com/yo1frenchtoast/tr8-re/issues/new?template=feature_request.yml" target="_blank" rel="noopener" data-i18n="idea.button">Suggest a feature</a>
     <a class="ideas-list" href="https://github.com/yo1frenchtoast/tr8-re/issues?q=is%3Aissue+label%3Aenhancement" target="_blank" rel="noopener" data-i18n="idea.list">See the requests so far</a>
+  </section>
+
+  <section class="panel betas" id="betas" hidden>
+    <h2 data-i18n="beta.title">Beta builds</h2>
+    <p class="hint" data-i18n="beta.hint">Features that are being tested before they come here. Each one is a separate flasher, built from the work in progress: back up your patterns and kits first, and tell us on the issue whether it works on your TR-8.</p>
+    <ul class="beta-list" id="beta-list"></ul>
   </section>
 </main>
 

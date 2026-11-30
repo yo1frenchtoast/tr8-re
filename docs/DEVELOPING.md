@@ -297,6 +297,25 @@ because the updater needs step [1] held at power-on.
 5. Record the result, even a failure, in the patch document ("History" in
    [MOTION.md](MOTION.md)) and update the confidence tags in FINDINGS.md.
 
+### Beta builds
+
+A new feature is developed on a branch `beta/<name>` (lower case, digits and `-`), not on `main`.
+Users test it on their unit from its own web flasher before the merge:
+
+1. Commit the feature with its `site/patches.json` (`tools/build_site.py`) and a
+   `site/beta.json`: `{"title": {"en": ..., "fr": ...}, "issue": <number>, "features": [<ids>]}`.
+   The listed features are ticked when the beta page opens.
+2. Push the branch. `.github/workflows/beta.yml` starts `pages.yml` on `main` (only `main` can
+   deploy to the `github-pages` environment). `tools/assemble_pages.py` publishes the stable
+   flasher at the root and each `beta/*` branch at
+   `https://yo1frenchtoast.github.io/tr8-re/beta/<name>/`. The stable page lists them under
+   "Beta builds", and a beta page shows a banner with a link back.
+3. Give the beta link and a written checklist in the reply on the issue.
+4. Merge after a test on a unit. Delete `site/beta.json` in the merge, then delete the branch:
+   the next deployment removes its page.
+
+The beta page reads the payloads committed on the branch, so push again after every rebuild.
+
 ## 5. Lessons from the motion patch
 
 - The decompiler can make a function look like the only path. Check the callers and the

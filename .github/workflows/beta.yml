@@ -1,0 +1,17 @@
+# A push to a beta/* branch republishes the site from main (pages.yml), which adds this branch's
+# web flasher under beta/<name>/. The deployment itself must run on main (github-pages
+# environment), so this workflow only starts it.
+name: Beta
+on:
+  push:
+    branches: ["beta/**"]
+    paths: ["site/**"]
+permissions:
+  actions: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}

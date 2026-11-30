@@ -1,9 +1,12 @@
-# Publish the web flasher (site/) to GitHub Pages.
+# Publish the web flasher (site/) to GitHub Pages, with the beta builds of the beta/* branches
+# under beta/<name>/ (tools/assemble_pages.py). Only main can deploy (github-pages environment),
+# so a push to a beta/* branch starts this workflow on main through beta.yml.
 name: Pages
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml"]
+    paths: ["site/**", "tools/assemble_pages.py", ".github/workflows/pages.yml"]
+  delete:
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,15 +17,21 @@ concurrency:
   cancel-in-progress: true
 jobs:
   deploy:
+    # A deleted beta branch removes its beta page; other deleted branches change nothing.
+    if: github.event_name != 'delete' || startsWith(github.event.ref, 'beta/')
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - run: python3 -I tools/assemble_pages.py _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4

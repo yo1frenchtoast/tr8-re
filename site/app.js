@@ -49,18 +49,23 @@ const FR = {
   "foot.docs": "Documentation et source",
   "foot.version": "Version",
   "foot.changes": "Nouveautés",
+  "beta.banner": "Version bêta, pas encore intégrée.",
+  "beta.banner2": "Sauvegardez vos patterns et kits (sauvegarde USB) et dites sur l'issue ce que vous constatez.",
+  "beta.back": "Retour au flasher stable",
+  "beta.title": "Versions bêta",
+  "beta.hint": "Des fonctions en cours de test avant d'arriver ici. Chacune est un flasher à part, construit à partir du travail en cours : sauvegardez d'abord vos patterns et kits, et dites-nous sur l'issue si elle marche sur votre TR-8.",
 };
 const MSG = {
   en: { tested: "Tested on a TR-8", experimental: "Experimental", doc: "How it works", loaded: "loaded", building: "Building…",
         built: "Done. Download the file, then install it (step 4).", progress: "compressing",
         first: "First session", gestures: "Gestures", notes: "Good to know", fulldoc: "Full documentation",
-        gesture: "Gesture", result: "Result",
+        gesture: "Gesture", result: "Result", betaOf: "Test build of", issue: "Issue",
         player: { name: "Animated tutorial", play: "Play", pause: "Pause", prev: "Previous step",
                   next: "Next step", step: "Step", hold: "HOLD" } },
   fr: { tested: "Testé sur TR-8", experimental: "Expérimental", doc: "Fonctionnement", loaded: "chargé", building: "Construction…",
         built: "Terminé. Téléchargez le fichier, puis installez-le (étape 4).", progress: "compression",
         first: "Premier essai", gestures: "Gestes", notes: "Bon à savoir", fulldoc: "Documentation complète",
-        gesture: "Geste", result: "Résultat",
+        gesture: "Geste", result: "Résultat", betaOf: "Version de test de", issue: "Issue",
         player: { name: "Tutoriel animé", play: "Lecture", pause: "Pause", prev: "Étape précédente",
                   next: "Étape suivante", step: "Étape", hold: "MAINTENU" } },
 };
@@ -99,6 +104,10 @@ const $ = (id) => document.getElementById(id);
 const EN = {};
 document.querySelectorAll("[data-i18n]").forEach((el) => (EN[el.dataset.i18n] = el.textContent));
 
+// A beta build is the web flasher of a beta/<name> branch, published under beta/<name>/
+// (tools/assemble_pages.py). Its beta.json names it; the stable page lists beta/index.json.
+const IS_BETA = /\/beta\/[^/]+\/?(index\.html)?$/.test(location.pathname);
+let beta = null, betas = [];
 let lang = "en", manifest = null, input = null, fileName = "", output = null, guideTab = null;
 let dropError = null;      // last file error, in English (translated when shown)
 const logLines = [];       // build log: { text, cls }; text is English or a function of the language
@@ -114,6 +123,7 @@ function setLang(l) {
   });
   document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
   renderMods();
+  renderBeta();
   renderGuide();
   showDrop();
   renderLog();
@@ -144,7 +154,8 @@ function pickPatch() {
 function renderMods() {
   if (!manifest) return;
   const box = $("mods"), sel = box.children.length ? checked()
-    : features().filter(([, p]) => p.status === "tested").map(([, p]) => p.provides[0]);
+    : features().filter(([, p]) => p.status === "tested" || beta?.features?.includes(p.provides[0]))
+        .map(([, p]) => p.provides[0]);
   box.replaceChildren();
   for (const [, p] of features()) {
     const card = $("mod-card").content.firstElementChild.cloneNode(true);
@@ -174,6 +185,37 @@ function renderMods() {
     doc.textContent = `${MSG[lang].doc} →`;
     box.append(card);
   }
+}
+
+function issueLink(n) {
+  const a = el("a", null, `${MSG[lang].issue} #${n}`);
+  a.href = `https://github.com/yo1frenchtoast/tr8-re/issues/${n}`;
+  a.target = "_blank";
+  a.rel = "noopener";
+  return a;
+}
+
+function renderBeta() {
+  if (IS_BETA) {
+    $("beta-banner").hidden = false;
+    const what = $("beta-what");
+    what.replaceChildren();
+    if (beta) {
+      const t = beta.title?.[lang] ?? beta.title?.en ?? "";
+      what.append(`${MSG[lang].betaOf} ${lang === "fr" ? `« ${t} »` : `"${t}"`}`);
+      if (beta.issue) what.append(" (", issueLink(beta.issue), ").");
+      else what.append(".");
+    }
+    return;
+  }
+  $("betas").hidden = betas.length === 0;
+  $("beta-list").replaceChildren(...betas.map((b) => {
+    const open = el("a", "beta-open", b.title?.[lang] ?? b.name);
+    open.href = `beta/${encodeURIComponent(b.name)}/`;
+    const li = el("li", null, open, el("span", "beta-branch", b.branch));
+    if (b.issue) li.append(issueLink(b.issue));
+    return li;
+  }));
 }
 
 // Tutorial text: [[X]] is a TR-8 button or control, {{X}} is display text. Built with DOM nodes
@@ -375,6 +417,14 @@ document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("clic
 
 // GitHub Pages sends max-age=600: revalidate so a new status or payload shows at once.
 manifest = await (await fetch("patches.json", { cache: "no-cache" })).json();
+// Optional files: a missing one (local run, no beta) only hides the beta parts.
+const optional = async (url) => {
+  try { const r = await fetch(url, { cache: "no-cache" }); return r.ok ? await r.json() : null; }
+  catch { return null; }
+};
+if (IS_BETA) beta = await optional("beta.json");
+else betas = (await optional("beta/index.json")) ?? [];
+if (!Array.isArray(betas)) betas = [];
 $("release").textContent = manifest.release ? `v${manifest.release}` : "";
 setLang(lang);
 refresh();
