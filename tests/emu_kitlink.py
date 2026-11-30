@@ -60,7 +60,7 @@ STUBS = {0x60000CC0: "post", 0x6001A27C: "modal", 0x60013242: "screen_ev", 0x600
          0x60013168: "held", 0x6001B12E: "setup_get", 0x600186FA: "set", 0x6001B432: "system_get",
          0x6001D432: "ptn2_set", 0x60015980: "text", 0x60013972: "screen",
          0x6001AA3C: "kit_commit", 0x6001BDD0: "efx_commit",
-         0x60050F70: "f", 0x60010148: "notify", 0x6000F0F0: "f", 0x60051098: "f", 0x6001AE5C: "engine"}
+         0x6001774E: "led", 0x60050F70: "f", 0x60010148: "notify", 0x6000F0F0: "f", 0x60051098: "f", 0x6001AE5C: "engine"}
 
 def hook(uc, addr, size, _):
     name = STUBS[addr]
@@ -71,6 +71,8 @@ def hook(uc, addr, size, _):
         log.append(("post", r0, r1))
     elif name == "apply":
         log.append(("apply", r0, r1))
+    elif name == "led":
+        log.append(("led", r0, r1))
     elif name == "held":
         ret = int(r0 in held)
     elif name == "setup_get":
@@ -166,6 +168,8 @@ def bl_target(a):
 expect("0x600196FE: b.w kitlink_kit (tail, no link)", bl_target(0x600196FE), (S["kitlink_kit"] & ~1, False))
 expect("0x60019F56: bl kitlink_tick", bl_target(0x60019F56), (S["kitlink_tick"] & ~1, True))
 expect("0x600138A0: bl kitlink_ctl", bl_target(0x600138A0), (S["kitlink_ctl"] & ~1, True))
+expect("0x6004CE08: bl kitlink_pad", bl_target(0x6004CE08), (S["kitlink_pad"] & ~1, True))
+expect("0x60016554: bl kitlink_led", bl_target(0x60016554), (S["kitlink_led"] & ~1, True))
 expect("RTOS pool start moved", r32(0x600104A8), 0x60290988)
 
 # ---------------------------------------------------------------- boot
@@ -512,6 +516,90 @@ expect(f"power cut at each of the {len(done)} flash operations: every pattern ke
 
 expect("flash written inside the log only",
        sorted({a for op, a, *_ in flash.ops if op in (2, 0x20) and not LOG <= a < LOG + AREA}), [])
+
+# ---------------------------------------------------------------- double press, pad colour
+# Fresh state: pattern 10 in use with A (its snapshot), pattern 11's snapshot = B.
+boot()
+setup(2, 10); ticks(); deliver()
+set_all(A)
+setup(2, 11); ticks(); deliver()
+set_all(B)
+setup(2, 10); ticks(); deliver()
+set_all(A)
+
+def pad(p):
+    """A bare pad pressed in the PTN SELECT screen: the hook at 0x6004CE08 (Setup[3] = p)."""
+    log.clear()
+    call(S["kitlink_pad"], SETUP_DB, 3, p, 0)
+    return [e for e in log if e[0] == "set"]
+def wait(n):
+    """n ticks; the posts and kit loads they made."""
+    out = []
+    for _ in range(n):
+        lg = tick()
+        out += [e for e in lg if e[0] in ("post", "set")]
+    return out
+def cur():
+    return [ctrl(i) for i in range(1, 49)]
+
+expect("a pad press: the stock setter runs (Setup[3] = 11)", pad(11), [("set", "setup", 3, 11, 0)])
+setup(2, 11)                                   # stopped: the firmware changes at once
+before = cur()
+expect("single press on pattern 11: nothing in the 0.3 s after the press", wait(5), [])
+lg = tick()
+want = [(i, B[i]) for i in range(1, 49) if B[i] != before[i - 1]]
+expect("  then pattern 11 comes back (the posts of the recall)", posts(lg), want)
+deliver()
+expect("  the controls hold pattern 11's values", cur(), B[1:])
+snap10 = before                                # taken when pattern 10 was left
+
+pad(10)
+tick()
+pad(10)                                        # the same pad again, 50 ms later
+setup(2, 10)
+expect("double press on pattern 10 (memory): no kit load, no recall", wait(8), [])
+expect("  the controls keep pattern 11's values", cur(), B[1:])
+setup(2, 12)
+expect("leave 10 untouched for 12 (no memory)", wait(1), [])
+set_all(B)
+setup(2, 10)
+lg = tick()
+expect("back to 10 without a pad press: its snapshot was kept", posts(lg),
+       [(i, snap10[i - 1]) for i in range(1, 49) if snap10[i - 1] != B[i]])
+deliver()
+expect("  the controls hold pattern 10's values", cur(), snap10)
+
+pad(11)
+pad(11)
+setup(2, 11)
+expect("double press on pattern 11: no recall", wait(7), [])
+expect("  a hand move of a caught control (BD tune) is applied", move(BD_TUNE, snap10[BD_TUNE - 1]),
+       [("apply", BD_TUNE, snap10[BD_TUNE - 1])])
+setup(2, 12)
+wait(1)
+setup(2, 11)
+expect("back to 11: nothing to post, its snapshot took the values in use", posts(tick()), [])
+
+pad(11)
+pad(11)                                        # double press on the pattern in use: nothing
+wait(7)
+setup(2, 12)
+wait(1)
+set_all(B)
+setup(2, 11)
+lg = tick()
+expect("a later change to 11 without a pad press recalls it", posts(lg),
+       [(i, snap10[i - 1]) for i in range(1, 49) if snap10[i - 1] != B[i]])
+deliver()
+
+def led(p, colour):
+    log.clear()
+    call(S["kitlink_led"], 0x1D + p, colour)
+    return [e[1:] for e in log if e[0] == "led"]
+expect("PTN SELECT pads: pattern 10 (memory, other colour 0x0E) is green", led(10, 0x0E), [(0x1D + 10, 0x2A)])
+expect("  pattern 12 (no memory): stock", led(12, 0x0E), [(0x1D + 12, 0x0E)])
+expect("  pattern 10 in use (0x0D), pending (0x0F) or chained (0x10): stock",
+       [led(10, c) for c in (0x0D, 0x0F, 0x10)], [[(0x1D + 10, c)] for c in (0x0D, 0x0F, 0x10)])
 
 print("ALL PASS" if not fails else f"{fails} FAILED")
 sys.exit(1 if fails else 0)

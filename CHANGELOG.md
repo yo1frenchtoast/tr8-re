@@ -24,6 +24,9 @@ Idea and request by [Guntheriscariot](https://github.com/Guntheriscariot) in
   the pattern brings each control back. A knob or fader whose position differs does nothing until
   it reaches the recalled value (catch). The snapshots are kept in flash at `0x3BA000`.
   Unit (one TR-8).
+- **New:** a double press on a pattern pad in PTN SELECT changes to the pattern without bringing
+  its state back (stock change); its snapshot is kept unless a control is moved on it. In PTN
+  SELECT the pads of the patterns with memory are green. Emulation only.
 - **Changed:** every build now ends the update range at block `0x3B9` (was `0x3C1`), so flashing
   another build keeps the snapshots. A build made before this change erases them.
 - **New:** combines with every other mod (`--patch motion-poly-chain-cond-kitlink` and the 14

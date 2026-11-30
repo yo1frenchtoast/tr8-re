@@ -232,13 +232,15 @@ for _base, _doc in (
     }
 
 # Pattern memory (patches/kitlink/kitlink.c, docs/KITLINK.md). Code at the top of the 64 KB freed
-# by the pool move, above the conditional trigs. Its three hook sites are its own, so it combines
+# by the pool move, above the conditional trigs. Its five hook sites are its own, so it combines
 # with every build: the sites are the union and the payload a merge (build.sh).
 KITLINK_IMAGE = (0x6028F800, 0x60290988)
 _kitlink_sites = [
     (0x600196FE, thumb_bl(0x600196FE, 0x600186FA), "b:kitlink_kit"),  # KIT button (global handler)
     (0x60019F56, thumb_bl(0x60019F56, 0x6001B12E), "kitlink_tick"),   # screen tick, every 50 ms
     (0x600138A0, thumb_bl(0x600138A0, 0x6001A27C), "kitlink_ctl"),    # control event (catch)
+    (0x6004CE08, thumb_bl(0x6004CE08, 0x600186FA), "kitlink_pad"),    # PTN SELECT pad (double press)
+    (0x60016554, thumb_bl(0x60016554, 0x6001774E), "kitlink_led"),    # PTN SELECT pad colour
     (0x600104A8, struct.pack("<I", 0x60280988), struct.pack("<I", 0x60290988)),  # RTOS pool +64 KB
 ]
 PATCHES["kitlink"] = {
