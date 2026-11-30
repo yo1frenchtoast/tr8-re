@@ -213,6 +213,7 @@ samp { font: 500 .9em "JetBrains Mono", monospace; white-space: pre; padding: 0 
 .tr-ctl.lit .tr-face { fill: var(--green-dim); stroke: var(--green); }
 .tr-ctl.held .tr-face { fill: var(--green); stroke: var(--white); stroke-width: 2; }
 .tr-ctl.hit .tr-face { fill: var(--white); }
+.tr-ctl.blinking .tr-face { fill: var(--green-dim); stroke: var(--green); animation: tr-blink .5s steps(2, jump-none) infinite; }
 .tr-ctl.press .tr-face { animation: tr-press .45s ease-out; }
 .tr-ctl.press ~ .tr-turn { opacity: 1; }
 .tr-pad.on .tr-face, .tr-pad.cond .tr-face, .tr-pad.blink .tr-face { fill: var(--red); stroke: #ff8a80; }
@@ -229,7 +230,7 @@ samp { font: 500 .9em "JetBrains Mono", monospace; white-space: pre; padding: 0 
 @keyframes tr-blink { from { fill-opacity: 1; } to { fill-opacity: .15; } }
 @media (prefers-reduced-motion: reduce) {
   .tr-ctl.press .tr-face { animation: none; stroke: var(--white); stroke-width: 3; }
-  .tr-pad.blink .tr-face { animation: none; }
+  .tr-pad.blink .tr-face, .tr-ctl.blinking .tr-face { animation: none; }
   .tr-pointer { transition: none; }
 }
 .player-badge { position: absolute; left: 50%; top: 4%; transform: translateX(-50%); padding: 2px 10px; border-radius: 2px; background: var(--green); color: #0b0d07; font: 600 14px "Barlow Condensed", sans-serif; letter-spacing: .06em; white-space: nowrap; }

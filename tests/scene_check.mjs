@@ -15,7 +15,7 @@ for (const [mod, scene] of Object.entries(SCENES)) {
     expect(`${mod}: one scene per step of the ${lang} tutorial`, TUTORIALS[mod]?.[lang].steps.length === scene.length);
   const frames = scene.flatMap((s) => s.frames);
   expect(`${mod}: only controls of the panel`,
-         frames.every((f) => [...f.lit, ...f.held, ...f.tap, ...f.sound].every((id) => CONTROLS.includes(id))));
+         frames.every((f) => [...f.lit, ...f.held, ...f.blink, ...f.tap, ...f.sound].every((id) => CONTROLS.includes(id))));
   expect(`${mod}: 16 pads of known colours`, frames.every((f) => /^[.rgRB]{16}$/.test(f.pads)));
   expect(`${mod}: texts fit the display`, frames.every((f) => f.display.length <= 5));
   expect(`${mod}: badges in both languages`, frames.every((f) => !f.badge || (f.badge.en && f.badge.fr)));
@@ -29,6 +29,19 @@ expect("cond: green and blinking pads only while TAP is held",
        cond.every((s) => s.frames.every((f) => f.held.includes("tap") || /^[.r]{16}$/.test(f.pads))));
 const fifth = cond[3].frames.filter((f) => f.cursor === 4).map((f) => f.sound.includes("CH"));
 expect("cond: with 1-2, step 5 plays on passes 1 and 3", fifth.join() === "true,false,true,false");
+
+// Per-instrument length (docs/POLY.md "Use")
+const poly = SCENES.poly;
+const hits = poly[2].frames.filter((f) => f.cursor >= 0).map((f, n) => f.sound.includes("CH") ? n + 1 : 0).filter(Boolean);
+expect("poly: CH length 3 plays on pattern steps 1, 4, 7 ... over two bars", hits.join() === "1,4,7,10,13,16,19,22,25,28,31");
+expect("poly: in TR-REC the cursor stays on CH's steps 1..3", poly[2].frames.every((f) => f.cursor < 3));
+expect("poly: green pads only while LAST STEP and CH are held",
+       poly.every((s) => s.frames.every((f) => !f.pads.includes("g") || (f.held.includes("last") && f.held.includes("CH")))));
+const released = (f) => !f.held.length;
+expect("poly: LAST STEP blinks while CH has a length, released",
+       [poly[2], poly[3]].every((s) => s.frames.every((f) => !released(f) || f.blink.includes("last"))));
+expect("poly: LAST STEP does not blink before the length or after LOFF",
+       [poly[0].frames, poly[1].frames.slice(0, 2), poly[4].frames.slice(1)].every((fs) => fs.every((f) => !f.blink.length)));
 
 console.log(fails ? "FAILED" : "ALL PASS");
 process.exit(fails ? 1 : 0);

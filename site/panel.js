@@ -129,6 +129,7 @@ function draw(parts, frame, holdLabel) {
     const g = parts[id];
     g.classList.toggle("lit", frame.lit.includes(id));
     g.classList.toggle("held", frame.held.includes(id));
+    g.classList.toggle("blinking", frame.blink.includes(id));
     g.classList.remove("press", "hit");
     if (frame.sound.includes(id)) g.classList.add("hit");
     if (frame.tap.includes(id)) {
@@ -145,11 +146,12 @@ function draw(parts, frame, holdLabel) {
   parts.display.textContent = frame.display;
   parts.pointer.style.transform = `rotate(${frame.dial}deg)`;
   parts.holds.replaceChildren(...frame.held.map((id) => {
-    const [x, y, , h] = BUTTONS[id];
+    const [x, y, , h, , place] = BUTTONS[id];
     const width = holdLabel.length * 5.2 + 8;
+    const top = place === "above" ? y + h / 2 + 1 : y - h / 2 - 11;   // away from the button's name
     return svg("g", { class: "tr-hold" },
-               svg("rect", { x: x - width / 2, y: y - h / 2 - 15, width, height: 11, rx: 2 }),
-               text(x, y - h / 2 - 7, holdLabel, "tr-holdtext"));
+               svg("rect", { x: x - width / 2, y: top, width, height: 9.5, rx: 2 }),
+               text(x, top + 7.5, holdLabel, "tr-holdtext"));
   }));
 }
 
