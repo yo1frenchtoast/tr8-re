@@ -1,7 +1,7 @@
 # Kit linked to the pattern ("kitlink")
 
-Pattern N plays with kit N: changing to a linked pattern changes the kit too, and the kit in use
-is saved first if it was edited. Idea and request by
+Link a pattern to a kit: changing to a linked pattern loads its kit, and the kit in use is saved
+first if it was edited. Several patterns can share a kit. Idea and request by
 [Guntheriscariot](https://github.com/Guntheriscariot) in
 [issue #5](https://github.com/yo1frenchtoast/tr8-re/issues/5).
 
@@ -21,12 +21,14 @@ Every other build has a `-kitlink` variant (`motion-poly-chain-cond-kitlink`, ..
 
 | Gesture | Result |
 |---|---|
-| Hold PTN SELECT, press KIT | The pattern in use is linked to the kit of the same number (`LInK`), and that kit is loaded now. On a linked pattern: unlinked (` OFF`); the kit in use stays. |
+| Hold PTN SELECT, press KIT | The pattern in use is linked to the kit in use: the display shows it (`L  2` = kit 2, `L 16`). Nothing is loaded, the kit is already in use. On a linked pattern: unlinked (` OFF`); the kit in use stays. With no valid kit in use: `----`, nothing linked. |
 | Change to a linked pattern (stopped or playing) | If the kit in use was edited, it is saved into its own memory (the effect types too when the setup option "effects with the kit" is on). Then the pattern's kit is loaded. |
 | Change to a pattern that is not linked | Nothing: the kit stays, as on a stock TR-8. |
 | KIT + pad | Unchanged: choose any kit by hand. The next change to a linked pattern loads that pattern's kit again. |
 
-The text stays on the display while PTN SELECT is held.
+The text stays on the display while PTN SELECT is held. To link patterns 1, 6 and 9 to kit 2:
+KIT + pad 2, then on each pattern PTN SELECT + pad, and PTN SELECT held + KIT. Patterns that share
+a kit share its edits: a change made on pattern 1 is there on 6 and 9.
 
 **What a kit holds** (FINDINGS section 6): per instrument the sound (`_NUM`), pan, accent and the
 reverb and delay sends, plus the three effect types when System `0x16` = 1. **The knobs and faders
@@ -57,8 +59,8 @@ Before the first screen tick, the press is always the stock KIT.
 **The kit change.** At each tick `kitlink_tick` compares Setup[2] (the pattern in use) with the
 pattern it saw last. This catches both the change made while stopped (`FUN_60018A10`, at once) and
 the pending change that the clock tick applies at the end of the pass (`FUN_6000E4A6`, sequencer
-task). The kit is never touched from the sequencer. On a change to a linked pattern *n*, it
-does the steps of the stock kit select (KIT screen, `0x6004CABC`-`0x6004CB2A`):
+task). The kit is never touched from the sequencer. On a change to a pattern linked to
+kit *n*, it does the steps of the stock kit select (KIT screen, `0x6004CABC`-`0x6004CB2A`):
 
 1. current kit *k* = Setup[1]. If area 3 slot 0 differs from slot *k*+1 (55 words),
    `FUN_6001AA3C(Patch, k)` saves it. When System `0x16` = 1 and area 2 slot 0 differs from slot
@@ -68,8 +70,6 @@ does the steps of the stock kit select (KIT screen, `0x6004CABC`-`0x6004CB2A`):
 2. if *k* = *n*, stop here;
 3. Setup[1] = *n*, System `0xE` = *n* (`FUN_600186FA`), `FUN_6001AA9C(Patch, n)` loads the kit,
    `FUN_6001BE22(Efx, n)` the effect types when System `0x16` = 1, repaint bits `0x04 | 0x40`.
-
-A toggle that links the pattern in use asks the next tick for the same steps.
 
 **Latency [hyp].** The tick runs every 50 ms. During playback the new pattern can play up to one
 tick with the previous kit. To be checked on the unit.
@@ -82,12 +82,13 @@ known from a test on the unit.
 
 ## Storage
 
-The link is one flag per pattern in the unnamed Ptn2 id `0x127` (index 0). No firmware code reads
+The link is the kit number + 1 (1..16; 0 = not linked) of each pattern, in the unnamed Ptn2 id
+`0x127` (index 0). No firmware code reads
 it, and it is 0 in every factory pattern (FINDINGS section 6). The poly patch uses indices
 4..14 and the chain index 17. The toggle writes it with the firmware's Ptn2 setter `FUN_6001D432`,
 which marks the pattern changed. The firmware's own pattern save then stores it with the pattern
-(area 6). A RAM mirror (16 bits) is filled from area 6 slots 1..16 at the first screen tick and
-updated by each toggle. Only the value 1 means linked.
+(area 6). A RAM mirror (16 bytes) is filled from area 6 slots 1..16 at the first screen tick and
+updated by each toggle. A value outside 1..16 is not a link.
 
 No flash access of our own. The kit and effect saves are the firmware's commits: they copy
 the slot in RAM and ask the storage manager, which writes in the system task (FINDINGS section 6).
@@ -96,7 +97,7 @@ DEVELOPING.md section 7:
 - **Power cut:** the firmware's own journaled store; nothing of ours is half written.
 - **Failed write:** the firmware handles it; the RAM state is the firmware's.
 - **Slots checked before use:** the pattern (Setup[2]) and the kit (Setup[1]) are used only in
-  0..15; the flag is linked only when it is exactly 1.
+  0..15; a stored link is used only in 1..16.
 - **Sequence-number wrap:** none (no log).
 - **What is lost:** with the pattern lock on (System `0x27`), the pattern save stores nothing, so
   a toggle made then is lost at power off. A stock reflash keeps the flag in the patterns (the user
@@ -106,24 +107,26 @@ DEVELOPING.md section 7:
 
 ## Limitations
 
-- Patterns 1..16 use kits 1..16; there is no free choice of the kit number.
+- Patterns that share a kit share its edits.
 - Knobs and faders are not recalled (no storage for them on the TR-8).
 - The kit change follows the pattern change by up to one screen tick (50 ms) [hyp].
 
 ## Tests
 
-`tests/emu_kitlink.py` (30 checks) runs on `kitlink` and on each of the 15 `-kitlink`
+`tests/emu_kitlink.py` (64 checks) runs on `kitlink` and on each of the 15 `-kitlink`
 combinations. `tests/run_all.sh` also runs the tests of the combined features on each combined
 image. The KIT press goes through the firmware's own `FUN_6001961E`, and the loads are the
 firmware's own `FUN_6001AA9C`/`FUN_6001BE22`. Covered:
 
 - the hook sites and the pool move;
 - before the first tick, PTN SELECT + KIT is the stock KIT;
-- first tick: links read from flash, nothing loaded;
-- change to a pattern that is not linked: nothing; to a linked one: kit loaded, nothing saved
+- first tick: links read from flash (a value outside 1..16 is not a link), nothing loaded;
+- change to a pattern that is not linked: nothing; to a linked one: its kit loaded, nothing saved
   when the kit is unchanged; an edited kit is saved into its own memory;
-- PTN SELECT + KIT: taken (no mode or screen change), flag written, kit loaded at the next tick,
-  text released with PTN SELECT; KIT alone stays stock; unlinking;
+- PTN SELECT + KIT: taken (no mode or screen change), the kit in use stored (`L  2`, `L 16`),
+  nothing loaded; three patterns sharing one kit (no load between them, a load from and back to
+  another kit); text released with PTN SELECT; KIT alone stays stock; unlinking; no valid kit in
+  use (`----`);
 - effects with the kit (System `0x16` = 1): edited effect types saved, the new kit's loaded;
 - Setup[2] or Setup[1] out of range.
 
@@ -135,14 +138,16 @@ observers (stubs), the storage manager's write.
 | # | Do | Expect |
 |---|---|---|
 | 1 | Back up (USB). Flash, switch on, play a factory pattern, change patterns and kits | Normal, no freeze |
-| 2 | PTN SELECT held + KIT on pattern 1 | `LInK`, kit 1 loaded; the mode stays PTN SELECT |
-| 3 | Link pattern 2 the same way. Stopped, switch between patterns 1 and 2 | The kit follows |
+| 2 | KIT + pad 2, then PTN SELECT held + KIT on patterns 1 and 6 | `L  2`; the mode stays PTN SELECT |
+| 3 | KIT + pad 3, PTN SELECT held + KIT on pattern 2. Stopped, switch between 1, 2 and 6 | Kits 2, 3, 2 |
 | 4 | The same while playing | The kit follows at the pattern change; note any wrong sound at the first step |
-| 5 | On pattern 1, change an instrument's sound, go to pattern 2 and back | Pattern 1 comes back with the change |
+| 5 | On pattern 1, change an instrument's sound, go to pattern 2, then 6 | Pattern 6 (same kit 2) has the change |
 | 6 | Power off and on, switch patterns | The links and the kit change survive |
 | 7 | PTN SELECT held + KIT on pattern 2 | ` OFF`; switching to 2 no longer changes the kit |
 | 8 | KIT alone, KIT + pad, MIDI Program Change | Stock behaviour |
 
 ## History
 
-- 2026-11-30: first build, beta (branch `beta/kitlink`), emulation only.
+- 2026-11-30: first build, beta (branch `beta/kitlink`), emulation only. Pattern N was linked to
+  kit N. The same day, before any test: the link stores a kit number, so several patterns can
+  share one kit (the owner's request).

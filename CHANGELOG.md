@@ -15,9 +15,10 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 Idea and request by [Guntheriscariot](https://github.com/Guntheriscariot) in
 [issue #5](https://github.com/yo1frenchtoast/tr8-re/issues/5). Thank you!
 
-- **New:** hold PTN SELECT and press KIT to link the pattern in use to the kit of the same
-  number. Changing to a linked pattern saves the kit in use if it was edited, then loads the
-  pattern's kit (with the effect types when the setup option "effects with the kit" is on).
+- **New:** hold PTN SELECT and press KIT to link the pattern in use to the kit in use; several
+  patterns can share a kit. Changing to a linked pattern saves the kit in use if it was edited,
+  then loads the pattern's kit (with the effect types when the setup option "effects with the
+  kit" is on).
   Knobs and faders are not stored by the TR-8. Emulation only.
 - **New:** combines with every other mod (`--patch motion-poly-chain-cond-kitlink` and the 14
   others). Beta web flasher: <https://yo1frenchtoast.github.io/tr8-re/beta/kitlink/>.

@@ -108,13 +108,13 @@ for _base in [n for n in SHOWN if n != "cond"]:
 # Kit linked to the pattern, alone and with every build above (docs/KITLINK.md). Its hook sites
 # and memory are its own, so it combines with all of them. Not tested on a unit yet.
 _KIT_TEXT = {
-    "en": "Hold PTN SELECT and press KIT: pattern N now plays with kit N, and changing pattern "
-          "changes the kit too. The kit in use is saved first if you edited it. Knobs and faders "
-          "are not stored (the TR-8 has no memory for them).",
-    "fr": "Maintenez PTN SELECT et appuyez sur KIT : le pattern N joue maintenant avec le kit N, et "
-          "changer de pattern change aussi le kit. Le kit en cours est d'abord sauvegardé si vous "
-          "l'avez modifié. Les potards et faders ne sont pas mémorisés (la TR-8 n'a pas de mémoire "
-          "pour eux).",
+    "en": "Hold PTN SELECT and press KIT: the pattern is linked to the kit in use, and changing to "
+          "it loads that kit. Several patterns can share a kit. The kit in use is saved first if "
+          "you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
+    "fr": "Maintenez PTN SELECT et appuyez sur KIT : le pattern est lié au kit en cours, et passer à "
+          "ce pattern charge ce kit. Plusieurs patterns peuvent partager un kit. Le kit en cours est "
+          "d'abord sauvegardé si vous l'avez modifié. Les potards et faders ne sont pas mémorisés "
+          "(la TR-8 n'a pas de mémoire pour eux).",
 }
 SHOWN["kitlink"] = dict(group="image", provides=["kitlink"], status="experimental", doc="docs/KITLINK.md",
                         title={"en": "Kit linked to the pattern", "fr": "Kit lié au pattern"},

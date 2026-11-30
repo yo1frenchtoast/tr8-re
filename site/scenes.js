@@ -290,44 +290,59 @@ function otherPattern() {
   ], 2);
 }
 
-// Kit linked to the pattern (docs/KITLINK.md "Use"). The pads show the PTN SELECT view: the
-// pattern in use is lit.
+// Kit linked to the pattern (docs/KITLINK.md "Use"). The pads show the selected pattern (PTN
+// SELECT lit) or kit (KIT lit).
 const PAT = (n) => set(OFF, n - 1, "r");
 const KIT = (n) => both(`Kit ${n}`, `Kit ${n}`);
 
-function linkOne() {
+function chooseKit() {
   return step({ lit: ["ptn"], pads: PAT(1) }, [
-    { held: ["ptn"], ms: 900 },
-    { held: ["ptn"], tap: ["kit"], display: "LInK", badge: both("Pattern 1 → kit 1", "Pattern 1 → kit 1"), ms: 2200 },
-    { held: [], display: TEMPO, badge: KIT(1), ms: 1200 },
-  ], 2);
+    { tap: ["kit"], lit: ["kit"], pads: PAT(1), ms: 1100 },
+    { tap: ["pad2"], pads: PAT(2), badge: KIT(2), ms: 1600 },
+  ]);
 }
 
-function linkTwo() {
-  return step({ lit: ["ptn"], pads: PAT(1), badge: KIT(1) }, [
-    { tap: ["pad2"], pads: PAT(2), badge: both("Pattern 2, still kit 1", "Pattern 2, toujours le kit 1"), ms: 1600 },
-    { held: ["ptn"], ms: 800 },
-    { held: ["ptn"], tap: ["kit"], display: "LInK", badge: both("Pattern 2 → kit 2", "Pattern 2 → kit 2"), ms: 2200 },
-    { held: [], display: TEMPO, badge: KIT(2), ms: 1200 },
-  ], 3);
+function linkShared() {
+  const link = (p) => [
+    { tap: ["ptn"], lit: ["ptn"], ms: 700 },
+    { tap: [`pad${p}`], pads: PAT(p), badge: both(`Pattern ${p}`, `Pattern ${p}`), ms: 1000 },
+    { held: ["ptn"], ms: 700 },
+    { held: ["ptn"], tap: ["kit"], display: "L  2", badge: both(`Pattern ${p} → kit 2`, `Pattern ${p} → kit 2`), ms: 1900 },
+    { held: [], display: TEMPO, ms: 600 },
+  ];
+  return step({ lit: ["kit"], pads: PAT(2), badge: KIT(2) }, [...link(1), ...link(6)], 4);
+}
+
+function linkOther() {
+  return step({ lit: ["ptn"], pads: PAT(6), badge: KIT(2) }, [
+    { tap: ["kit"], lit: ["kit"], pads: PAT(2), ms: 800 },
+    { tap: ["pad3"], pads: PAT(3), badge: KIT(3), ms: 1000 },
+    { tap: ["ptn"], lit: ["ptn"], pads: PAT(6), ms: 700 },
+    { tap: ["pad2"], pads: PAT(2), badge: both("Pattern 2", "Pattern 2"), ms: 1000 },
+    { held: ["ptn"], ms: 700 },
+    { held: ["ptn"], tap: ["kit"], display: "L  3", badge: both("Pattern 2 → kit 3", "Pattern 2 → kit 3"), ms: 2000 },
+    { held: [], display: TEMPO, ms: 800 },
+  ], 5);
 }
 
 function switchPatterns() {
   const lit = ["ptn", "start"];
-  return step({ lit: ["ptn"], pads: PAT(2), badge: KIT(2) }, [
-    { tap: ["start"], lit, ms: 1200 },
-    { tap: ["pad1"], pads: PAT(1), badge: both("Pattern 1 plays with kit 1", "Le pattern 1 joue avec le kit 1"), ms: 2000 },
-    { tap: ["pad2"], pads: PAT(2), badge: both("Pattern 2 plays with kit 2", "Le pattern 2 joue avec le kit 2"), ms: 2000 },
-    { tap: ["start"], lit: ["ptn"], badge: KIT(2), ms: 1200 },
+  return step({ lit: ["ptn"], pads: PAT(2), badge: KIT(3) }, [
+    { tap: ["start"], lit, ms: 1000 },
+    { tap: ["pad1"], pads: PAT(1), badge: both("Pattern 1 plays with kit 2", "Le pattern 1 joue avec le kit 2"), ms: 1900 },
+    { tap: ["pad2"], pads: PAT(2), badge: both("Pattern 2 plays with kit 3", "Le pattern 2 joue avec le kit 3"), ms: 1900 },
+    { tap: ["pad6"], pads: PAT(6), badge: both("Pattern 6 plays with kit 2", "Le pattern 6 joue avec le kit 2"), ms: 1900 },
+    { tap: ["start"], lit: ["ptn"], badge: KIT(2), ms: 1000 },
   ], 2);
 }
 
 function unlink() {
-  return step({ lit: ["ptn"], pads: PAT(2), badge: KIT(2) }, [
-    { held: ["ptn"], ms: 800 },
+  return step({ lit: ["ptn"], pads: PAT(6), badge: KIT(2) }, [
+    { tap: ["pad2"], pads: PAT(2), badge: KIT(3), ms: 1000 },
+    { held: ["ptn"], ms: 700 },
     { held: ["ptn"], tap: ["kit"], display: " OFF", badge: both("Pattern 2 no longer linked", "Le pattern 2 n'est plus lié"), ms: 2200 },
     { held: [], display: TEMPO, badge: both("The kit in use stays", "Le kit en cours reste"), ms: 1400 },
-  ], 2);
+  ], 3);
 }
 
 export const SCENES = {
@@ -335,5 +350,5 @@ export const SCENES = {
   motion: [startPattern(), recordMove(), playMove(), replaceMove(), eraseMove()],
   poly: [putStepOne(), setLength(), playThree(), showLength(), removeLength()],
   cond: [selectAndFill(), chooseCondition(), giveCondition(), playPasses(), removeCondition()],
-  kitlink: [linkOne(), linkTwo(), switchPatterns(), unlink()],
+  kitlink: [chooseKit(), linkShared(), linkOther(), switchPatterns(), unlink()],
 };

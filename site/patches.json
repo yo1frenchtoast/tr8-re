@@ -3103,8 +3103,8 @@
     "fr": "Kit li\u00e9 au pattern"
    },
    "text": {
-    "en": "Hold PTN SELECT and press KIT: pattern N now plays with kit N, and changing pattern changes the kit too. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
-    "fr": "Maintenez PTN SELECT et appuyez sur KIT : le pattern N joue maintenant avec le kit N, et changer de pattern change aussi le kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
+    "en": "Hold PTN SELECT and press KIT: the pattern is linked to the kit in use, and changing to it loads that kit. Several patterns can share a kit. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
+    "fr": "Maintenez PTN SELECT et appuyez sur KIT : le pattern est li\u00e9 au kit en cours, et passer \u00e0 ce pattern charge ce kit. Plusieurs patterns peuvent partager un kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
    },
    "credits": [
     {
@@ -3148,22 +3148,22 @@
     {
      "section": ".kitlink_text",
      "addr": 1613299712,
-     "data": "2de9f84f4f4eb0474f4c80460221002204f56b7b5846b0474c4f054697f90000b0f1ff3f70dda146494c607801280cd1484912208847012807d000206070b9f8000040f04000a9f800000f2d77d897f90000854202d12078002870d000203d7020706088e840c00769d0584601210022b0478246384806f541731621002200f10c04204698470746baf10f0f18d8334e3721524606f1cc0000f0c2f818b1304a2d4851469047012f0ad130460321524600f0b6f820b128482a4a514614309047aa453cd0284e584601212a460023b04720460e212a460023b04721481e4c294600f1600220469047012f06d11d4904f1140001f1520229469047b9f8000040f04400a9f800001ae01148184b00224ff0010c418802eb820603eb4616102a0ad056f8a04b0132012cf8d1541e0cfa04f421434180eee7102d28bf00253d704046bde8f88f2fb101608c9b146054022960560229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5184912208847012828d1164890f90000002823d41548154b02210022984701240f281cd8134e04fa00f0124b718800ea010781ea00020021b7fa87f07280450900202a4698470c480d49002f0d4a7470357008bf01460020904700e000242046f8bd6931016054022960389f14602fb101605602296033d401604f0229604a022960815901600fb4fff7b9ff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646004c496e4b00"
+     "data": "2de9f84f4a4fb84780464a4802210022002400f56b7b81465846b847464d064695f90000b0f1ff3f6bdd444c207801280cd1434912208847012807d000202070b9f8000040f04000a9f800000f2e6bd895f90000864267d0a0192e708579002d62d0584601210022b8470646354807f541731621002200f10c04204698470746a5f1010a0f2e18d82f4d3721324605f1cc0000f0d5f818b12c4a2a4831469047012f0ad128460321324600f0c9f820b12448274a314614309047564534d0254d5846012152460023a84720460e2152460023a8471d481b4c514600f1600220469047012f06d11a4904f1140001f1520251469047b9f8000040f04400a9f8000012e015480d490022102a09d050f8a03b5f1e102f28bf23468f180132bb71f3e7102e28bf00262e704046bde8f88f00bf2fb101608c9b146074022960750229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5254912208847012820d1234890f9000000281bd4224c224d022100222046a84707462046012100220126a8470f2f0ed81d4c0546e0192670817951b100211a4b0022817100209847194c1de000263046f8bd0f2d17d86a1c144b002182710020984742f24c0024f8010ff720092d38bf0120284440f03000e0702020082d88bf3120a07000e00a4c0b4a0020214690470126dce700bf6931016074022960389f14602fb101607502296033d401606a0229606f022960815901600fb4fff79fff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646002d2d2d2d00"
     },
     {
      "section": ".kitlink_data",
-     "addr": 1613300308,
+     "addr": 1613300340,
      "data": "ff"
     },
     {
      "section": ".kitlink_bss",
-     "addr": 1613300310,
-     "data": "00000000"
+     "addr": 1613300341,
+     "data": "00000000000000000000000000000000000000000000"
     }
    ],
    "symbols": {
     "kitlink_tick": 1613299713,
-    "kitlink_kit": 1613300217
+    "kitlink_kit": 1613300249
    },
    "ram": []
   },
@@ -3180,8 +3180,8 @@
     "fr": "Enregistrement de motion + kit li\u00e9 au pattern"
    },
    "text": {
-    "en": "Hold TR-REC and move a knob or fader while the pattern plays: the moves are replayed on each pass. Hold CLEAR and move a control to erase it. RAM only. Hold PTN SELECT and press KIT: pattern N now plays with kit N, and changing pattern changes the kit too. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
-    "fr": "Maintenir TR-REC et tourner un potentiom\u00e8tre ou un fader pendant la lecture : les mouvements sont rejou\u00e9s \u00e0 chaque passage. Maintenir CLEAR et tourner pour effacer. En RAM uniquement. Maintenez PTN SELECT et appuyez sur KIT : le pattern N joue maintenant avec le kit N, et changer de pattern change aussi le kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
+    "en": "Hold TR-REC and move a knob or fader while the pattern plays: the moves are replayed on each pass. Hold CLEAR and move a control to erase it. RAM only. Hold PTN SELECT and press KIT: the pattern is linked to the kit in use, and changing to it loads that kit. Several patterns can share a kit. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
+    "fr": "Maintenir TR-REC et tourner un potentiom\u00e8tre ou un fader pendant la lecture : les mouvements sont rejou\u00e9s \u00e0 chaque passage. Maintenir CLEAR et tourner pour effacer. En RAM uniquement. Maintenez PTN SELECT et appuyez sur KIT : le pattern est li\u00e9 au kit en cours, et passer \u00e0 ce pattern charge ce kit. Plusieurs patterns peuvent partager un kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
    },
    "credits": [
     {
@@ -3283,21 +3283,21 @@
     {
      "section": ".kitlink_text",
      "addr": 1613299712,
-     "data": "2de9f84f4f4eb0474f4c80460221002204f56b7b5846b0474c4f054697f90000b0f1ff3f70dda146494c607801280cd1484912208847012807d000206070b9f8000040f04000a9f800000f2d77d897f90000854202d12078002870d000203d7020706088e840c00769d0584601210022b0478246384806f541731621002200f10c04204698470746baf10f0f18d8334e3721524606f1cc0000f0c2f818b1304a2d4851469047012f0ad130460321524600f0b6f820b128482a4a514614309047aa453cd0284e584601212a460023b04720460e212a460023b04721481e4c294600f1600220469047012f06d11d4904f1140001f1520229469047b9f8000040f04400a9f800001ae01148184b00224ff0010c418802eb820603eb4616102a0ad056f8a04b0132012cf8d1541e0cfa04f421434180eee7102d28bf00253d704046bde8f88f2fb101608c9b146054022960560229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5184912208847012828d1164890f90000002823d41548154b02210022984701240f281cd8134e04fa00f0124b718800ea010781ea00020021b7fa87f07280450900202a4698470c480d49002f0d4a7470357008bf01460020904700e000242046f8bd6931016054022960389f14602fb101605602296033d401604f0229604a022960815901600fb4fff7b9ff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646004c496e4b00"
+     "data": "2de9f84f4a4fb84780464a4802210022002400f56b7b81465846b847464d064695f90000b0f1ff3f6bdd444c207801280cd1434912208847012807d000202070b9f8000040f04000a9f800000f2e6bd895f90000864267d0a0192e708579002d62d0584601210022b8470646354807f541731621002200f10c04204698470746a5f1010a0f2e18d82f4d3721324605f1cc0000f0d5f818b12c4a2a4831469047012f0ad128460321324600f0c9f820b12448274a314614309047564534d0254d5846012152460023a84720460e2152460023a8471d481b4c514600f1600220469047012f06d11a4904f1140001f1520251469047b9f8000040f04400a9f8000012e015480d490022102a09d050f8a03b5f1e102f28bf23468f180132bb71f3e7102e28bf00262e704046bde8f88f00bf2fb101608c9b146074022960750229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5254912208847012820d1234890f9000000281bd4224c224d022100222046a84707462046012100220126a8470f2f0ed81d4c0546e0192670817951b100211a4b0022817100209847194c1de000263046f8bd0f2d17d86a1c144b002182710020984742f24c0024f8010ff720092d38bf0120284440f03000e0702020082d88bf3120a07000e00a4c0b4a0020214690470126dce700bf6931016074022960389f14602fb101607502296033d401606a0229606f022960815901600fb4fff79fff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646002d2d2d2d00"
     },
     {
      "section": ".kitlink_data",
-     "addr": 1613300308,
+     "addr": 1613300340,
      "data": "ff"
     },
     {
      "section": ".kitlink_bss",
-     "addr": 1613300310,
-     "data": "00000000"
+     "addr": 1613300341,
+     "data": "00000000000000000000000000000000000000000000"
     }
    ],
    "symbols": {
-    "kitlink_kit": 1613300217,
+    "kitlink_kit": 1613300249,
     "kitlink_tick": 1613299713,
     "m_last": 1610683094,
     "motion_knob": 1610682705,
@@ -3318,8 +3318,8 @@
     "fr": "Longueur par instrument (polyrythme) + kit li\u00e9 au pattern"
    },
    "text": {
-    "en": "Hold LAST STEP + an instrument button and press a pad: that instrument loops over that many steps. The same gesture again goes back to the pattern length. Saved with each pattern. Hold PTN SELECT and press KIT: pattern N now plays with kit N, and changing pattern changes the kit too. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
-    "fr": "Maintenir LAST STEP + un bouton d'instrument et appuyer sur un pad : l'instrument boucle sur ce nombre de pas. Le m\u00eame geste \u00e0 nouveau revient \u00e0 la longueur du pattern. Sauvegard\u00e9 avec chaque pattern. Maintenez PTN SELECT et appuyez sur KIT : le pattern N joue maintenant avec le kit N, et changer de pattern change aussi le kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
+    "en": "Hold LAST STEP + an instrument button and press a pad: that instrument loops over that many steps. The same gesture again goes back to the pattern length. Saved with each pattern. Hold PTN SELECT and press KIT: the pattern is linked to the kit in use, and changing to it loads that kit. Several patterns can share a kit. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
+    "fr": "Maintenir LAST STEP + un bouton d'instrument et appuyer sur un pad : l'instrument boucle sur ce nombre de pas. Le m\u00eame geste \u00e0 nouveau revient \u00e0 la longueur du pattern. Sauvegard\u00e9 avec chaque pattern. Maintenez PTN SELECT et appuyez sur KIT : le pattern est li\u00e9 au kit en cours, et passer \u00e0 ce pattern charge ce kit. Plusieurs patterns peuvent partager un kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
    },
    "credits": [
     {
@@ -3456,21 +3456,21 @@
     {
      "section": ".kitlink_text",
      "addr": 1613299712,
-     "data": "2de9f84f4f4eb0474f4c80460221002204f56b7b5846b0474c4f054697f90000b0f1ff3f70dda146494c607801280cd1484912208847012807d000206070b9f8000040f04000a9f800000f2d77d897f90000854202d12078002870d000203d7020706088e840c00769d0584601210022b0478246384806f541731621002200f10c04204698470746baf10f0f18d8334e3721524606f1cc0000f0c2f818b1304a2d4851469047012f0ad130460321524600f0b6f820b128482a4a514614309047aa453cd0284e584601212a460023b04720460e212a460023b04721481e4c294600f1600220469047012f06d11d4904f1140001f1520229469047b9f8000040f04400a9f800001ae01148184b00224ff0010c418802eb820603eb4616102a0ad056f8a04b0132012cf8d1541e0cfa04f421434180eee7102d28bf00253d704046bde8f88f2fb101608c9b146054022960560229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5184912208847012828d1164890f90000002823d41548154b02210022984701240f281cd8134e04fa00f0124b718800ea010781ea00020021b7fa87f07280450900202a4698470c480d49002f0d4a7470357008bf01460020904700e000242046f8bd6931016054022960389f14602fb101605602296033d401604f0229604a022960815901600fb4fff7b9ff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646004c496e4b00"
+     "data": "2de9f84f4a4fb84780464a4802210022002400f56b7b81465846b847464d064695f90000b0f1ff3f6bdd444c207801280cd1434912208847012807d000202070b9f8000040f04000a9f800000f2e6bd895f90000864267d0a0192e708579002d62d0584601210022b8470646354807f541731621002200f10c04204698470746a5f1010a0f2e18d82f4d3721324605f1cc0000f0d5f818b12c4a2a4831469047012f0ad128460321324600f0c9f820b12448274a314614309047564534d0254d5846012152460023a84720460e2152460023a8471d481b4c514600f1600220469047012f06d11a4904f1140001f1520251469047b9f8000040f04400a9f8000012e015480d490022102a09d050f8a03b5f1e102f28bf23468f180132bb71f3e7102e28bf00262e704046bde8f88f00bf2fb101608c9b146074022960750229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5254912208847012820d1234890f9000000281bd4224c224d022100222046a84707462046012100220126a8470f2f0ed81d4c0546e0192670817951b100211a4b0022817100209847194c1de000263046f8bd0f2d17d86a1c144b002182710020984742f24c0024f8010ff720092d38bf0120284440f03000e0702020082d88bf3120a07000e00a4c0b4a0020214690470126dce700bf6931016074022960389f14602fb101607502296033d401606a0229606f022960815901600fb4fff79fff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646002d2d2d2d00"
     },
     {
      "section": ".kitlink_data",
-     "addr": 1613300308,
+     "addr": 1613300340,
      "data": "ff"
     },
     {
      "section": ".kitlink_bss",
-     "addr": 1613300310,
-     "data": "00000000"
+     "addr": 1613300341,
+     "data": "00000000000000000000000000000000000000000000"
     }
    ],
    "symbols": {
-    "kitlink_kit": 1613300217,
+    "kitlink_kit": 1613300249,
     "kitlink_tick": 1613299713,
     "poly_cursor": 1610683653,
     "poly_last": 1610682705,
@@ -3496,8 +3496,8 @@
     "fr": "Motion + polyrythme + kit li\u00e9 au pattern"
    },
    "text": {
-    "en": "Both mods in one firmware. Their tables move to 64 KB of RAM taken from the system memory pool, which frees the code space. Lengths saved with each pattern, motion in RAM only. Hold PTN SELECT and press KIT: pattern N now plays with kit N, and changing pattern changes the kit too. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
-    "fr": "Les deux mods dans un seul firmware. Leurs tables passent dans 64 Ko de RAM pris au pool m\u00e9moire du syst\u00e8me, ce qui lib\u00e8re la place pour le code. Les longueurs sont sauvegard\u00e9es avec chaque pattern, motion en RAM uniquement. Maintenez PTN SELECT et appuyez sur KIT : le pattern N joue maintenant avec le kit N, et changer de pattern change aussi le kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
+    "en": "Both mods in one firmware. Their tables move to 64 KB of RAM taken from the system memory pool, which frees the code space. Lengths saved with each pattern, motion in RAM only. Hold PTN SELECT and press KIT: the pattern is linked to the kit in use, and changing to it loads that kit. Several patterns can share a kit. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
+    "fr": "Les deux mods dans un seul firmware. Leurs tables passent dans 64 Ko de RAM pris au pool m\u00e9moire du syst\u00e8me, ce qui lib\u00e8re la place pour le code. Les longueurs sont sauvegard\u00e9es avec chaque pattern, motion en RAM uniquement. Maintenez PTN SELECT et appuyez sur KIT : le pattern est li\u00e9 au kit en cours, et passer \u00e0 ce pattern charge ce kit. Plusieurs patterns peuvent partager un kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
    },
    "credits": [
     {
@@ -3654,21 +3654,21 @@
     {
      "section": ".kitlink_text",
      "addr": 1613299712,
-     "data": "2de9f84f4f4eb0474f4c80460221002204f56b7b5846b0474c4f054697f90000b0f1ff3f70dda146494c607801280cd1484912208847012807d000206070b9f8000040f04000a9f800000f2d77d897f90000854202d12078002870d000203d7020706088e840c00769d0584601210022b0478246384806f541731621002200f10c04204698470746baf10f0f18d8334e3721524606f1cc0000f0c2f818b1304a2d4851469047012f0ad130460321524600f0b6f820b128482a4a514614309047aa453cd0284e584601212a460023b04720460e212a460023b04721481e4c294600f1600220469047012f06d11d4904f1140001f1520229469047b9f8000040f04400a9f800001ae01148184b00224ff0010c418802eb820603eb4616102a0ad056f8a04b0132012cf8d1541e0cfa04f421434180eee7102d28bf00253d704046bde8f88f2fb101608c9b146054022960560229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5184912208847012828d1164890f90000002823d41548154b02210022984701240f281cd8134e04fa00f0124b718800ea010781ea00020021b7fa87f07280450900202a4698470c480d49002f0d4a7470357008bf01460020904700e000242046f8bd6931016054022960389f14602fb101605602296033d401604f0229604a022960815901600fb4fff7b9ff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646004c496e4b00"
+     "data": "2de9f84f4a4fb84780464a4802210022002400f56b7b81465846b847464d064695f90000b0f1ff3f6bdd444c207801280cd1434912208847012807d000202070b9f8000040f04000a9f800000f2e6bd895f90000864267d0a0192e708579002d62d0584601210022b8470646354807f541731621002200f10c04204698470746a5f1010a0f2e18d82f4d3721324605f1cc0000f0d5f818b12c4a2a4831469047012f0ad128460321324600f0c9f820b12448274a314614309047564534d0254d5846012152460023a84720460e2152460023a8471d481b4c514600f1600220469047012f06d11a4904f1140001f1520251469047b9f8000040f04400a9f8000012e015480d490022102a09d050f8a03b5f1e102f28bf23468f180132bb71f3e7102e28bf00262e704046bde8f88f00bf2fb101608c9b146074022960750229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5254912208847012820d1234890f9000000281bd4224c224d022100222046a84707462046012100220126a8470f2f0ed81d4c0546e0192670817951b100211a4b0022817100209847194c1de000263046f8bd0f2d17d86a1c144b002182710020984742f24c0024f8010ff720092d38bf0120284440f03000e0702020082d88bf3120a07000e00a4c0b4a0020214690470126dce700bf6931016074022960389f14602fb101607502296033d401606a0229606f022960815901600fb4fff79fff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646002d2d2d2d00"
     },
     {
      "section": ".kitlink_data",
-     "addr": 1613300308,
+     "addr": 1613300340,
      "data": "ff"
     },
     {
      "section": ".kitlink_bss",
-     "addr": 1613300310,
-     "data": "00000000"
+     "addr": 1613300341,
+     "data": "00000000000000000000000000000000000000000000"
     }
    ],
    "symbols": {
-    "kitlink_kit": 1613300217,
+    "kitlink_kit": 1613300249,
     "kitlink_tick": 1613299713,
     "m_last": 1610683040,
     "motion_knob": 1610682705,
@@ -3703,8 +3703,8 @@
     "fr": "Cha\u00eene de mesures + kit li\u00e9 au pattern"
    },
    "text": {
-    "en": "Hold A or B and press pad 1..8 to select that bar and make the side that long; A+B + pad sets both sides, A+B + CLEAR + pad resets. Each bar keeps its own A and B steps in flash, so the phrase survives a power cycle. Works on a real TR-8. Hold PTN SELECT and press KIT: pattern N now plays with kit N, and changing pattern changes the kit too. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
-    "fr": "Maintenir A ou B et appuyer sur un pad 1..8 pour choisir la mesure et donner cette longueur au c\u00f4t\u00e9 ; A+B + pad r\u00e8gle les deux c\u00f4t\u00e9s, A+B + CLEAR + pad remet \u00e0 z\u00e9ro. Chaque mesure garde ses propres pas A et B en flash : la phrase survit \u00e0 une extinction. Fonctionne sur une vraie TR-8. Maintenez PTN SELECT et appuyez sur KIT : le pattern N joue maintenant avec le kit N, et changer de pattern change aussi le kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
+    "en": "Hold A or B and press pad 1..8 to select that bar and make the side that long; A+B + pad sets both sides, A+B + CLEAR + pad resets. Each bar keeps its own A and B steps in flash, so the phrase survives a power cycle. Works on a real TR-8. Hold PTN SELECT and press KIT: the pattern is linked to the kit in use, and changing to it loads that kit. Several patterns can share a kit. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
+    "fr": "Maintenir A ou B et appuyer sur un pad 1..8 pour choisir la mesure et donner cette longueur au c\u00f4t\u00e9 ; A+B + pad r\u00e8gle les deux c\u00f4t\u00e9s, A+B + CLEAR + pad remet \u00e0 z\u00e9ro. Chaque mesure garde ses propres pas A et B en flash : la phrase survit \u00e0 une extinction. Fonctionne sur une vraie TR-8. Maintenez PTN SELECT et appuyez sur KIT : le pattern est li\u00e9 au kit en cours, et passer \u00e0 ce pattern charge ce kit. Plusieurs patterns peuvent partager un kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
    },
    "credits": [
     {
@@ -3827,17 +3827,17 @@
     {
      "section": ".kitlink_text",
      "addr": 1613299712,
-     "data": "2de9f84f4f4eb0474f4c80460221002204f56b7b5846b0474c4f054697f90000b0f1ff3f70dda146494c607801280cd1484912208847012807d000206070b9f8000040f04000a9f800000f2d77d897f90000854202d12078002870d000203d7020706088e840c00769d0584601210022b0478246384806f541731621002200f10c04204698470746baf10f0f18d8334e3721524606f1cc0000f0c2f818b1304a2d4851469047012f0ad130460321524600f0b6f820b128482a4a514614309047aa453cd0284e584601212a460023b04720460e212a460023b04721481e4c294600f1600220469047012f06d11d4904f1140001f1520229469047b9f8000040f04400a9f800001ae01148184b00224ff0010c418802eb820603eb4616102a0ad056f8a04b0132012cf8d1541e0cfa04f421434180eee7102d28bf00253d704046bde8f88f2fb101608c9b146054022960560229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5184912208847012828d1164890f90000002823d41548154b02210022984701240f281cd8134e04fa00f0124b718800ea010781ea00020021b7fa87f07280450900202a4698470c480d49002f0d4a7470357008bf01460020904700e000242046f8bd6931016054022960389f14602fb101605602296033d401604f0229604a022960815901600fb4fff7b9ff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646004c496e4b00"
+     "data": "2de9f84f4a4fb84780464a4802210022002400f56b7b81465846b847464d064695f90000b0f1ff3f6bdd444c207801280cd1434912208847012807d000202070b9f8000040f04000a9f800000f2e6bd895f90000864267d0a0192e708579002d62d0584601210022b8470646354807f541731621002200f10c04204698470746a5f1010a0f2e18d82f4d3721324605f1cc0000f0d5f818b12c4a2a4831469047012f0ad128460321324600f0c9f820b12448274a314614309047564534d0254d5846012152460023a84720460e2152460023a8471d481b4c514600f1600220469047012f06d11a4904f1140001f1520251469047b9f8000040f04400a9f8000012e015480d490022102a09d050f8a03b5f1e102f28bf23468f180132bb71f3e7102e28bf00262e704046bde8f88f00bf2fb101608c9b146074022960750229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5254912208847012820d1234890f9000000281bd4224c224d022100222046a84707462046012100220126a8470f2f0ed81d4c0546e0192670817951b100211a4b0022817100209847194c1de000263046f8bd0f2d17d86a1c144b002182710020984742f24c0024f8010ff720092d38bf0120284440f03000e0702020082d88bf3120a07000e00a4c0b4a0020214690470126dce700bf6931016074022960389f14602fb101607502296033d401606a0229606f022960815901600fb4fff79fff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646002d2d2d2d00"
     },
     {
      "section": ".kitlink_data",
-     "addr": 1613300308,
+     "addr": 1613300340,
      "data": "ff"
     },
     {
      "section": ".kitlink_bss",
-     "addr": 1613300310,
-     "data": "00000000"
+     "addr": 1613300341,
+     "data": "00000000000000000000000000000000000000000000"
     }
    ],
    "symbols": {
@@ -3855,7 +3855,7 @@
     "chain_view": 1613239321,
     "chain_wrap": 1613239293,
     "chain_wrapping": 1613246227,
-    "kitlink_kit": 1613300217,
+    "kitlink_kit": 1613300249,
     "kitlink_tick": 1613299713
    },
    "ram": []
@@ -3874,8 +3874,8 @@
     "fr": "Cha\u00eene de mesures + motion + kit li\u00e9 au pattern"
    },
    "text": {
-    "en": "Hold A or B and press pad 1..8 to select that bar and make the side that long; A+B + pad sets both sides, A+B + CLEAR + pad resets. Each bar keeps its own A and B steps in flash, so the phrase survives a power cycle. Motion recording is included in the same firmware. Hold PTN SELECT and press KIT: pattern N now plays with kit N, and changing pattern changes the kit too. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
-    "fr": "Maintenir A ou B et appuyer sur un pad 1..8 pour choisir la mesure et donner cette longueur au c\u00f4t\u00e9 ; A+B + pad r\u00e8gle les deux c\u00f4t\u00e9s, A+B + CLEAR + pad remet \u00e0 z\u00e9ro. Chaque mesure garde ses propres pas A et B en flash : la phrase survit \u00e0 une extinction. L'enregistrement de motion est inclus dans le m\u00eame firmware. Maintenez PTN SELECT et appuyez sur KIT : le pattern N joue maintenant avec le kit N, et changer de pattern change aussi le kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
+    "en": "Hold A or B and press pad 1..8 to select that bar and make the side that long; A+B + pad sets both sides, A+B + CLEAR + pad resets. Each bar keeps its own A and B steps in flash, so the phrase survives a power cycle. Motion recording is included in the same firmware. Hold PTN SELECT and press KIT: the pattern is linked to the kit in use, and changing to it loads that kit. Several patterns can share a kit. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
+    "fr": "Maintenir A ou B et appuyer sur un pad 1..8 pour choisir la mesure et donner cette longueur au c\u00f4t\u00e9 ; A+B + pad r\u00e8gle les deux c\u00f4t\u00e9s, A+B + CLEAR + pad remet \u00e0 z\u00e9ro. Chaque mesure garde ses propres pas A et B en flash : la phrase survit \u00e0 une extinction. L'enregistrement de motion est inclus dans le m\u00eame firmware. Maintenez PTN SELECT et appuyez sur KIT : le pattern est li\u00e9 au kit en cours, et passer \u00e0 ce pattern charge ce kit. Plusieurs patterns peuvent partager un kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
    },
    "credits": [
     {
@@ -4056,17 +4056,17 @@
     {
      "section": ".kitlink_text",
      "addr": 1613299712,
-     "data": "2de9f84f4f4eb0474f4c80460221002204f56b7b5846b0474c4f054697f90000b0f1ff3f70dda146494c607801280cd1484912208847012807d000206070b9f8000040f04000a9f800000f2d77d897f90000854202d12078002870d000203d7020706088e840c00769d0584601210022b0478246384806f541731621002200f10c04204698470746baf10f0f18d8334e3721524606f1cc0000f0c2f818b1304a2d4851469047012f0ad130460321524600f0b6f820b128482a4a514614309047aa453cd0284e584601212a460023b04720460e212a460023b04721481e4c294600f1600220469047012f06d11d4904f1140001f1520229469047b9f8000040f04400a9f800001ae01148184b00224ff0010c418802eb820603eb4616102a0ad056f8a04b0132012cf8d1541e0cfa04f421434180eee7102d28bf00253d704046bde8f88f2fb101608c9b146054022960560229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5184912208847012828d1164890f90000002823d41548154b02210022984701240f281cd8134e04fa00f0124b718800ea010781ea00020021b7fa87f07280450900202a4698470c480d49002f0d4a7470357008bf01460020904700e000242046f8bd6931016054022960389f14602fb101605602296033d401604f0229604a022960815901600fb4fff7b9ff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646004c496e4b00"
+     "data": "2de9f84f4a4fb84780464a4802210022002400f56b7b81465846b847464d064695f90000b0f1ff3f6bdd444c207801280cd1434912208847012807d000202070b9f8000040f04000a9f800000f2e6bd895f90000864267d0a0192e708579002d62d0584601210022b8470646354807f541731621002200f10c04204698470746a5f1010a0f2e18d82f4d3721324605f1cc0000f0d5f818b12c4a2a4831469047012f0ad128460321324600f0c9f820b12448274a314614309047564534d0254d5846012152460023a84720460e2152460023a8471d481b4c514600f1600220469047012f06d11a4904f1140001f1520251469047b9f8000040f04400a9f8000012e015480d490022102a09d050f8a03b5f1e102f28bf23468f180132bb71f3e7102e28bf00262e704046bde8f88f00bf2fb101608c9b146074022960750229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5254912208847012820d1234890f9000000281bd4224c224d022100222046a84707462046012100220126a8470f2f0ed81d4c0546e0192670817951b100211a4b0022817100209847194c1de000263046f8bd0f2d17d86a1c144b002182710020984742f24c0024f8010ff720092d38bf0120284440f03000e0702020082d88bf3120a07000e00a4c0b4a0020214690470126dce700bf6931016074022960389f14602fb101607502296033d401606a0229606f022960815901600fb4fff79fff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646002d2d2d2d00"
     },
     {
      "section": ".kitlink_data",
-     "addr": 1613300308,
+     "addr": 1613300340,
      "data": "ff"
     },
     {
      "section": ".kitlink_bss",
-     "addr": 1613300310,
-     "data": "00000000"
+     "addr": 1613300341,
+     "data": "00000000000000000000000000000000000000000000"
     }
    ],
    "symbols": {
@@ -4084,7 +4084,7 @@
     "chain_view": 1613239321,
     "chain_wrap": 1613239293,
     "chain_wrapping": 1613246227,
-    "kitlink_kit": 1613300217,
+    "kitlink_kit": 1613300249,
     "kitlink_tick": 1613299713,
     "m_last": 1610683094,
     "motion_knob": 1610682705,
@@ -4106,8 +4106,8 @@
     "fr": "Cha\u00eene de mesures + polyrythme + kit li\u00e9 au pattern"
    },
    "text": {
-    "en": "Hold A or B and press pad 1..8 to select that bar and make the side that long; A+B + pad sets both sides, A+B + CLEAR + pad resets. Each bar keeps its own A and B steps in flash, so the phrase survives a power cycle. Per-instrument lengths are included in the same firmware. Hold PTN SELECT and press KIT: pattern N now plays with kit N, and changing pattern changes the kit too. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
-    "fr": "Maintenir A ou B et appuyer sur un pad 1..8 pour choisir la mesure et donner cette longueur au c\u00f4t\u00e9 ; A+B + pad r\u00e8gle les deux c\u00f4t\u00e9s, A+B + CLEAR + pad remet \u00e0 z\u00e9ro. Chaque mesure garde ses propres pas A et B en flash : la phrase survit \u00e0 une extinction. Les longueurs par instrument sont incluses dans le m\u00eame firmware. Maintenez PTN SELECT et appuyez sur KIT : le pattern N joue maintenant avec le kit N, et changer de pattern change aussi le kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
+    "en": "Hold A or B and press pad 1..8 to select that bar and make the side that long; A+B + pad sets both sides, A+B + CLEAR + pad resets. Each bar keeps its own A and B steps in flash, so the phrase survives a power cycle. Per-instrument lengths are included in the same firmware. Hold PTN SELECT and press KIT: the pattern is linked to the kit in use, and changing to it loads that kit. Several patterns can share a kit. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
+    "fr": "Maintenir A ou B et appuyer sur un pad 1..8 pour choisir la mesure et donner cette longueur au c\u00f4t\u00e9 ; A+B + pad r\u00e8gle les deux c\u00f4t\u00e9s, A+B + CLEAR + pad remet \u00e0 z\u00e9ro. Chaque mesure garde ses propres pas A et B en flash : la phrase survit \u00e0 une extinction. Les longueurs par instrument sont incluses dans le m\u00eame firmware. Maintenez PTN SELECT et appuyez sur KIT : le pattern est li\u00e9 au kit en cours, et passer \u00e0 ce pattern charge ce kit. Plusieurs patterns peuvent partager un kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
    },
    "credits": [
     {
@@ -4323,17 +4323,17 @@
     {
      "section": ".kitlink_text",
      "addr": 1613299712,
-     "data": "2de9f84f4f4eb0474f4c80460221002204f56b7b5846b0474c4f054697f90000b0f1ff3f70dda146494c607801280cd1484912208847012807d000206070b9f8000040f04000a9f800000f2d77d897f90000854202d12078002870d000203d7020706088e840c00769d0584601210022b0478246384806f541731621002200f10c04204698470746baf10f0f18d8334e3721524606f1cc0000f0c2f818b1304a2d4851469047012f0ad130460321524600f0b6f820b128482a4a514614309047aa453cd0284e584601212a460023b04720460e212a460023b04721481e4c294600f1600220469047012f06d11d4904f1140001f1520229469047b9f8000040f04400a9f800001ae01148184b00224ff0010c418802eb820603eb4616102a0ad056f8a04b0132012cf8d1541e0cfa04f421434180eee7102d28bf00253d704046bde8f88f2fb101608c9b146054022960560229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5184912208847012828d1164890f90000002823d41548154b02210022984701240f281cd8134e04fa00f0124b718800ea010781ea00020021b7fa87f07280450900202a4698470c480d49002f0d4a7470357008bf01460020904700e000242046f8bd6931016054022960389f14602fb101605602296033d401604f0229604a022960815901600fb4fff7b9ff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646004c496e4b00"
+     "data": "2de9f84f4a4fb84780464a4802210022002400f56b7b81465846b847464d064695f90000b0f1ff3f6bdd444c207801280cd1434912208847012807d000202070b9f8000040f04000a9f800000f2e6bd895f90000864267d0a0192e708579002d62d0584601210022b8470646354807f541731621002200f10c04204698470746a5f1010a0f2e18d82f4d3721324605f1cc0000f0d5f818b12c4a2a4831469047012f0ad128460321324600f0c9f820b12448274a314614309047564534d0254d5846012152460023a84720460e2152460023a8471d481b4c514600f1600220469047012f06d11a4904f1140001f1520251469047b9f8000040f04400a9f8000012e015480d490022102a09d050f8a03b5f1e102f28bf23468f180132bb71f3e7102e28bf00262e704046bde8f88f00bf2fb101608c9b146074022960750229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5254912208847012820d1234890f9000000281bd4224c224d022100222046a84707462046012100220126a8470f2f0ed81d4c0546e0192670817951b100211a4b0022817100209847194c1de000263046f8bd0f2d17d86a1c144b002182710020984742f24c0024f8010ff720092d38bf0120284440f03000e0702020082d88bf3120a07000e00a4c0b4a0020214690470126dce700bf6931016074022960389f14602fb101607502296033d401606a0229606f022960815901600fb4fff79fff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646002d2d2d2d00"
     },
     {
      "section": ".kitlink_data",
-     "addr": 1613300308,
+     "addr": 1613300340,
      "data": "ff"
     },
     {
      "section": ".kitlink_bss",
-     "addr": 1613300310,
-     "data": "00000000"
+     "addr": 1613300341,
+     "data": "00000000000000000000000000000000000000000000"
     }
    ],
    "symbols": {
@@ -4351,7 +4351,7 @@
     "chain_view": 1613239321,
     "chain_wrap": 1613239293,
     "chain_wrapping": 1613246227,
-    "kitlink_kit": 1613300217,
+    "kitlink_kit": 1613300249,
     "kitlink_tick": 1613299713,
     "poly_cursor": 1610683653,
     "poly_last": 1610682705,
@@ -4378,8 +4378,8 @@
     "fr": "Cha\u00eene de mesures + motion + polyrythme + kit li\u00e9 au pattern"
    },
    "text": {
-    "en": "Hold A or B and press pad 1..8 to select that bar and make the side that long; A+B + pad sets both sides, A+B + CLEAR + pad resets. Each bar keeps its own A and B steps in flash, so the phrase survives a power cycle. All three mods in one firmware. Hold PTN SELECT and press KIT: pattern N now plays with kit N, and changing pattern changes the kit too. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
-    "fr": "Maintenir A ou B et appuyer sur un pad 1..8 pour choisir la mesure et donner cette longueur au c\u00f4t\u00e9 ; A+B + pad r\u00e8gle les deux c\u00f4t\u00e9s, A+B + CLEAR + pad remet \u00e0 z\u00e9ro. Chaque mesure garde ses propres pas A et B en flash : la phrase survit \u00e0 une extinction. Les trois mods dans un seul firmware. Maintenez PTN SELECT et appuyez sur KIT : le pattern N joue maintenant avec le kit N, et changer de pattern change aussi le kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
+    "en": "Hold A or B and press pad 1..8 to select that bar and make the side that long; A+B + pad sets both sides, A+B + CLEAR + pad resets. Each bar keeps its own A and B steps in flash, so the phrase survives a power cycle. All three mods in one firmware. Hold PTN SELECT and press KIT: the pattern is linked to the kit in use, and changing to it loads that kit. Several patterns can share a kit. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
+    "fr": "Maintenir A ou B et appuyer sur un pad 1..8 pour choisir la mesure et donner cette longueur au c\u00f4t\u00e9 ; A+B + pad r\u00e8gle les deux c\u00f4t\u00e9s, A+B + CLEAR + pad remet \u00e0 z\u00e9ro. Chaque mesure garde ses propres pas A et B en flash : la phrase survit \u00e0 une extinction. Les trois mods dans un seul firmware. Maintenez PTN SELECT et appuyez sur KIT : le pattern est li\u00e9 au kit en cours, et passer \u00e0 ce pattern charge ce kit. Plusieurs patterns peuvent partager un kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
    },
    "credits": [
     {
@@ -4615,17 +4615,17 @@
     {
      "section": ".kitlink_text",
      "addr": 1613299712,
-     "data": "2de9f84f4f4eb0474f4c80460221002204f56b7b5846b0474c4f054697f90000b0f1ff3f70dda146494c607801280cd1484912208847012807d000206070b9f8000040f04000a9f800000f2d77d897f90000854202d12078002870d000203d7020706088e840c00769d0584601210022b0478246384806f541731621002200f10c04204698470746baf10f0f18d8334e3721524606f1cc0000f0c2f818b1304a2d4851469047012f0ad130460321524600f0b6f820b128482a4a514614309047aa453cd0284e584601212a460023b04720460e212a460023b04721481e4c294600f1600220469047012f06d11d4904f1140001f1520229469047b9f8000040f04400a9f800001ae01148184b00224ff0010c418802eb820603eb4616102a0ad056f8a04b0132012cf8d1541e0cfa04f421434180eee7102d28bf00253d704046bde8f88f2fb101608c9b146054022960560229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5184912208847012828d1164890f90000002823d41548154b02210022984701240f281cd8134e04fa00f0124b718800ea010781ea00020021b7fa87f07280450900202a4698470c480d49002f0d4a7470357008bf01460020904700e000242046f8bd6931016054022960389f14602fb101605602296033d401604f0229604a022960815901600fb4fff7b9ff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646004c496e4b00"
+     "data": "2de9f84f4a4fb84780464a4802210022002400f56b7b81465846b847464d064695f90000b0f1ff3f6bdd444c207801280cd1434912208847012807d000202070b9f8000040f04000a9f800000f2e6bd895f90000864267d0a0192e708579002d62d0584601210022b8470646354807f541731621002200f10c04204698470746a5f1010a0f2e18d82f4d3721324605f1cc0000f0d5f818b12c4a2a4831469047012f0ad128460321324600f0c9f820b12448274a314614309047564534d0254d5846012152460023a84720460e2152460023a8471d481b4c514600f1600220469047012f06d11a4904f1140001f1520251469047b9f8000040f04400a9f8000012e015480d490022102a09d050f8a03b5f1e102f28bf23468f180132bb71f3e7102e28bf00262e704046bde8f88f00bf2fb101608c9b146074022960750229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5254912208847012820d1234890f9000000281bd4224c224d022100222046a84707462046012100220126a8470f2f0ed81d4c0546e0192670817951b100211a4b0022817100209847194c1de000263046f8bd0f2d17d86a1c144b002182710020984742f24c0024f8010ff720092d38bf0120284440f03000e0702020082d88bf3120a07000e00a4c0b4a0020214690470126dce700bf6931016074022960389f14602fb101607502296033d401606a0229606f022960815901600fb4fff79fff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646002d2d2d2d00"
     },
     {
      "section": ".kitlink_data",
-     "addr": 1613300308,
+     "addr": 1613300340,
      "data": "ff"
     },
     {
      "section": ".kitlink_bss",
-     "addr": 1613300310,
-     "data": "00000000"
+     "addr": 1613300341,
+     "data": "00000000000000000000000000000000000000000000"
     }
    ],
    "symbols": {
@@ -4643,7 +4643,7 @@
     "chain_view": 1613239321,
     "chain_wrap": 1613239293,
     "chain_wrapping": 1613246227,
-    "kitlink_kit": 1613300217,
+    "kitlink_kit": 1613300249,
     "kitlink_tick": 1613299713,
     "m_last": 1610683040,
     "motion_knob": 1610682705,
@@ -4678,8 +4678,8 @@
     "fr": "Trigs conditionnels + kit li\u00e9 au pattern"
    },
    "text": {
-    "en": "Give a step a condition: play on pass A of every B passes, or with a probability. Hold TAP, choose with the SCATTER dial, press the step's pad. Saved in flash. Hold PTN SELECT and press KIT: pattern N now plays with kit N, and changing pattern changes the kit too. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
-    "fr": "Donnez une condition \u00e0 un pas : jouer au passage A sur B, ou avec une probabilit\u00e9. Maintenez TAP, choisissez avec la molette SCATTER, appuyez sur le pad du pas. Sauvegard\u00e9 en flash. Maintenez PTN SELECT et appuyez sur KIT : le pattern N joue maintenant avec le kit N, et changer de pattern change aussi le kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
+    "en": "Give a step a condition: play on pass A of every B passes, or with a probability. Hold TAP, choose with the SCATTER dial, press the step's pad. Saved in flash. Hold PTN SELECT and press KIT: the pattern is linked to the kit in use, and changing to it loads that kit. Several patterns can share a kit. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
+    "fr": "Donnez une condition \u00e0 un pas : jouer au passage A sur B, ou avec une probabilit\u00e9. Maintenez TAP, choisissez avec la molette SCATTER, appuyez sur le pad du pas. Sauvegard\u00e9 en flash. Maintenez PTN SELECT et appuyez sur KIT : le pattern est li\u00e9 au kit en cours, et passer \u00e0 ce pattern charge ce kit. Plusieurs patterns peuvent partager un kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
    },
    "credits": [
     {
@@ -4817,17 +4817,17 @@
     {
      "section": ".kitlink_text",
      "addr": 1613299712,
-     "data": "2de9f84f4f4eb0474f4c80460221002204f56b7b5846b0474c4f054697f90000b0f1ff3f70dda146494c607801280cd1484912208847012807d000206070b9f8000040f04000a9f800000f2d77d897f90000854202d12078002870d000203d7020706088e840c00769d0584601210022b0478246384806f541731621002200f10c04204698470746baf10f0f18d8334e3721524606f1cc0000f0c2f818b1304a2d4851469047012f0ad130460321524600f0b6f820b128482a4a514614309047aa453cd0284e584601212a460023b04720460e212a460023b04721481e4c294600f1600220469047012f06d11d4904f1140001f1520229469047b9f8000040f04400a9f800001ae01148184b00224ff0010c418802eb820603eb4616102a0ad056f8a04b0132012cf8d1541e0cfa04f421434180eee7102d28bf00253d704046bde8f88f2fb101608c9b146054022960560229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5184912208847012828d1164890f90000002823d41548154b02210022984701240f281cd8134e04fa00f0124b718800ea010781ea00020021b7fa87f07280450900202a4698470c480d49002f0d4a7470357008bf01460020904700e000242046f8bd6931016054022960389f14602fb101605602296033d401604f0229604a022960815901600fb4fff7b9ff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646004c496e4b00"
+     "data": "2de9f84f4a4fb84780464a4802210022002400f56b7b81465846b847464d064695f90000b0f1ff3f6bdd444c207801280cd1434912208847012807d000202070b9f8000040f04000a9f800000f2e6bd895f90000864267d0a0192e708579002d62d0584601210022b8470646354807f541731621002200f10c04204698470746a5f1010a0f2e18d82f4d3721324605f1cc0000f0d5f818b12c4a2a4831469047012f0ad128460321324600f0c9f820b12448274a314614309047564534d0254d5846012152460023a84720460e2152460023a8471d481b4c514600f1600220469047012f06d11a4904f1140001f1520251469047b9f8000040f04400a9f8000012e015480d490022102a09d050f8a03b5f1e102f28bf23468f180132bb71f3e7102e28bf00262e704046bde8f88f00bf2fb101608c9b146074022960750229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5254912208847012820d1234890f9000000281bd4224c224d022100222046a84707462046012100220126a8470f2f0ed81d4c0546e0192670817951b100211a4b0022817100209847194c1de000263046f8bd0f2d17d86a1c144b002182710020984742f24c0024f8010ff720092d38bf0120284440f03000e0702020082d88bf3120a07000e00a4c0b4a0020214690470126dce700bf6931016074022960389f14602fb101607502296033d401606a0229606f022960815901600fb4fff79fff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646002d2d2d2d00"
     },
     {
      "section": ".kitlink_data",
-     "addr": 1613300308,
+     "addr": 1613300340,
      "data": "ff"
     },
     {
      "section": ".kitlink_bss",
-     "addr": 1613300310,
-     "data": "00000000"
+     "addr": 1613300341,
+     "data": "00000000000000000000000000000000000000000000"
     }
    ],
    "symbols": {
@@ -4842,7 +4842,7 @@
     "cond_tab": 1613252084,
     "cond_tick": 1613248625,
     "cond_trig": 1613246977,
-    "kitlink_kit": 1613300217,
+    "kitlink_kit": 1613300249,
     "kitlink_tick": 1613299713
    },
    "ram": [
@@ -4867,8 +4867,8 @@
     "fr": "Enregistrement de motion + trigs conditionnels + kit li\u00e9 au pattern"
    },
    "text": {
-    "en": "Hold TR-REC and move a knob or fader while the pattern plays: the moves are replayed on each pass. Hold CLEAR and move a control to erase it. RAM only. Give a step a condition: play on pass A of every B passes, or with a probability. Hold TAP, choose with the SCATTER dial, press the step's pad. Saved in flash. Hold PTN SELECT and press KIT: pattern N now plays with kit N, and changing pattern changes the kit too. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
-    "fr": "Maintenir TR-REC et tourner un potentiom\u00e8tre ou un fader pendant la lecture : les mouvements sont rejou\u00e9s \u00e0 chaque passage. Maintenir CLEAR et tourner pour effacer. En RAM uniquement. Donnez une condition \u00e0 un pas : jouer au passage A sur B, ou avec une probabilit\u00e9. Maintenez TAP, choisissez avec la molette SCATTER, appuyez sur le pad du pas. Sauvegard\u00e9 en flash. Maintenez PTN SELECT et appuyez sur KIT : le pattern N joue maintenant avec le kit N, et changer de pattern change aussi le kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
+    "en": "Hold TR-REC and move a knob or fader while the pattern plays: the moves are replayed on each pass. Hold CLEAR and move a control to erase it. RAM only. Give a step a condition: play on pass A of every B passes, or with a probability. Hold TAP, choose with the SCATTER dial, press the step's pad. Saved in flash. Hold PTN SELECT and press KIT: the pattern is linked to the kit in use, and changing to it loads that kit. Several patterns can share a kit. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
+    "fr": "Maintenir TR-REC et tourner un potentiom\u00e8tre ou un fader pendant la lecture : les mouvements sont rejou\u00e9s \u00e0 chaque passage. Maintenir CLEAR et tourner pour effacer. En RAM uniquement. Donnez une condition \u00e0 un pas : jouer au passage A sur B, ou avec une probabilit\u00e9. Maintenez TAP, choisissez avec la molette SCATTER, appuyez sur le pad du pas. Sauvegard\u00e9 en flash. Maintenez PTN SELECT et appuyez sur KIT : le pattern est li\u00e9 au kit en cours, et passer \u00e0 ce pattern charge ce kit. Plusieurs patterns peuvent partager un kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
    },
    "credits": [
     {
@@ -5064,17 +5064,17 @@
     {
      "section": ".kitlink_text",
      "addr": 1613299712,
-     "data": "2de9f84f4f4eb0474f4c80460221002204f56b7b5846b0474c4f054697f90000b0f1ff3f70dda146494c607801280cd1484912208847012807d000206070b9f8000040f04000a9f800000f2d77d897f90000854202d12078002870d000203d7020706088e840c00769d0584601210022b0478246384806f541731621002200f10c04204698470746baf10f0f18d8334e3721524606f1cc0000f0c2f818b1304a2d4851469047012f0ad130460321524600f0b6f820b128482a4a514614309047aa453cd0284e584601212a460023b04720460e212a460023b04721481e4c294600f1600220469047012f06d11d4904f1140001f1520229469047b9f8000040f04400a9f800001ae01148184b00224ff0010c418802eb820603eb4616102a0ad056f8a04b0132012cf8d1541e0cfa04f421434180eee7102d28bf00253d704046bde8f88f2fb101608c9b146054022960560229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5184912208847012828d1164890f90000002823d41548154b02210022984701240f281cd8134e04fa00f0124b718800ea010781ea00020021b7fa87f07280450900202a4698470c480d49002f0d4a7470357008bf01460020904700e000242046f8bd6931016054022960389f14602fb101605602296033d401604f0229604a022960815901600fb4fff7b9ff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646004c496e4b00"
+     "data": "2de9f84f4a4fb84780464a4802210022002400f56b7b81465846b847464d064695f90000b0f1ff3f6bdd444c207801280cd1434912208847012807d000202070b9f8000040f04000a9f800000f2e6bd895f90000864267d0a0192e708579002d62d0584601210022b8470646354807f541731621002200f10c04204698470746a5f1010a0f2e18d82f4d3721324605f1cc0000f0d5f818b12c4a2a4831469047012f0ad128460321324600f0c9f820b12448274a314614309047564534d0254d5846012152460023a84720460e2152460023a8471d481b4c514600f1600220469047012f06d11a4904f1140001f1520251469047b9f8000040f04400a9f8000012e015480d490022102a09d050f8a03b5f1e102f28bf23468f180132bb71f3e7102e28bf00262e704046bde8f88f00bf2fb101608c9b146074022960750229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5254912208847012820d1234890f9000000281bd4224c224d022100222046a84707462046012100220126a8470f2f0ed81d4c0546e0192670817951b100211a4b0022817100209847194c1de000263046f8bd0f2d17d86a1c144b002182710020984742f24c0024f8010ff720092d38bf0120284440f03000e0702020082d88bf3120a07000e00a4c0b4a0020214690470126dce700bf6931016074022960389f14602fb101607502296033d401606a0229606f022960815901600fb4fff79fff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646002d2d2d2d00"
     },
     {
      "section": ".kitlink_data",
-     "addr": 1613300308,
+     "addr": 1613300340,
      "data": "ff"
     },
     {
      "section": ".kitlink_bss",
-     "addr": 1613300310,
-     "data": "00000000"
+     "addr": 1613300341,
+     "data": "00000000000000000000000000000000000000000000"
     }
    ],
    "symbols": {
@@ -5089,7 +5089,7 @@
     "cond_tab": 1613252084,
     "cond_tick": 1613248625,
     "cond_trig": 1613246977,
-    "kitlink_kit": 1613300217,
+    "kitlink_kit": 1613300249,
     "kitlink_tick": 1613299713,
     "m_last": 1610683094,
     "motion_knob": 1610682705,
@@ -5117,8 +5117,8 @@
     "fr": "Longueur par instrument (polyrythme) + trigs conditionnels + kit li\u00e9 au pattern"
    },
    "text": {
-    "en": "Hold LAST STEP + an instrument button and press a pad: that instrument loops over that many steps. The same gesture again goes back to the pattern length. Saved with each pattern. Give a step a condition: play on pass A of every B passes, or with a probability. Hold TAP, choose with the SCATTER dial, press the step's pad. Saved in flash. Hold PTN SELECT and press KIT: pattern N now plays with kit N, and changing pattern changes the kit too. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
-    "fr": "Maintenir LAST STEP + un bouton d'instrument et appuyer sur un pad : l'instrument boucle sur ce nombre de pas. Le m\u00eame geste \u00e0 nouveau revient \u00e0 la longueur du pattern. Sauvegard\u00e9 avec chaque pattern. Donnez une condition \u00e0 un pas : jouer au passage A sur B, ou avec une probabilit\u00e9. Maintenez TAP, choisissez avec la molette SCATTER, appuyez sur le pad du pas. Sauvegard\u00e9 en flash. Maintenez PTN SELECT et appuyez sur KIT : le pattern N joue maintenant avec le kit N, et changer de pattern change aussi le kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
+    "en": "Hold LAST STEP + an instrument button and press a pad: that instrument loops over that many steps. The same gesture again goes back to the pattern length. Saved with each pattern. Give a step a condition: play on pass A of every B passes, or with a probability. Hold TAP, choose with the SCATTER dial, press the step's pad. Saved in flash. Hold PTN SELECT and press KIT: the pattern is linked to the kit in use, and changing to it loads that kit. Several patterns can share a kit. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
+    "fr": "Maintenir LAST STEP + un bouton d'instrument et appuyer sur un pad : l'instrument boucle sur ce nombre de pas. Le m\u00eame geste \u00e0 nouveau revient \u00e0 la longueur du pattern. Sauvegard\u00e9 avec chaque pattern. Donnez une condition \u00e0 un pas : jouer au passage A sur B, ou avec une probabilit\u00e9. Maintenez TAP, choisissez avec la molette SCATTER, appuyez sur le pad du pas. Sauvegard\u00e9 en flash. Maintenez PTN SELECT et appuyez sur KIT : le pattern est li\u00e9 au kit en cours, et passer \u00e0 ce pattern charge ce kit. Plusieurs patterns peuvent partager un kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
    },
    "credits": [
     {
@@ -5319,17 +5319,17 @@
     {
      "section": ".kitlink_text",
      "addr": 1613299712,
-     "data": "2de9f84f4f4eb0474f4c80460221002204f56b7b5846b0474c4f054697f90000b0f1ff3f70dda146494c607801280cd1484912208847012807d000206070b9f8000040f04000a9f800000f2d77d897f90000854202d12078002870d000203d7020706088e840c00769d0584601210022b0478246384806f541731621002200f10c04204698470746baf10f0f18d8334e3721524606f1cc0000f0c2f818b1304a2d4851469047012f0ad130460321524600f0b6f820b128482a4a514614309047aa453cd0284e584601212a460023b04720460e212a460023b04721481e4c294600f1600220469047012f06d11d4904f1140001f1520229469047b9f8000040f04400a9f800001ae01148184b00224ff0010c418802eb820603eb4616102a0ad056f8a04b0132012cf8d1541e0cfa04f421434180eee7102d28bf00253d704046bde8f88f2fb101608c9b146054022960560229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5184912208847012828d1164890f90000002823d41548154b02210022984701240f281cd8134e04fa00f0124b718800ea010781ea00020021b7fa87f07280450900202a4698470c480d49002f0d4a7470357008bf01460020904700e000242046f8bd6931016054022960389f14602fb101605602296033d401604f0229604a022960815901600fb4fff7b9ff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646004c496e4b00"
+     "data": "2de9f84f4a4fb84780464a4802210022002400f56b7b81465846b847464d064695f90000b0f1ff3f6bdd444c207801280cd1434912208847012807d000202070b9f8000040f04000a9f800000f2e6bd895f90000864267d0a0192e708579002d62d0584601210022b8470646354807f541731621002200f10c04204698470746a5f1010a0f2e18d82f4d3721324605f1cc0000f0d5f818b12c4a2a4831469047012f0ad128460321324600f0c9f820b12448274a314614309047564534d0254d5846012152460023a84720460e2152460023a8471d481b4c514600f1600220469047012f06d11a4904f1140001f1520251469047b9f8000040f04400a9f8000012e015480d490022102a09d050f8a03b5f1e102f28bf23468f180132bb71f3e7102e28bf00262e704046bde8f88f00bf2fb101608c9b146074022960750229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5254912208847012820d1234890f9000000281bd4224c224d022100222046a84707462046012100220126a8470f2f0ed81d4c0546e0192670817951b100211a4b0022817100209847194c1de000263046f8bd0f2d17d86a1c144b002182710020984742f24c0024f8010ff720092d38bf0120284440f03000e0702020082d88bf3120a07000e00a4c0b4a0020214690470126dce700bf6931016074022960389f14602fb101607502296033d401606a0229606f022960815901600fb4fff79fff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646002d2d2d2d00"
     },
     {
      "section": ".kitlink_data",
-     "addr": 1613300308,
+     "addr": 1613300340,
      "data": "ff"
     },
     {
      "section": ".kitlink_bss",
-     "addr": 1613300310,
-     "data": "00000000"
+     "addr": 1613300341,
+     "data": "00000000000000000000000000000000000000000000"
     }
    ],
    "symbols": {
@@ -5344,7 +5344,7 @@
     "cond_tab": 1613252152,
     "cond_tick": 1613248693,
     "cond_trig": 1613246977,
-    "kitlink_kit": 1613300217,
+    "kitlink_kit": 1613300249,
     "kitlink_tick": 1613299713,
     "poly_cursor": 1610683653,
     "poly_last": 1610682705,
@@ -5377,8 +5377,8 @@
     "fr": "Motion + polyrythme + trigs conditionnels + kit li\u00e9 au pattern"
    },
    "text": {
-    "en": "Both mods in one firmware. Their tables move to 64 KB of RAM taken from the system memory pool, which frees the code space. Lengths saved with each pattern, motion in RAM only. Give a step a condition: play on pass A of every B passes, or with a probability. Hold TAP, choose with the SCATTER dial, press the step's pad. Saved in flash. Hold PTN SELECT and press KIT: pattern N now plays with kit N, and changing pattern changes the kit too. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
-    "fr": "Les deux mods dans un seul firmware. Leurs tables passent dans 64 Ko de RAM pris au pool m\u00e9moire du syst\u00e8me, ce qui lib\u00e8re la place pour le code. Les longueurs sont sauvegard\u00e9es avec chaque pattern, motion en RAM uniquement. Donnez une condition \u00e0 un pas : jouer au passage A sur B, ou avec une probabilit\u00e9. Maintenez TAP, choisissez avec la molette SCATTER, appuyez sur le pad du pas. Sauvegard\u00e9 en flash. Maintenez PTN SELECT et appuyez sur KIT : le pattern N joue maintenant avec le kit N, et changer de pattern change aussi le kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
+    "en": "Both mods in one firmware. Their tables move to 64 KB of RAM taken from the system memory pool, which frees the code space. Lengths saved with each pattern, motion in RAM only. Give a step a condition: play on pass A of every B passes, or with a probability. Hold TAP, choose with the SCATTER dial, press the step's pad. Saved in flash. Hold PTN SELECT and press KIT: the pattern is linked to the kit in use, and changing to it loads that kit. Several patterns can share a kit. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
+    "fr": "Les deux mods dans un seul firmware. Leurs tables passent dans 64 Ko de RAM pris au pool m\u00e9moire du syst\u00e8me, ce qui lib\u00e8re la place pour le code. Les longueurs sont sauvegard\u00e9es avec chaque pattern, motion en RAM uniquement. Donnez une condition \u00e0 un pas : jouer au passage A sur B, ou avec une probabilit\u00e9. Maintenez TAP, choisissez avec la molette SCATTER, appuyez sur le pad du pas. Sauvegard\u00e9 en flash. Maintenez PTN SELECT et appuyez sur KIT : le pattern est li\u00e9 au kit en cours, et passer \u00e0 ce pattern charge ce kit. Plusieurs patterns peuvent partager un kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
    },
    "credits": [
     {
@@ -5599,17 +5599,17 @@
     {
      "section": ".kitlink_text",
      "addr": 1613299712,
-     "data": "2de9f84f4f4eb0474f4c80460221002204f56b7b5846b0474c4f054697f90000b0f1ff3f70dda146494c607801280cd1484912208847012807d000206070b9f8000040f04000a9f800000f2d77d897f90000854202d12078002870d000203d7020706088e840c00769d0584601210022b0478246384806f541731621002200f10c04204698470746baf10f0f18d8334e3721524606f1cc0000f0c2f818b1304a2d4851469047012f0ad130460321524600f0b6f820b128482a4a514614309047aa453cd0284e584601212a460023b04720460e212a460023b04721481e4c294600f1600220469047012f06d11d4904f1140001f1520229469047b9f8000040f04400a9f800001ae01148184b00224ff0010c418802eb820603eb4616102a0ad056f8a04b0132012cf8d1541e0cfa04f421434180eee7102d28bf00253d704046bde8f88f2fb101608c9b146054022960560229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5184912208847012828d1164890f90000002823d41548154b02210022984701240f281cd8134e04fa00f0124b718800ea010781ea00020021b7fa87f07280450900202a4698470c480d49002f0d4a7470357008bf01460020904700e000242046f8bd6931016054022960389f14602fb101605602296033d401604f0229604a022960815901600fb4fff7b9ff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646004c496e4b00"
+     "data": "2de9f84f4a4fb84780464a4802210022002400f56b7b81465846b847464d064695f90000b0f1ff3f6bdd444c207801280cd1434912208847012807d000202070b9f8000040f04000a9f800000f2e6bd895f90000864267d0a0192e708579002d62d0584601210022b8470646354807f541731621002200f10c04204698470746a5f1010a0f2e18d82f4d3721324605f1cc0000f0d5f818b12c4a2a4831469047012f0ad128460321324600f0c9f820b12448274a314614309047564534d0254d5846012152460023a84720460e2152460023a8471d481b4c514600f1600220469047012f06d11a4904f1140001f1520251469047b9f8000040f04400a9f8000012e015480d490022102a09d050f8a03b5f1e102f28bf23468f180132bb71f3e7102e28bf00262e704046bde8f88f00bf2fb101608c9b146074022960750229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5254912208847012820d1234890f9000000281bd4224c224d022100222046a84707462046012100220126a8470f2f0ed81d4c0546e0192670817951b100211a4b0022817100209847194c1de000263046f8bd0f2d17d86a1c144b002182710020984742f24c0024f8010ff720092d38bf0120284440f03000e0702020082d88bf3120a07000e00a4c0b4a0020214690470126dce700bf6931016074022960389f14602fb101607502296033d401606a0229606f022960815901600fb4fff79fff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646002d2d2d2d00"
     },
     {
      "section": ".kitlink_data",
-     "addr": 1613300308,
+     "addr": 1613300340,
      "data": "ff"
     },
     {
      "section": ".kitlink_bss",
-     "addr": 1613300310,
-     "data": "00000000"
+     "addr": 1613300341,
+     "data": "00000000000000000000000000000000000000000000"
     }
    ],
    "symbols": {
@@ -5624,7 +5624,7 @@
     "cond_tab": 1613252152,
     "cond_tick": 1613248693,
     "cond_trig": 1613246977,
-    "kitlink_kit": 1613300217,
+    "kitlink_kit": 1613300249,
     "kitlink_tick": 1613299713,
     "m_last": 1610683040,
     "motion_knob": 1610682705,
@@ -5665,8 +5665,8 @@
     "fr": "Cha\u00eene de mesures + trigs conditionnels + kit li\u00e9 au pattern"
    },
    "text": {
-    "en": "Hold A or B and press pad 1..8 to select that bar and make the side that long; A+B + pad sets both sides, A+B + CLEAR + pad resets. Each bar keeps its own A and B steps in flash, so the phrase survives a power cycle. Works on a real TR-8. Give a step a condition: play on pass A of every B passes, or with a probability. Hold TAP, choose with the SCATTER dial, press the step's pad. Saved in flash. Hold PTN SELECT and press KIT: pattern N now plays with kit N, and changing pattern changes the kit too. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
-    "fr": "Maintenir A ou B et appuyer sur un pad 1..8 pour choisir la mesure et donner cette longueur au c\u00f4t\u00e9 ; A+B + pad r\u00e8gle les deux c\u00f4t\u00e9s, A+B + CLEAR + pad remet \u00e0 z\u00e9ro. Chaque mesure garde ses propres pas A et B en flash : la phrase survit \u00e0 une extinction. Fonctionne sur une vraie TR-8. Donnez une condition \u00e0 un pas : jouer au passage A sur B, ou avec une probabilit\u00e9. Maintenez TAP, choisissez avec la molette SCATTER, appuyez sur le pad du pas. Sauvegard\u00e9 en flash. Maintenez PTN SELECT et appuyez sur KIT : le pattern N joue maintenant avec le kit N, et changer de pattern change aussi le kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
+    "en": "Hold A or B and press pad 1..8 to select that bar and make the side that long; A+B + pad sets both sides, A+B + CLEAR + pad resets. Each bar keeps its own A and B steps in flash, so the phrase survives a power cycle. Works on a real TR-8. Give a step a condition: play on pass A of every B passes, or with a probability. Hold TAP, choose with the SCATTER dial, press the step's pad. Saved in flash. Hold PTN SELECT and press KIT: the pattern is linked to the kit in use, and changing to it loads that kit. Several patterns can share a kit. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
+    "fr": "Maintenir A ou B et appuyer sur un pad 1..8 pour choisir la mesure et donner cette longueur au c\u00f4t\u00e9 ; A+B + pad r\u00e8gle les deux c\u00f4t\u00e9s, A+B + CLEAR + pad remet \u00e0 z\u00e9ro. Chaque mesure garde ses propres pas A et B en flash : la phrase survit \u00e0 une extinction. Fonctionne sur une vraie TR-8. Donnez une condition \u00e0 un pas : jouer au passage A sur B, ou avec une probabilit\u00e9. Maintenez TAP, choisissez avec la molette SCATTER, appuyez sur le pad du pas. Sauvegard\u00e9 en flash. Maintenez PTN SELECT et appuyez sur KIT : le pattern est li\u00e9 au kit en cours, et passer \u00e0 ce pattern charge ce kit. Plusieurs patterns peuvent partager un kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
    },
    "credits": [
     {
@@ -5853,17 +5853,17 @@
     {
      "section": ".kitlink_text",
      "addr": 1613299712,
-     "data": "2de9f84f4f4eb0474f4c80460221002204f56b7b5846b0474c4f054697f90000b0f1ff3f70dda146494c607801280cd1484912208847012807d000206070b9f8000040f04000a9f800000f2d77d897f90000854202d12078002870d000203d7020706088e840c00769d0584601210022b0478246384806f541731621002200f10c04204698470746baf10f0f18d8334e3721524606f1cc0000f0c2f818b1304a2d4851469047012f0ad130460321524600f0b6f820b128482a4a514614309047aa453cd0284e584601212a460023b04720460e212a460023b04721481e4c294600f1600220469047012f06d11d4904f1140001f1520229469047b9f8000040f04400a9f800001ae01148184b00224ff0010c418802eb820603eb4616102a0ad056f8a04b0132012cf8d1541e0cfa04f421434180eee7102d28bf00253d704046bde8f88f2fb101608c9b146054022960560229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5184912208847012828d1164890f90000002823d41548154b02210022984701240f281cd8134e04fa00f0124b718800ea010781ea00020021b7fa87f07280450900202a4698470c480d49002f0d4a7470357008bf01460020904700e000242046f8bd6931016054022960389f14602fb101605602296033d401604f0229604a022960815901600fb4fff7b9ff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646004c496e4b00"
+     "data": "2de9f84f4a4fb84780464a4802210022002400f56b7b81465846b847464d064695f90000b0f1ff3f6bdd444c207801280cd1434912208847012807d000202070b9f8000040f04000a9f800000f2e6bd895f90000864267d0a0192e708579002d62d0584601210022b8470646354807f541731621002200f10c04204698470746a5f1010a0f2e18d82f4d3721324605f1cc0000f0d5f818b12c4a2a4831469047012f0ad128460321324600f0c9f820b12448274a314614309047564534d0254d5846012152460023a84720460e2152460023a8471d481b4c514600f1600220469047012f06d11a4904f1140001f1520251469047b9f8000040f04400a9f8000012e015480d490022102a09d050f8a03b5f1e102f28bf23468f180132bb71f3e7102e28bf00262e704046bde8f88f00bf2fb101608c9b146074022960750229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5254912208847012820d1234890f9000000281bd4224c224d022100222046a84707462046012100220126a8470f2f0ed81d4c0546e0192670817951b100211a4b0022817100209847194c1de000263046f8bd0f2d17d86a1c144b002182710020984742f24c0024f8010ff720092d38bf0120284440f03000e0702020082d88bf3120a07000e00a4c0b4a0020214690470126dce700bf6931016074022960389f14602fb101607502296033d401606a0229606f022960815901600fb4fff79fff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646002d2d2d2d00"
     },
     {
      "section": ".kitlink_data",
-     "addr": 1613300308,
+     "addr": 1613300340,
      "data": "ff"
     },
     {
      "section": ".kitlink_bss",
-     "addr": 1613300310,
-     "data": "00000000"
+     "addr": 1613300341,
+     "data": "00000000000000000000000000000000000000000000"
     }
    ],
    "symbols": {
@@ -5894,7 +5894,7 @@
     "cond_tab": 1613252348,
     "cond_tick": 1613248889,
     "cond_trig": 1613246977,
-    "kitlink_kit": 1613300217,
+    "kitlink_kit": 1613300249,
     "kitlink_tick": 1613299713
    },
    "ram": [
@@ -5920,8 +5920,8 @@
     "fr": "Cha\u00eene de mesures + motion + trigs conditionnels + kit li\u00e9 au pattern"
    },
    "text": {
-    "en": "Hold A or B and press pad 1..8 to select that bar and make the side that long; A+B + pad sets both sides, A+B + CLEAR + pad resets. Each bar keeps its own A and B steps in flash, so the phrase survives a power cycle. Motion recording is included in the same firmware. Give a step a condition: play on pass A of every B passes, or with a probability. Hold TAP, choose with the SCATTER dial, press the step's pad. Saved in flash. Hold PTN SELECT and press KIT: pattern N now plays with kit N, and changing pattern changes the kit too. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
-    "fr": "Maintenir A ou B et appuyer sur un pad 1..8 pour choisir la mesure et donner cette longueur au c\u00f4t\u00e9 ; A+B + pad r\u00e8gle les deux c\u00f4t\u00e9s, A+B + CLEAR + pad remet \u00e0 z\u00e9ro. Chaque mesure garde ses propres pas A et B en flash : la phrase survit \u00e0 une extinction. L'enregistrement de motion est inclus dans le m\u00eame firmware. Donnez une condition \u00e0 un pas : jouer au passage A sur B, ou avec une probabilit\u00e9. Maintenez TAP, choisissez avec la molette SCATTER, appuyez sur le pad du pas. Sauvegard\u00e9 en flash. Maintenez PTN SELECT et appuyez sur KIT : le pattern N joue maintenant avec le kit N, et changer de pattern change aussi le kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
+    "en": "Hold A or B and press pad 1..8 to select that bar and make the side that long; A+B + pad sets both sides, A+B + CLEAR + pad resets. Each bar keeps its own A and B steps in flash, so the phrase survives a power cycle. Motion recording is included in the same firmware. Give a step a condition: play on pass A of every B passes, or with a probability. Hold TAP, choose with the SCATTER dial, press the step's pad. Saved in flash. Hold PTN SELECT and press KIT: the pattern is linked to the kit in use, and changing to it loads that kit. Several patterns can share a kit. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
+    "fr": "Maintenir A ou B et appuyer sur un pad 1..8 pour choisir la mesure et donner cette longueur au c\u00f4t\u00e9 ; A+B + pad r\u00e8gle les deux c\u00f4t\u00e9s, A+B + CLEAR + pad remet \u00e0 z\u00e9ro. Chaque mesure garde ses propres pas A et B en flash : la phrase survit \u00e0 une extinction. L'enregistrement de motion est inclus dans le m\u00eame firmware. Donnez une condition \u00e0 un pas : jouer au passage A sur B, ou avec une probabilit\u00e9. Maintenez TAP, choisissez avec la molette SCATTER, appuyez sur le pad du pas. Sauvegard\u00e9 en flash. Maintenez PTN SELECT et appuyez sur KIT : le pattern est li\u00e9 au kit en cours, et passer \u00e0 ce pattern charge ce kit. Plusieurs patterns peuvent partager un kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
    },
    "credits": [
     {
@@ -6166,17 +6166,17 @@
     {
      "section": ".kitlink_text",
      "addr": 1613299712,
-     "data": "2de9f84f4f4eb0474f4c80460221002204f56b7b5846b0474c4f054697f90000b0f1ff3f70dda146494c607801280cd1484912208847012807d000206070b9f8000040f04000a9f800000f2d77d897f90000854202d12078002870d000203d7020706088e840c00769d0584601210022b0478246384806f541731621002200f10c04204698470746baf10f0f18d8334e3721524606f1cc0000f0c2f818b1304a2d4851469047012f0ad130460321524600f0b6f820b128482a4a514614309047aa453cd0284e584601212a460023b04720460e212a460023b04721481e4c294600f1600220469047012f06d11d4904f1140001f1520229469047b9f8000040f04400a9f800001ae01148184b00224ff0010c418802eb820603eb4616102a0ad056f8a04b0132012cf8d1541e0cfa04f421434180eee7102d28bf00253d704046bde8f88f2fb101608c9b146054022960560229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5184912208847012828d1164890f90000002823d41548154b02210022984701240f281cd8134e04fa00f0124b718800ea010781ea00020021b7fa87f07280450900202a4698470c480d49002f0d4a7470357008bf01460020904700e000242046f8bd6931016054022960389f14602fb101605602296033d401604f0229604a022960815901600fb4fff7b9ff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646004c496e4b00"
+     "data": "2de9f84f4a4fb84780464a4802210022002400f56b7b81465846b847464d064695f90000b0f1ff3f6bdd444c207801280cd1434912208847012807d000202070b9f8000040f04000a9f800000f2e6bd895f90000864267d0a0192e708579002d62d0584601210022b8470646354807f541731621002200f10c04204698470746a5f1010a0f2e18d82f4d3721324605f1cc0000f0d5f818b12c4a2a4831469047012f0ad128460321324600f0c9f820b12448274a314614309047564534d0254d5846012152460023a84720460e2152460023a8471d481b4c514600f1600220469047012f06d11a4904f1140001f1520251469047b9f8000040f04400a9f8000012e015480d490022102a09d050f8a03b5f1e102f28bf23468f180132bb71f3e7102e28bf00262e704046bde8f88f00bf2fb101608c9b146074022960750229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5254912208847012820d1234890f9000000281bd4224c224d022100222046a84707462046012100220126a8470f2f0ed81d4c0546e0192670817951b100211a4b0022817100209847194c1de000263046f8bd0f2d17d86a1c144b002182710020984742f24c0024f8010ff720092d38bf0120284440f03000e0702020082d88bf3120a07000e00a4c0b4a0020214690470126dce700bf6931016074022960389f14602fb101607502296033d401606a0229606f022960815901600fb4fff79fff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646002d2d2d2d00"
     },
     {
      "section": ".kitlink_data",
-     "addr": 1613300308,
+     "addr": 1613300340,
      "data": "ff"
     },
     {
      "section": ".kitlink_bss",
-     "addr": 1613300310,
-     "data": "00000000"
+     "addr": 1613300341,
+     "data": "00000000000000000000000000000000000000000000"
     }
    ],
    "symbols": {
@@ -6207,7 +6207,7 @@
     "cond_tab": 1613252348,
     "cond_tick": 1613248889,
     "cond_trig": 1613246977,
-    "kitlink_kit": 1613300217,
+    "kitlink_kit": 1613300249,
     "kitlink_tick": 1613299713,
     "m_last": 1610683094,
     "motion_knob": 1610682705,
@@ -6236,8 +6236,8 @@
     "fr": "Cha\u00eene de mesures + polyrythme + trigs conditionnels + kit li\u00e9 au pattern"
    },
    "text": {
-    "en": "Hold A or B and press pad 1..8 to select that bar and make the side that long; A+B + pad sets both sides, A+B + CLEAR + pad resets. Each bar keeps its own A and B steps in flash, so the phrase survives a power cycle. Per-instrument lengths are included in the same firmware. Give a step a condition: play on pass A of every B passes, or with a probability. Hold TAP, choose with the SCATTER dial, press the step's pad. Saved in flash. Hold PTN SELECT and press KIT: pattern N now plays with kit N, and changing pattern changes the kit too. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
-    "fr": "Maintenir A ou B et appuyer sur un pad 1..8 pour choisir la mesure et donner cette longueur au c\u00f4t\u00e9 ; A+B + pad r\u00e8gle les deux c\u00f4t\u00e9s, A+B + CLEAR + pad remet \u00e0 z\u00e9ro. Chaque mesure garde ses propres pas A et B en flash : la phrase survit \u00e0 une extinction. Les longueurs par instrument sont incluses dans le m\u00eame firmware. Donnez une condition \u00e0 un pas : jouer au passage A sur B, ou avec une probabilit\u00e9. Maintenez TAP, choisissez avec la molette SCATTER, appuyez sur le pad du pas. Sauvegard\u00e9 en flash. Maintenez PTN SELECT et appuyez sur KIT : le pattern N joue maintenant avec le kit N, et changer de pattern change aussi le kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
+    "en": "Hold A or B and press pad 1..8 to select that bar and make the side that long; A+B + pad sets both sides, A+B + CLEAR + pad resets. Each bar keeps its own A and B steps in flash, so the phrase survives a power cycle. Per-instrument lengths are included in the same firmware. Give a step a condition: play on pass A of every B passes, or with a probability. Hold TAP, choose with the SCATTER dial, press the step's pad. Saved in flash. Hold PTN SELECT and press KIT: the pattern is linked to the kit in use, and changing to it loads that kit. Several patterns can share a kit. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
+    "fr": "Maintenir A ou B et appuyer sur un pad 1..8 pour choisir la mesure et donner cette longueur au c\u00f4t\u00e9 ; A+B + pad r\u00e8gle les deux c\u00f4t\u00e9s, A+B + CLEAR + pad remet \u00e0 z\u00e9ro. Chaque mesure garde ses propres pas A et B en flash : la phrase survit \u00e0 une extinction. Les longueurs par instrument sont incluses dans le m\u00eame firmware. Donnez une condition \u00e0 un pas : jouer au passage A sur B, ou avec une probabilit\u00e9. Maintenez TAP, choisissez avec la molette SCATTER, appuyez sur le pad du pas. Sauvegard\u00e9 en flash. Maintenez PTN SELECT et appuyez sur KIT : le pattern est li\u00e9 au kit en cours, et passer \u00e0 ce pattern charge ce kit. Plusieurs patterns peuvent partager un kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
    },
    "credits": [
     {
@@ -6487,17 +6487,17 @@
     {
      "section": ".kitlink_text",
      "addr": 1613299712,
-     "data": "2de9f84f4f4eb0474f4c80460221002204f56b7b5846b0474c4f054697f90000b0f1ff3f70dda146494c607801280cd1484912208847012807d000206070b9f8000040f04000a9f800000f2d77d897f90000854202d12078002870d000203d7020706088e840c00769d0584601210022b0478246384806f541731621002200f10c04204698470746baf10f0f18d8334e3721524606f1cc0000f0c2f818b1304a2d4851469047012f0ad130460321524600f0b6f820b128482a4a514614309047aa453cd0284e584601212a460023b04720460e212a460023b04721481e4c294600f1600220469047012f06d11d4904f1140001f1520229469047b9f8000040f04400a9f800001ae01148184b00224ff0010c418802eb820603eb4616102a0ad056f8a04b0132012cf8d1541e0cfa04f421434180eee7102d28bf00253d704046bde8f88f2fb101608c9b146054022960560229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5184912208847012828d1164890f90000002823d41548154b02210022984701240f281cd8134e04fa00f0124b718800ea010781ea00020021b7fa87f07280450900202a4698470c480d49002f0d4a7470357008bf01460020904700e000242046f8bd6931016054022960389f14602fb101605602296033d401604f0229604a022960815901600fb4fff7b9ff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646004c496e4b00"
+     "data": "2de9f84f4a4fb84780464a4802210022002400f56b7b81465846b847464d064695f90000b0f1ff3f6bdd444c207801280cd1434912208847012807d000202070b9f8000040f04000a9f800000f2e6bd895f90000864267d0a0192e708579002d62d0584601210022b8470646354807f541731621002200f10c04204698470746a5f1010a0f2e18d82f4d3721324605f1cc0000f0d5f818b12c4a2a4831469047012f0ad128460321324600f0c9f820b12448274a314614309047564534d0254d5846012152460023a84720460e2152460023a8471d481b4c514600f1600220469047012f06d11a4904f1140001f1520251469047b9f8000040f04400a9f8000012e015480d490022102a09d050f8a03b5f1e102f28bf23468f180132bb71f3e7102e28bf00262e704046bde8f88f00bf2fb101608c9b146074022960750229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5254912208847012820d1234890f9000000281bd4224c224d022100222046a84707462046012100220126a8470f2f0ed81d4c0546e0192670817951b100211a4b0022817100209847194c1de000263046f8bd0f2d17d86a1c144b002182710020984742f24c0024f8010ff720092d38bf0120284440f03000e0702020082d88bf3120a07000e00a4c0b4a0020214690470126dce700bf6931016074022960389f14602fb101607502296033d401606a0229606f022960815901600fb4fff79fff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646002d2d2d2d00"
     },
     {
      "section": ".kitlink_data",
-     "addr": 1613300308,
+     "addr": 1613300340,
      "data": "ff"
     },
     {
      "section": ".kitlink_bss",
-     "addr": 1613300310,
-     "data": "00000000"
+     "addr": 1613300341,
+     "data": "00000000000000000000000000000000000000000000"
     }
    ],
    "symbols": {
@@ -6528,7 +6528,7 @@
     "cond_tab": 1613252428,
     "cond_tick": 1613248969,
     "cond_trig": 1613246977,
-    "kitlink_kit": 1613300217,
+    "kitlink_kit": 1613300249,
     "kitlink_tick": 1613299713,
     "poly_cursor": 1610683653,
     "poly_last": 1610682705,
@@ -6562,8 +6562,8 @@
     "fr": "Cha\u00eene de mesures + motion + polyrythme + trigs conditionnels + kit li\u00e9 au pattern"
    },
    "text": {
-    "en": "Hold A or B and press pad 1..8 to select that bar and make the side that long; A+B + pad sets both sides, A+B + CLEAR + pad resets. Each bar keeps its own A and B steps in flash, so the phrase survives a power cycle. All three mods in one firmware. Give a step a condition: play on pass A of every B passes, or with a probability. Hold TAP, choose with the SCATTER dial, press the step's pad. Saved in flash. Hold PTN SELECT and press KIT: pattern N now plays with kit N, and changing pattern changes the kit too. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
-    "fr": "Maintenir A ou B et appuyer sur un pad 1..8 pour choisir la mesure et donner cette longueur au c\u00f4t\u00e9 ; A+B + pad r\u00e8gle les deux c\u00f4t\u00e9s, A+B + CLEAR + pad remet \u00e0 z\u00e9ro. Chaque mesure garde ses propres pas A et B en flash : la phrase survit \u00e0 une extinction. Les trois mods dans un seul firmware. Donnez une condition \u00e0 un pas : jouer au passage A sur B, ou avec une probabilit\u00e9. Maintenez TAP, choisissez avec la molette SCATTER, appuyez sur le pad du pas. Sauvegard\u00e9 en flash. Maintenez PTN SELECT et appuyez sur KIT : le pattern N joue maintenant avec le kit N, et changer de pattern change aussi le kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
+    "en": "Hold A or B and press pad 1..8 to select that bar and make the side that long; A+B + pad sets both sides, A+B + CLEAR + pad resets. Each bar keeps its own A and B steps in flash, so the phrase survives a power cycle. All three mods in one firmware. Give a step a condition: play on pass A of every B passes, or with a probability. Hold TAP, choose with the SCATTER dial, press the step's pad. Saved in flash. Hold PTN SELECT and press KIT: the pattern is linked to the kit in use, and changing to it loads that kit. Several patterns can share a kit. The kit in use is saved first if you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
+    "fr": "Maintenir A ou B et appuyer sur un pad 1..8 pour choisir la mesure et donner cette longueur au c\u00f4t\u00e9 ; A+B + pad r\u00e8gle les deux c\u00f4t\u00e9s, A+B + CLEAR + pad remet \u00e0 z\u00e9ro. Chaque mesure garde ses propres pas A et B en flash : la phrase survit \u00e0 une extinction. Les trois mods dans un seul firmware. Donnez une condition \u00e0 un pas : jouer au passage A sur B, ou avec une probabilit\u00e9. Maintenez TAP, choisissez avec la molette SCATTER, appuyez sur le pad du pas. Sauvegard\u00e9 en flash. Maintenez PTN SELECT et appuyez sur KIT : le pattern est li\u00e9 au kit en cours, et passer \u00e0 ce pattern charge ce kit. Plusieurs patterns peuvent partager un kit. Le kit en cours est d'abord sauvegard\u00e9 si vous l'avez modifi\u00e9. Les potards et faders ne sont pas m\u00e9moris\u00e9s (la TR-8 n'a pas de m\u00e9moire pour eux)."
    },
    "credits": [
     {
@@ -6833,17 +6833,17 @@
     {
      "section": ".kitlink_text",
      "addr": 1613299712,
-     "data": "2de9f84f4f4eb0474f4c80460221002204f56b7b5846b0474c4f054697f90000b0f1ff3f70dda146494c607801280cd1484912208847012807d000206070b9f8000040f04000a9f800000f2d77d897f90000854202d12078002870d000203d7020706088e840c00769d0584601210022b0478246384806f541731621002200f10c04204698470746baf10f0f18d8334e3721524606f1cc0000f0c2f818b1304a2d4851469047012f0ad130460321524600f0b6f820b128482a4a514614309047aa453cd0284e584601212a460023b04720460e212a460023b04721481e4c294600f1600220469047012f06d11d4904f1140001f1520229469047b9f8000040f04400a9f800001ae01148184b00224ff0010c418802eb820603eb4616102a0ad056f8a04b0132012cf8d1541e0cfa04f421434180eee7102d28bf00253d704046bde8f88f2fb101608c9b146054022960560229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5184912208847012828d1164890f90000002823d41548154b02210022984701240f281cd8134e04fa00f0124b718800ea010781ea00020021b7fa87f07280450900202a4698470c480d49002f0d4a7470357008bf01460020904700e000242046f8bd6931016054022960389f14602fb101605602296033d401604f0229604a022960815901600fb4fff7b9ff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646004c496e4b00"
+     "data": "2de9f84f4a4fb84780464a4802210022002400f56b7b81465846b847464d064695f90000b0f1ff3f6bdd444c207801280cd1434912208847012807d000202070b9f8000040f04000a9f800000f2e6bd895f90000864267d0a0192e708579002d62d0584601210022b8470646354807f541731621002200f10c04204698470746a5f1010a0f2e18d82f4d3721324605f1cc0000f0d5f818b12c4a2a4831469047012f0ad128460321324600f0c9f820b12448274a314614309047564534d0254d5846012152460023a84720460e2152460023a8471d481b4c514600f1600220469047012f06d11a4904f1140001f1520251469047b9f8000040f04400a9f8000012e015480d490022102a09d050f8a03b5f1e102f28bf23468f180132bb71f3e7102e28bf00262e704046bde8f88f00bf2fb101608c9b146074022960750229606931016014ed0760383f14603daa0160d1bd0160fb860160d0691460f8b5254912208847012820d1234890f9000000281bd4224c224d022100222046a84707462046012100220126a8470f2f0ed81d4c0546e0192670817951b100211a4b0022817100209847194c1de000263046f8bd0f2d17d86a1c144b002182710020984742f24c0024f8010ff720092d38bf0120284440f03000e0702020082d88bf3120a07000e00a4c0b4a0020214690470126dce700bf6931016074022960389f14602fb101607502296033d401606a0229606f022960815901600fb4fff79fff84460fbcbcf1000f04d1dff80ce0dff80cc060470120f8bd000003970160fb86016070b5013200244a4300eb82022346a14206d050f8235052f823605c1cb542f5d000208b4238bf012070bd204f4646002d2d2d2d00"
     },
     {
      "section": ".kitlink_data",
-     "addr": 1613300308,
+     "addr": 1613300340,
      "data": "ff"
     },
     {
      "section": ".kitlink_bss",
-     "addr": 1613300310,
-     "data": "00000000"
+     "addr": 1613300341,
+     "data": "00000000000000000000000000000000000000000000"
     }
    ],
    "symbols": {
@@ -6874,7 +6874,7 @@
     "cond_tab": 1613252428,
     "cond_tick": 1613248969,
     "cond_trig": 1613246977,
-    "kitlink_kit": 1613300217,
+    "kitlink_kit": 1613300249,
     "kitlink_tick": 1613299713,
     "m_last": 1610683040,
     "motion_knob": 1610682705,
