@@ -105,30 +105,28 @@ for _base in [n for n in SHOWN if n != "cond"]:
         text={k: _meta["text"][k] + " " + _COND_TEXT[k] for k in _meta["text"]})
 
 
-# Lock and recall, alone and with every build above (docs/KITLOCK.md). Its hook sites and memory
-# are its own, so it combines with all of them. Tested on a unit: kitlock alone, and with the
-# pattern memory and every mod (hardware tests 21-26); the other combinations in emulation.
-_LOCK_TEXT = {
-    "en": "Hold CLEAR and press KIT: the pattern's kit and the values of the knobs and faders are "
-          "locked. Change anything (a drop, a build-up), then hold TAP and press KIT to come back "
-          "to the locked state; a knob or fader acts again once it reaches the recalled value. "
-          "CLEAR + KIT again unlocks.",
-    "fr": "Maintenez CLEAR et appuyez sur KIT : le kit du pattern et les valeurs des potards et "
-          "faders sont verrouillés. Changez ce que vous voulez (un drop, une montée), puis "
-          "maintenez TAP et appuyez sur KIT pour revenir à l'état verrouillé ; un potard ou fader "
-          "agit à nouveau quand il atteint la valeur rappelée. CLEAR + KIT à nouveau déverrouille.",
+# Kit linked to the pattern, alone and with every build above (docs/KITLINK.md). Its hook sites
+# and memory are its own, so it combines with all of them. Not tested on a unit yet.
+_KIT_TEXT = {
+    "en": "Hold PTN SELECT and press KIT: pattern N now plays with kit N, and changing pattern "
+          "changes the kit too. The kit in use is saved first if you edited it. Knobs and faders "
+          "are not stored (the TR-8 has no memory for them).",
+    "fr": "Maintenez PTN SELECT et appuyez sur KIT : le pattern N joue maintenant avec le kit N, et "
+          "changer de pattern change aussi le kit. Le kit en cours est d'abord sauvegardé si vous "
+          "l'avez modifié. Les potards et faders ne sont pas mémorisés (la TR-8 n'a pas de mémoire "
+          "pour eux).",
 }
-_LOCK_TITLE = {"en": "Lock and recall", "fr": "Verrou et rappel"}
-for _base in list(SHOWN):
+SHOWN["kitlink"] = dict(group="image", provides=["kitlink"], status="experimental", doc="docs/KITLINK.md",
+                        title={"en": "Kit linked to the pattern", "fr": "Kit lié au pattern"},
+                        text=_KIT_TEXT)
+for _base in [n for n in SHOWN if n != "kitlink"]:
     _meta = SHOWN[_base]
-    SHOWN[_base + "-kitlock"] = dict(
-        group="image", provides=_meta["provides"] + ["kitlock"], status="tested",
-        doc="docs/KITLOCK.md",
-        title={k: v + (" + lock and recall" if k == "en" else " + verrou et rappel")
+    SHOWN[_base + "-kitlink"] = dict(
+        group="image", provides=_meta["provides"] + ["kitlink"], status="experimental",
+        doc="docs/KITLINK.md",
+        title={k: v + (" + kit linked to the pattern" if k == "en" else " + kit lié au pattern")
                for k, v in _meta["title"].items()},
-        text={k: _meta["text"][k] + " " + _LOCK_TEXT[k] for k in _meta["text"]})
-SHOWN["kitlock"] = dict(group="image", provides=["kitlock"], status="tested", doc="docs/KITLOCK.md",
-                        title=_LOCK_TITLE, text=_LOCK_TEXT)
+        text={k: _meta["text"][k] + " " + _KIT_TEXT[k] for k in _meta["text"]})
 
 
 def main():

@@ -11,4 +11,6 @@ CREDITS = [
      "role": {"en": "Designed and written by", "fr": "Conçu et écrit par"}},
     {"feature": "cond", "doc": "docs/COND.md", "name": "jkanizzle", "login": "jkanizzle",
      "role": {"en": "Idea and request by", "fr": "Idée et demande de"}},
+    {"feature": "kitlink", "doc": "docs/KITLINK.md", "name": "Guntheriscariot", "login": "Guntheriscariot",
+     "role": {"en": "Idea and request by", "fr": "Idée et demande de"}},
 ]
