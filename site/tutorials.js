@@ -258,7 +258,7 @@ export const TUTORIALS = {
         "A kit holds the sound of each instrument, its pan, accent and reverb/delay sends, and the effect types if the setup option \"effects with the kit\" is on. Patterns that share a kit share these; each keeps its own knob values.",
         "During playback, the kit and the knobs change within about 50 ms of the new pattern's start.",
         "Flashing a build made before this version erases the knob values (the kit links stay).",
-        "Beta: the kit link was tested on one TR-8; the knobs are tested in emulation only. Back up your patterns and kits (USB backup) first.",
+        "Beta: tested on one TR-8. Back up your patterns and kits (USB backup) first.",
       ],
     },
     fr: {
@@ -284,7 +284,7 @@ export const TUTORIALS = {
         "Un kit contient le son de chaque instrument, son panoramique, son accent et ses envois reverb/delay, et les types d'effets si l'option de setup « effets avec le kit » est active. Les patterns qui partagent un kit partagent cela ; chacun garde ses propres valeurs de potards.",
         "Pendant la lecture, le kit et les potards changent dans les 50 ms environ après le début du nouveau pattern.",
         "Flasher une version antérieure efface les valeurs des potards (les liens de kit restent).",
-        "Bêta : le lien de kit a été testé sur une TR-8 ; les potards seulement en émulation. Sauvegardez d'abord vos patterns et kits (sauvegarde USB).",
+        "Bêta : testé sur une TR-8. Sauvegardez d'abord vos patterns et kits (sauvegarde USB).",
       ],
     },
   },

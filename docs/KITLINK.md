@@ -9,7 +9,8 @@ value ("catch"). Idea and request by [Guntheriscariot](https://github.com/Gunthe
 Status: **beta.**
 - The first step, kit linked to the pattern, passed the hardware test below on the repository
   owner's TR-8 (2026-11-30), with the `motion-poly-chain-cond-kitlink` build.
-- The controls (snapshot, recall, catch, flash log) are emulation only.
+- The controls (snapshot, recall, catch, flash log) passed hardware tests 9-15 on the owner's
+  TR-8 (2026-11-30). Test 16 (an older build, then this one again) is not done.
 - Every build is checked in emulation (`tests/run_all.sh`).
 - The beta web flasher is at <https://yo1frenchtoast.github.io/tr8-re/beta/kitlink/>
   (DEVELOPING.md, "Beta builds").
@@ -132,7 +133,8 @@ event's id (r6) and value (r4) and decides:
 
 **Latency.** The tick runs every 50 ms [code], so during playback the new pattern can play up to
 one tick with the previous kit and controls. On the unit, no wrong kit was heard at the pattern
-change [unit, kit only]. For the controls this is [hyp].
+change [unit, kit only], and no glitch at the recall of the controls while playing (hardware
+test 12) [unit].
 
 **Notification.** `FUN_6001AA9C` copies the slot with `FUN_6000F3EC`, which notifies the
 observers synchronously (FINDINGS section 6). The chain froze the unit when it sent that
@@ -278,7 +280,7 @@ Kit link, passed on the owner's TR-8 (`motion-poly-chain-cond-kitlink`, 2026-11-
 | 7 | PTN SELECT held + KIT on pattern 2 | ` OFF`; switching to 2 no longer changes the kit |
 | 8 | KIT alone, KIT + pad, MIDI Program Change | Stock behaviour |
 
-Controls, to do:
+Controls, tests 9-15 passed on the owner's TR-8 (2026-11-30); test 16 to do:
 
 | # | Do | Expect |
 |---|---|---|
@@ -299,4 +301,5 @@ Controls, to do:
   TR-8 (`motion-poly-chain-cond-kitlink`).
 - 2026-11-30: Guntheriscariot's reply: the request is the full state per pattern, as on an
   Electribe. This added the control snapshot, the recall, the catch, the flash log at `0x3BA000`,
-  and the end of the update range at block `0x3B9` for every build. Emulation only.
+  and the end of the update range at block `0x3B9` for every build. The hardware tests 9-15 passed
+  on the owner's TR-8 the same day; no glitch heard at the recall while playing.
