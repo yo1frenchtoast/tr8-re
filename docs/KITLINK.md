@@ -5,7 +5,9 @@ first if it was edited. Several patterns can share a kit. Idea and request by
 [Guntheriscariot](https://github.com/Guntheriscariot) in
 [issue #5](https://github.com/yo1frenchtoast/tr8-re/issues/5).
 
-Status: **beta, not tested on a TR-8.** Every build is checked in emulation (`tests/run_all.sh`).
+Status: **beta.** The hardware test below passed on the repository owner's TR-8 (2026-11-30);
+it waits for Guntheriscariot's test before the merge. Every build is checked in emulation
+(`tests/run_all.sh`).
 The beta web flasher is at <https://yo1frenchtoast.github.io/tr8-re/beta/kitlink/>
 (DEVELOPING.md, "Beta builds").
 
@@ -71,14 +73,15 @@ kit *n*, it does the steps of the stock kit select (KIT screen, `0x6004CABC`-`0x
 3. Setup[1] = *n*, System `0xE` = *n* (`FUN_600186FA`), `FUN_6001AA9C(Patch, n)` loads the kit,
    `FUN_6001BE22(Efx, n)` the effect types when System `0x16` = 1, repaint bits `0x04 | 0x40`.
 
-**Latency [hyp].** The tick runs every 50 ms. During playback the new pattern can play up to one
-tick with the previous kit. To be checked on the unit.
+**Latency.** The tick runs every 50 ms [code], so during playback the new pattern can play up to
+one tick with the previous kit. On the unit, no wrong kit was heard at the pattern change
+[unit].
 
-**Notification [hyp].** `FUN_6001AA9C` copies the slot with `FUN_6000F3EC`, which notifies the
+**Notification.** `FUN_6001AA9C` copies the slot with `FUN_6000F3EC`, which notifies the
 observers synchronously (FINDINGS section 6). The chain froze the unit when it sent that
 notification from the press dispatch (CHAIN.md). The stock KIT screen calls the same load from
-the press dispatch, and this patch calls it from the screen tick. Whether that is safe is only
-known from a test on the unit.
+the press dispatch, and this patch calls it from the screen tick. The unit does not freeze when the
+kit changes, stopped or playing [unit].
 
 ## Storage
 
@@ -109,7 +112,8 @@ DEVELOPING.md section 7:
 
 - Patterns that share a kit share its edits.
 - Knobs and faders are not recalled (no storage for them on the TR-8).
-- The kit change follows the pattern change by up to one screen tick (50 ms) [hyp].
+- The kit change follows the pattern change by up to one screen tick (50 ms) [code]; not heard on
+  the unit [unit].
 
 ## Tests
 
@@ -133,7 +137,7 @@ firmware's own `FUN_6001AA9C`/`FUN_6001BE22`. Covered:
 Not covered by emulation: the timing against the playing pattern, the sound engine and the
 observers (stubs), the storage manager's write.
 
-## Hardware test (to do)
+## Hardware test
 
 | # | Do | Expect |
 |---|---|---|
@@ -150,4 +154,4 @@ observers (stubs), the storage manager's write.
 
 - 2026-11-30: first build, beta (branch `beta/kitlink`), emulation only. Pattern N was linked to
   kit N. The same day, before any test: the link stores a kit number, so several patterns can
-  share one kit (the owner's request).
+  share one kit (the owner's request). Hardware test 1-8 passed on the owner's TR-8.
