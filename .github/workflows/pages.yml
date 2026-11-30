@@ -16,13 +16,12 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
-  deploy:
+  # Two jobs, as in GitHub's template: in one job, deploy-pages looked the artifact up right after
+  # the upload and did not find it yet ("No artifacts named github-pages").
+  build:
     # A deleted beta branch removes its beta page; other deleted branches change nothing.
     if: github.event_name != 'delete' || startsWith(github.event.ref, 'beta/')
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,5 +32,12 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
