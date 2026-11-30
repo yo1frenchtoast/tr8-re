@@ -10,7 +10,7 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 
 ## Unreleased (beta)
 
-### Kit linked to the pattern, "kitlink" ([docs/KITLINK.md](docs/KITLINK.md))
+### Pattern memory, "kitlink" ([docs/KITLINK.md](docs/KITLINK.md))
 
 Idea and request by [Guntheriscariot](https://github.com/Guntheriscariot) in
 [issue #5](https://github.com/yo1frenchtoast/tr8-re/issues/5). Thank you!
@@ -18,8 +18,14 @@ Idea and request by [Guntheriscariot](https://github.com/Guntheriscariot) in
 - **New:** hold PTN SELECT and press KIT to link the pattern in use to the kit in use; several
   patterns can share a kit. Changing to a linked pattern saves the kit in use if it was edited,
   then loads the pattern's kit (with the effect types when the setup option "effects with the
-  kit" is on).
-  Knobs and faders are not stored by the TR-8. Unit (one TR-8).
+  kit" is on). Unit (one TR-8).
+- **New:** the same gesture also gives the pattern a snapshot of the 48 knobs and faders (all but
+  the master volume), taken when you leave the pattern or after 2 s without a move. Changing to
+  the pattern brings each control back. A knob or fader whose position differs does nothing until
+  it reaches the recalled value (catch). The snapshots are kept in flash at `0x3BA000`.
+  Emulation only.
+- **Changed:** every build now ends the update range at block `0x3B9` (was `0x3C1`), so flashing
+  another build keeps the snapshots. A build made before this change erases them.
 - **New:** combines with every other mod (`--patch motion-poly-chain-cond-kitlink` and the 14
   others). Beta web flasher: <https://yo1frenchtoast.github.io/tr8-re/beta/kitlink/>.
 

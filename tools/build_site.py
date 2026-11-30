@@ -105,26 +105,27 @@ for _base in [n for n in SHOWN if n != "cond"]:
         text={k: _meta["text"][k] + " " + _COND_TEXT[k] for k in _meta["text"]})
 
 
-# Kit linked to the pattern, alone and with every build above (docs/KITLINK.md). Its hook sites
-# and memory are its own, so it combines with all of them. Not tested on a unit yet.
+# Pattern memory, alone and with every build above (docs/KITLINK.md). Its hook sites and memory
+# are its own, so it combines with all of them. The kit link is tested on a unit, the controls not.
 _KIT_TEXT = {
-    "en": "Hold PTN SELECT and press KIT: the pattern is linked to the kit in use, and changing to "
-          "it loads that kit. Several patterns can share a kit. The kit in use is saved first if "
-          "you edited it. Knobs and faders are not stored (the TR-8 has no memory for them).",
-    "fr": "Maintenez PTN SELECT et appuyez sur KIT : le pattern est lié au kit en cours, et passer à "
-          "ce pattern charge ce kit. Plusieurs patterns peuvent partager un kit. Le kit en cours est "
-          "d'abord sauvegardé si vous l'avez modifié. Les potards et faders ne sont pas mémorisés "
-          "(la TR-8 n'a pas de mémoire pour eux).",
+    "en": "Hold PTN SELECT and press KIT: the pattern keeps the kit in use and the values of the "
+          "knobs and faders (all but the master volume). Changing to it loads its kit and brings "
+          "each control back; a knob or fader acts again once it reaches the recalled value. "
+          "Several patterns can share a kit.",
+    "fr": "Maintenez PTN SELECT et appuyez sur KIT : le pattern garde le kit en cours et les "
+          "valeurs des potards et faders (sauf le volume général). Passer à ce pattern charge son "
+          "kit et remet chaque contrôle à sa valeur ; un potard ou fader agit à nouveau quand il "
+          "atteint la valeur rappelée. Plusieurs patterns peuvent partager un kit.",
 }
 SHOWN["kitlink"] = dict(group="image", provides=["kitlink"], status="experimental", doc="docs/KITLINK.md",
-                        title={"en": "Kit linked to the pattern", "fr": "Kit lié au pattern"},
+                        title={"en": "Pattern memory", "fr": "Mémoire du pattern"},
                         text=_KIT_TEXT)
 for _base in [n for n in SHOWN if n != "kitlink"]:
     _meta = SHOWN[_base]
     SHOWN[_base + "-kitlink"] = dict(
         group="image", provides=_meta["provides"] + ["kitlink"], status="experimental",
         doc="docs/KITLINK.md",
-        title={k: v + (" + kit linked to the pattern" if k == "en" else " + kit lié au pattern")
+        title={k: v + (" + pattern memory" if k == "en" else " + mémoire du pattern")
                for k, v in _meta["title"].items()},
         text={k: _meta["text"][k] + " " + _KIT_TEXT[k] for k in _meta["text"]})
 

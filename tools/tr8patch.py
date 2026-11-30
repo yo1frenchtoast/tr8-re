@@ -6,7 +6,7 @@
   tr8patch.py --list                               list the available patches
 
 Each combination of features has its own NAME: motion, poly, chain, cond (conditional trigs) and
-kitlink (kit linked to the pattern), and their combinations, named in that order (motion-poly,
+kitlink (pattern memory: kit and controls), and their combinations, named in that order (motion-poly,
 chain-cond, motion-poly-chain-cond-kitlink...).
 Apply one of them only. --list prints every name with its description.
 
@@ -155,7 +155,7 @@ PATCHES["motion-poly"] = {
 
 # Conditional trigs (patches/cond/cond.c, docs/COND.md). Code in the application image after the
 # chain's region, the condition table in patch RAM after it, with the same pool move as the chain.
-COND_IMAGE = (0x60283200, 0x60290000)
+COND_IMAGE = (0x60283200, 0x6028F800)
 PATCHES["cond"] = {
     "doc": "Conditional trigs: hold TAP, turn SCATTER, press a pad (docs/COND.md)",
     "payload": "patches/cond/payload.json",
@@ -237,17 +237,18 @@ for _base, _doc in (
         "sites": _with_cond(_base),
     }
 
-# Kit linked to the pattern (patches/kitlink/kitlink.c, docs/KITLINK.md). Code at the top of the
-# 64 KB freed by the pool move, above the conditional trigs. Its two hook sites are its own, so it
-# combines with every build: the sites are the union and the payload a merge (build.sh).
-KITLINK_IMAGE = (0x60290000, 0x60290988)
+# Pattern memory (patches/kitlink/kitlink.c, docs/KITLINK.md). Code at the top of the 64 KB freed
+# by the pool move, above the conditional trigs. Its three hook sites are its own, so it combines
+# with every build: the sites are the union and the payload a merge (build.sh).
+KITLINK_IMAGE = (0x6028F800, 0x60290988)
 _kitlink_sites = [
     (0x600196FE, thumb_bl(0x600196FE, 0x600186FA), "b:kitlink_kit"),  # KIT button (global handler)
     (0x60019F56, thumb_bl(0x60019F56, 0x6001B12E), "kitlink_tick"),   # screen tick, every 50 ms
+    (0x600138A0, thumb_bl(0x600138A0, 0x6001A27C), "kitlink_ctl"),    # control event (catch)
     (0x600104A8, struct.pack("<I", 0x60280988), struct.pack("<I", 0x60290988)),  # RTOS pool +64 KB
 ]
 PATCHES["kitlink"] = {
-    "doc": "Kit linked to the pattern: hold PTN SELECT, press KIT (docs/KITLINK.md)",
+    "doc": "Pattern memory (kit + controls): hold PTN SELECT, press KIT (docs/KITLINK.md)",
     "payload": "patches/kitlink/payload.json",
     "allowed": [KITLINK_IMAGE],
     "keep": [],
@@ -255,7 +256,7 @@ PATCHES["kitlink"] = {
 }
 for _base in [n for n in list(PATCHES) if n != "kitlink" and not n.endswith(("-diag", "-mode", "-probe"))]:
     PATCHES[_base + "-kitlink"] = {
-        "doc": f"Kit linked to the pattern + {_base} together (docs/KITLINK.md)",
+        "doc": f"Pattern memory + {_base} together (docs/KITLINK.md)",
         "payload": f"patches/kitlink/payload_{_base.replace('-', '_')}.json",
         "allowed": PATCHES[_base]["allowed"] + [KITLINK_IMAGE],
         "keep": PATCHES[_base]["keep"],
@@ -337,7 +338,7 @@ def load_app(img):
     return bytearray(app)
 
 # The updater erases and writes only the blocks first..last of the trailer, one 4 KB sector each
-# (FINDINGS section 3). The lock and recall keeps its log in 0x3BA000..0x3C1FFF, the conditional
+# (FINDINGS section 3). The pattern memory keeps its log in 0x3BA000..0x3C1FFF, the conditional
 # trigs theirs in 0x3C2000..0x3D9FFF and the bar chain its log and scratch block in
 # 0x3DA000..0x3DFFFF, which the v1.61 file fills with 0xFF padding. A patched file ends its range
 # at block 0x3B9, so flashing another build keeps all three;

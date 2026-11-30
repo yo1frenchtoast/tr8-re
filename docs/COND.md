@@ -159,7 +159,7 @@ and no gesture writes until the table is loaded.
 **Place.** Flash `0x3C2000`-`0x3D9FFF`, twenty-four 4 KB blocks of sixteen 256-byte slots, below
 the bar chain's log. Roland's file only holds `0xFF` padding there, and every file that
 `tr8patch.py` or the web flasher builds now ends its update range at block `0x3B9` (below the
-log of the lock and recall, KITLOCK.md; `0x3C1` before it). [hyp: nothing
+pattern memory's log, KITLINK.md; `0x3C1` before it). [hyp: nothing
 in the firmware uses that range; it is above the last application module, which ends at
 `0x2F4000`, and below the user area at `0x3E0000`.]
 
