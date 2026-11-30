@@ -141,6 +141,8 @@ expect("0x60019F56: bl kitlink_tick", bl_target(0x60019F56), (S["kitlink_tick"] 
 expect("RTOS pool start moved", r32(0x600104A8), 0x60290988)
 
 # ---------------------------------------------------------------- boot
+# Panel numbers are 1-based, the firmware's 0-based: "kit 2" on the panel is kit index 1. Below,
+# kit k and pattern p are firmware indexes; the flag holds kit + 1.
 for k in range(16):
     set_slot(KIT, KN, k + 1, kit_values(k + 1))
     set_slot(EFX, EN, k + 1, [k % 8, (k + 1) % 8, (k + 2) % 8])
@@ -148,8 +150,9 @@ set_slot(KIT, KN, 0, kit_values(1))            # kit 0 in use, unchanged
 set_slot(EFX, EN, 0, [0, 1, 2])
 setup(1, 0)
 setup(2, 0)
-w32(PTN2 + 4 * PN * (3 + 1), 1)               # pattern 3 was linked before power off
-w32(PTN2 + 4 * PN * (5 + 1), 7)               # garbage in the id: not 1, not linked
+w32(PTN2 + 4 * PN * (3 + 1), 3 + 1)           # pattern 3 was linked to kit 3 before power off
+w32(PTN2 + 4 * PN * (7 + 1), 1 + 1)           # pattern 7 to kit 1
+w32(PTN2 + 4 * PN * (5 + 1), 99)              # garbage in the id: not a kit, not linked
 w32(PANEL, 0)
 
 r, lg = kit_press(PTN_SELECT)
@@ -162,63 +165,73 @@ expect("to pattern 1 (not linked): the kit stays", tick(), [])
 expect("  kit in use unchanged", setup(1), 0)
 setup(2, 3)
 lg = tick()
-expect("to pattern 3 (linked before power off): kit 3 loaded, nothing saved (kit unchanged)", lg,
+expect("to pattern 3 (linked to kit 3 before power off): kit 3 loaded, nothing saved", lg,
        [("set", "setup", 1, 3, 0), ("set", "system", 0xE, 3, 0)])
 expect("  slot 0 = kit 3", slot(KIT, KN, 0), kit_values(4))
 expect("  repaint pads + text", r32(PANEL) & 0x44, 0x44)
 expect("  the same pattern at the next tick: nothing", tick(), [])
 
-# an edit of the kit, then back to a linked pattern
-set_slot(KIT, KN, 0, [0xEE] + kit_values(4)[1:])
+set_slot(KIT, KN, 0, [0xEE] + kit_values(4)[1:])   # an edit of kit 3
 setup(2, 5)
-expect("to pattern 5 (id 0x127 = 7, not linked): nothing", tick(), [])
-setup(2, 3)
-expect("back to pattern 3 = kit 3 already in use: the edit is saved, nothing loaded", tick(),
-       [("kit_commit", 3)])
+expect("to pattern 5 (id 0x127 = 99, not a kit): nothing", tick(), [])
+setup(2, 7)
+expect("to pattern 7 (kit 1): the edit of kit 3 is saved, kit 1 loaded", tick(),
+       [("kit_commit", 3), ("set", "setup", 1, 1, 0), ("set", "system", 0xE, 1, 0)])
 expect("  kit 3 memory holds the edit", slot(KIT, KN, 4)[0], 0xEE)
+expect("  slot 0 = kit 1", slot(KIT, KN, 0), kit_values(2))
 
-# ---------------------------------------------------------------- PTN SELECT + KIT
-setup(2, 6)
-tick()
-r, lg = kit_press(PTN_SELECT)
-expect("PTN SELECT + KIT on pattern 6: taken (returns 1), no mode or screen change", (r, lg),
-       (1, [("ptn2", 0, 1), ("text", "LInK")]))
-lg = tick()
-expect("  the next tick loads kit 6 at once", lg, [("set", "setup", 1, 6, 0), ("set", "system", 0xE, 6, 0)])
-expect("  slot 0 = kit 6", slot(KIT, KN, 0), kit_values(7))
+# ---------------------------------------------------------------- PTN SELECT + KIT: several patterns, one kit
+for p in (0, 5, 8):                            # panel patterns 1, 6, 9
+    setup(2, p)
+    tick()
+    r, lg = kit_press(PTN_SELECT)
+    expect(f"PTN SELECT + KIT on pattern {p}: linked to the kit in use (1), no mode or screen change",
+           (r, lg), (1, [("ptn2", 0, 2), ("text", "L  2")]))
+    expect("  nothing to load: the kit is already in use", tick(), [])
 w32(PANEL, 0)
 held.clear()
 tick()
-expect("  PTN SELECT released: the screen redraws its text", r32(PANEL) & 0x40, 0x40)
+expect("PTN SELECT released: the screen redraws its text", r32(PANEL) & 0x40, 0x40)
+setup(2, 0)
+expect("pattern 0 after 8, same kit: nothing", tick(), [])
+setup(2, 3)
+lg = tick()
+expect("to pattern 3: kit 3 loaded", lg, [("set", "setup", 1, 3, 0), ("set", "system", 0xE, 3, 0)])
+setup(2, 8)
+expect("to pattern 8: kit 1 again", tick(), [("set", "setup", 1, 1, 0), ("set", "system", 0xE, 1, 0)])
+setup(2, 5)
+expect("to pattern 5 (linked now, kit 1): nothing", tick(), [])
+
 r, lg = kit_press()
 expect("KIT alone: stock (Setup[0] = 4, screen 9, returns 1)", (r, lg),
        (1, [("set", "setup", 0, 4, 0), ("screen", 9)]))
 
-setup(2, 0)
-expect("to pattern 0 (not linked): kit 6 stays", tick(), [])
-setup(2, 6)
-expect("back to 6: kit 6 is in use and unchanged: nothing", tick(), [])
-r, lg = kit_press(PTN_SELECT)
-expect("PTN SELECT + KIT again: unlinked", lg, [("ptn2", 0, 0), ("text", " OFF")])
-expect("  nothing loaded", tick(), [])
-setup(2, 3)
+setup(1, 15)                                   # kit 16 chosen by hand on pattern 2
+setup(2, 2)
 tick()
-setup(2, 6)
-expect("pattern 6 no longer linked: kit 3 stays", tick(), [])
+r, lg = kit_press(PTN_SELECT)
+expect("kit 16: the display shows L 16", lg, [("ptn2", 0, 16), ("text", "L 16")])
+r, lg = kit_press(PTN_SELECT)
+expect("PTN SELECT + KIT on a linked pattern: unlinked", lg, [("ptn2", 0, 0), ("text", " OFF")])
+setup(2, 0)
+tick()
+setup(2, 2)
+expect("pattern 2 no longer linked: kit 1 stays", tick(), [])
 
 # ---------------------------------------------------------------- effects with the kit
+set_slot(EFX, EN, 0, slot(EFX, EN, 1 + 1))   # the effects in use are kit 1's (in use now)
 SYSTEM[0x16] = 1
+setup(2, 3)
+expect("System 0x16 = 1, to pattern 3: kit 3 and its effects loaded, nothing saved", tick(),
+       [("set", "setup", 1, 3, 0), ("set", "system", 0xE, 3, 0)])
+expect("  effects of kit 3 in use", slot(EFX, EN, 0), [3, 4, 5])
 set_slot(EFX, EN, 0, [7, 7, 7])                # effect types changed on kit 3
-w32(PTN2 + 4 * PN * (9 + 1), 1)               # pattern 9 linked (as if saved before boot)
-setup(2, 9)
+setup(2, 5)
 lg = tick()
-expect("System 0x16 = 1, pattern 9 not in the boot mirror: nothing", lg, [])
-r, lg = kit_press(PTN_SELECT)
-lg = tick()
-expect("linked now: effects of kit 3 saved, kit 9 and its effects loaded", lg,
-       [("efx_commit", 3), ("set", "setup", 1, 9, 0), ("set", "system", 0xE, 9, 0)])
+expect("System 0x16 = 1: effects of kit 3 saved, kit 1 and its effects loaded", lg,
+       [("efx_commit", 3), ("set", "setup", 1, 1, 0), ("set", "system", 0xE, 1, 0)])
 expect("  effect memory 3 holds the change", slot(EFX, EN, 4), [7, 7, 7])
-expect("  effects of kit 9 in use", slot(EFX, EN, 0), [1, 2, 3])
+expect("  effects of kit 1 in use", slot(EFX, EN, 0), [1, 2, 3])
 SYSTEM[0x16] = 0
 
 # ---------------------------------------------------------------- out of range values
@@ -228,6 +241,11 @@ setup(1, 0xFFFFFFFF)
 setup(2, 3)
 lg = tick()
 expect("current kit -1: nothing saved, kit 3 loaded", lg, [("set", "setup", 1, 3, 0), ("set", "system", 0xE, 3, 0)])
+setup(1, 0xFFFFFFFF)
+setup(2, 2)
+tick()
+r, lg = kit_press(PTN_SELECT)
+expect("PTN SELECT + KIT with kit -1: nothing linked", lg, [("text", "----")])
 
 print("ALL PASS" if not fails else f"{fails} FAILED")
 sys.exit(1 if fails else 0)
