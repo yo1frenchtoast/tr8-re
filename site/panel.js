@@ -13,6 +13,7 @@ const BUTTONS = {
   trrec: [32, 98, 21, 11, "TR-REC"],
   clear: [53, 110, 15, 15, "CLEAR"],
   ptn: [32, 122, 21, 11, "PTN SEL"],
+  instplay: [32, 157, 16, 10, "INST PLAY"],
   last: [32, 213, 16, 10, "LAST|STEP", "above"],
   scale: [53, 213, 16, 10, "SCALE", "above"],
   a: [32, 234, 16, 10, "A"],
@@ -52,7 +53,8 @@ function drawPanel() {
 
   knob(43, 52, 8);                                                       // volume
   root.append(text(43, 39, "VOLUME", "tr-small"));
-  for (const x of [32, 53]) { box(x, 157, 16, 10); box(x, 178, 16, 10); }
+  box(53, 157, 16, 10);                                                  // INST REC
+  for (const x of [32, 53]) box(x, 178, 16, 10);                         // KIT, INST
   // effects row: reverb, delay, external input
   for (const x of [80, 131, 157, 183, 234, 260, 286, 337, 363]) knob(x, 52, 7.5);
   for (const x of [105.75, 208.5, 311.5, 388.5]) box(x, 52, 16, 10);
@@ -135,7 +137,7 @@ function drawPanel() {
   return { root, parts };
 }
 
-const PAD_CLASS = { r: "on", g: "green", R: "cond", B: "blink" };
+const PAD_CLASS = { r: "on", g: "green", y: "yellow", R: "cond", B: "blink" };
 
 function draw(parts, frame, holdLabel) {
   for (const id of CONTROLS) {

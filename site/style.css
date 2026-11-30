@@ -219,6 +219,7 @@ samp { font: 500 .9em "JetBrains Mono", monospace; white-space: pre; padding: 0 
 .tr-ctl.press ~ .tr-turn { opacity: 1; }
 .tr-pad.on .tr-face, .tr-pad.cond .tr-face, .tr-pad.blink .tr-face { fill: var(--red); stroke: #ff8a80; }
 .tr-pad.green .tr-face { fill: #2fbf4a; stroke: #9cf0aa; }
+.tr-pad.yellow .tr-face { fill: var(--yellow); stroke: #fff6a8; }
 .tr-pad.blink .tr-face { stroke: var(--white); stroke-width: 1.5; stroke-dasharray: 3 2; animation: tr-blink .5s steps(2, jump-none) infinite; }
 .tr-pad.cursor .tr-face { stroke: var(--white); stroke-width: 3; }
 .tr-hold rect { fill: var(--white); }

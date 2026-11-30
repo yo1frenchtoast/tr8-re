@@ -16,7 +16,7 @@ for (const [mod, scene] of Object.entries(SCENES)) {
   const frames = scene.flatMap((s) => s.frames);
   expect(`${mod}: only controls of the panel`,
          frames.every((f) => [...Object.keys(f.knobs), ...f.lit, ...f.held, ...f.blink, ...f.tap, ...f.sound].every((id) => CONTROLS.includes(id))));
-  expect(`${mod}: 16 pads of known colours`, frames.every((f) => /^[.rgRB]{16}$/.test(f.pads)));
+  expect(`${mod}: 16 pads of known colours`, frames.every((f) => /^[.rgyRB]{16}$/.test(f.pads)));
   expect(`${mod}: texts fit the display`, frames.every((f) => f.display.length <= 5));
   expect(`${mod}: badges in both languages`, frames.every((f) => !f.badge || (f.badge.en && f.badge.fr)));
   expect(`${mod}: every step has its still frame`, scene.every((s) => s.frames[s.still] && s.frames.every((f) => f.ms > 0)));
@@ -55,6 +55,23 @@ expect("motion: a new recording replaces only the touched steps",
 expect("motion: TUNE is lit only while a hand turns it, with TR-REC or CLEAR held",
        motion.every((s) => s.frames.every((f) => !f.lit.includes("bdtune") || f.held.length)));
 expect("motion: after CLEAR the knob does not move", new Set(angles(motion[4])).size === 1);
+
+// Bar chain (docs/CHAIN.md "Use" and "Behaviour")
+const chain = SCENES.chain;
+const cf = chain.flatMap((s) => s.frames);
+expect("chain: bar numbers on the display are the stock forms",
+       cf.every((f) => !/[AB]/.test(f.display) || /^(  [AB][1-8]|[AB][1-8]-[1-8])$/.test(f.display)));
+expect("chain: green and yellow pads only while A or B is held",
+       cf.every((f) => !/[gy]/.test(f.pads) || f.held.includes("a") || f.held.includes("b")));
+expect("chain: a bar row has one yellow head, or only pad 1 green",
+       cf.every((f) => !/[gy]/.test(f.pads) || /^[gy]{1,8}\.*$/.test(f.pads) && (f.pads.split("y").length === 2 || f.pads === "g" + ".".repeat(15))));
+expect("chain: no step cursor on a bar row", cf.every((f) => !/[gy]/.test(f.pads) || f.cursor < 0));
+const order = chain[3].frames.filter((f) => f.cursor === 0).map((f) => f.display).join(" ");
+expect("chain: A, then B, then A+B plays the A bars and then the B bars",
+       order === "A1-4 A2-4 A3-4 A4-4 B1-2 B2-2 A1-4 A2-4 A3-4 A4-4 B1-2 B2-2");
+expect("chain: in A+B the side that plays is lit and the other blinks",
+       chain[3].frames.filter((f) => f.cursor >= 0 && f.blink.length).every((f) =>
+         f.lit.includes(f.display[0].toLowerCase()) && f.blink.includes(f.display[0] === "A" ? "b" : "a")));
 
 console.log(fails ? "FAILED" : "ALL PASS");
 process.exit(fails ? 1 : 0);

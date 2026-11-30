@@ -190,7 +190,108 @@ function eraseMove() {
   ], 1);
 }
 
+// Bar chain (docs/CHAIN.md "Use" and "Behaviour"): BD selected in TR-REC; side A gets 4 bars,
+// side B 2. A bar nobody edited plays the pattern's own steps.
+const PTN = "r...r...r...r...";
+const BARS = { A: ["r...r...r.r.r.r.", "rrrrr...r...r...", PTN, PTN], B: [PTN, "r...r.r.r...r.r."] };
+const EDIT = ["trrec", "BD"];
+// The pads while A or B is held: the side's bars green, its head yellow; no bars: pad 1 green.
+const row = (bars, head) => (bars ? "g".repeat(bars).slice(0, head) + "y" + "g".repeat(bars - head - 1) : "g")
+  .padEnd(16, ".");
+// Steps added to `pads` one tap at a time
+function taps(pads, list) {
+  return list.map((n) => ({ tap: [`pad${n}`], pads: pads = set(pads, n - 1, "r"), ms: 450 }));
+}
+// Hold a side, press bar pads; each press confirms its bar on the display
+function selectBars(side, bars, from, list) {
+  const id = side.toLowerCase();
+  return [{ held: [id], pads: row(from.n, from.head), ms: 1000 },
+          ...list.map((n) => ({ tap: [`pad${n}`], display: `  ${side}${n}`,
+                                pads: row(Math.max(bars, n), n - 1), ms: 900 }))];
+}
+// Bars played in order: one frame per step
+function playBars(list, extra = () => ({})) {
+  return list.flatMap(([side, bar, n]) => Array.from({ length: 16 }, (_, i) => {
+    const pads = BARS[side][bar - 1];
+    return { cursor: i, pads, display: `${side}${bar}-${n}`, sound: pads[i] === "r" ? ["BD"] : [], ms: 75,
+             ...extra(side, bar) };
+  }));
+}
+
+function makeBars() {
+  return step({ lit: [...EDIT, "a"], pads: PTN }, [
+    ...selectBars("A", 0, { n: 0, head: 0 }, [1, 2, 3, 4]).map((f, i) => ({ ...f, pads: i ? row(i, i - 1) : f.pads })),
+    { held: [], display: TEMPO, pads: PTN, ms: 1500 },
+  ], 4);
+}
+
+function recordBars() {
+  return step({ lit: [...EDIT, "a"], pads: PTN }, [
+    ...selectBars("A", 4, { n: 4, head: 3 }, [1]),
+    { held: [], display: TEMPO, pads: PTN, badge: both("Bar A1", "Mesure A1"), ms: 900 },
+    ...taps(PTN, [11, 15]),
+    ...selectBars("A", 4, { n: 4, head: 0 }, [2]).map((f) => ({ ...f, badge: null })),
+    { held: [], display: TEMPO, pads: PTN, badge: both("Bar A2", "Mesure A2"), ms: 900 },
+    ...taps(PTN, [2, 3, 4]),
+    ...selectBars("A", 4, { n: 4, head: 1 }, [1]).map((f) => ({ ...f, badge: null })),
+    { held: [], display: TEMPO, pads: BARS.A[0], badge: both("Bar A1 kept its steps", "La mesure A1 a gardé ses pas"), ms: 2000 },
+  ], 8);
+}
+
+function makeB() {
+  return step({ lit: [...EDIT, "a"], pads: BARS.A[0] }, [
+    ...selectBars("B", 0, { n: 0, head: 0 }, [1, 2]).map((f, i) => ({ ...f, pads: i ? row(i, i - 1) : f.pads })),
+    { held: [], lit: [...EDIT, "b"], display: TEMPO, pads: PTN, badge: both("Bar B2", "Mesure B2"), ms: 900 },
+    ...taps(PTN, [7, 15]),
+  ], 3);
+}
+
+function playSides() {
+  const play = ["instplay", "BD", "start"];
+  const a = [1, 2, 3, 4].map((b) => ["A", b, 4]), b = [1, 2].map((n) => ["B", n, 2]);
+  return step({ lit: [...EDIT, "b"], pads: BARS.B[1] }, [
+    { tap: ["instplay"], lit: ["instplay", "BD", "b"], ms: 900 },
+    { tap: ["a"], lit: ["instplay", "BD", "a"], pads: BARS.A[0], badge: both("A: the A bars", "A : les mesures A"), ms: 900 },
+    { tap: ["start"], lit: [...play, "a"], ms: 300 },
+    ...playBars(a, () => ({ lit: [...play, "a"], blink: [] })),
+    { tap: ["b"], lit: [...play, "b"], badge: both("B: the B bars", "B : les mesures B"), cursor: -1, ms: 700 },
+    ...playBars(b, () => ({ lit: [...play, "b"] })),
+    { held: ["a"], cursor: -1, ms: 700, badge: both("A+B: all the A bars, then all the B bars", "A+B : toutes les mesures A, puis toutes les B") },
+    { held: ["a"], tap: ["b"], ms: 700 },
+    ...playBars([...a, ...b], (side) => ({ held: [], lit: [...play, side.toLowerCase()], blink: [side === "A" ? "b" : "a"] })),
+    { tap: ["start"], lit: ["instplay", "BD", "a"], blink: ["b"], cursor: -1, display: TEMPO, badge: null, ms: 1200 },
+  ], 12);
+}
+
+function watchBars() {
+  const play = ["instplay", "BD", "start"];
+  // the pads show the bars, not the steps: no step cursor
+  const held = (side, bar) => side === "A" ? { held: ["a"], pads: row(4, bar - 1), cursor: -1 } : {};
+  return step({ lit: ["instplay", "BD", "a"], blink: ["b"], pads: BARS.A[0] }, [
+    { tap: ["start"], lit: [...play, "a"], ms: 300 },
+    ...playBars([1, 2, 3, 4].map((n) => ["A", n, 4]), (side, bar) => ({
+      lit: [...play, "a"], blink: ["b"], ...(bar >= 3 ? held(side, bar) : {}),
+      badge: bar >= 3 ? both("A held: the bar that plays is yellow", "A maintenu : la mesure jouée est jaune")
+                      : both("The display: bar and number of bars", "L'afficheur : la mesure et le nombre de mesures") })),
+    { tap: ["start"], held: [], lit: ["instplay", "BD", "a"], cursor: -1, display: TEMPO, pads: BARS.A[0], badge: null, ms: 1200 },
+  ], 6);
+}
+
+function otherPattern() {
+  const lit = ["instplay", "BD", "a"];
+  return step({ lit, blink: ["b"], pads: BARS.A[0] }, [
+    { tap: ["ptn"], lit: [...lit, "ptn"], pads: "r" + ".".repeat(15), ms: 1200 },
+    { tap: ["pad2"], pads: ".r" + ".".repeat(14), blink: [], badge: both("Pattern 2", "Pattern 2"), ms: 1200 },
+    { held: ["a"], lit, pads: row(0, 0), badge: both("Pattern 2 has no bars yet", "Le pattern 2 n'a pas encore de mesures"), ms: 2200 },
+    { held: [], tap: ["ptn"], lit: [...lit, "ptn"], pads: ".r" + ".".repeat(14), badge: null, ms: 1000 },
+    { tap: ["pad1"], pads: "r" + ".".repeat(15), blink: ["b"], badge: both("Pattern 1", "Pattern 1"), ms: 1000 },
+    { held: ["a"], lit, pads: row(4, 0), badge: both("Pattern 1 keeps its 4 A bars", "Le pattern 1 garde ses 4 mesures A"), ms: 2400 },
+    { held: [], pads: BARS.A[0], badge: null, ms: 1000 },
+  ], 2);
+}
+
 export const SCENES = {
+  chain: [makeBars(), recordBars(), makeB(), playSides(), watchBars(), otherPattern()],
   motion: [startPattern(), recordMove(), playMove(), replaceMove(), eraseMove()],
   poly: [putStepOne(), setLength(), playThree(), showLength(), removeLength()],
   cond: [selectAndFill(), chooseCondition(), giveCondition(), playPasses(), removeCondition()],
