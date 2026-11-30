@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Emulate the kit-link payload inside the patched v1.61 application (needs: unicorn).
+"""Emulate the pattern-memory payload inside the patched v1.61 application (needs: unicorn).
 
   python3 tests/emu_kitlink.py work/patched_kitlink/appA.bin [--payload patches/kitlink/payload_cond.json]
 
@@ -11,6 +11,13 @@ tables). Stubs: the Setup getter and setter (Setup[n] = area 1 slot 0 word n), t
 and setter, the Ptn2 setter, the button-held bitmap, the display, the screen request, the
 observer notification and the sound-engine update after a load, and the two commits (which copy
 slot 0 into slot kit + 1 and log the flash request the firmware would make).
+
+The controls: a recall posts through the ADC change callback 0x60000CC0 (stubbed: the event is
+queued), and each queued or physical event runs through the firmware's own control handler
+0x60013892, so the catch hook at 0x600138A0 and the value table are the real ones. Stubs there:
+the modal check, the screen and the global control table. The physical positions are written
+into the ADC driver's arrays, found through the firmware's control table. The snapshots go to
+the flash model of tests/periph.py through the firmware's own drivers.
 """
 import struct, sys, json, os
 from unicorn import Uc, UC_ARCH_ARM, UC_MODE_THUMB, UC_HOOK_CODE
@@ -48,8 +55,9 @@ def setup(i, v=None):
         w32(SETUP + 4 * i, v)
     return struct.unpack("<i", uc.mem_read(SETUP + 4 * i, 4))[0]
 
-log, held, SYSTEM = [], set(), {}
-STUBS = {0x60013168: "held", 0x6001B12E: "setup_get", 0x600186FA: "set", 0x6001B432: "system_get",
+log, held, SYSTEM, posted = [], set(), {}, []
+STUBS = {0x60000CC0: "post", 0x6001A27C: "modal", 0x60013242: "screen_ev", 0x60013F6A: "apply",
+         0x60013168: "held", 0x6001B12E: "setup_get", 0x600186FA: "set", 0x6001B432: "system_get",
          0x6001D432: "ptn2_set", 0x60015980: "text", 0x60013972: "screen",
          0x6001AA3C: "kit_commit", 0x6001BDD0: "efx_commit",
          0x60050F70: "f", 0x60010148: "notify", 0x6000F0F0: "f", 0x60051098: "f", 0x6001AE5C: "engine"}
@@ -58,7 +66,12 @@ def hook(uc, addr, size, _):
     name = STUBS[addr]
     r0, r1, r2 = (uc.reg_read(r) for r in (UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2))
     ret = 0
-    if name == "held":
+    if name == "post":
+        posted.append((r0, r1))
+        log.append(("post", r0, r1))
+    elif name == "apply":
+        log.append(("apply", r0, r1))
+    elif name == "held":
         ret = int(r0 in held)
     elif name == "setup_get":
         assert r0 == SETUP_DB, hex(r0)
@@ -91,12 +104,23 @@ def hook(uc, addr, size, _):
 for a in STUBS:
     uc.hook_add(UC_HOOK_CODE, hook, begin=a, end=a)
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from periph import RomApi, SerialFlash, PowerCut
+rom = RomApi(uc)
+flash = SerialFlash(uc, rom)
+flash.protect_all()
+FL = flash.mem
+LOG, NBLK, SPB, SLOT, RECW = 0x3BA000, 8, 16, 256, 16
+AREA = NBLK * 0x1000
+BUSY = 0x6027F558
+uc.mem_write(BUSY, b"\x00")
+
 def call(fn, *args):
     for reg, v in zip((UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3), args):
         uc.reg_write(reg, v & 0xFFFFFFFF)
     uc.reg_write(UC_ARM_REG_SP, 0x7000E000)
     uc.reg_write(UC_ARM_REG_LR, RET | 1)
-    uc.emu_start(fn | 1, RET, count=2000000)
+    uc.emu_start(fn | 1, RET, count=40000000)
     assert uc.reg_read(UC_ARM_REG_PC) == RET, f"0x{fn:08x} did not return"
     assert uc.reg_read(UC_ARM_REG_SP) == 0x7000E000, f"0x{fn:08x}: stack not balanced"
     return uc.reg_read(UC_ARM_REG_R0)
@@ -113,7 +137,10 @@ def tick():
     w32(SETUP + 4 * 0x15, 0x5A)                # the value the tick's own call reads (playing)
     r = call(S["kitlink_tick"], SETUP_DB, 0x15, 0)
     expect("  the tick returns the firmware's value", r, 0x5A)
-    return [e for e in log if e[0] not in ("notify", "engine")]
+    out = [e for e in log if e[0] not in ("notify", "engine")]
+    if posted:                                 # the panel task then applies the posted events
+        deliver()
+    return out
 
 def kit_press(*buttons):
     """KIT pressed with `buttons` held, through the firmware's global button handler."""
@@ -138,6 +165,7 @@ def bl_target(a):
     return a + 4 + off, bool(h2 & 0x4000)
 expect("0x600196FE: b.w kitlink_kit (tail, no link)", bl_target(0x600196FE), (S["kitlink_kit"] & ~1, False))
 expect("0x60019F56: bl kitlink_tick", bl_target(0x60019F56), (S["kitlink_tick"] & ~1, True))
+expect("0x600138A0: bl kitlink_ctl", bl_target(0x600138A0), (S["kitlink_ctl"] & ~1, True))
 expect("RTOS pool start moved", r32(0x600104A8), 0x60290988)
 
 # ---------------------------------------------------------------- boot
@@ -246,6 +274,244 @@ setup(2, 2)
 tick()
 r, lg = kit_press(PTN_SELECT)
 expect("PTN SELECT + KIT with kit -1: nothing linked", lg, [("text", "----")])
+
+# ================================================================ controls (pattern memory)
+CTRL_VALUE = 0x6014894C                        # + id * 8, s16
+EVENT = 0x70003000
+def ctrl(i, v=None):
+    if v is not None:
+        uc.mem_write(CTRL_VALUE + 8 * i, struct.pack("<h", v))
+    return struct.unpack("<h", uc.mem_read(CTRL_VALUE + 8 * i, 2))[0]
+ADC = {0: 0x60126588, 1: 0x601269D6, 2: 0x6007DC1C}
+def phys(i, v):
+    t, idx = struct.unpack("<II", app[0x544D0 + 8 * i:0x544D0 + 8 * i + 8])
+    uc.mem_write(ADC[t & 0xFF] + 2 * idx, struct.pack("<H", v))
+def event(i, v):
+    """A control event as the panel FIFO hands it over: through the firmware's own handler."""
+    uc.mem_write(EVENT, struct.pack("<hhh", 10, i, v))
+    log.clear()
+    call(0x60013892, EVENT)
+    return [e for e in log if e[0] == "apply"]
+def move(i, v):
+    """The user moves a control to v."""
+    phys(i, v)
+    return event(i, v)
+def deliver():
+    """The panel task applies the posted events (the recall)."""
+    q = posted[:]
+    posted.clear()
+    for i, v in q:
+        event(i, v)
+    return q
+def set_all(vals, volume=None):
+    for i in range(1, 49):
+        ctrl(i, vals[i])
+        phys(i, vals[i])
+    if volume is not None:
+        ctrl(0, volume)
+        phys(0, volume)
+def posts(lg):
+    return [e[1:] for e in lg if e[0] == "post"]
+
+A = [(i * 5) & 0xFF for i in range(49)]
+B = [(i * 7 + 1) & 0xFF for i in range(49)]
+BD_TUNE, BD_LEVEL, SD_TUNE, SHUFFLE, VOLUME = 8, 12, 13, 45, 0
+
+SYSTEM[0x16] = 0
+setup(1, 1)
+setup(2, 10)
+tick()
+set_all(A, volume=200)
+r, lg = kit_press(PTN_SELECT)
+expect("memory on pattern 10: linked to kit 2, nothing posted", lg, [("ptn2", 0, 2), ("text", "L  2")])
+tick()
+setup(2, 11)
+tick()
+r, lg = kit_press(PTN_SELECT)
+expect("memory on pattern 11 (same kit)", lg, [("ptn2", 0, 2), ("text", "L  2")])
+set_all(B)                                     # the knobs turned on pattern 11
+tick()
+setup(2, 10)
+lg = tick()
+want = [(i, A[i]) for i in range(1, 49) if A[i] != B[i]]
+expect("back to pattern 10: each control that differs takes its value, no kit load", posts(lg), want)
+expect("  the master volume is not touched", [p for p in posts(lg) if p[0] == VOLUME], [])
+deliver()
+expect("  the firmware stored the recalled values", [ctrl(i) for i in range(1, 49)], A[1:])
+expect("  volume unchanged", ctrl(VOLUME), 200)
+
+# catch: the physical controls are still at B
+expect("BD tune at 57 (recalled 40): a move to 50 does nothing", (move(BD_TUNE, 50), ctrl(BD_TUNE)), ([], 40))
+expect("  a move to 41 reaches the value: caught, applied", (move(BD_TUNE, 41), ctrl(BD_TUNE)),
+       ([("apply", BD_TUNE, 41)], 41))
+expect("  then it acts as usual", move(BD_TUNE, 90), [("apply", BD_TUNE, 90)])
+expect("BD level fader (85, recalled 60) jumps past the value to 10: caught", move(BD_LEVEL, 10),
+       [("apply", BD_LEVEL, 10)])
+expect("shuffle (centre detent: 60, recalled 225): a move to 100 does nothing", move(SHUFFLE, 100), [])
+expect("  a move to 230: caught", move(SHUFFLE, 230), [("apply", SHUFFLE, 230)])
+expect("SD tune not caught: an event far from its position (motion playback) goes through",
+       event(SD_TUNE, 200), [("apply", SD_TUNE, 200)])
+expect("  a move of the knob itself does nothing", move(SD_TUNE, 93), [])
+expect("the master volume is never held back", move(VOLUME, 10), [("apply", VOLUME, 10)])
+
+setup(2, 12)
+expect("to pattern 12 (no memory): nothing posted", posts(tick()), [])
+expect("  SD tune still waits to be caught", move(SD_TUNE, 94), [])
+setup(2, 10)
+lg = tick()
+expect("back to 10: nothing to post (the uncaught knob changed nothing)", posts(lg), [])
+deliver()
+
+# ---------------------------------------------------------------- storage
+def rec_sum(w):
+    h = 0x811C9DC5
+    for i, x in enumerate(w):
+        if i != 3:
+            h = ((h ^ x) * 0x01000193) & 0xFFFFFFFF
+    return h
+def records():
+    out = []
+    for i in range(NBLK * SPB):
+        w = struct.unpack_from(f"<{RECW}I", FL, LOG + i * SLOT)
+        if w[0] == 0x314D4C4B and w[2] < 16 and w[3] == rec_sum(w):
+            out.append((w[1], w[2], bytes(FL[LOG + i * SLOT + 16:LOG + i * SLOT + 64])))
+    return out
+def newest(k):
+    r = [x for x in records() if x[1] == k]
+    return max(r)[2] if r else None
+def ticks(n=3):
+    for _ in range(n):
+        tick()
+def writes():
+    return sum(op in (0x02, 0x20) for op, *_ in flash.ops)
+BSS = [r for r in pay["regions"] if r["section"] in (".kitlink_bss", ".kitlink_data")]
+def boot():
+    """Power cycle. Patterns 10 and 11 were saved by the firmware with their link (kit 1 + 1)."""
+    for p in (10, 11):
+        w32(PTN2 + 4 * PN * (p + 1), 2)
+    flash.power_cycle()
+    for r in BSS:
+        uc.mem_write(r["addr"], bytes.fromhex(r["data"]))
+    tick()
+
+A10 = list(A)
+A10[BD_TUNE], A10[BD_LEVEL], A10[SD_TUNE], A10[SHUFFLE] = 90, 10, 200, 230
+expect("snapshots in flash: pattern 11, pattern 10 with the moves made on it", (newest(10), newest(11)),
+       (bytes(A10[1:]), bytes(B[1:])))
+set_all(A)
+for i in range(1, 49):
+    phys(i, A[i])
+boot()
+setup(2, 11)
+expect("power cycle, to pattern 11: its snapshot comes back from flash", posts(tick()),
+       [(i, B[i]) for i in range(1, 49) if A[i] != B[i]])
+deliver()
+
+SYSTEM[0x27] = 1                               # Pattern Lock
+n0 = writes()
+move(BD_TUNE, B[BD_TUNE])                      # caught: same position
+move(BD_TUNE, 33)
+setup(2, 10)
+tick()
+expect("Pattern Lock: the snapshot of 11 is not written", writes() - n0, 0)
+SYSTEM[0x27] = 0
+ticks()
+expect("  written once unlocked (one record per tick)", newest(11)[BD_TUNE - 1], 33)
+
+uc.mem_write(BUSY, b"\x01")
+setup(2, 11)
+deliver()
+tick()
+move(BD_TUNE, 34)
+n0, r0 = writes(), flash.window_reads
+setup(2, 10)
+tick(); deliver(); tick()
+expect("the firmware is writing its own data: no flash access", (writes() - n0, flash.window_reads - r0), (0, 0))
+uc.mem_write(BUSY, b"\x00")
+ticks()
+expect("  written once the firmware is done", newest(11)[BD_TUNE - 1], 34)
+
+setup(2, 11); tick(); deliver(); ticks()
+move(BD_TUNE, 35)
+setup(2, 10)
+tick()                                         # snapshot of 11 taken
+flash.drop = lambda op, a, n: op == 0x02
+expect("a write the chip drops: FAIL on the display", [e for e in tick() if e[0] == "text"], [("text", "FAIL")])
+flash.drop = None
+n0 = writes(); ticks()
+expect("  no retry on its own", writes() - n0, 0)
+expect("  the record in flash is the earlier one", newest(11)[BD_TUNE - 1], 34)
+setup(2, 11); tick()
+move(BD_TUNE, 36)
+setup(2, 10); ticks()
+expect("  written at the next change", newest(11)[BD_TUNE - 1], 36)
+
+setup(2, 11); tick(); deliver(); ticks()
+move(BD_TUNE, 37)
+n0 = writes()
+ticks(38)
+expect("controls still for less than 2 s: nothing written", writes() - n0, 0)
+ticks(4)
+expect("  after 2 s the pattern in use is saved", newest(11)[BD_TUNE - 1], 37)
+n0 = writes(); ticks(60)
+expect("  once", writes() - n0, 0)
+
+for k in range(60):                            # many snapshots: crosses reclaims
+    setup(2, 10 + k % 2); tick(); deliver()
+    move(SHUFFLE, 0); move(SHUFFLE, k)         # caught at 0, then k
+setup(2, 12); ticks()
+boot()
+expect("60 more changes: the newest snapshot of each pattern", (newest(10)[SHUFFLE - 1], newest(11)[SHUFFLE - 1]),
+       (58, 59))
+expect("  one block stays erased", any(all(b == 0xFF for b in FL[LOG + n * 0x1000:LOG + (n + 1) * 0x1000])
+                                     for n in range(NBLK)), True)
+
+# a power cut at each flash operation of a run of changes that crosses a reclaim: first fill the
+# log until a single erased block and a few free slots are left
+def free_slots():
+    blank = lambda i: all(x == 0xFF for x in FL[LOG + i * SLOT:LOG + (i + 1) * SLOT])
+    erased_blocks = sum(all(blank(b * SPB + i) for i in range(SPB)) for b in range(NBLK))
+    return erased_blocks, sum(blank(i) for i in range(NBLK * SPB)) - erased_blocks * SPB
+k = 0
+while free_slots() != (1, 3) and k < 400:
+    setup(2, 10 + k % 2); tick()
+    move(SHUFFLE, 0); move(SHUFFLE, k % 50)
+    setup(2, 12); ticks()
+    k += 1
+expect("the log filled up to a reclaim", free_slots(), (1, 3))
+base = bytes(FL[LOG:LOG + AREA])
+COUNT = 12
+def run(cut):
+    FL[LOG:LOG + AREA] = base
+    set_all(A)
+    setup(2, 12)
+    boot()
+    flash.cut_at = cut
+    try:
+        for k in range(COUNT):
+            setup(2, 10 + k % 2); tick()
+            move(SHUFFLE, 0); move(SHUFFLE, 100 + k)
+        setup(2, 12); ticks()
+    except PowerCut:
+        flash.cut_at = None
+        boot()
+        return (newest(10), newest(11))
+    flash.cut_at = None
+    return None
+n0 = len(flash.ops)
+run(None)
+done = [op for op, *_ in flash.ops[n0:] if op in (2, 0x20)]
+expect("the run holds programs and erases", (done.count(2) >= COUNT, done.count(0x20) >= 1), (True, True))
+OK = tuple(range(0, 60)) + tuple(range(100, 100 + COUNT))   # 58, 59: the values before the fill
+bad = []
+for cut in range(len(done)):
+    got = run(cut)
+    if got is None or None in got or any(x[SHUFFLE - 1] not in OK for x in got):
+        bad.append(cut)
+expect(f"power cut at each of the {len(done)} flash operations: every pattern keeps a whole snapshot", bad, [])
+
+expect("flash written inside the log only",
+       sorted({a for op, a, *_ in flash.ops if op in (2, 0x20) and not LOG <= a < LOG + AREA}), [])
 
 print("ALL PASS" if not fails else f"{fails} FAILED")
 sys.exit(1 if fails else 0)

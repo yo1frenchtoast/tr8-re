@@ -1,20 +1,22 @@
-# Kit linked to the pattern ("kitlink")
+# Pattern memory: kit and controls per pattern ("kitlink")
 
-Link a pattern to a kit: changing to a linked pattern loads its kit, and the kit in use is saved
-first if it was edited. Several patterns can share a kit. Idea and request by
-[Guntheriscariot](https://github.com/Guntheriscariot) in
+A pattern with memory keeps its kit and the values of its knobs and faders. When you change to
+it, its kit is loaded and every control goes back to the value it had when you left the pattern.
+A knob or fader whose physical position differs does nothing until you turn it past the recalled
+value ("catch"). Idea and request by [Guntheriscariot](https://github.com/Guntheriscariot) in
 [issue #5](https://github.com/yo1frenchtoast/tr8-re/issues/5).
 
-Status: **beta.** The hardware test below passed on the repository owner's TR-8 (2026-11-30), with the
-`motion-poly-chain-cond-kitlink` build;
-it waits for Guntheriscariot's test before the merge. Every build is checked in emulation
-(`tests/run_all.sh`).
-The beta web flasher is at <https://yo1frenchtoast.github.io/tr8-re/beta/kitlink/>
-(DEVELOPING.md, "Beta builds").
+Status: **beta.**
+- The first step, kit linked to the pattern, passed the hardware test below on the repository
+  owner's TR-8 (2026-11-30), with the `motion-poly-chain-cond-kitlink` build.
+- The controls (snapshot, recall, catch, flash log) are emulation only.
+- Every build is checked in emulation (`tests/run_all.sh`).
+- The beta web flasher is at <https://yo1frenchtoast.github.io/tr8-re/beta/kitlink/>
+  (DEVELOPING.md, "Beta builds").
 
 ## Use
 
-With the beta web flasher, tick "Kit linked to the pattern" and any other mod. Or:
+With the beta web flasher, tick "Pattern memory" and any other mod. Or:
 
 ```sh
 python3 -I tools/tr8patch.py TR8_UPD.BIN TR8_UPD_kitlink.BIN --patch kitlink
@@ -24,121 +26,246 @@ Every other build has a `-kitlink` variant (`motion-poly-chain-cond-kitlink`, ..
 
 | Gesture | Result |
 |---|---|
-| Hold PTN SELECT, press KIT | The pattern in use is linked to the kit in use: the display shows it (`L  2` = kit 2, `L 16`). Nothing is loaded, the kit is already in use. On a linked pattern: unlinked (` OFF`); the kit in use stays. With no valid kit in use: `----`, nothing linked. |
-| Change to a linked pattern (stopped or playing) | If the kit in use was edited, it is saved into its own memory (the effect types too when the setup option "effects with the kit" is on). Then the pattern's kit is loaded. |
-| Change to a pattern that is not linked | Nothing: the kit stays, as on a stock TR-8. |
-| KIT + pad | Unchanged: choose any kit by hand. The next change to a linked pattern loads that pattern's kit again. |
+| Hold PTN SELECT, press KIT | Memory on for the pattern in use. It is linked to the kit in use, and the display shows that kit (`L  2` = kit 2, `L 16`). The values of the controls in use become its snapshot. Nothing is loaded. On a pattern with memory: memory off (` OFF`), and the kit and the controls stay. With no valid kit in use: `----`, nothing changes. |
+| Leave a pattern with memory (stopped or playing) | Its snapshot takes the values of the controls in use. The kit in use is saved into its own memory if it was edited (with the effect types when the setup option "effects with the kit" is on). |
+| Leave the controls still for 2 s on a pattern with memory | Its snapshot is taken too, so a power cut keeps the last values. |
+| Change to a pattern with memory | Its kit is loaded. Then each control takes its value from the snapshot, through the firmware's own control path: the sound, the effects, the shuffle and the tempo fine follow. |
+| Turn a knob or fader that is not caught | Nothing happens until its position reaches the recalled value, or passes it. From then on it acts as usual. Each control is caught on its own. |
+| Change to a pattern without memory | Nothing changes, as on a stock TR-8. The controls keep the values in use, and a control that is not caught yet stays not caught. |
+| KIT + pad | Unchanged: choose any kit by hand. The next change to a pattern with memory loads that pattern's kit again. |
 
-The text stays on the display while PTN SELECT is held. To link patterns 1, 6 and 9 to kit 2:
-KIT + pad 2, then on each pattern PTN SELECT + pad, and PTN SELECT held + KIT. Patterns that share
-a kit share its edits: a change made on pattern 1 is there on 6 and 9.
+The snapshot holds the 48 controls (ids 1-48, FINDINGS section 8): the instruments' tune, decay,
+the other knobs and the level faders, accent, reverb, delay, shuffle, tempo fine and the external
+input. **The master volume (id 0) is never recalled.**
 
-**What a kit holds** (FINDINGS section 6): per instrument the sound (`_NUM`), pan, accent and the
-reverb and delay sends, plus the three effect types when System `0x16` = 1. **The knobs and faders
-(tune, decay, levels, effect levels) are physical controls that the TR-8 does not store**: no
-patch can recall them. MIDI Program Change still selects a kit, as in the stock firmware.
+The gesture text stays on the display while PTN SELECT is held.
+
+Several patterns can share a kit. For example, to give patterns 1, 6 and 9 kit 2:
+1. KIT + pad 2.
+2. On each pattern: PTN SELECT + pad, then PTN SELECT held + KIT.
+
+Each of these patterns keeps its own snapshot of the controls. Edits to the kit itself (the sound
+of an instrument, pan, accent, sends) are shared: a change made on pattern 1 is there on 6 and 9.
+
+**What a kit holds** (FINDINGS section 6):
+- per instrument: the sound (`_NUM`), pan, accent, and the reverb and delay sends;
+- the three effect types, when System `0x16` = 1.
+
+The knob and fader values are not part of the kit. The snapshot keeps them.
+
+MIDI Program Change still selects a kit, as in the stock firmware. A MIDI CC that moves a
+parameter does not change the controls' value table [hyp], so it is not part of the snapshot.
 
 ## How it works
 
-`patches/kitlink/kitlink.c`. Two hooks, both in the panel task (DEVELOPING.md section 3):
+`patches/kitlink/kitlink.c` and `store.c`. Three hooks, all in the panel task (DEVELOPING.md
+section 3):
 
 | Hook | Site | Task | Tag |
 |---|---|---|---|
 | `kitlink_kit` | `0x600196FE`, `bl FUN_600186FA` in the KIT case of the global button handler `FUN_6001961E`, replaced by `b.w` | panel | [code] |
 | `kitlink_tick` | `0x60019F56`, `bl FUN_6001B12E` (Setup index `0x15`) in the screen tick `FUN_60019F2A`, every 50 ms | panel | [code] |
+| `kitlink_ctl` | `0x600138A0`, `bl FUN_6001A27C` (the modal check) at the top of the control handler `0x60013892` | panel | [code] |
 
 No other patch uses these sites, so kitlink combines with every build: the sites are the union and
-the payload a merge (`patches/kitlink/build.sh`, `tools/merge_payloads.py`). The code is at
-`0x60290000`-`0x60290987`, the top of the 64 KB that the RTOS pool move frees, above the
-conditional trigs (whose region now ends at `0x60290000`).
+the payload is a merge (`patches/kitlink/build.sh`, `tools/merge_payloads.py`).
+
+The code and its state are at `0x6028F800`-`0x60290987`, the top of the 64 KB that the RTOS pool
+move frees. The conditional trigs are below: their region now ends at `0x6028F800`, and their RAM
+ends at `0x6028F74C`.
 
 **The gesture.** The PTN SELECT screen's press handler `FUN_6004CCEC` returns 0 for button `0x15`
 (KIT), so the press reaches `FUN_6001961E` [code]. In its KIT case the hook calls `kitlink_kit_c`.
-With PTN SELECT (`0x12`) held, it toggles the link and leaves `FUN_6001961E` the way its other cases
-do (`movs r0, #1; pop {r3-r7, pc}`, as at `0x60019A2A`): the mode and the screen do not change.
-Otherwise it calls the setter with the original arguments and returns to `0x60019702` (stock KIT).
-Before the first screen tick, the press is always the stock KIT.
+- With PTN SELECT (`0x12`) held, it toggles the memory. Then it leaves `FUN_6001961E` the way its
+  other cases do (`movs r0, #1; pop {r3-r7, pc}`, as at `0x60019A2A`): the mode and the screen do
+  not change.
+- Otherwise it calls the setter with the original arguments and returns to `0x60019702` (stock KIT).
+- Until the snapshots are read from flash (the first ticks), the press is always the stock KIT.
 
-**The kit change.** At each tick `kitlink_tick` compares Setup[2] (the pattern in use) with the
-pattern it saw last. This catches both the change made while stopped (`FUN_60018A10`, at once) and
-the pending change that the clock tick applies at the end of the pass (`FUN_6000E4A6`, sequencer
-task). The kit is never touched from the sequencer. On a change to a pattern linked to
-kit *n*, it does the steps of the stock kit select (KIT screen, `0x6004CABC`-`0x6004CB2A`):
+**The pattern change.** At each tick `kitlink_tick` compares Setup[2] (the pattern in use) with the
+pattern it saw last. This catches both kinds of change:
+- the change made while stopped (`FUN_60018A10`, at once);
+- the pending change that the clock tick applies at the end of the pass (`FUN_6000E4A6`,
+  sequencer task).
 
-1. current kit *k* = Setup[1]. If area 3 slot 0 differs from slot *k*+1 (55 words),
-   `FUN_6001AA3C(Patch, k)` saves it. When System `0x16` = 1 and area 2 slot 0 differs from slot
-   *k*+1, `FUN_6001BDD0(Efx, k)` saves the effect types. The stock KIT screen uses a dirty flag
-   (screen object +0x28) for the same purpose. Comparing the values also catches edits made
-   outside that screen and does not depend on that flag.
-2. if *k* = *n*, stop here;
-3. Setup[1] = *n*, System `0xE` = *n* (`FUN_600186FA`), `FUN_6001AA9C(Patch, n)` loads the kit,
-   `FUN_6001BE22(Efx, n)` the effect types when System `0x16` = 1, repaint bits `0x04 | 0x40`.
+The kit and the controls are never touched from the sequencer. On a change from pattern *o* to
+pattern *n*:
+
+1. If *o* has memory, its snapshot = the controls' value table (`0x6014894C + id * 8`, s16; the
+   control handler stores each event's value there [code]). If a value changed, the pattern is
+   marked for the flash log.
+2. If *n* has memory, linked to kit *m*, the hook does the steps of the stock kit select (KIT
+   screen, `0x6004CABC`-`0x6004CB2A`):
+   1. Current kit *k* = Setup[1]. If area 3 slot 0 differs from slot *k*+1 (55 words),
+      `FUN_6001AA3C(Patch, k)` saves it. When System `0x16` = 1 and area 2 slot 0 differs from
+      slot *k*+1, `FUN_6001BDD0(Efx, k)` saves the effect types.
+      - The stock KIT screen uses a dirty flag (screen object +0x28) for the same purpose.
+      - Comparing the values also catches edits made outside that screen, and does not depend on
+        that flag.
+   2. If *k* = *m*, the kit part stops here.
+   3. Setup[1] = *m* and System `0xE` = *m* (`FUN_600186FA`). `FUN_6001AA9C(Patch, m)` loads the
+      kit, and `FUN_6001BE22(Efx, m)` the effect types when System `0x16` = 1. Then the repaint
+      bits `0x04 | 0x40` are set.
+3. If *n* has a snapshot, each control whose value in the table differs from the snapshot gets the
+   event `{0x0B, id, value}` through the ADC change callback `0x60000CC0`. This is the same event
+   as a real move [unit, motion]. The panel task applies it with the normal code.
+
+**Catch.** The control handler `0x60013892` calls the modal check `FUN_6001A27C` first. When the
+check returns non-zero, the handler returns before it stores the value. `kitlink_ctl` takes the
+event's id (r6) and value (r4) and decides:
+- **Physical position.** It reads the last value that the ADC driver sent for the control [code]:
+  - Control table `0x600544D0`: 8 bytes per id, byte 0 = type, word 1 = index.
+  - Type 0, knobs: values at `0x60126588` (handler `0x60000F72`).
+  - Type 1, faders: values at `0x601269D6` (handler `0x60001076`).
+  - Type 2, knobs with a centre detent: values at `0x6007DC1C` (`FUN_60001242`).
+- **At a recall**, a control whose position is more than 2 from the recalled value waits. It
+  waits for the position to go up to the value, or down to it.
+- **Each event of a waiting control:**
+  - Our own recall event (marked when posted) goes through.
+  - If the position has reached or passed the value, the control is caught, and the event goes
+    through.
+  - An event more than 16 from the position does not come from the control itself (motion
+    playback, for example). It goes through.
+  - Otherwise the event is dropped: the hook returns 1, as the modal check does.
+- **Edges.** The master volume and the events before the first tick always go through. Otherwise
+  the original check runs, with its argument and the handler's return address.
 
 **Latency.** The tick runs every 50 ms [code], so during playback the new pattern can play up to
-one tick with the previous kit. On the unit, no wrong kit was heard at the pattern change
-[unit].
+one tick with the previous kit and controls. On the unit, no wrong kit was heard at the pattern
+change [unit, kit only]. For the controls this is [hyp].
 
 **Notification.** `FUN_6001AA9C` copies the slot with `FUN_6000F3EC`, which notifies the
 observers synchronously (FINDINGS section 6). The chain froze the unit when it sent that
 notification from the press dispatch (CHAIN.md). The stock KIT screen calls the same load from
 the press dispatch, and this patch calls it from the screen tick. The unit does not freeze when the
-kit changes, stopped or playing [unit].
+kit changes, stopped or playing [unit]. The recall only posts control events. They take the path
+that motion playback takes, which works on the unit [unit, motion].
 
 ## Storage
 
-The link is the kit number + 1 (1..16; 0 = not linked) of each pattern, in the unnamed Ptn2 id
-`0x127` (index 0). No firmware code reads
-it, and it is 0 in every factory pattern (FINDINGS section 6). The poly patch uses indices
-4..14 and the chain index 17. The toggle writes it with the firmware's Ptn2 setter `FUN_6001D432`,
-which marks the pattern changed. The firmware's own pattern save then stores it with the pattern
-(area 6). A RAM mirror (16 bytes) is filled from area 6 slots 1..16 at the first screen tick and
-updated by each toggle. A value outside 1..16 is not a link.
+**Kit link.** The link is the kit number + 1 (1..16; 0 = no memory) of each pattern.
+- It is in the unnamed Ptn2 id `0x127` (index 0). No firmware code reads it, and it is 0 in every
+  factory pattern (FINDINGS section 6). The poly patch uses indices 4..14 and the chain index 17.
+- The toggle writes it with the firmware's Ptn2 setter `FUN_6001D432`, which marks the pattern
+  changed. The firmware's own pattern save then stores it with the pattern (area 6).
+- A RAM mirror (16 bytes) is filled from area 6 slots 1..16 at the first tick and updated by each
+  toggle. A value outside 1..16 is not a link.
 
-No flash access of our own. The kit and effect saves are the firmware's commits: they copy
-the slot in RAM and ask the storage manager, which writes in the system task (FINDINGS section 6).
+**Snapshots.** `patches/kitlink/store.c`, the log of the conditional trigs (COND.md "Storage") with
+its own place and keys. It follows the rules of DEVELOPING.md section 7.
+- **Place.** Flash `0x3BA000`-`0x3C1FFF`: eight 4 KB blocks of sixteen 256-byte slots, below the
+  conditional trigs' log.
+  - Roland's file only holds `0xFF` padding there.
+  - Every file that `tr8patch.py` or the web flasher builds now ends its update range at block
+    `0x3B9`. `keep_log` refuses to build when that range is not padding.
+  - [hyp: nothing in the firmware uses that range. It is above the last application module, which
+    ends at `0x2F4000`.]
+- **Record.** One slot holds the magic `KLM1`, a 32-bit sequence number, the key (pattern 0..15),
+  a checksum (FNV-1a), then the 48 control values (64 bytes, inside one flash page). The newest
+  valid record of a key wins.
+- **Ring.** One block is always kept erased.
+  - When the head block is full, the head moves to the erased block. Then the block with the
+    fewest current records is reclaimed: its records are copied to the head, and only then the
+    block is erased.
+  - A cut during a reclaim is finished at the next save.
+- **Load.** At the first ticks, once the firmware's own store is idle, every slot is read and
+  checked.
+- **Write.** One record per tick, read back after programming.
+  - A failed write changes no index and keeps the pattern marked. The display shows `FAIL` for
+    one second. The write is tried again at the next change.
+  - With the Pattern Lock on (System `0x27`), nothing is written. The snapshots stay in RAM and are
+    written once the lock is off.
+- **The firmware's own store.** Nothing touches the flash while its busy byte `0x6027F558` is set;
+  the write waits for the next tick [code].
+
+No other flash access. The kit and effect saves are the firmware's commits: they copy the slot in
+RAM and ask the storage manager, which writes in the system task (FINDINGS section 6).
+
 DEVELOPING.md section 7:
 
-- **Power cut:** the firmware's own journaled store; nothing of ours is half written.
-- **Failed write:** the firmware handles it; the RAM state is the firmware's.
 - **Slots checked before use:** the pattern (Setup[2]) and the kit (Setup[1]) are used only in
-  0..15; a stored link is used only in 1..16.
-- **Sequence-number wrap:** none (no log).
-- **What is lost:** with the pattern lock on (System `0x27`), the pattern save stores nothing, so
-  a toggle made then is lost at power off. A stock reflash keeps the flag in the patterns (the user
-  area is not rewritten), but the stock firmware ignores it. Another build of this project reads it
-  again. The USB backup (`TR8_PTN`) only has named ids, so the flag is not in it. A Roland update
-  keeps the user area.
+  0..15. A stored link is used only in 1..16, and a stored record only with a valid magic, key
+  and checksum.
+- **Sequence-number wrap:** compared as a signed difference, as in the conditional trigs' log.
+- **What is lost, and when:**
+
+| Event | Links | Snapshots |
+|---|---|---|
+| Power off | Kept, if the pattern was saved (the stock save) | Kept, as at the last pattern change or the last 2 s without a control move |
+| Power cut while saving | The firmware's journaled store | The record being written keeps its old value; every other record is kept |
+| Pattern Lock on, then power off | The toggles made meanwhile are lost | The snapshots taken meanwhile are lost |
+| A write the chip drops | (firmware) | Kept in RAM, `FAIL` shown, tried again at the next change |
+| Flash another build of this version of the patcher or later | Kept | Kept; a build without kitlink ignores them |
+| Flash a build from before this change, or Roland's file | Kept in the patterns, ignored by the stock firmware | Lost |
+| USB backup (`TR8_PTN`) | Not in it (only named ids) | Not in it |
 
 ## Limitations
 
-- Patterns that share a kit share its edits.
-- Knobs and faders are not recalled (no storage for them on the TR-8).
-- The kit change follows the pattern change by up to one screen tick (50 ms) [code]; not heard on
-  the unit [unit].
+- Patterns that share a kit share its edits (sound, pan, accent, sends). The controls are per
+  pattern.
+- A control that is not caught does nothing until it reaches the recalled value. This is the
+  intended behaviour, as on an Electribe.
+- The kit and the controls change up to one screen tick (50 ms) after the pattern [code]. No delay
+  was heard on the unit for the kit [unit].
+- A MIDI CC is not part of the snapshot [hyp].
 
 ## Tests
 
-`tests/emu_kitlink.py` (64 checks) runs on `kitlink` and on each of the 15 `-kitlink`
+`tests/emu_kitlink.py` (75 checks) runs on `kitlink` and on each of the 15 `-kitlink`
 combinations. `tests/run_all.sh` also runs the tests of the combined features on each combined
-image. The KIT press goes through the firmware's own `FUN_6001961E`, and the loads are the
-firmware's own `FUN_6001AA9C`/`FUN_6001BE22`. Covered:
+image.
+
+What the test runs on the firmware's own code:
+- the KIT press, through `FUN_6001961E`;
+- the kit loads, through `FUN_6001AA9C`/`FUN_6001BE22`;
+- every control event, through the control handler `0x60013892`;
+- the flash, through the firmware's own drivers on the flash model of `tests/periph.py`.
+
+Covered:
 
 - the hook sites and the pool move;
 - before the first tick, PTN SELECT + KIT is the stock KIT;
 - first tick: links read from flash (a value outside 1..16 is not a link), nothing loaded;
-- change to a pattern that is not linked: nothing; to a linked one: its kit loaded, nothing saved
-  when the kit is unchanged; an edited kit is saved into its own memory;
-- PTN SELECT + KIT: taken (no mode or screen change), the kit in use stored (`L  2`, `L 16`),
-  nothing loaded; three patterns sharing one kit (no load between them, a load from and back to
-  another kit); text released with PTN SELECT; KIT alone stays stock; unlinking; no valid kit in
-  use (`----`);
-- effects with the kit (System `0x16` = 1): edited effect types saved, the new kit's loaded;
-- Setup[2] or Setup[1] out of range.
+- change to a pattern without memory: nothing. To a pattern with memory: its kit is loaded, and
+  nothing is saved when the kit is unchanged. An edited kit is saved into its own memory.
+- PTN SELECT + KIT:
+  - taken, with no mode or screen change;
+  - the kit in use is stored (`L  2`, `L 16`), and nothing is loaded;
+  - three patterns share one kit: no load between them, then a load from another kit and back;
+  - the text is released with PTN SELECT;
+  - KIT alone stays stock;
+  - memory off;
+  - no valid kit in use (`----`).
+- effects with the kit (System `0x16` = 1): edited effect types are saved, and the new kit's are
+  loaded;
+- Setup[2] or Setup[1] out of range;
+- the controls:
+  - the snapshot on leave;
+  - the recall posts only the differing controls, never the master volume;
+  - the firmware stores the recalled values;
+- catch:
+  - a knob below the value, then reaching it;
+  - a fader that jumps past the value;
+  - the shuffle knob (centre detent);
+  - an event far from the position (motion playback) goes through;
+  - a pattern without memory leaves the waiting controls waiting;
+- storage:
+  - the records;
+  - a power cycle;
+  - the Pattern Lock;
+  - the firmware's busy byte, also at boot;
+  - a dropped write (`FAIL`, no retry on its own, written at the next change);
+  - the 2 s snapshot, taken once;
+  - 60 changes across reclaims;
+  - a power cut at each flash operation of a run that crosses a reclaim;
+  - writes inside the log only.
 
 Not covered by emulation: the timing against the playing pattern, the sound engine and the
-observers (stubs), the storage manager's write.
+observers (stubs), the screens that may take a control event, the storage manager's write.
 
 ## Hardware test
+
+Kit link, passed on the owner's TR-8 (`motion-poly-chain-cond-kitlink`, 2026-11-30):
 
 | # | Do | Expect |
 |---|---|---|
@@ -151,9 +278,25 @@ observers (stubs), the storage manager's write.
 | 7 | PTN SELECT held + KIT on pattern 2 | ` OFF`; switching to 2 no longer changes the kit |
 | 8 | KIT alone, KIT + pad, MIDI Program Change | Stock behaviour |
 
+Controls, to do:
+
+| # | Do | Expect |
+|---|---|---|
+| 9 | Memory on patterns 1 and 2. On 1, BD tune fully left. On 2, BD tune fully right. Back to 1 | BD tune sounds fully left |
+| 10 | Turn BD tune slowly from the right | No change until the knob reaches the left; then it follows |
+| 11 | The same with a level fader, shuffle and tempo fine | The same |
+| 12 | Pattern changes while playing, with the knobs set differently | The sound follows at the change; note any glitch |
+| 13 | Motion recording on a control of pattern 1, then back to 1 from 2 | The motion plays |
+| 14 | Change a knob on 1, wait 3 s, power off and on, go to 2 then 1 | The value comes back |
+| 15 | The master volume | Never changes at a pattern change |
+| 16 | Flash an older build, then this one again | The links come back; the snapshots are empty |
+
 ## History
 
 - 2026-11-30: first build, beta (branch `beta/kitlink`), emulation only. Pattern N was linked to
-  kit N. The same day, before any test: the link stores a kit number, so several patterns can
-  share one kit (the owner's request). Hardware test 1-8 passed on the owner's TR-8
-  (`motion-poly-chain-cond-kitlink`).
+  kit N. The same day, before any test, the link was changed to store a kit number, so several
+  patterns can share one kit (the owner's request). The hardware tests 1-8 passed on the owner's
+  TR-8 (`motion-poly-chain-cond-kitlink`).
+- 2026-11-30: Guntheriscariot's reply: the request is the full state per pattern, as on an
+  Electribe. This added the control snapshot, the recall, the catch, the flash log at `0x3BA000`,
+  and the end of the update range at block `0x3B9` for every build. Emulation only.

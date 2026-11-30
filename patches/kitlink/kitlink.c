@@ -1,36 +1,77 @@
-/* Kit linked to the pattern (docs/KITLINK.md). Idea: Guntheriscariot (issue #5).
+/* Pattern memory: kit and controls kept per pattern (docs/KITLINK.md). Idea: Guntheriscariot
+ * (issue #5).
  *
- *   hold PTN SELECT, press KIT -> the current pattern is linked to the kit in use ("L  2" for
- *                                 kit 2), or, if it was linked, no longer linked (" OFF").
- *                                 Several patterns can be linked to the same kit.
- *   change to a linked pattern  -> the kit in use is saved into its own memory if it was edited,
- *                                  then the pattern's kit is loaded, as KIT + pad would do. The
- *                                  effect types follow when the stock "effects with kit" option
- *                                  is on.
- *   change to a pattern that is not linked -> the kit stays (stock behaviour).
+ *   hold PTN SELECT, press KIT -> memory on for the current pattern: it is linked to the kit in
+ *                                 use ("L  2" for kit 2) and the values of the 48 controls (all
+ *                                 but the master volume) are its snapshot. If it was on: off
+ *                                 (" OFF"). Several patterns can share a kit.
+ *   leave a pattern with memory, or leave its controls still for 2 s -> its snapshot = the
+ *                                  values of the controls in use (written to flash if changed).
+ *   change to a pattern with memory -> the kit in use is saved into its own memory if it was
+ *                                  edited, the pattern's kit is loaded (the effect types too when
+ *                                  the stock "effects with kit" option is on), then each control
+ *                                  takes its value from the snapshot, through the firmware's own
+ *                                  control path.
+ *   change to a pattern without memory -> nothing changes (stock behaviour).
+ *   catch: after a recall, a knob or fader whose physical position differs from the recalled
+ *          value does nothing until it reaches that value; then it acts as usual.
  *
- * The link is the kit number + 1 (1..16; 0 = not linked) in the unnamed Ptn2 id 0x127
- * (index 0): it is saved with the pattern by the firmware's own pattern save, like the poly
- * lengths and the chain lengths.
+ * The kit link is the kit number + 1 (1..16; 0 = no memory) in the unnamed Ptn2 id 0x127
+ * (index 0): it is saved with the pattern by the firmware's own pattern save. The snapshots are
+ * in a flash log of our own (store.c).
  *
- * Tasks (DEVELOPING.md section 3): both hooks run in the panel task.
+ * Tasks (DEVELOPING.md section 3): every hook runs in the panel task.
  *   kitlink_kit  replaces "bl FUN_600186FA" at 0x600196FE, the KIT case of the global button
  *                handler FUN_6001961E (panel task, button press after the screen declined it).
  *   kitlink_tick replaces "bl FUN_6001B12E" at 0x60019F56, in the panel's screen tick
- *                FUN_60019F2A (every 50 ms). The kit changes here, never in the sequencer task.
- * No flash access of our own: the kit and effect commits are the firmware's own
+ *                FUN_60019F2A (every 50 ms). The kit and the controls change here, never in the
+ *                sequencer task; the flash is written here.
+ *   kitlink_ctl  replaces "bl FUN_6001A27C" (modal check) at 0x600138A0, the top of the HMI
+ *                control handler 0x60013892 (panel task): drops the moves of a control that is
+ *                not caught.
+ * No flash access of our own outside store.c; the kit and effect commits are the firmware's own
  * (FUN_6001AA3C, FUN_6001BDD0), whose writes the system task's storage poll performs.
  */
-#include "tr8_v161.h"
+#include "kitlink.h"
 
-#define NPAT       16
 #define NKIT       16
 #define LINK_IDX   0                /* Ptn2 index 0 = global id 0x127, no firmware code reads it */
+#define NEAR       2                /* a control within this of the recalled value is caught */
+#define FOREIGN    16               /* an event this far from the physical position is not a move */
+#define FAIL_TICKS 20               /* "FAIL" stays one second */
+#define QUIET_TICKS 40              /* controls still for 2 s: snapshot of the pattern in use */
 
 /* Panel task only. */
-static uint8_t links[NPAT];      /* kit + 1 of each pattern, 0 = not linked (mirror of Ptn2 index 0) */
+static uint8_t links[NPAT];      /* kit + 1 of each pattern, 0 = no memory (mirror of Ptn2 index 0) */
 static int8_t last_pat = -1;     /* pattern seen at the previous tick; -1 = not started */
 static uint8_t text_up;          /* our text is on the display */
+static uint8_t fail_up;          /* ticks left with "FAIL" on the display */
+static uint8_t target[NCTL];     /* recalled value of each control */
+static uint8_t side[NCTL];       /* 0 caught; 1 the control must go up to target; 2 down */
+static uint8_t echo[NCTL];       /* 1 while our own recall event for this control is on its way */
+static uint8_t quiet;            /* ticks since the last control event; QUIET_TICKS + 1 = taken */
+
+/* Physical position of control id (1..48), or -1 when the ADC has not sent it yet. */
+static int phys(int id)
+{
+    uint32_t type = TR8_CTRL_TABLE[id * 2] & 0xFF, i = TR8_CTRL_TABLE[id * 2 + 1];
+    unsigned v = type == 0 ? TR8_ADC_KNOB[i] : type == 1 ? TR8_ADC_FADER[i] :
+                 type == 2 ? TR8_ADC_DETENT[i] : 0xFFFF;
+    return v <= 255 ? (int)v : -1;
+}
+
+/* Whether the control is caught; with the physical position p (or -1). */
+static int caught(int c, int p)
+{
+    if (!side[c])
+        return 1;
+    int t = target[c];
+    if (p < 0 || (side[c] == 1 ? p >= t - NEAR : p <= t + NEAR)) {
+        side[c] = 0;
+        return 1;
+    }
+    return 0;
+}
 
 static int differs(volatile uint32_t *base, int count, int kit)
 {
@@ -62,12 +103,44 @@ static void use_kit(int n)
     *TR8_HMI_PANEL |= TR8_HMI_REPAINT_PADS | TR8_HMI_REPAINT;
 }
 
+/* Snapshot = the controls in use; written to flash if it changed. */
+static void take(int pat)
+{
+    int changed = !(have >> pat & 1);
+    for (int c = 0; c < NCTL; c++) {
+        uint8_t v = (uint8_t)TR8_CTRL_VALUE(c + 1);
+        changed |= snap[pat][c] != v;
+        snap[pat][c] = v;
+    }
+    have |= (uint16_t)(1u << pat);
+    if (changed)
+        store_mark(pat);
+}
+
+/* Each control takes its value from the snapshot, through the firmware's own control path (the
+ * same event as a move); those whose physical position differs wait to be caught. */
+static void recall(int pat)
+{
+    for (int c = 0; c < NCTL; c++) {
+        int v = snap[pat][c], p = phys(c + 1);
+        target[c] = (uint8_t)v;
+        side[c] = p < 0 || (p >= v - NEAR && p <= v + NEAR) ? 0 : p < v ? 1 : 2;
+        if (TR8_CTRL_VALUE(c + 1) != v) {
+            echo[c] = 1;
+            TR8_POST_CTRL(c + 1, v);
+        }
+    }
+}
+
 static void poll(void)
 {
     int pat = TR8_SETUP_GET(TR8_HMI_SETUP, TR8_SETUP_PATTERN, 0);
     if (last_pat < 0) {
-        /* First tick after power on: the patterns are loaded. The kit is the one the TR-8
-         * kept, so nothing is loaded now. A value outside 1..16 is not a link. */
+        /* First ticks after power on: the patterns are loaded; the snapshots are read from flash
+         * (store_tick, once the firmware's own store is idle). The kit and the controls are the
+         * ones in use, so nothing is recalled now. A link outside 1..16 is not a link. */
+        if (!store_ready())
+            return;
         for (int n = 0; n < NPAT; n++) {
             uint32_t v = TR8_PTN2_VALUES[TR8_PTN2_COUNT * (n + 1) + LINK_IDX];
             links[n] = (uint8_t)(v >= 1 && v <= NKIT ? v : 0);
@@ -75,23 +148,58 @@ static void poll(void)
         last_pat = (int8_t)((unsigned)pat < NPAT ? pat : 0);
         return;
     }
-    if (text_up && TR8_BTN_HELD(TR8_BTN_PTN_SELECT) != 1) {
+    if (text_up && TR8_BTN_HELD(TR8_BTN_PTN_SELECT) != 1 && !fail_up) {
         text_up = 0;
         *TR8_HMI_PANEL |= TR8_HMI_REPAINT;    /* the screen draws its own text again */
     }
+    if (quiet <= QUIET_TICKS && ++quiet == QUIET_TICKS && links[last_pat])
+        take(last_pat);                       /* kept over a power cut without a pattern change */
     if ((unsigned)pat >= NPAT || pat == last_pat)
         return;
+    if (links[last_pat])
+        take(last_pat);
     last_pat = (int8_t)pat;
-    if (links[pat])
+    if (links[pat]) {
         use_kit(links[pat] - 1);
+        if (have >> pat & 1)
+            recall(pat);
+    }
 }
 
 /* Replaces "bl FUN_6001B12E" at 0x60019F56 (Setup index 0x15, playing) in the screen tick. */
 int kitlink_tick(void *db, int idx, int def)
 {
     int r = TR8_SETUP_GET(db, idx, def);
+    if (!store_tick()) {
+        text_up = 1;
+        fail_up = FAIL_TICKS;
+        TR8_DISPLAY_TEXT(0, "FAIL");
+    } else if (fail_up && !--fail_up) {
+        text_up = 1;                           /* released below like the gesture's text */
+    }
     poll();
     return r;
+}
+
+/* Control event {10, id, value}, before the firmware stores it: 1 drops it. */
+int kitlink_ctl_c(int id, int value)
+{
+    if (last_pat < 0)
+        return 0;
+    quiet = 0;
+    if (id < 1 || id > NCTL)
+        return 0;
+    int c = id - 1, p = phys(id);
+    if (echo[c] && value == target[c]) {
+        echo[c] = 0;                           /* our recall */
+        return 0;
+    }
+    if (caught(c, p))
+        return 0;
+    /* Not caught. A move of this control carries its physical position; an event far from it
+     * comes from elsewhere (motion playback, ...) and goes through. */
+    int d = value - p;
+    return d >= -FOREIGN && d <= FOREIGN;
 }
 
 /* "L  2" .. "L 16": the kit a pattern is linked to (1-based, as on the panel). */
@@ -117,6 +225,7 @@ int kitlink_kit_c(void)
     if ((unsigned)pat >= NPAT)
         return 1;
     text_up = 1;
+    fail_up = 0;
     if (links[pat]) {
         links[pat] = 0;
         TR8_PTN2_SET(0, LINK_IDX, 0);    /* marks the pattern changed: saved with it */
@@ -124,7 +233,8 @@ int kitlink_kit_c(void)
     } else if ((unsigned)kit < NKIT) {
         links[pat] = (uint8_t)(kit + 1);
         TR8_PTN2_SET(0, LINK_IDX, kit + 1);
-        show_kit(kit);                   /* the kit is already in use: nothing to load */
+        take(pat);                       /* the kit and the controls are already in use */
+        show_kit(kit);
     } else {
         TR8_DISPLAY_TEXT(0, "----");     /* no valid kit in use: nothing linked */
     }
@@ -150,5 +260,27 @@ __attribute__((naked)) void kitlink_kit(void)
         "1:\n"
         "movs r0, #1\n"
         "pop {r3, r4, r5, r6, r7, pc}\n"
+        ".ltorg\n");
+}
+
+/* Replaces "bl FUN_6001A27C" (the modal check) at 0x600138A0 in the control handler 0x60013892,
+ * where r6 = control id and r4 = value (s16, from the event). A dropped event returns 1, which
+ * the handler treats like a modal state: it returns before storing the value. Otherwise the
+ * original check runs with its argument (r0) and the handler's return address. */
+__attribute__((naked)) void kitlink_ctl(void)
+{
+    __asm__ volatile(
+        "push {r0, lr}\n"
+        "mov r0, r6\n"
+        "mov r1, r4\n"
+        "bl kitlink_ctl_c\n"
+        "cbnz r0, 1f\n"
+        "pop {r0, lr}\n"
+        "ldr r12, =0x6001A27D\n"
+        "bx r12\n"
+        "1:\n"
+        "pop {r0, lr}\n"
+        "movs r0, #1\n"
+        "bx lr\n"
         ".ltorg\n");
 }

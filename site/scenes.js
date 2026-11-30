@@ -290,10 +290,11 @@ function otherPattern() {
   ], 2);
 }
 
-// Kit linked to the pattern (docs/KITLINK.md "Use"). The pads show the selected pattern (PTN
-// SELECT lit) or kit (KIT lit).
+// Pattern memory (docs/KITLINK.md "Use"). The pads show the selected pattern (PTN SELECT lit) or
+// kit (KIT lit). The knob's angle is its physical position; the badge says what plays.
 const PAT = (n) => set(OFF, n - 1, "r");
 const KIT = (n) => both(`Kit ${n}`, `Kit ${n}`);
+const LEFT = -120, RIGHT = 120;
 
 function chooseKit() {
   return step({ lit: ["ptn"], pads: PAT(1) }, [
@@ -302,47 +303,41 @@ function chooseKit() {
   ]);
 }
 
-function linkShared() {
-  const link = (p) => [
+// Memory on for pattern p, then the BD TUNE knob turned to `to`.
+function memory(p, from, to, first) {
+  const turn = (a, ms) => ({ lit: ["ptn", "bdtune"], knobs: { bdtune: a }, ms });
+  return step(first, [
     { tap: ["ptn"], lit: ["ptn"], ms: 700 },
-    { tap: [`pad${p}`], pads: PAT(p), badge: both(`Pattern ${p}`, `Pattern ${p}`), ms: 1000 },
-    { held: ["ptn"], ms: 700 },
-    { held: ["ptn"], tap: ["kit"], display: "L  2", badge: both(`Pattern ${p} → kit 2`, `Pattern ${p} → kit 2`), ms: 1900 },
-    { held: [], display: TEMPO, ms: 600 },
-  ];
-  return step({ lit: ["kit"], pads: PAT(2), badge: KIT(2) }, [...link(1), ...link(6)], 4);
-}
-
-function linkOther() {
-  return step({ lit: ["ptn"], pads: PAT(6), badge: KIT(2) }, [
-    { tap: ["kit"], lit: ["kit"], pads: PAT(2), ms: 800 },
-    { tap: ["pad3"], pads: PAT(3), badge: KIT(3), ms: 1000 },
-    { tap: ["ptn"], lit: ["ptn"], pads: PAT(6), ms: 700 },
-    { tap: ["pad2"], pads: PAT(2), badge: both("Pattern 2", "Pattern 2"), ms: 1000 },
-    { held: ["ptn"], ms: 700 },
-    { held: ["ptn"], tap: ["kit"], display: "L  3", badge: both("Pattern 2 → kit 3", "Pattern 2 → kit 3"), ms: 2000 },
-    { held: [], display: TEMPO, ms: 800 },
-  ], 5);
-}
-
-function switchPatterns() {
-  const lit = ["ptn", "start"];
-  return step({ lit: ["ptn"], pads: PAT(2), badge: KIT(3) }, [
-    { tap: ["start"], lit, ms: 1000 },
-    { tap: ["pad1"], pads: PAT(1), badge: both("Pattern 1 plays with kit 2", "Le pattern 1 joue avec le kit 2"), ms: 1900 },
-    { tap: ["pad2"], pads: PAT(2), badge: both("Pattern 2 plays with kit 3", "Le pattern 2 joue avec le kit 3"), ms: 1900 },
-    { tap: ["pad6"], pads: PAT(6), badge: both("Pattern 6 plays with kit 2", "Le pattern 6 joue avec le kit 2"), ms: 1900 },
-    { tap: ["start"], lit: ["ptn"], badge: KIT(2), ms: 1000 },
-  ], 2);
-}
-
-function unlink() {
-  return step({ lit: ["ptn"], pads: PAT(6), badge: KIT(2) }, [
-    { tap: ["pad2"], pads: PAT(2), badge: KIT(3), ms: 1000 },
-    { held: ["ptn"], ms: 700 },
-    { held: ["ptn"], tap: ["kit"], display: " OFF", badge: both("Pattern 2 no longer linked", "Le pattern 2 n'est plus lié"), ms: 2200 },
-    { held: [], display: TEMPO, badge: both("The kit in use stays", "Le kit en cours reste"), ms: 1400 },
+    { tap: [`pad${p}`], pads: PAT(p), badge: both(`Pattern ${p}`, `Pattern ${p}`), ms: 900 },
+    { held: ["ptn"], ms: 600 },
+    { held: ["ptn"], tap: ["kit"], display: "L  2", badge: both(`Pattern ${p}: memory on, kit 2`, `Pattern ${p} : mémoire active, kit 2`), ms: 1900 },
+    { held: [], display: TEMPO, ms: 500 },
+    turn((from * 2 + to) / 3, 400), turn((from + to * 2) / 3, 400),
+    { ...turn(to, 1400), badge: both(`Pattern ${p}: TUNE ${to < 0 ? "left" : "right"}`, `Pattern ${p} : TUNE à ${to < 0 ? "gauche" : "droite"}`) },
+    { lit: ["ptn"], knobs: { bdtune: to }, ms: 600 },
   ], 3);
+}
+
+function recallOne() {
+  const hand = (a, en, fr, ms = 900) => ({ lit: ["ptn", "bdtune"], knobs: { bdtune: a }, badge: both(en, fr), ms });
+  return step({ lit: ["ptn"], pads: PAT(2), knobs: { bdtune: RIGHT } }, [
+    { tap: ["pad1"], pads: PAT(1), badge: both("Pattern 1: TUNE plays left again", "Pattern 1 : TUNE rejoue à gauche"), ms: 2000 },
+    hand(60, "The knob is still right: no change", "Le potard est encore à droite : rien ne change"),
+    hand(0, "No change until it reaches the value", "Rien ne change tant qu'il n'atteint pas la valeur"),
+    hand(-60, "No change until it reaches the value", "Rien ne change tant qu'il n'atteint pas la valeur"),
+    hand(LEFT, "Reached: the knob acts again", "Atteint : le potard agit à nouveau", 1600),
+    hand(-60, "It follows the knob", "Il suit le potard", 1200),
+    { lit: ["ptn"], knobs: { bdtune: -60 }, badge: null, ms: 600 },
+  ], 4);
+}
+
+function memoryOff() {
+  return step({ lit: ["ptn"], pads: PAT(1), knobs: { bdtune: -60 } }, [
+    { tap: ["pad2"], pads: PAT(2), badge: both("Pattern 2: TUNE plays right", "Pattern 2 : TUNE joue à droite"), ms: 1300 },
+    { held: ["ptn"], ms: 700 },
+    { held: ["ptn"], tap: ["kit"], display: " OFF", badge: both("Pattern 2: memory off", "Pattern 2 : mémoire désactivée"), ms: 2200 },
+    { held: [], display: TEMPO, badge: both("The kit and the sound stay", "Le kit et le son restent"), ms: 1400 },
+  ], 2);
 }
 
 export const SCENES = {
@@ -350,5 +345,6 @@ export const SCENES = {
   motion: [startPattern(), recordMove(), playMove(), replaceMove(), eraseMove()],
   poly: [putStepOne(), setLength(), playThree(), showLength(), removeLength()],
   cond: [selectAndFill(), chooseCondition(), giveCondition(), playPasses(), removeCondition()],
-  kitlink: [chooseKit(), linkShared(), linkOther(), switchPatterns(), unlink()],
+  kitlink: [chooseKit(), memory(1, 0, LEFT, { lit: ["kit"], pads: PAT(2), badge: KIT(2) }),
+            memory(2, LEFT, RIGHT, { lit: ["ptn"], pads: PAT(1), knobs: { bdtune: LEFT } }), recallOne(), memoryOff()],
 };
