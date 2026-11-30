@@ -3,7 +3,7 @@ MEMORY {
   POLY   (rwx) : ORIGIN = 0x60011150, LENGTH = 0x60011464 - 0x60011150
   POLY_B (rwx) : ORIGIN = 0x60011488, LENGTH = 0x60011BB6 - 0x60011488
   CHAIN  (rwx) : ORIGIN = 0x60281200, LENGTH = 0x2000
-  COND   (rwx) : ORIGIN = 0x60283200, LENGTH = 0x6028F750 - 0x60283200
+  COND   (rwx) : ORIGIN = 0x60283200, LENGTH = 0x60290000 - 0x60283200
 }
 SECTIONS {
   .poly_text_b : { poly.o(.text.poly_lsled) poly.o(.text.rec_inst) poly.o(.text.poly_cursor) } > POLY_B

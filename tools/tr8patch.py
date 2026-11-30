@@ -6,8 +6,8 @@
   tr8patch.py --list                               list the available patches
 
 Each combination of features has its own NAME: motion, poly, chain, cond (conditional trigs) and
-kitlock (lock and recall: kit and controls), and their combinations, named in that order
-(motion-poly, chain-cond, motion-poly-chain-cond-kitlock...).
+kitlink (kit linked to the pattern), and their combinations, named in that order (motion-poly,
+chain-cond, motion-poly-chain-cond-kitlink...).
 Apply one of them only. --list prints every name with its description.
 
 No Roland code is shipped here: the patcher reads the original file, checks it is exactly
@@ -149,7 +149,7 @@ PATCHES["motion-poly"] = {
 
 # Conditional trigs (patches/cond/cond.c, docs/COND.md). Code in the application image after the
 # chain's region, the condition table in patch RAM after it, with the same pool move as the chain.
-COND_IMAGE = (0x60283200, 0x6028F750)
+COND_IMAGE = (0x60283200, 0x60290000)
 PATCHES["cond"] = {
     "doc": "Conditional trigs: hold TAP, turn SCATTER, press a pad (docs/COND.md)",
     "payload": "patches/cond/payload.json",
@@ -231,31 +231,29 @@ for _base, _doc in (
         "sites": _with_cond(_base),
     }
 
-# Lock and recall (patches/kitlink/core.c + lock.c, docs/KITLOCK.md). Code at the top of the 64 KB
-# freed by the pool move, above the conditional trigs. Its three hook sites are its own, so it
-# combines with every build: the sites are the union and the payload a merge (build.sh). The
-# pattern memory (beta/kitlink) adds two sites to the same core.
-KITLINK_IMAGE = (0x6028F750, 0x60290988)
-_kitlock_sites = [
+# Kit linked to the pattern (patches/kitlink/kitlink.c, docs/KITLINK.md). Code at the top of the
+# 64 KB freed by the pool move, above the conditional trigs. Its two hook sites are its own, so it
+# combines with every build: the sites are the union and the payload a merge (build.sh).
+KITLINK_IMAGE = (0x60290000, 0x60290988)
+_kitlink_sites = [
     (0x600196FE, thumb_bl(0x600196FE, 0x600186FA), "b:kitlink_kit"),  # KIT button (global handler)
     (0x60019F56, thumb_bl(0x60019F56, 0x6001B12E), "kitlink_tick"),   # screen tick, every 50 ms
-    (0x600138A0, thumb_bl(0x600138A0, 0x6001A27C), "kitlink_ctl"),    # control event (catch)
     (0x600104A8, struct.pack("<I", 0x60280988), struct.pack("<I", 0x60290988)),  # RTOS pool +64 KB
 ]
-PATCHES["kitlock"] = {
-    "doc": "Lock and recall (kit + controls): hold CLEAR, press KIT; hold TAP, press KIT (docs/KITLOCK.md)",
-    "payload": "patches/kitlink/payload_lock.json",
+PATCHES["kitlink"] = {
+    "doc": "Kit linked to the pattern: hold PTN SELECT, press KIT (docs/KITLINK.md)",
+    "payload": "patches/kitlink/payload.json",
     "allowed": [KITLINK_IMAGE],
     "keep": [],
-    "sites": _kitlock_sites,
+    "sites": _kitlink_sites,
 }
-for _base in [n for n in list(PATCHES) if not n.startswith("kit") and not n.endswith(("-diag", "-mode", "-probe"))]:
-    PATCHES[f"{_base}-kitlock"] = {
-        "doc": f"Lock and recall + {_base} together (docs/KITLOCK.md)",
-        "payload": f"patches/kitlink/payload_lock_{_base.replace('-', '_')}.json",
+for _base in [n for n in list(PATCHES) if n != "kitlink" and not n.endswith(("-diag", "-mode", "-probe"))]:
+    PATCHES[_base + "-kitlink"] = {
+        "doc": f"Kit linked to the pattern + {_base} together (docs/KITLINK.md)",
+        "payload": f"patches/kitlink/payload_{_base.replace('-', '_')}.json",
         "allowed": PATCHES[_base]["allowed"] + [KITLINK_IMAGE],
         "keep": PATCHES[_base]["keep"],
-        "sites": _merge_sites(PATCHES[_base]["sites"], _kitlock_sites),
+        "sites": _merge_sites(PATCHES[_base]["sites"], _kitlink_sites),
     }
 
 def load_app(img):

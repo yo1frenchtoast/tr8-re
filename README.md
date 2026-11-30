@@ -27,6 +27,10 @@ accepts.
 - **Conditional trigs** ([docs/COND.md](docs/COND.md)): idea and request by
   [jkanizzle](https://github.com/jkanizzle): Elektron-style A:B and probability per step, quick to
   set while playing ([issue #4](https://github.com/yo1frenchtoast/tr8-re/issues/4)).
+- **Kit linked to the pattern** ([docs/KITLINK.md](docs/KITLINK.md), beta): idea and request by
+  [Guntheriscariot](https://github.com/Guntheriscariot): the TR-8 remembers the kit of each
+  pattern, with PTN SELECT + KIT to switch it on or off
+  ([issue #5](https://github.com/yo1frenchtoast/tr8-re/issues/5)).
 
 ## Request a feature
 
@@ -48,7 +52,7 @@ features are credited.
 | **Bar chain (more than two bars)** | Hold A or B + a pad 1..8 to paint a bar and set that side's length (`A/B + CLEAR + pad n` shrinks it), A+B + pad sets both. Each side plays its own bars in order and A+B plays A then B. The step view follows the bar you hear; while A or B is held the pads show that side's bars. Saved with each pattern. **Works on a real TR-8**, alone and together with motion and poly (one firmware), and is in the web flasher. A/B + tap LAST STEP expands a side (steps 4 -> 8 -> 16, then bars 1 -> 2 -> 4 -> 8), A+B + tap LAST STEP copies A to B ([docs/CHAIN.md](docs/CHAIN.md)) |
 | **Bar chain + motion, + poly, or both** | One firmware, one payload and one set of hook sites; the chain no longer takes the developer-dump region ([docs/CHAIN.md](docs/CHAIN.md), [docs/COMBO.md](docs/COMBO.md)) |
 | **Conditional trigs** | **Works on a real TR-8**, alone and with all the other mods: in TR-REC, hold TAP, turn SCATTER to choose A:B or a probability, press a pad; while TAP is held the pads show the conditions. Saved in flash. Combines with the other mods (per bar with the chain, per loop with the per-instrument length) ([docs/COND.md](docs/COND.md)) |
-| **Lock and recall** | Hold CLEAR, press KIT: the pattern's kit and the values of its knobs and faders (all but the master volume) are locked. Play a drop or a build-up, then hold TAP and press KIT: the locked kit and values come back; a knob or fader acts again once it reaches the recalled value. Nothing is saved while locked; the lock is kept in flash. **Works on a real TR-8**, alone and with all the other mods ([docs/KITLOCK.md](docs/KITLOCK.md)) |
+| **Kit linked to the pattern** (beta) | Hold PTN SELECT, press KIT: pattern N plays with kit N, and the kit in use is saved first if edited. Combines with every other mod. Emulation only, not yet tested on a TR-8; beta web flasher at <https://yo1frenchtoast.github.io/tr8-re/beta/kitlink/> ([docs/KITLINK.md](docs/KITLINK.md)) |
 | Web flasher | Same output as `tr8patch.py`, byte for byte (`tests/site_check.mjs`) |
 | Per-pattern saved motion, more than two bars | Assessed; the bar chain is implemented ([docs/FEASIBILITY.md](docs/FEASIBILITY.md), [docs/CHAIN.md](docs/CHAIN.md)) |
 

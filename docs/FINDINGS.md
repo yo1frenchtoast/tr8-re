@@ -565,18 +565,14 @@ in use, slot *n*+1 is kit *n*. Setup[1] is the current kit; System `0xE` is writ
 
 Callers: the KIT screen's pad handler (`0x6004CABC`-`0x6004CB2A`, panel task). It saves only when
 its dirty flag (screen object +0x28) is 1 and loads only when *new* differs from *old*. MIDI
-Program Change `FUN_60005148` (MIDI task) always saves. The lock and recall does the same steps
-from the panel's screen tick ([KITLOCK.md](KITLOCK.md)).
+Program Change `FUN_60005148` (MIDI task) always saves. The kit-link patch does the same steps
+from the panel's screen tick ([KITLINK.md](KITLINK.md)).
 
 **Pattern select** [code]. `FUN_60018A10(_, n)` is the panel's pattern select. When stopped
 (Setup `0x15` = 0), it sets Setup[2] = *n* and System `0xF` = *n*, then loads area 4 at once
 (`FUN_6001B842`). When playing, it sets Setup[3] = *n* (pending), which `FUN_6000E4A6` applies at
 the end of the pass (clock tick, section 7). The PTN SELECT screen's press handler `FUN_6004CCEC`
-calls it for a pad pressed with PTN SELECT held, while stopped (then requests screen `0xE`). A bare
-pad (no LAST STEP, CLEAR or PTN SELECT held) instead sets Setup[3] = pad (`0x6004CE08`); if
-Setup[3] is already that pad it first writes -1 (`0x6004CDFC`), so a second press chooses it again.
-Two pads held at once make a chain from the lowest to the highest (`FUN_60018CE8`). The pad colours
-of that screen are in section 11. It handles the pads, CLEAR, the row buttons and
+calls it for a pad pressed with PTN SELECT held. It handles the pads, CLEAR, the row buttons and
 `0x2D`, and declines the other buttons (KIT `0x15` included), which then reach `FUN_6001961E`.
 
 ## 7. Sequencer
@@ -899,7 +895,7 @@ read with `FUN_6001B12E(0x60149F38, 0, 0)`.
   2 = INST PLAY (button 0x13) [code; unit: TR-REC + INST PLAY opens the step loop]. Mode 5 shows the effect type on pads 1-8 for the RV, EC
   and SC rows (section 6, "Effects"), as the manual says for DRUM SELECT INST: 5 = INST
   (button 0x16) [code]. 1 = PTN SELECT (0x12) and 4 = KIT (0x15) [hyp: the remaining buttons;
-  0x12 held + pad selects a pattern (`FUN_6004CCEC`) and 0x15 is the case that the lock and recall hooks (`kitlink_kit`);
+  0x12 held + pad selects a pattern (`FUN_6004CCEC`) and 0x15 is the case that kitlink hooks;
   mode 1 shows pattern values Setup[2], [3]].
 - `FUN_6004D21C`, `FUN_6004D7C0` and `FUN_6004D814` seem to set 6 and 7.
 

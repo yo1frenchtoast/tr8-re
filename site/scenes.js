@@ -290,49 +290,44 @@ function otherPattern() {
   ], 2);
 }
 
-// Lock and recall (docs/KITLOCK.md "Use"). The pads show the selected pattern (PTN SELECT lit).
-// The knob's angle is its physical position; the badge says what plays.
+// Kit linked to the pattern (docs/KITLINK.md "Use"). The pads show the PTN SELECT view: the
+// pattern in use is lit.
 const PAT = (n) => set(OFF, n - 1, "r");
-const LEFT = -120, RIGHT = 120;
+const KIT = (n) => both(`Kit ${n}`, `Kit ${n}`);
 
-function lockOne() {
-  const turn = (a, ms) => ({ lit: ["ptn", "bdtune"], knobs: { bdtune: a }, ms });
-  return step({ lit: ["ptn"], pads: PAT(2) }, [
-    { tap: ["pad1"], pads: PAT(1), badge: both("Pattern 1", "Pattern 1"), ms: 900 },
-    turn(-40, 400), turn(-80, 400), { ...turn(LEFT, 900), badge: both("TUNE left", "TUNE à gauche") },
-    { lit: ["ptn"], held: ["clear"], ms: 600 },
-    { held: ["clear"], tap: ["kit"], display: "LOCK", badge: both("Pattern 1 locked", "Pattern 1 verrouillé"), ms: 2000 },
-    { held: [], display: TEMPO, ms: 600 },
-  ], 5);
-}
-
-function drop() {
-  const turn = (a, ms) => ({ lit: ["ptn", "bdtune"], knobs: { bdtune: a }, ms });
-  return step({ lit: ["ptn"], pads: PAT(1), knobs: { bdtune: LEFT } }, [
-    turn(-40, 400), turn(40, 400), { ...turn(RIGHT, 1400), badge: both("The drop: TUNE right", "Le drop : TUNE à droite") },
-    { lit: ["ptn"], knobs: { bdtune: RIGHT }, ms: 600 },
+function linkOne() {
+  return step({ lit: ["ptn"], pads: PAT(1) }, [
+    { held: ["ptn"], ms: 900 },
+    { held: ["ptn"], tap: ["kit"], display: "LInK", badge: both("Pattern 1 → kit 1", "Pattern 1 → kit 1"), ms: 2200 },
+    { held: [], display: TEMPO, badge: KIT(1), ms: 1200 },
   ], 2);
 }
 
-function recallLock() {
-  const hand = (a, en, fr, ms = 900) => ({ lit: ["ptn", "bdtune"], knobs: { bdtune: a }, badge: both(en, fr), ms });
-  return step({ lit: ["ptn"], pads: PAT(1), knobs: { bdtune: RIGHT } }, [
-    { held: ["tap"], ms: 600 },
-    { held: ["tap"], tap: ["kit"], display: " RCL", badge: both("TUNE plays left again", "TUNE rejoue à gauche"), ms: 2000 },
-    { held: [], display: TEMPO, ms: 500 },
-    hand(40, "The knob is still right: no change", "Le potard est encore à droite : rien ne change"),
-    hand(-40, "No change until it reaches the value", "Rien ne change tant qu'il n'atteint pas la valeur"),
-    hand(LEFT, "Reached: the knob acts again", "Atteint : le potard agit à nouveau", 1600),
-    { lit: ["ptn"], knobs: { bdtune: LEFT }, badge: null, ms: 600 },
-  ], 1);
+function linkTwo() {
+  return step({ lit: ["ptn"], pads: PAT(1), badge: KIT(1) }, [
+    { tap: ["pad2"], pads: PAT(2), badge: both("Pattern 2, still kit 1", "Pattern 2, toujours le kit 1"), ms: 1600 },
+    { held: ["ptn"], ms: 800 },
+    { held: ["ptn"], tap: ["kit"], display: "LInK", badge: both("Pattern 2 → kit 2", "Pattern 2 → kit 2"), ms: 2200 },
+    { held: [], display: TEMPO, badge: KIT(2), ms: 1200 },
+  ], 3);
 }
 
-function unlock() {
-  return step({ lit: ["ptn"], pads: PAT(1), knobs: { bdtune: LEFT } }, [
-    { held: ["clear"], ms: 700 },
-    { held: ["clear"], tap: ["kit"], display: "UNLK", badge: both("Pattern 1 unlocked", "Pattern 1 déverrouillé"), ms: 2200 },
-    { held: [], display: TEMPO, ms: 1000 },
-  ], 1);
+function switchPatterns() {
+  const lit = ["ptn", "start"];
+  return step({ lit: ["ptn"], pads: PAT(2), badge: KIT(2) }, [
+    { tap: ["start"], lit, ms: 1200 },
+    { tap: ["pad1"], pads: PAT(1), badge: both("Pattern 1 plays with kit 1", "Le pattern 1 joue avec le kit 1"), ms: 2000 },
+    { tap: ["pad2"], pads: PAT(2), badge: both("Pattern 2 plays with kit 2", "Le pattern 2 joue avec le kit 2"), ms: 2000 },
+    { tap: ["start"], lit: ["ptn"], badge: KIT(2), ms: 1200 },
+  ], 2);
+}
+
+function unlink() {
+  return step({ lit: ["ptn"], pads: PAT(2), badge: KIT(2) }, [
+    { held: ["ptn"], ms: 800 },
+    { held: ["ptn"], tap: ["kit"], display: " OFF", badge: both("Pattern 2 no longer linked", "Le pattern 2 n'est plus lié"), ms: 2200 },
+    { held: [], display: TEMPO, badge: both("The kit in use stays", "Le kit en cours reste"), ms: 1400 },
+  ], 2);
 }
 
 export const SCENES = {
@@ -340,5 +335,5 @@ export const SCENES = {
   motion: [startPattern(), recordMove(), playMove(), replaceMove(), eraseMove()],
   poly: [putStepOne(), setLength(), playThree(), showLength(), removeLength()],
   cond: [selectAndFill(), chooseCondition(), giveCondition(), playPasses(), removeCondition()],
-  kitlock: [lockOne(), drop(), recallLock(), unlock()],
+  kitlink: [linkOne(), linkTwo(), switchPatterns(), unlink()],
 };
