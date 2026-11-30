@@ -1,5 +1,7 @@
 import { build, extractUpdate } from "./tr8patch.js";
 import { TUTORIALS } from "./tutorials.js";
+import { createPlayer } from "./panel.js";
+import { SCENES } from "./scenes.js";
 
 const FR = {
   "nav.github": "Source",
@@ -52,11 +54,15 @@ const MSG = {
   en: { tested: "Tested on a TR-8", experimental: "Experimental", doc: "How it works", loaded: "loaded", building: "Building…",
         built: "Done. Download the file, then install it (step 4).", progress: "compressing",
         first: "First session", gestures: "Gestures", notes: "Good to know", fulldoc: "Full documentation",
-        gesture: "Gesture", result: "Result" },
+        gesture: "Gesture", result: "Result",
+        player: { name: "Animated tutorial", play: "Play", pause: "Pause", prev: "Previous step",
+                  next: "Next step", step: "Step", hold: "HOLD" } },
   fr: { tested: "Testé sur TR-8", experimental: "Expérimental", doc: "Fonctionnement", loaded: "chargé", building: "Construction…",
         built: "Terminé. Téléchargez le fichier, puis installez-le (étape 4).", progress: "compression",
         first: "Premier essai", gestures: "Gestes", notes: "Bon à savoir", fulldoc: "Documentation complète",
-        gesture: "Geste", result: "Résultat" },
+        gesture: "Geste", result: "Résultat",
+        player: { name: "Tutoriel animé", play: "Lecture", pause: "Pause", prev: "Étape précédente",
+                  next: "Étape suivante", step: "Étape", hold: "MAINTENU" } },
 };
 const REPO = "https://github.com/yo1frenchtoast/tr8-re/blob/main/";
 
@@ -192,6 +198,28 @@ function el(tag, cls, ...kids) {
   return e;
 }
 
+// The animated tutorial of a mod (scenes.js), kept across redraws of the page so that it does not
+// start again; null for a mod without one.
+let player = null, playerMod = null;
+function animation(mod, steps, items) {
+  if (mod !== playerMod) {
+    player?.destroy();
+    player = null;
+    playerMod = mod;
+  }
+  if (!SCENES[mod]) return null;
+  const l = lang;
+  const options = {
+    labels: MSG[l].player,
+    caption: (i) => rich(`${i + 1}. ${steps[i]}`),
+    badge: (b) => b[l],
+    onStep: (i) => items().forEach((li, k) => li.classList.toggle("now", k === i)),
+  };
+  if (!player) player = createPlayer(SCENES[mod], options);
+  else player.relabel(options);
+  return player;
+}
+
 // One tab per ticked mod, in the order of the cards, right under them. The mod ticked last is
 // open; a tab the user picked stays open. Nothing ticked: no tutorial.
 function renderGuide() {
@@ -199,7 +227,7 @@ function renderGuide() {
   const sel = checked();
   const ids = features().map(([, p]) => p.provides[0]).filter((f) => TUTORIALS[f] && sel.includes(f));
   $("guide-wrap").hidden = !ids.length;
-  if (!ids.length) return;
+  if (!ids.length) { animation(null); return; }
   if (!ids.includes(guideTab)) guideTab = ids[0];
   const tabs = $("guide-tabs");
   tabs.replaceChildren();
@@ -227,7 +255,19 @@ function renderGuide() {
   body.replaceChildren();
   if (c.warn) body.append(el("p", "warn", rich(c.warn)));
   body.append(el("p", "intro", rich(c.intro)));
-  body.append(el("h3", null, m.first), el("ol", "howto", ...c.steps.map((s) => el("li", null, rich(s)))));
+  const items = c.steps.map((s) => el("li", null, rich(s)));
+  const howto = el("ol", "howto", ...items);
+  const anim = animation(guideTab, c.steps, () => items);
+  if (anim) {
+    howto.classList.add("linked");
+    items.forEach((li, i) => {                 // a click on a step shows it in the animation
+      li.tabIndex = 0;
+      li.addEventListener("click", () => anim.goTo(i));
+      li.addEventListener("keydown", (e) => e.key === "Enter" && anim.goTo(i));
+    });
+    body.append(anim.el);
+  }
+  body.append(el("h3", null, m.first), howto);
   const table = el("div", "gestures");
   table.setAttribute("role", "table");
   const head = el("div", "g-row g-head", el("span", null, m.gesture), el("span", null, m.result));

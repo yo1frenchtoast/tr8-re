@@ -180,7 +180,7 @@ export const TUTORIALS = {
       steps: [
         "Press [[TR-REC]], select the closed hi-hat [[CH]] and put it on all 16 steps. You do not have to hold these two buttons: [[TAP]] is the only button to hold.",
         "Hold [[TAP]] and turn the [[SCATTER]] dial to the right until the display shows {{1-2}}. Keep [[TAP]] held.",
-        "Press pad [[5]]. The pad turns red: step 5 has the condition. Release [[TAP]].",
+        "Press pad [[5]]. The pad blinks red: step 5 has the condition shown. Release [[TAP]].",
         "Press [[START]]: step 5 plays on every other pass.",
         "To remove it, hold [[TAP]] and press pad [[5]] again while the dial still shows {{1-2}}.",
       ],
@@ -209,7 +209,7 @@ export const TUTORIALS = {
       steps: [
         "Appuyez sur [[TR-REC]], sélectionnez le charleston fermé [[CH]] et placez-le sur les 16 pas. Il n'est pas nécessaire de maintenir ces deux boutons : seul [[TAP]] se maintient.",
         "Maintenez [[TAP]] et tournez la molette [[SCATTER]] vers la droite jusqu'à ce que l'écran affiche {{1-2}}. Gardez [[TAP]] enfoncé.",
-        "Appuyez sur le pad [[5]]. Le pad devient rouge : le pas 5 a la condition. Relâchez [[TAP]].",
+        "Appuyez sur le pad [[5]]. Le pad clignote en rouge : le pas 5 a la condition affichée. Relâchez [[TAP]].",
         "Appuyez sur [[START]] : le pas 5 joue un passage sur deux.",
         "Pour l'enlever, maintenez [[TAP]] et appuyez à nouveau sur le pad [[5]], la molette toujours sur {{1-2}}.",
       ],

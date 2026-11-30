@@ -353,8 +353,10 @@ because the updater needs step [1] held at power-on.
    `python3 -I tools/build_site.py` and commit `site/patches.json`. `tests/run_all.sh` checks that
    the site builds the same file as `tr8patch.py` (needs Node). Add a tutorial for a new feature
    to `site/tutorials.js` (English and French, taken from the "Use" section of its document), and
-   update it when the gestures change. Pushing `site/` to `main` publishes it
-   (`.github/workflows/pages.yml`).
+   update it when the gestures change. An animated tutorial is a scene in `site/scenes.js`, one
+   per tutorial step, drawn by `site/panel.js` (our own schematic: no Roland picture or logo);
+   change it with the gesture too, and `tests/scene_check.mjs` checks that it still matches.
+   Pushing `site/` to `main` publishes it (`.github/workflows/pages.yml`).
 
 **Combining with another patch.** Two patches that hook the same site cannot be merged as separate
 payloads. Link them into one: the outer patch keeps the site and calls the inner one through a
