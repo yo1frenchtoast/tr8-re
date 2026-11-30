@@ -19,7 +19,7 @@ Idea and request by [Guntheriscariot](https://github.com/Guntheriscariot) in
   patterns can share a kit. Changing to a linked pattern saves the kit in use if it was edited,
   then loads the pattern's kit (with the effect types when the setup option "effects with the
   kit" is on).
-  Knobs and faders are not stored by the TR-8. Emulation only.
+  Knobs and faders are not stored by the TR-8. Unit (one TR-8).
 - **New:** combines with every other mod (`--patch motion-poly-chain-cond-kitlink` and the 14
   others). Beta web flasher: <https://yo1frenchtoast.github.io/tr8-re/beta/kitlink/>.
 
