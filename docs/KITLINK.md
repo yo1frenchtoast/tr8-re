@@ -5,7 +5,8 @@ first if it was edited. Several patterns can share a kit. Idea and request by
 [Guntheriscariot](https://github.com/Guntheriscariot) in
 [issue #5](https://github.com/yo1frenchtoast/tr8-re/issues/5).
 
-Status: **beta.** The hardware test below passed on the repository owner's TR-8 (2026-11-30);
+Status: **beta.** The hardware test below passed on the repository owner's TR-8 (2026-11-30), with the
+`motion-poly-chain-cond-kitlink` build;
 it waits for Guntheriscariot's test before the merge. Every build is checked in emulation
 (`tests/run_all.sh`).
 The beta web flasher is at <https://yo1frenchtoast.github.io/tr8-re/beta/kitlink/>
@@ -154,4 +155,5 @@ observers (stubs), the storage manager's write.
 
 - 2026-11-30: first build, beta (branch `beta/kitlink`), emulation only. Pattern N was linked to
   kit N. The same day, before any test: the link stores a kit number, so several patterns can
-  share one kit (the owner's request). Hardware test 1-8 passed on the owner's TR-8.
+  share one kit (the owner's request). Hardware test 1-8 passed on the owner's TR-8
+  (`motion-poly-chain-cond-kitlink`).
