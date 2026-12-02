@@ -16,7 +16,7 @@
  * flash primitives have no lock. Nothing here touches the flash while the store's busy byte
  * TR8_STORE_BUSY is set (FINDINGS section 6).
  */
-#include "kitlink.h"
+#include "core.h"
 
 #define FL_BASE 0x3BA000u
 #define NBLK  8
@@ -30,6 +30,7 @@
 
 uint8_t snap[NPAT][NCTL];
 uint16_t have;
+uint16_t locked;
 
 static uint16_t where[NKEY];      /* slot + 1 of the newest record of each key, 0 = none */
 static uint32_t kseq[NKEY];       /* its sequence number */

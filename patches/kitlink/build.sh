@@ -10,14 +10,15 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 CC="clang --target=thumbv7m-none-eabi -mcpu=cortex-m3 -mthumb -Oz -ffreestanding -fno-builtin \
-    -fno-common -ffunction-sections -fdata-sections -nostdlib -Wall -Wextra -I../include"
+    -fno-common -ffunction-sections -fdata-sections -nostdlib -Wall -Wextra -flto -I../include"
 SYMS="kitlink_tick kitlink_kit kitlink_ctl kitlink_pad kitlink_led"
-$CC -c kitlink.c -o kitlink.o
+$CC -c core.c -o core.o
+$CC -c link.c -o link.o
 $CC -c store.c -o store.o
-ld.lld -T link.ld --gc-sections -e kitlink_tick $(printf -- '-u %s ' $SYMS) kitlink.o store.o -o kitlink.elf
+ld.lld -T link.ld --gc-sections -e kitlink_tick $(printf -- '-u %s ' $SYMS kitlink_kit_c kitlink_ctl_c) core.o link.o store.o -o kitlink.elf
 python3 -I ../../tools/elf2payload.py kitlink.elf $SYMS > payload.json
 llvm-objdump -d --triple=thumbv7m kitlink.elf > kitlink.lst
-rm -f kitlink.o store.o
+rm -f core.o link.o store.o
 merge() { python3 -I ../../tools/merge_payloads.py "payload_$1.json" payload.json "../$2"; }
 merge motion                 motion/payload.json
 merge poly                   poly/payload.json

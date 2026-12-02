@@ -63,7 +63,10 @@ parameter does not change the controls' value table [hyp], so it is not part of 
 
 ## How it works
 
-`patches/kitlink/kitlink.c` and `store.c`. Five hooks, all in the panel task (DEVELOPING.md
+`patches/kitlink/`: `core.c` (the hooks, the pattern change, the snapshot, the recall, the catch
+and the kit load), `link.c` (the pattern memory's gestures and its automatic snapshots) and
+`store.c` (the flash log). `build.sh` compiles them with link-time optimization (`-flto`), so the
+split costs no code size. Five hooks, all in the panel task (DEVELOPING.md
 section 3):
 
 | Hook | Site | Task | Tag |
