@@ -14,7 +14,7 @@
  *   catch: after a recall, a knob or fader whose physical position differs from the recalled
  *          value does nothing until it reaches that value; then it acts as usual.
  * When the snapshots are taken, and the gestures, are the features' (core.h): lock.c
- * here; link.c (the pattern memory, not merged yet: docs/HANDOVER.md).
+ * here; link.c (the pattern memory) in beta on branch beta/kitlink.
  *
  * The kit link is the kit number + 1 (1..16; 0 = none) in the unnamed Ptn2 id 0x127 (index 0):
  * it is saved with the pattern by the firmware's own pattern save. The snapshots are in a flash
@@ -29,7 +29,7 @@
  *   kitlink_ctl  replaces "bl FUN_6001A27C" (modal check) at 0x600138A0, the top of the HMI
  *                control handler 0x60013892 (panel task): drops the moves of a control that is
  *                not caught.
- *   kitlink_pad, kitlink_led (link.c only, not merged yet).
+ *   kitlink_pad, kitlink_led (link.c only).
  * No flash access of our own outside store.c; the kit and effect commits are the firmware's own
  * (FUN_6001AA3C, FUN_6001BDD0), whose writes the system task's storage poll performs.
  */

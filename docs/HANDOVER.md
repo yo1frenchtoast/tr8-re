@@ -33,12 +33,15 @@ Last update: 2026-12-02. Update it at the end of each piece of work (section 9).
 | Bar chain (`chain`), expand, copy A to B | `main` | Released | Passed (CHAIN.md) | andrdobr666 (author, PR #1) |
 | Conditional trigs (`cond`) | `main` | Released (v1.2) | `cond` and `motion-poly-chain-cond` reported working as a whole, no result per check; the other combinations emulation only | jkanizzle (issue #4) |
 | Lock and recall (`kitlock`) | `main` (merged 2026-12-02) | Released (v1.3); validated by the owner, shown as tested in the flasher (after v1.3) | Tests 21-26 passed on the owner's TR-8 | The owner (not credited, at their request) |
-| Pattern memory (`kitlink`) | `beta/kitlink` | Beta, waiting for the requester's feedback | Tests 1-15, 17-20 passed; test 16 (flash an older build, then back) not done | Guntheriscariot (issue #5) |
+| Pattern memory (`kitlink`) | `beta/kitlink` (rebuilt on `main` and the shared core, 2026-12-02) | Beta, waiting for the requester's feedback; the beta page also offers the lock, alone and with the memory | Tests 1-15, 17-20 passed; test 16 (flash an older build, then back) not done | Guntheriscariot (issue #5) |
 | Euclidean fill (poly) | `poly-euclid` (local) | WIP, set aside by the owner (2026-12-02) | None | - |
 
 Open requests:
 - **#5 (pattern memory).** Guntheriscariot said on 2026-12-01 that they would try the double
-  press "tomorrow". Wait for their result before you change `beta/kitlink`.
+  press "tomorrow". On 2026-12-02, at the owner's request, `beta/kitlink` was rebuilt on top of
+  `main` (shared core) so that its beta page also offers the lock; the pattern memory's behaviour
+  did not change (`tests/emu_kitlink.py` unchanged), but its build is new for the testers. Wait
+  for their result before you change it again.
 - **#6 (copy A to B).** Answered: it exists in the bar chain (A+B + tap LAST STEP). Open, no
   reply from Marizu yet.
 - **#7 (more drum engines).** Answered: a new synthesis engine is not possible today (the ACB
@@ -48,23 +51,18 @@ Open requests:
 
 ## 3. Next steps, in order
 
-1. **Pattern memory back on top of `main`.** `main` now holds the shared core
-   (`patches/kitlink/core.c`, `core.h`, `store.c`) and `lock.c`. `beta/kitlink` still holds the
-   old single-file `kitlink.c` (no core). When Guntheriscariot answers:
-   - Make a new branch from `main`. Take the pattern memory's files from the archived stacked
-     branch `archive/kitlock-on-kitlink` (commit `a1b1844`): `patches/kitlink/link.c`,
-     `payload.json`, `payload_<base>.json`, `payload_both*.json`, `tests/emu_kitlink.py`,
-     `docs/KITLINK.md`, the kitlink parts of `tools/tr8patch.py`, `tools/build_site.py`,
-     `tests/run_all.sh`, `site/tutorials.js`, `site/scenes.js`, the kitlink credit in
-     `tools/credits.py`, README and CHANGELOG. That tree is exactly "main + pattern memory + both
-     together", already tested (it is the reverse of what was removed for the merge of kitlock;
-     compare `git diff main archive/kitlock-on-kitlink`).
-   - Then apply any change Guntheriscariot asks for, rebuild (`patches/kitlink/build.sh`), run
-     `tests/run_all.sh`, and ask the owner for a unit retest of `kitlink` (tests 9-20, and test
-     16) before the merge.
-   - Split the documents: the core is described in `docs/KITLOCK.md`; `docs/KITLINK.md` should
-     describe only the pattern memory and point to KITLOCK.md for the core.
-   - Push it as `beta/kitlink` (this republishes the beta page; tell the owner first).
+1. **Merge the pattern memory.** `beta/kitlink` is `main` + the pattern memory (`link.c`,
+   `payload.json`, `payload_both*.json`, `tests/emu_kitlink.py`, `docs/KITLINK.md`, its cards,
+   tutorial, scene and credit). It is kept as one commit on top of `main`: when `main` moves,
+   rebase it (`git rebase main`, rebuild with `patches/kitlink/build.sh` and
+   `tools/build_site.py`, run `tests/run_all.sh`, push with the owner's go). When Guntheriscariot
+   answers:
+   - apply any change they ask for, run `tests/run_all.sh`, and ask the owner for a unit retest of
+     `kitlink` on the shared core (tests 9-20, and test 16) before the merge; the kitlink build of
+     the core itself was never flashed alone (the owner flashed `kitlink-kitlock` and
+     `motion-poly-chain-cond-kitlink-kitlock`, tests 21-26 only);
+   - at the merge: delete `site/beta.json`, then the branch `beta/kitlink`; the branch
+     `archive/kitlock-on-kitlink` can then be deleted too.
 2. **Hardware test 16 of kitlink** (an older build, then this one again): never done.
 3. **cond**: per-check results on the unit were never written down; the six other combinations
    are emulation only.

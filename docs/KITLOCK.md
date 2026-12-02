@@ -8,7 +8,7 @@ you turn it past the recalled value ("catch").
 The code is a core shared with the pattern memory ("kitlink", each pattern follows its kit and
 controls automatically), an idea of [Guntheriscariot](https://github.com/Guntheriscariot) in
 [issue #5](https://github.com/yo1frenchtoast/tr8-re/issues/5). The pattern memory is in beta on
-branch `beta/kitlink` (an earlier version without the shared core), with its own document there.
+branch `beta/kitlink`, on this same core, with its own document there.
 
 Status:
 - Hardware tests 21-26 below passed on the repository owner's TR-8 (2026-12-02), with the
@@ -68,8 +68,7 @@ parameter does not change the controls' value table [hyp], so it is not part of 
 
 `patches/kitlink/`: `core.c` (the hooks, the pattern change, the snapshot, the recall, the catch
 and the kit load), `lock.c` (the gestures) and `store.c` (the flash log). The core is built with
-`KL_LOCK` (and `KL_LINK` for the pattern memory's `link.c`, not merged yet:
-[HANDOVER.md](HANDOVER.md) section 3). `build.sh`
+`KL_LOCK` (and `KL_LINK` for the pattern memory's `link.c`, in beta on `beta/kitlink`). `build.sh`
 compiles them with link-time optimization (`-flto`). Three hooks, all in the panel task
 (DEVELOPING.md section 3):
 
@@ -257,8 +256,7 @@ another one), another kit saved as usual, effect types, unlock (link removed), `
 no valid kit), 70 records across reclaims with the lock kept, one block kept erased, power cycle,
 a pattern memory link on a pattern that is not locked is ignored, flash writes inside the log only.
 
-The same test also runs on the build with the pattern memory (branch
-`archive/kitlock-on-kitlink`, [HANDOVER.md](HANDOVER.md) section 3).
+The same test also runs on the builds with the pattern memory (branch `beta/kitlink`).
 
 Not covered by emulation: the timing against the playing pattern, the sound engine and the
 observers (stubs), the screens that may take a control event, the storage manager's write.

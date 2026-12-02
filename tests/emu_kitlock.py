@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Emulate lock and recall (patches/kitlink/lock.c) inside the patched v1.61 application (needs:
-unicorn). Runs on the lock payload, and on the payload with the pattern memory too (not merged
-yet, docs/HANDOVER.md):
+unicorn). Runs on the lock payload, and on the payload with the pattern memory too (branch
+beta/kitlink):
 
   python3 tests/emu_kitlock.py work/patched_kitlock/appA.bin --payload patches/kitlink/payload_lock.json
   python3 tests/emu_kitlock.py work/patched_kitlink_kitlock/appA.bin --payload patches/kitlink/payload_both.json

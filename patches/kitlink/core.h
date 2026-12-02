@@ -2,7 +2,7 @@
  * Panel task only.
  *
  * A payload is built with one or both features (build.sh):
- *   KL_LINK  the pattern memory (link.c, not merged yet: docs/HANDOVER.md): automatic snapshots,
+ *   KL_LINK  the pattern memory (link.c, in beta on branch beta/kitlink): automatic snapshots,
  *            PTN SELECT + KIT, double press, green pads;
  *   KL_LOCK  the lock (lock.c): CLEAR + KIT locks the state, TAP + KIT recalls it.
  */
@@ -49,7 +49,7 @@ static inline int is_locked(int pat)
     return KL_LOCK && (locked >> pat & 1);
 }
 
-/* link.c (KL_LINK; not merged yet) */
+/* link.c (KL_LINK; in beta on branch beta/kitlink) */
 int link_press(int pat);              /* PTN SELECT + KIT */
 void link_tick(void);
 int link_wait(void);                  /* 1: a second pad press may still come */

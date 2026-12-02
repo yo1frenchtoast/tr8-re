@@ -1,5 +1,5 @@
 """Emulation harness of the pattern state payloads (patches/kitlink), shared by
-tests/emu_kitlock.py (lock and recall) and tests/emu_kitlink.py (pattern memory, not merged yet). Importing it
+tests/emu_kitlock.py (lock and recall) and tests/emu_kitlink.py (pattern memory, branch beta/kitlink). Importing it
 loads the image given as the first argument and the payload given with --payload; docs/KITLOCK.md "Tests" lists what runs on the firmware's own code and
 what is stubbed.
 """
