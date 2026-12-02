@@ -309,7 +309,8 @@ Users test it on their unit from its own web flasher before the merge:
    deploy to the `github-pages` environment). `tools/assemble_pages.py` publishes the stable
    flasher at the root and each `beta/*` branch at
    `https://yo1frenchtoast.github.io/tr8-re/beta/<name>/`. The stable page lists them under
-   "Beta builds", and a beta page shows a banner with a link back.
+   "Beta builds" (`#betas`), with a ribbon in the top right corner that links there while at
+   least one beta exists. A beta page shows a banner with a link back.
 3. Give the beta link and a written checklist in the reply on the issue.
 4. Merge after a test on a unit. Delete `site/beta.json` in the merge, then delete the branch:
    the next deployment removes its page.

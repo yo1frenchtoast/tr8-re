@@ -140,7 +140,23 @@ h2 { margin: 0 0 6px; display: flex; align-items: center; gap: 12px; font: 600 2
 .ideas-list { display: inline-block; padding: 8px 0; }
 
 /* beta channel: the list on the stable page, the banner on a beta page */
-.betas { margin: 0 0 40px; }
+.betas { margin: 0 0 40px; scroll-margin-top: 72px; }
+/* Corner ribbon to the beta builds (stable page only, when there are betas). */
+.beta-ribbon { position: absolute; top: 0; right: 0; z-index: 6; width: 132px; height: 132px; overflow: hidden; pointer-events: none; }
+.beta-ribbon[hidden] { display: none; }
+.beta-ribbon span { position: absolute; top: 30px; right: -50px; width: 200px; padding: 7px 0; transform: rotate(45deg); background: var(--orange); color: #0b0d07; text-align: center; font: 700 14px/1 "Barlow Condensed", sans-serif; letter-spacing: .1em; text-transform: uppercase; box-shadow: 0 2px 10px rgba(0, 0, 0, .55); pointer-events: auto; }
+.beta-ribbon b { font: inherit; }
+.beta-ribbon .short { display: none; }
+.beta-ribbon:hover span, .beta-ribbon:focus-visible span { background: var(--yellow); }
+.beta-ribbon:focus-visible { outline: none; }
+@media (max-width: 1240px) { .has-ribbon .top-row { padding-right: 64px; } }
+@media (max-width: 560px) {
+  .beta-ribbon { width: 80px; height: 80px; }
+  .beta-ribbon span { top: 15px; right: -38px; width: 130px; padding: 5px 0; font-size: 12px; }
+  .beta-ribbon .long { display: none; }
+  .beta-ribbon .short { display: inline; }
+  .has-ribbon .top-row { padding-right: 40px; }
+}
 .beta-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .beta-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: #101213; }
 .beta-list a.beta-open { font: 600 19px/1.15 "Barlow Condensed", sans-serif; letter-spacing: .03em; }

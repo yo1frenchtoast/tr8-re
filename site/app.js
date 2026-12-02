@@ -53,6 +53,8 @@ const FR = {
   "beta.banner2": "Sauvegardez vos patterns et kits (sauvegarde USB) et dites sur l'issue ce que vous constatez.",
   "beta.back": "Retour au flasher stable",
   "beta.title": "Versions bêta",
+  "beta.ribbon": "Tester les bêtas",
+  "beta.ribbonShort": "Bêta",
   "beta.hint": "Des fonctions en cours de test avant d'arriver ici. Chacune est un flasher à part, construit à partir du travail en cours : sauvegardez d'abord vos patterns et kits, et dites-nous sur l'issue si elle marche sur votre TR-8.",
 };
 const MSG = {
@@ -209,6 +211,13 @@ function renderBeta() {
     return;
   }
   $("betas").hidden = betas.length === 0;
+  $("beta-ribbon").hidden = betas.length === 0;
+  document.body.classList.toggle("has-ribbon", betas.length > 0);
+  // A link to #betas (the ribbon, shared) lands before the list is loaded: scroll once it is shown.
+  if (location.hash === "#betas" && betas.length && !renderBeta.scrolled) {
+    renderBeta.scrolled = true;
+    requestAnimationFrame(() => $("betas").scrollIntoView());
+  }
   $("beta-list").replaceChildren(...betas.map((b) => {
     const open = el("a", "beta-open", b.title?.[lang] ?? b.name);
     open.href = `beta/${encodeURIComponent(b.name)}/`;
