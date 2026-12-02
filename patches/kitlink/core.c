@@ -1,10 +1,10 @@
-/* Pattern state core: kit and controls kept per pattern (docs/KITLINK.md). Idea of the pattern
- * memory: Guntheriscariot (issue #5). Lock and recall: the repository owner.
+/* Pattern state core: kit and controls kept per pattern (docs/KITLOCK.md). It comes from the
+ * pattern memory, idea of Guntheriscariot (issue #5), in beta on branch beta/kitlink.
  *
  * The core keeps, for each pattern, a kit link and a snapshot of the 48 controls (all but the
  * master volume), and brings them back at a pattern change:
  *   change to a pattern with a link -> the kit in use is saved into its own memory if it was
- *                                  edited (not when leaving a locked pattern), the pattern's kit
+ *                                  edited (never a kit that a locked pattern uses), the pattern's kit
  *                                  is loaded (the effect types too when the stock "effects with
  *                                  kit" option is on; a locked pattern's kit is loaded again from
  *                                  memory even if it is the kit in use), then each control takes
@@ -13,7 +13,8 @@
  *   change to a pattern without a link -> nothing changes (stock behaviour).
  *   catch: after a recall, a knob or fader whose physical position differs from the recalled
  *          value does nothing until it reaches that value; then it acts as usual.
- * When the snapshots are taken, and the gestures, are the features' (core.h): link.c, lock.c.
+ * When the snapshots are taken, and the gestures, are the features' (core.h): lock.c
+ * here; link.c (the pattern memory) in beta on branch beta/kitlink.
  *
  * The kit link is the kit number + 1 (1..16; 0 = none) in the unnamed Ptn2 id 0x127 (index 0):
  * it is saved with the pattern by the firmware's own pattern save. The snapshots are in a flash
@@ -88,11 +89,22 @@ static int efx_link(void)
     return TR8_SYSTEM_GET(TR8_HMI_SYSTEM, TR8_SYSTEM_EFX_LINK, 0) == 1;
 }
 
-/* Commit the kit in use into its own memory if it was edited (the effect types too with the
- * option). */
-void save_kit(int kit)
+/* Whether a locked pattern is linked to kit k: its memory is the locked sound. */
+static int kit_locked(int k)
 {
-    if ((unsigned)kit >= NKIT)
+    if (!KL_LOCK)
+        return 0;
+    for (int p = 0; p < NPAT; p++)
+        if (is_locked(p) && links[p] == k + 1)
+            return 1;
+    return 0;
+}
+
+/* Commit the kit in use into its own memory if it was edited (the effect types too with the
+ * option). Not a kit that a locked pattern uses, unless force (the lock itself). */
+void save_kit(int kit, int force)
+{
+    if ((unsigned)kit >= NKIT || (!force && kit_locked(kit)))
         return;
     if (differs(TR8_KIT_VALUES, TR8_KIT_COUNT, kit))
         TR8_KIT_COMMIT(TR8_HMI_KIT, kit);
@@ -100,14 +112,13 @@ void save_kit(int kit)
         TR8_EFX_COMMIT(TR8_HMI_EFX, kit);
 }
 
-/* Save the kit in use if it changed (commit), then load kit n. force: load kit n from its memory
- * even if it is the kit in use, when the kit in use differs from it. */
-void use_kit(int n, int commit, int force)
+/* Save the kit in use if it changed (not a locked one), then load kit n. force: load kit n from its
+ * memory even if it is the kit in use, when the kit in use differs from it. */
+void use_kit(int n, int force)
 {
     int cur = TR8_SETUP_GET(TR8_HMI_SETUP, TR8_SETUP_KIT, 0);
     int efx = efx_link();
-    if (commit)
-        save_kit(cur);
+    save_kit(cur, 0);
     if (cur == n && !(force && (differs(TR8_KIT_VALUES, TR8_KIT_COUNT, n) ||
                                 (efx && differs(TR8_EFX_VALUES, TR8_EFX_COUNT, n)))))
         return;
@@ -167,12 +178,14 @@ static void poll(void)
     if (last_pat < 0) {
         /* First ticks after power on: the patterns are loaded; the snapshots are read from flash
          * (store_tick, once the firmware's own store is idle). The kit and the controls are the
-         * ones in use, so nothing is recalled now. A link outside 1..16 is not a link. */
+         * ones in use, so nothing is recalled now. A link outside 1..16 is not a link. Without the
+         * pattern memory, only a locked pattern has a link (one left by a pattern memory build is
+         * ignored). */
         if (!store_ready())
             return;
         for (int n = 0; n < NPAT; n++) {
             uint32_t v = TR8_PTN2_VALUES[TR8_PTN2_COUNT * (n + 1) + LINK_IDX];
-            links[n] = (uint8_t)(v >= 1 && v <= NKIT ? v : 0);
+            links[n] = (uint8_t)(v >= 1 && v <= NKIT && (KL_LINK || is_locked(n)) ? v : 0);
         }
         last_pat = (int8_t)((unsigned)pat < NPAT ? pat : 0);
         return;
@@ -198,9 +211,8 @@ static void poll(void)
         return;                               /* a second press may follow: decide after it */
     skip = link_skip(pat);
 #endif
-    int from = last_pat;
-    if (keeps(from))
-        take(from);
+    if (keeps(last_pat))
+        take(last_pat);
     bare = 0;
     last_pat = (int8_t)pat;
     if (!links[pat])
@@ -209,7 +221,7 @@ static void poll(void)
         bare = 1;                             /* stock change: the kit and controls stay */
         return;
     }
-    use_kit(links[pat] - 1, !is_locked(from), is_locked(pat));
+    use_kit(links[pat] - 1, is_locked(pat));
     if (have >> pat & 1)
         recall(pat);
 }

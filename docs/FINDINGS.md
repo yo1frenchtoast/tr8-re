@@ -85,9 +85,9 @@ Runs from flash at `0x01000000`. Main flow at `0x01000B7A`:
    `FUN_60003B5E`) and then programmed (`FUN_60004E56`); nothing outside first..last is touched,
    and the trailer check compares nothing with a fixed block number. [code] The patcher therefore
    writes `last = 0x3B9` in every file it builds: the blocks above are `0xFF` padding in Roland's
-   file and hold the logs of the pattern memory (`0x3BA000`-`0x3C1FFF`), of the conditional trigs
+   file and hold the logs of the lock and recall (`0x3BA000`-`0x3C1FFF`), of the conditional trigs
    (`0x3C2000`-`0x3D9FFF`) and of the bar chain (`0x3DA000`-`0x3DFFFF`), which a reflash then
-   keeps. Builds of v1.1 and earlier wrote `0x3D9`; builds made before the pattern memory wrote
+   keeps. Builds of v1.1 and earlier wrote `0x3D9`; builds made before the lock and recall wrote
    `0x3C1`. [hyp: the firmware does not use `0x3BA000`-`0x3D9FFF`]
 4. Verify (`FUN_60004F3E`): re-reads the three modules from flash and compares each byte-sum with
    header +0x34. A mismatch is error 6. The display shows the sums.
@@ -565,8 +565,8 @@ in use, slot *n*+1 is kit *n*. Setup[1] is the current kit; System `0xE` is writ
 
 Callers: the KIT screen's pad handler (`0x6004CABC`-`0x6004CB2A`, panel task). It saves only when
 its dirty flag (screen object +0x28) is 1 and loads only when *new* differs from *old*. MIDI
-Program Change `FUN_60005148` (MIDI task) always saves. The kit-link patch does the same steps
-from the panel's screen tick ([KITLINK.md](KITLINK.md)).
+Program Change `FUN_60005148` (MIDI task) always saves. The lock and recall does the same steps
+from the panel's screen tick ([KITLOCK.md](KITLOCK.md)).
 
 **Pattern select** [code]. `FUN_60018A10(_, n)` is the panel's pattern select. When stopped
 (Setup `0x15` = 0), it sets Setup[2] = *n* and System `0xF` = *n*, then loads area 4 at once
@@ -756,7 +756,7 @@ BD tune (id 8) is [unit] (used in the motion tests).
    Each handler keeps the last value it sent per index (u16, 0xFFFF until the first send [hyp]):
    knobs at `0x60126540 + 0x48`, faders at `0x601269C0 + 0x16`, type 2 at `0x6007DC18 + 4`; the
    raw ADC readings are just before them. The control table entry is byte 0 = type, word 1 =
-   index [code]. The pattern memory reads them as the physical positions ([KITLINK.md](KITLINK.md)).
+   index [code]. The lock and recall reads them as the physical positions ([KITLOCK.md](KITLOCK.md)).
 3. **Change event.** When a value moves past its threshold, the handler calls the callback
    `0x60000CC0(id, value)` (registered by `FUN_60000D06`). It posts `{u8 0x0B, u8 id, u16 value}`
    with `FUN_60001A2E` to the listener list at `0x6007DC28`. **Calling `0x60000CC0` yourself is
@@ -769,7 +769,7 @@ BD tune (id 8) is [unit] (used in the motion tests).
 5. **HMI dispatcher** `FUN_60013C3E` (switch on the event type). Type 10 (control) goes to
    `0x60013892`:
    - returns if `FUN_6001A27C(DAT_60013950)` reports a modal state (**`bl` at `0x600138A0`**:
-     the pattern memory hooks it to drop the moves of a control that is not caught);
+     the lock and recall hooks it to drop the moves of a control that is not caught);
    - stores the value in the per-control table `0x60148924 + 0x28 + id * 8`;
    - calls `FUN_60013242(screen, event)` (**`bl` at `0x600138C8`**) so the active screen can
      take the event;
@@ -899,7 +899,7 @@ read with `FUN_6001B12E(0x60149F38, 0, 0)`.
   2 = INST PLAY (button 0x13) [code; unit: TR-REC + INST PLAY opens the step loop]. Mode 5 shows the effect type on pads 1-8 for the RV, EC
   and SC rows (section 6, "Effects"), as the manual says for DRUM SELECT INST: 5 = INST
   (button 0x16) [code]. 1 = PTN SELECT (0x12) and 4 = KIT (0x15) [hyp: the remaining buttons;
-  0x12 held + pad selects a pattern (`FUN_6004CCEC`) and 0x15 is the case that kitlink hooks;
+  0x12 held + pad selects a pattern (`FUN_6004CCEC`) and 0x15 is the case that the lock and recall hooks (`kitlink_kit`);
   mode 1 shows pattern values Setup[2], [3]].
 - `FUN_6004D21C`, `FUN_6004D7C0` and `FUN_6004D814` seem to set 6 and 7.
 

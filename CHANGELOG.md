@@ -8,7 +8,7 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 "Unit" means checked on a real TR-8; everything is also checked in emulation
 (`tests/run_all.sh`).
 
-## Unreleased (beta)
+## Unreleased
 
 ### Pattern memory, "kitlink" ([docs/KITLINK.md](docs/KITLINK.md))
 
@@ -27,10 +27,30 @@ Idea and request by [Guntheriscariot](https://github.com/Guntheriscariot) in
 - **New:** a double press on a pattern pad in PTN SELECT changes to the pattern without bringing
   its state back (stock change); its snapshot is kept unless a control is moved on it. In PTN
   SELECT the pads of the patterns with memory are green. Unit (one TR-8).
-- **Changed:** every build now ends the update range at block `0x3B9` (was `0x3C1`), so flashing
-  another build keeps the snapshots. A build made before this change erases them.
 - **New:** combines with every other mod (`--patch motion-poly-chain-cond-kitlink` and the 14
-  others). Beta web flasher: <https://yo1frenchtoast.github.io/tr8-re/beta/kitlink/>.
+  others) and with lock and recall (`kitlink-kitlock` and its 15 combinations). Built on the
+  shared core of lock and recall since 2026-12-02 (no behaviour change; the unit tests above were
+  made before, on the single-file version). Beta web flasher:
+  <https://yo1frenchtoast.github.io/tr8-re/beta/kitlink/>.
+
+### Lock and recall, "kitlock" ([docs/KITLOCK.md](docs/KITLOCK.md))
+
+- **Changed:** the web flasher shows it as tested on a TR-8, and ticks it by default, at the
+  owner's validation (2026-12-02). Unit: `kitlock` alone and with every mod (with the pattern
+  memory); the other combinations are checked in emulation.
+
+## v1.3 (2026-12-02)
+
+### Lock and recall, "kitlock" ([docs/KITLOCK.md](docs/KITLOCK.md))
+
+- **New:** hold CLEAR and press KIT to lock the pattern's kit and the values of its knobs and
+  faders; hold TAP and press KIT to come back to them (with the catch) after a drop or a build-up.
+  While a pattern is locked nothing is saved, and its kit memory is never written. The locks and
+  the locked values are kept in flash at `0x3BA000`. Alone (`--patch kitlock`) and with every
+  other mod (`motion-poly-chain-cond-kitlock` and the 14 others). Unit (one TR-8).
+- **Changed:** every build now ends the update range at block `0x3B9` (was `0x3C1`), so flashing
+  another build keeps the locks. A build made before this change erases them.
+- The code is the core of the pattern memory (issue #5, in beta on `beta/kitlink`).
 
 ### Web flasher
 
@@ -42,6 +62,12 @@ Idea and request by [Guntheriscariot](https://github.com/Guntheriscariot) in
 - **Fixed:** FINDINGS section 6 called `FUN_60005148` a pattern select and System `0x16`
   "effects per pattern". It is the MIDI Program Change kit select, and the option keeps the
   effects per kit.
+
+### Updating from v1.2
+
+- Bars, lengths, conditions, patterns and kits are kept.
+- Files built from this version leave flash `0x3BA000`-`0x3DFFFF` alone. Flashing an older build
+  afterwards erases the locks.
 
 ## v1.2 (2026-11-29)
 

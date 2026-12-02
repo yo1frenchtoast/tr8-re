@@ -6,6 +6,11 @@ A knob or fader whose physical position differs does nothing until you turn it p
 value ("catch"). Idea and request by [Guntheriscariot](https://github.com/Guntheriscariot) in
 [issue #5](https://github.com/yo1frenchtoast/tr8-re/issues/5).
 
+The pattern memory is built on the core of **lock and recall** ("kitlock",
+[KITLOCK.md](KITLOCK.md), released in v1.3): CLEAR + KIT freezes the pattern's kit and controls,
+TAP + KIT brings them back. KITLOCK.md also describes the shared core; this document describes it
+from the pattern memory's side. The two features work together ([below](#with-lock-and-recall)).
+
 Status: **beta.**
 - The first step, kit linked to the pattern, passed the hardware test below on the repository
   owner's TR-8 (2026-11-30), with the `motion-poly-chain-cond-kitlink` build.
@@ -13,6 +18,10 @@ Status: **beta.**
   TR-8 (2026-11-30). Test 16 (an older build, then this one again) is not done.
 - The double press and the pad colour passed hardware tests 17-20 on the owner's TR-8
   (2026-11-30).
+- On 2026-12-02 this beta was rebuilt on top of `main` and the shared core, with no behaviour
+  change (the 94 checks of `emu_kitlink.py` pass unchanged). On the unit, the core with the
+  pattern memory was flashed only together with the lock (`kitlink-kitlock`, hardware tests 21-26
+  of KITLOCK.md); tests 9-20 are to be repeated on the `kitlink` build of the core.
 - Every build is checked in emulation (`tests/run_all.sh`).
 - The beta web flasher is at <https://yo1frenchtoast.github.io/tr8-re/beta/kitlink/>
   (DEVELOPING.md, "Beta builds").
@@ -78,11 +87,19 @@ section 3):
 | `kitlink_led` | `0x60016554`, `bl FUN_6001774E` in the PTN SELECT pad loop (mode 1) of the step LED painter `FUN_60016386` | panel | [code] |
 
 No other patch uses these sites, so kitlink combines with every build: the sites are the union and
-the payload is a merge (`patches/kitlink/build.sh`, `tools/merge_payloads.py`).
+the payload is a merge (`patches/kitlink/build.sh`, `tools/merge_payloads.py`). The lock alone
+uses the first three sites only.
 
-The code and its state are at `0x6028F800`-`0x60290987`, the top of the 64 KB that the RTOS pool
-move frees. The conditional trigs are below: their region now ends at `0x6028F800`, and their RAM
-ends at `0x6028F74C`.
+**Builds.** `build.sh` compiles the core with one or both features (`KL_LINK`, `KL_LOCK`):
+`payload.json` (pattern memory, patch `kitlink`), `payload_lock.json` (`kitlock`) and
+`payload_both.json` (`kitlink-kitlock`), each also merged with the 15 other builds
+(`payload[_lock|_both]_<base>.json`, patches `<base>-kitlink`, `<base>-kitlock`,
+`<base>-kitlink-kitlock`).
+
+The code and its state are at `0x6028F750`-`0x60290987` (4664 bytes), the top of the 64 KB that
+the RTOS pool move frees. Both features together use 4540 bytes. The conditional trigs are below:
+their region ends at `0x6028F750`, and their RAM ends at `0x6028F74C` (their payloads did not
+move when the boundary went down from `0x6028F800`).
 
 **The gesture.** The PTN SELECT screen's press handler `FUN_6004CCEC` returns 0 for button `0x15`
 (KIT), so the press reaches `FUN_6001961E` [code]. In its KIT case the hook calls `kitlink_kit_c`.
@@ -195,9 +212,10 @@ its own place and keys. It follows the rules of DEVELOPING.md section 7.
     `0x3B9`. `keep_log` refuses to build when that range is not padding.
   - [hyp: nothing in the firmware uses that range. It is above the last application module, which
     ends at `0x2F4000`.]
-- **Record.** One slot holds the magic `KLM1`, a 32-bit sequence number, the key (pattern 0..15),
-  a checksum (FNV-1a), then the 48 control values (64 bytes, inside one flash page). The newest
-  valid record of a key wins.
+- **Record.** One slot holds the magic `KLM1`, a 32-bit sequence number, the key word (pattern
+  0..15 in bits 0-7, bit 8 = locked), a checksum (FNV-1a), then the 48 control values (64 bytes,
+  inside one flash page). The newest valid record of a key wins. A reclaim copies a record with
+  its key word as it is.
 - **Ring.** One block is always kept erased.
   - When the head block is full, the head moves to the erased block. Then the block with the
     fewest current records is reclaimed: its records are copied to the head, and only then the
@@ -232,7 +250,22 @@ DEVELOPING.md section 7:
 | A write the chip drops | (firmware) | Kept in RAM, `FAIL` shown, tried again at the next change |
 | Flash another build of this version of the patcher or later | Kept | Kept; a build without kitlink ignores them |
 | Flash a build from before this change, or Roland's file | Kept in the patterns, ignored by the stock firmware | Lost |
+| Flash a pattern memory build made before the lock (2026-12-02) after locking | Kept | A locked pattern's newest record is not valid there (bit 8): it falls back to the pattern's older record, or none |
+| Flash a build without the lock after locking | Kept | Kept; the lock is ignored, and the next write of that pattern clears it |
 | USB backup (`TR8_PTN`) | Not in it (only named ids) | Not in it |
+
+## With lock and recall
+
+Builds `kitlink-kitlock` and `<base>-kitlink-kitlock` have both features ([KITLOCK.md](KITLOCK.md)
+for the lock's gestures).
+
+| Action | Result |
+|---|---|
+| CLEAR + KIT on a pattern with memory | Locked: its snapshot is the controls in use; the automatic snapshots of that pattern stop. |
+| Leave a locked pattern | No snapshot. The kit memory of a locked pattern is never written. |
+| Double press on a locked pattern's pad | Stock change, as for any pattern with memory. |
+| CLEAR + KIT on a locked pattern | Unlocked; the automatic snapshots start again, the memory stays on. |
+| PTN SELECT + KIT on a locked pattern | Memory off and unlocked. |
 
 ## Limitations
 
@@ -304,6 +337,10 @@ Covered:
 Not covered by emulation: the timing against the playing pattern, the sound engine and the
 observers (stubs), the screens that may take a control event, the storage manager's write.
 
+Lock and recall: `tests/emu_kitlock.py` (KITLOCK.md "Tests") also runs on `kitlink-kitlock` and its
+15 combinations, with `emu_kitlink.py`: no snapshot on leaving a locked pattern, the double press,
+PTN SELECT + KIT unlocks.
+
 ## Hardware test
 
 Kit link, passed on the owner's TR-8 (`motion-poly-chain-cond-kitlink`, 2026-11-30):
@@ -336,6 +373,8 @@ Controls, tests 9-15 and 17-20 passed on the owner's TR-8 (2026-11-30); test 16 
 | 19 | Stopped and playing: double press on pad 1 from pattern 2 | Pattern 1 plays with pattern 2's kit and knobs. Back to 2 then 1 with single presses: pattern 1's own state comes back |
 | 20 | Double press on pad 1, move BD tune, single press on pad 2, then pad 1 | Pattern 1 now has the values that were in use, with the move |
 
+Lock and recall: hardware tests 21-26 in [KITLOCK.md](KITLOCK.md).
+
 ## History
 
 - 2026-11-30: first build, beta (branch `beta/kitlink`), emulation only. Pattern N was linked to
@@ -349,3 +388,10 @@ Controls, tests 9-15 and 17-20 passed on the owner's TR-8 (2026-11-30); test 16 
 - 2026-11-30: Guntheriscariot asked to choose at each change whether the state comes back. Added
   the double press (a stock change) and the green pads of the patterns with memory in PTN SELECT.
   The hardware tests 17-20 passed on the owner's TR-8 the same day.
+- 2026-12-02: branch `beta/kitlock`. The code is split into a core (`core.c`) and the pattern
+  memory (`link.c`), with no behaviour change (the 94 checks of `emu_kitlink.py` pass unchanged).
+  Lock and recall (`lock.c`) on the same core, alone or with the pattern memory. The region starts
+  at `0x6028F750` (was `0x6028F800`). The hardware tests 21-26 passed on the owner's TR-8.
+- 2026-12-02: lock and recall merged to `main` with the core, without the pattern memory, and
+  released in v1.3. At the owner's request, `beta/kitlink` was rebuilt on top of `main` (one commit
+  on the core), so that its beta page offers the lock too.

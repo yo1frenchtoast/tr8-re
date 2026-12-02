@@ -491,7 +491,7 @@ collide; a future combined build can use both. The earlier build's indices 15/16
 the file's trailer, one 4 KB sector each (FINDINGS section 3). Roland's file names
 `0x30000`-`0x3DFFFF`, which erases the log, so the bars fall back to the pattern after a stock
 update. Every file the patcher (or the web flasher) writes ends that range below
-`0x3DA000` (at block `0x3B9`, below the logs of the pattern memory and the conditional trigs; `0x3C1` before the pattern memory, `0x3D9` up to v1.1): the log and its scratch block,
+`0x3DA000` (at block `0x3B9`, below the logs of the lock and recall and the conditional trigs; `0x3C1` before the lock and recall, `0x3D9` up to v1.1): the log and its scratch block,
 `0x3DA000`-`0x3DFFFF`, which Roland's file only fills with `0xFF` padding, are not touched, so flashing another build keeps the bars. The side lengths
 survive either way, because they are ordinary pattern parameters in the
 user area (stock firmware ignores them). Another patch must not claim `0x3DA000`-`0x3DFFFF` while

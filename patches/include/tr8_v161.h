@@ -122,6 +122,9 @@ typedef int (*tr8_held_fn)(unsigned id);
 #define TR8_BTN_INST(i)   (0x21 + ((i) == 5 ? 6 : (i) == 6 ? 5 : (i)))
 #define TR8_BTN_PTN_SELECT 0x12       /* [code] held + pad selects a pattern (FUN_6004CCEC)    */
 #define TR8_BTN_TAP       0x2E        /* [unit] TAP (tap tempo; modifier of START/STOP)         */
+/* Tap tempo state FUN_6001A340(0x60149F28): halfword +0 = taps counted (0 = idle, 1 = armed by
+ * one tap, the tempo changes from the third tap within the window). Writing 0 forgets the taps. */
+#define TR8_TAP_STATE ((volatile int16_t *)0x60149F28)          /* [code]                       */
 #define TR8_BTN_LAST_STEP 0x1A        /* [unit] held + step pad -> FUN_6001B8D6 sets LAST_A/B  */
 
 /* Set the pattern's last step (Ptn index 2 + variation) to pad 0..15. Called only from the
