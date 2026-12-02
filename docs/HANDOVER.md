@@ -220,6 +220,10 @@ is the cross-cutting summary, with what each failure teaches.
   to it. Remove stray files in `work/` before a full run.
 - Rebuilding payloads while `run_all.sh` ran gave a meaningless result: stop it and rerun.
 - `gh issue view` refuses `--comments` together with `--json`: use `--json comments`.
+- `tests/kitemu.py` loads `patches/kitlink/payload_lock.json` when no `--payload` is given (on
+  `main` there is no pattern memory payload). A test of another payload must pass `--payload`:
+  `emu_kitlink.py` without it failed on 2026-12-02 (`KeyError: 'kitlink_pad'`), and `run_all.sh`
+  stopped there.
 
 ## 7. External sources
 
