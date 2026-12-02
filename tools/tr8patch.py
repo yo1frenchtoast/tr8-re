@@ -237,7 +237,7 @@ for _base, _doc in (
         "sites": _with_cond(_base),
     }
 
-# Pattern memory (patches/kitlink/kitlink.c, docs/KITLINK.md). Code at the top of the 64 KB freed
+# Pattern memory (patches/kitlink/core.c + link.c, docs/KITLINK.md). Code at the top of the 64 KB freed
 # by the pool move, above the conditional trigs. Its five hook sites are its own, so it combines
 # with every build: the sites are the union and the payload a merge (build.sh).
 KITLINK_IMAGE = (0x6028F800, 0x60290988)

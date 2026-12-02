@@ -123,6 +123,7 @@ typedef int (*tr8_held_fn)(unsigned id);
  * 0x21..0x2B in the same order except RS and HC, which are swapped: 0x26 = HC, 0x27 = RS [unit]. */
 #define TR8_BTN_INST(i)   (0x21 + ((i) == 5 ? 6 : (i) == 6 ? 5 : (i)))
 #define TR8_BTN_PTN_SELECT 0x12       /* [code] held + pad selects a pattern (FUN_6004CCEC)    */
+#define TR8_BTN_TAP       0x2E        /* [unit] TAP (tap tempo; modifier of START/STOP)         */
 #define TR8_BTN_LAST_STEP 0x1A        /* [unit] held + step pad -> FUN_6001B8D6 sets LAST_A/B  */
 
 /* Set the pattern's last step (Ptn index 2 + variation) to pad 0..15. Called only from the
