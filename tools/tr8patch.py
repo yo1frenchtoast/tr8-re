@@ -5,9 +5,9 @@
   tr8patch.py TR8_UPD.BIN --check                  only verify that the input is supported
   tr8patch.py --list                               list the available patches
 
-Each combination of features has its own NAME: motion, poly, chain, cond (conditional trigs) and
-kitlink (pattern memory: kit and controls), and their combinations, named in that order (motion-poly,
-chain-cond, motion-poly-chain-cond-kitlink...).
+Each combination of features has its own NAME: motion, poly, chain, cond (conditional trigs),
+kitlink (pattern memory: kit and controls) and kitlock (lock and recall), and their combinations,
+named in that order (motion-poly, chain-cond, motion-poly-chain-cond-kitlink-kitlock...).
 Apply one of them only. --list prints every name with its description.
 
 No Roland code is shipped here: the patcher reads the original file, checks it is exactly
@@ -155,7 +155,7 @@ PATCHES["motion-poly"] = {
 
 # Conditional trigs (patches/cond/cond.c, docs/COND.md). Code in the application image after the
 # chain's region, the condition table in patch RAM after it, with the same pool move as the chain.
-COND_IMAGE = (0x60283200, 0x6028F800)
+COND_IMAGE = (0x60283200, 0x6028F750)
 PATCHES["cond"] = {
     "doc": "Conditional trigs: hold TAP, turn SCATTER, press a pad (docs/COND.md)",
     "payload": "patches/cond/payload.json",
@@ -240,7 +240,7 @@ for _base, _doc in (
 # Pattern memory (patches/kitlink/core.c + link.c, docs/KITLINK.md). Code at the top of the 64 KB freed
 # by the pool move, above the conditional trigs. Its five hook sites are its own, so it combines
 # with every build: the sites are the union and the payload a merge (build.sh).
-KITLINK_IMAGE = (0x6028F800, 0x60290988)
+KITLINK_IMAGE = (0x6028F750, 0x60290988)
 _kitlink_sites = [
     (0x600196FE, thumb_bl(0x600196FE, 0x600186FA), "b:kitlink_kit"),  # KIT button (global handler)
     (0x60019F56, thumb_bl(0x60019F56, 0x6001B12E), "kitlink_tick"),   # screen tick, every 50 ms
@@ -256,14 +256,35 @@ PATCHES["kitlink"] = {
     "keep": [],
     "sites": _kitlink_sites,
 }
-for _base in [n for n in list(PATCHES) if n != "kitlink" and not n.endswith(("-diag", "-mode", "-probe"))]:
-    PATCHES[_base + "-kitlink"] = {
-        "doc": f"Pattern memory + {_base} together (docs/KITLINK.md)",
-        "payload": f"patches/kitlink/payload_{_base.replace('-', '_')}.json",
-        "allowed": PATCHES[_base]["allowed"] + [KITLINK_IMAGE],
-        "keep": PATCHES[_base]["keep"],
-        "sites": _merge_sites(PATCHES[_base]["sites"], _kitlink_sites),
-    }
+# Lock and recall (patches/kitlink/core.c + lock.c, docs/KITLOCK.md): the same core without the
+# pattern memory's two PTN SELECT hooks; or both features in one payload.
+_kitlock_sites = [s for s in _kitlink_sites if s[2] not in ("kitlink_pad", "kitlink_led")]
+PATCHES["kitlock"] = {
+    "doc": "Lock and recall (kit + controls): hold CLEAR, press KIT; hold TAP, press KIT (docs/KITLOCK.md)",
+    "payload": "patches/kitlink/payload_lock.json",
+    "allowed": [KITLINK_IMAGE],
+    "keep": [],
+    "sites": _kitlock_sites,
+}
+PATCHES["kitlink-kitlock"] = {
+    "doc": "Pattern memory + lock and recall (docs/KITLINK.md)",
+    "payload": "patches/kitlink/payload_both.json",
+    "allowed": [KITLINK_IMAGE],
+    "keep": [],
+    "sites": _kitlink_sites,
+}
+_KIT_FEATURES = (("kitlink", "", _kitlink_sites, "Pattern memory", "KITLINK"),
+                 ("kitlock", "_lock", _kitlock_sites, "Lock and recall", "KITLOCK"),
+                 ("kitlink-kitlock", "_both", _kitlink_sites, "Pattern memory + lock and recall", "KITLINK"))
+for _base in [n for n in list(PATCHES) if not n.startswith("kit") and not n.endswith(("-diag", "-mode", "-probe"))]:
+    for _feat, _suffix, _sites, _title, _doc in _KIT_FEATURES:
+        PATCHES[f"{_base}-{_feat}"] = {
+            "doc": f"{_title} + {_base} together (docs/{_doc}.md)",
+            "payload": f"patches/kitlink/payload{_suffix}_{_base.replace('-', '_')}.json",
+            "allowed": PATCHES[_base]["allowed"] + [KITLINK_IMAGE],
+            "keep": PATCHES[_base]["keep"],
+            "sites": _merge_sites(PATCHES[_base]["sites"], _sites),
+        }
 
 # MIDI monitor, a research tool (patches/midimon/midimon.c, docs/MIDIMON.md): SysEx requests
 # F0 7D 54 38 ... read the unit's memory and its trace. The stock SysEx dispatcher's first call
@@ -340,7 +361,7 @@ def load_app(img):
     return bytearray(app)
 
 # The updater erases and writes only the blocks first..last of the trailer, one 4 KB sector each
-# (FINDINGS section 3). The pattern memory keeps its log in 0x3BA000..0x3C1FFF, the conditional
+# (FINDINGS section 3). The pattern memory and the lock keep their log in 0x3BA000..0x3C1FFF, the conditional
 # trigs theirs in 0x3C2000..0x3D9FFF and the bar chain its log and scratch block in
 # 0x3DA000..0x3DFFFF, which the v1.61 file fills with 0xFF padding. A patched file ends its range
 # at block 0x3B9, so flashing another build keeps all three;

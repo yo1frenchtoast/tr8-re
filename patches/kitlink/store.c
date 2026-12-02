@@ -1,10 +1,11 @@
 /*
- * Pattern memory: the control snapshots in flash (docs/KITLINK.md "Storage"). Panel task only.
+ * Pattern state core: the control snapshots in flash (docs/KITLOCK.md "Storage"). Panel task only.
  *
  * The same log as the conditional trigs (patches/cond/store.c), with its own place and keys: a
  * ring of 8 blocks of 4 KB at 0x3BA000, below the conditional trigs' log. One 256-byte slot
  * holds one record: the snapshot of one pattern.
- *   word 0 magic, 1 sequence number, 2 key (pattern), 3 checksum, 4..15 the 48 control values.
+ *   word 0 magic, 1 sequence number, 2 key (pattern; bit 8 = locked, lock.c), 3 checksum,
+ *   4..15 the 48 control values.
  * The newest valid record of a key wins. One block is kept erased: when the head block fills, the
  * head moves to it, and the block with the fewest current records is reclaimed (its records are
  * copied to the head first, then it is erased). So a power cut at any step leaves every record
@@ -30,7 +31,7 @@
 
 uint8_t snap[NPAT][NCTL];
 uint16_t have;
-uint16_t locked;
+uint16_t locked;                  /* bit p: pattern p is locked (bit 8 of its record's key) */
 
 static uint16_t where[NKEY];      /* slot + 1 of the newest record of each key, 0 = none */
 static uint32_t kseq[NKEY];       /* its sequence number */
@@ -77,7 +78,7 @@ static uint32_t sum(void)
 static int valid(int slot)
 {
     rd(slot, RECW);
-    return buf[0] == MAGIC && buf[2] < NKEY && buf[3] == sum();
+    return buf[0] == MAGIC && (buf[2] & 0xFF) < NKEY && buf[2] >> 8 <= 1 && buf[3] == sum();
 }
 
 static int erased(int slot)
@@ -126,12 +127,14 @@ static int erase(int b)
     return 1;
 }
 
-/* Write the data words already in buf[4..15] as the record of key k into the erased slot. */
-static int put(int slot, int k)
+/* Write the data words already in buf[4..15] as a record with key word kw (pattern + lock bit)
+ * into the erased slot. */
+static int put(int slot, uint32_t kw)
 {
+    int k = (int)(kw & 0xFF);
     buf[0] = MAGIC;
     buf[1] = ++seq;
-    buf[2] = (uint32_t)k;
+    buf[2] = kw;
     uint32_t want = buf[3] = sum();
     used[slot / SPB] |= (uint16_t)(1u << (slot % SPB));     /* even if the write fails */
     TR8_FL_BEGIN();
@@ -151,7 +154,7 @@ static int reclaim(int b)
         if (!where[k] || (where[k] - 1) / SPB != b)
             continue;
         int to = free_slot(head);
-        if (to < 0 || !valid(where[k] - 1) || !put(to, k))
+        if (to < 0 || !valid(where[k] - 1) || !put(to, buf[2]))   /* the record as it is */
             return 0;
     }
     return erase(b);
@@ -172,7 +175,7 @@ static void scan(void)
             used[i / SPB] |= (uint16_t)(1u << (i % SPB));
         if (!valid(i))
             continue;
-        uint32_t k = buf[2], n = buf[1];
+        uint32_t k = buf[2] & 0xFF, n = buf[1];
         if (!where[k] || (int32_t)(n - kseq[k]) > 0) {
             where[k] = (uint16_t)(i + 1);
             kseq[k] = n;
@@ -230,7 +233,7 @@ static int save(int k)
     uint8_t *d = (uint8_t *)&buf[4];
     for (int i = 0; i < NCTL; i++)
         d[i] = snap[k][i];
-    return put(to, k);
+    return put(to, (uint32_t)k | (uint32_t)(locked >> k & 1) << 8);
 }
 
 /* Fill the snapshots from the newest record of each key. */
@@ -238,9 +241,11 @@ static void load(void)
 {
     scan();
     have = 0;
+    locked = 0;
     for (int k = 0; k < NKEY; k++) {
         if (!where[k] || !valid(where[k] - 1))
             continue;
+        locked |= (uint16_t)((buf[2] >> 8 & 1) << k);
         const uint8_t *s = (const uint8_t *)&buf[4];
         for (int i = 0; i < NCTL; i++)
             snap[k][i] = s[i];

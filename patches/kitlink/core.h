@@ -1,9 +1,9 @@
-/* Pattern state core (docs/KITLINK.md): what core.c, store.c and the two features share.
+/* Pattern state core (docs/KITLOCK.md): what core.c, store.c and the two features share.
  * Panel task only.
  *
  * A payload is built with one or both features (build.sh):
- *   KL_LINK  the pattern memory (link.c): automatic snapshots, PTN SELECT + KIT, double press,
- *            green pads;
+ *   KL_LINK  the pattern memory (link.c, in beta on branch beta/kitlink): automatic snapshots,
+ *            PTN SELECT + KIT, double press, green pads;
  *   KL_LOCK  the lock (lock.c): CLEAR + KIT locks the state, TAP + KIT recalls it.
  */
 #ifndef CORE_H
@@ -35,8 +35,9 @@ extern uint8_t links[NPAT];           /* kit + 1 of each pattern, 0 = no memory 
 extern int8_t last_pat;               /* pattern in use; -1 before the first tick */
 extern uint8_t bare;                  /* the pattern in use was entered without its recall and no
                                          control was moved since: keep its snapshot */
-void use_kit(int n, int commit, int force);
-void save_kit(int kit);               /* commit the kit in use (and effects) if edited */
+void use_kit(int n, int force);      /* save the kit in use, load kit n (force: even the same) */
+void save_kit(int kit, int force);    /* commit the kit in use (and effects) if edited; not a
+                                         locked pattern's kit unless force */
 void take(int pat);                   /* snapshot = the controls in use */
 void recall(int pat);                 /* the controls take the snapshot (catch) */
 void show(const char *s);             /* gesture text, released with the modifier button */
@@ -48,7 +49,7 @@ static inline int is_locked(int pat)
     return KL_LOCK && (locked >> pat & 1);
 }
 
-/* link.c (KL_LINK) */
+/* link.c (KL_LINK; in beta on branch beta/kitlink) */
 int link_press(int pat);              /* PTN SELECT + KIT */
 void link_tick(void);
 int link_wait(void);                  /* 1: a second pad press may still come */
