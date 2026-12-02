@@ -61,8 +61,7 @@ Open requests:
      `kitlink` on the shared core (tests 9-20, and test 16) before the merge; the kitlink build of
      the core itself was never flashed alone (the owner flashed `kitlink-kitlock` and
      `motion-poly-chain-cond-kitlink-kitlock`, tests 21-26 only);
-   - at the merge: delete `site/beta.json`, then the branch `beta/kitlink`; the branch
-     `archive/kitlock-on-kitlink` can then be deleted too.
+   - at the merge: delete `site/beta.json`, then the branch `beta/kitlink`.
 2. **Hardware test 16 of kitlink** (an older build, then this one again): never done.
 3. **cond**: per-check results on the unit were never written down; the six other combinations
    are emulation only.
@@ -198,6 +197,13 @@ is the cross-cutting summary, with what each failure teaches.
   that the core design exists to avoid that. The merge was done by taking only the core, lock and
   shared files from the stacked branch onto a branch from `main` (the lock payloads rebuilt there
   are byte-identical to the tested ones).
+- On 2026-12-02, after kitlock was on `main`, `beta/kitlink` was rebuilt on top of `main` at the
+  owner's request, so that its beta page offers the lock too (it showed only the pattern memory,
+  in v1.2, because a beta page is the site of its own branch). The owner asked to keep the
+  history: the kitlink commits were replayed on `main` with `git cherry-pick -X theirs`, then one
+  commit sets the tree to the tested state. The replayed commits are history only and may not
+  build; the tip is the tested state. The stacked branch `archive/kitlock-on-kitlink` that held
+  the original commits was then deleted at the owner's request.
 - Code size: the split into files grew the code by about 300 bytes. Fix: link-time optimization
   (`-flto`). LTO then removed `kitlink_kit_c` and `kitlink_ctl_c`, which only naked inline-asm
   stubs call: keep them with `-u`. The "both" payload was still 36 bytes too big: the region now
