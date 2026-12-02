@@ -1,0 +1,254 @@
+# Handover: state of the work, how to continue, what went wrong and why
+
+This document is for the next person or AI agent who continues this project, possibly without
+the original machine. It records the state of every branch, the environment to rebuild, the
+working rules the owner gave, and the successes and failures with their causes. It does not
+repeat the firmware facts ([FINDINGS.md](FINDINGS.md)), the developer guide
+([DEVELOPING.md](DEVELOPING.md)) or the feature documents; it points to them.
+
+Last update: 2026-12-02. Update it at the end of each piece of work (section 9).
+
+## 1. Where things are
+
+| Thing | Where | Kept if the local machine is lost? |
+|---|---|---|
+| Sources, documents, tests, payload JSON | `github.com/yo1frenchtoast/tr8-re` (`main`, `beta/*`) | Yes |
+| Web flasher (stable) | <https://yo1frenchtoast.github.io/tr8-re/> (GitHub Pages from `main`) | Yes |
+| Web flasher (betas) | `https://yo1frenchtoast.github.io/tr8-re/beta/<name>/`, one per remote `beta/*` branch | Yes |
+| Releases | git tags `v1.0`, `v1.1`, `v1.2` (sources only, see CHANGELOG) | Yes |
+| Requests and replies | GitHub issues #2-#7, pull request #1 | Yes |
+| Roland firmware `TR8_UPD.BIN` v1.61 | Roland's site (`tr8_sys_v161.zip`); never in git | Download again |
+| `work/` (extracted modules, built images), `analysis/` (Ghidra output) | git-ignored, rebuilt by the commands in DEVELOPING.md section 1 | Rebuild |
+| Test firmwares given to the owner | `~/Téléchargements/tr8-tests/` on the owner's machine (`0_stock_TR8_UPD.BIN` is the stock file; `N_<label>_<patch>_TR8_UPD.BIN` are builds for hardware tests) | No: rebuild with `tools/tr8patch.py` |
+| Branch `poly-euclid` (WIP euclidean fill, commit `829767a`, 2026-11-19) | Local only, never pushed | **No** (push it to keep it) |
+| PDF manuals (Owner's Manual e02, MIDI chart v1.11, cheatsheet, EFX list) | Owner's downloads; sources in section 7 | Download again |
+
+## 2. State of each feature (2026-12-02)
+
+| Feature | Branch | State | Unit tests | Requested by |
+|---|---|---|---|---|
+| Motion recording (`motion`) | `main` | Released (v1.0) | Passed (MOTION.md) | - |
+| Per-instrument length (`poly`) | `main` | Released | Passed (POLY.md) | - |
+| Motion + poly (`motion-poly`) | `main` | Released | Passed (COMBO.md) | - |
+| Bar chain (`chain`), expand, copy A to B | `main` | Released | Passed (CHAIN.md) | andrdobr666 (author, PR #1) |
+| Conditional trigs (`cond`) | `main` | Released (v1.2) | `cond` and `motion-poly-chain-cond` reported working as a whole, no result per check; the other combinations emulation only | jkanizzle (issue #4) |
+| Lock and recall (`kitlock`) | `main` (merged 2026-12-02) | Not released yet (CHANGELOG "Unreleased") | Tests 21-26 passed on the owner's TR-8 | The owner (not credited, at their request) |
+| Pattern memory (`kitlink`) | `beta/kitlink` | Beta, waiting for the requester's feedback | Tests 1-15, 17-20 passed; test 16 (flash an older build, then back) not done | Guntheriscariot (issue #5) |
+| Euclidean fill (poly) | `poly-euclid` (local) | WIP, abandoned for now | None | - |
+
+Open requests:
+- **#5 (pattern memory).** Guntheriscariot said on 2026-12-01 that they would try the double
+  press "tomorrow". Wait for their result before you change `beta/kitlink`.
+- **#6 (copy A to B).** Answered: it exists in the bar chain (A+B + tap LAST STEP). Open, no
+  reply from Marizu yet.
+- **#7 (more drum engines).** Answered: a new synthesis engine is not possible today (the ACB
+  sounds are on the DSP side; FINDINGS, "limits for new sound engines"). andrdobr666 made a
+  sample-based experiment outside this repository (`github.com/andrdobr666/tr8-samples`).
+  wtkdwc may test it.
+
+## 3. Next steps, in order
+
+1. **Pattern memory back on top of `main`.** `main` now holds the shared core
+   (`patches/kitlink/core.c`, `core.h`, `store.c`) and `lock.c`. `beta/kitlink` still holds the
+   old single-file `kitlink.c` (no core). When Guntheriscariot answers:
+   - Make a new branch from `main`. Take the pattern memory's files from the archived stacked
+     branch `archive/kitlock-on-kitlink` (commit `a1b1844`): `patches/kitlink/link.c`,
+     `payload.json`, `payload_<base>.json`, `payload_both*.json`, `tests/emu_kitlink.py`,
+     `docs/KITLINK.md`, the kitlink parts of `tools/tr8patch.py`, `tools/build_site.py`,
+     `tests/run_all.sh`, `site/tutorials.js`, `site/scenes.js`, the kitlink credit in
+     `tools/credits.py`, README and CHANGELOG. That tree is exactly "main + pattern memory + both
+     together", already tested (it is the reverse of what was removed for the merge of kitlock;
+     compare `git diff main archive/kitlock-on-kitlink`).
+   - Then apply any change Guntheriscariot asks for, rebuild (`patches/kitlink/build.sh`), run
+     `tests/run_all.sh`, and ask the owner for a unit retest of `kitlink` (tests 9-20, and test
+     16) before the merge.
+   - Split the documents: the core is described in `docs/KITLOCK.md`; `docs/KITLINK.md` should
+     describe only the pattern memory and point to KITLOCK.md for the core.
+   - Push it as `beta/kitlink` (this republishes the beta page; tell the owner first).
+2. **Hardware test 16 of kitlink** (an older build, then this one again): never done.
+3. **Release.** The next release (v1.3) can contain lock and recall and the beta channel. Ask
+   the owner before tagging.
+4. **cond**: per-check results on the unit were never written down; the six other combinations
+   are emulation only.
+
+## 4. Rebuilding the environment from nothing
+
+```sh
+git clone https://github.com/yo1frenchtoast/tr8-re && cd tr8-re
+python3 -m venv ~/venv-tr8 && ~/venv-tr8/bin/pip install -r requirements-dev.txt   # unicorn
+# clang, ld.lld, llvm-objdump (LLVM), node (site tests), gh (GitHub CLI)
+mkdir -p firmware && unzip tr8_sys_v161.zip -d firmware      # from Roland
+python3 -I tools/tr8patch.py firmware/tr8_sys_v161/TR8_UPD.BIN --check
+PYTHON=~/venv-tr8/bin/python3 tests/run_all.sh firmware/tr8_sys_v161/TR8_UPD.BIN
+```
+
+- The system Python on the owner's machine has no `unicorn`: always pass `PYTHON=<venv>` to
+  `run_all.sh`. The patcher itself needs only Python 3.
+- `tests/run_all.sh` takes more than 10 minutes. Run it in the background; do not start a second
+  copy, and do not rebuild payloads while it runs (it reads them: the result is then worthless).
+- A file named `TR8_UPD.BIN` is not always stock. `--check` says so (SHA-256 of the application).
+- Research setup (Ghidra headless, `analysis/appA.c`): DEVELOPING.md section 1.
+- Site checks without a browser: `node tests/site_check.mjs <stock BIN> [built BINs...]`
+  (byte-for-byte equality of the web flasher and the patcher) and `node tests/scene_check.mjs`
+  (animated tutorials). For screenshots, use `playwright-core` with the installed Chromium; plain
+  headless Chrome `--screenshot` gave a black image here.
+
+## 5. Working rules given by the owner
+
+Rules written in [CLAUDE.md](../CLAUDE.md) and DEVELOPING.md apply first. In addition, from the
+owner's instructions during the work:
+
+- **Language.** The owner writes in French. Answer them in French. Everything in the repository
+  (code, documents, commit messages, issue replies) is in English, in simple technical English
+  (short sentences, one meaning per word). Every user-visible string of the web flasher exists
+  in English and French (also the messages of `site/tr8patch.js`, translated in `site/app.js`).
+- **Credits.** Permanent rule (CLAUDE.md). Exception: the owner (`yo1frenchtoast`) is not
+  credited for their own ideas (asked 2026-12-02).
+- **Publishing needs the owner's go.** Do not post an issue or pull request reply, push to
+  `main`, push a `beta/*` branch (it republishes the public beta) or tag a release without the
+  owner's explicit agreement. Draft the reply, show it, then post.
+- **Beta first.** A new feature goes on `beta/<name>` with `site/beta.json`, is published as a
+  beta, tested on the unit (and by the requester when possible), and only then merged. At the
+  merge, delete `site/beta.json` and the beta branch (DEVELOPING.md "Beta builds").
+- **Unit tests are the owner's.** The owner has one TR-8 and flashes the builds themselves
+  from `~/Téléchargements/tr8-tests/`. Give numbered files (`12_lock_kitlock_TR8_UPD.BIN`), say
+  which one to flash first, and give a numbered checklist. Record the result in the feature's
+  "Hardware test" section with the date and the build, and change a tag to `[unit]` only for
+  what was tested.
+- **Web flasher style.** Tutorials sit under the ticked mod cards (at selection time). Sober
+  styling: plain outlines, no clipped or glowing decoration. Check a change with a screenshot,
+  also on a narrow (mobile) width.
+- **Do not change a beta under its tester.** While a requester tests a beta, do not push to it
+  unless they asked for the change.
+
+## 6. Journal: what worked, what failed, and why
+
+Each feature document has its own "History" and "Hardware test" sections with the details. This
+is the cross-cutting summary, with what each failure teaches.
+
+### 6.1 Motion (2026-11-11)
+- Failed twice on the unit: nothing was recorded. Cause: the capture hook was on
+  `FUN_6001446A`, which only some screens use. The decompiler made it look like the only path.
+  Fix: hook the control-event handler (`0x600138C8`) and run the firmware's own handler in the
+  emulation test. Lesson: check the callers and dispatchers before you trust one path.
+- A diagnostic build (`motion-diag`, `motion-probe`) that shows what the firmware sees found the
+  wrong condition quickly. Lesson: when a unit test fails without a clue, flash a probe build
+  that displays internal values.
+
+### 6.2 Poly, combo (2026-11-12/13)
+- Worked first time on the unit for the fixed lengths; the panel gesture, LEDs, per-pattern save
+  followed. The RTOS pool move (+64 KB of code space, literal `0x600104A8`) was proved safe on
+  the unit with `motion-poly`.
+- Issue #2 (edits lost at a pattern change) was **not** a mod bug: the stock Pattern Lock
+  (PTN SELECT + TEMPO, System `0x27`) blocks every pattern save. Lesson: before you blame a mod,
+  check the stock settings on the unit; the owner's unit had the lock on.
+
+### 6.3 Bar chain (2026-11-13/15, andrdobr666)
+- The unit froze when the chain sent the firmware's observer notification from the press
+  dispatch. Fix: repaint from the panel object instead. Any patch that loads a slot with
+  `FUN_6000F3EC` must do it from a context where the observers can run (screen tick, or as the
+  stock KIT screen does).
+- VARI is 0/1/**2** (A+B): reducing it with `& 1` broke A+B on the unit. Now a review pitfall
+  (DEVELOPING.md section 5).
+- A reflash erased the bars: the updater rewrites every block of its range. Fix: every built
+  file ends the update range below the patches' logs (`keep_log`, now block `0x3B9`).
+
+### 6.4 Conditional trigs (2026-11-28/29, issue #4)
+- Choices of the owner: with the chain, conditions are per bar; with poly, A:B counts the
+  instrument's own loops. Reason: one counter per pattern loop would make some conditions never
+  play on a chain.
+- Flash log design (magic, sequence, checksum, ring with one erased block, read-back) became the
+  storage contract (DEVELOPING.md section 7) and is reused by kitlink/kitlock.
+
+### 6.5 Web flasher (2026-11-12 to 2026-12-02)
+- GitHub Pages caches files for 10 minutes: `patches.json` is always revalidated; a hard refresh
+  may still be needed after a deploy.
+- Only `main` may deploy to the `github-pages` environment. So a push to `beta/*` only starts
+  `pages.yml` on `main` (`.github/workflows/beta.yml`), and `tools/assemble_pages.py` builds every
+  beta page from the remote branches. A beta page exists exactly while its branch exists.
+- The corner ribbon (top right) links to the beta list and shows only when at least one beta
+  exists. On a phone it shows a short label (the long one was cut). A direct `#betas` link did
+  not scroll because the list loads later: the page scrolls after the list is drawn.
+- The first tutorial step numbers (clipped hexagons) rendered badly: replaced by plain ones at
+  the owner's request.
+
+### 6.6 Pattern memory, kitlink (2026-11-30, issue #5)
+- First version linked pattern N to kit N; changed the same day to a stored kit number so several
+  patterns share a kit (owner's request). Tests 1-8 passed.
+- Guntheriscariot explained that they wanted the full state per pattern, as on a Korg Electribe:
+  added the control snapshot, the recall through the firmware's control path, the catch, and the
+  flash log at `0x3BA000`. Tests 9-15 passed, no glitch heard while playing.
+- They then asked to choose at each change whether the state comes back. "KIT + pattern number"
+  was not possible (KIT + pad already selects a kit), so: a double press on the pattern pad
+  (within 0.3 s) is a stock change, and pads of patterns with memory are green in PTN SELECT.
+  Cost: when stopped, the recall comes 0.3 s after the press. Tests 17-20 passed.
+- Emulation pitfall: new tests appended in the middle of `emu_kitlink.py` changed the state that
+  the later storage checks expected. Put new scenarios at the end, with a fresh setup.
+
+### 6.7 Lock and recall, kitlock (2026-12-02)
+- The owner wanted to freeze a state and come back to it after a drop. Choices: state = 48
+  controls + kit; locking freezes the pattern's memory; CLEAR + KIT locks, TAP + KIT recalls;
+  the recall uses the catch.
+- The owner first rejected doing it inside kitlink: the work had to be a separate mod, because
+  kitlink was under test by its requester. Decision: a shared **core** (`core.c`, `store.c`)
+  with one file per feature (`link.c`, `lock.c`) and three builds (link, lock, both). "The first
+  feature merged brings the core to `main`." On 2026-12-02 kitlock was merged first, without
+  `link.c`.
+- Mistake made and corrected: the stacked branch `beta/kitlock` contained all kitlink commits,
+  and the agent first said kitlock could not go to `main` without kitlink. The owner pointed out
+  that the core design exists to avoid that. The merge was done by taking only the core, lock and
+  shared files from the stacked branch onto a branch from `main` (the lock payloads rebuilt there
+  are byte-identical to the tested ones).
+- Code size: the split into files grew the code by about 300 bytes. Fix: link-time optimization
+  (`-flto`). LTO then removed `kitlink_kit_c` and `kitlink_ctl_c`, which only naked inline-asm
+  stubs call: keep them with `-u`. The "both" payload was still 36 bytes too big: the region now
+  starts at `0x6028F750` (cond's region ends there; cond's own payloads did not move).
+- Design bug found while writing tests: a kit edited on a locked pattern and carried to another
+  pattern would have been saved into the locked kit at the next change. Fix: `kit_locked()` and
+  `save_kit(kit, force)`. The test was checked to fail without the fix (6 checks).
+- Second bug: the lock-only build honoured links left by a pattern memory build. Fix: at boot,
+  without `KL_LINK`, keep only the links of locked patterns. Tested.
+- TAP is the tap tempo: one TAP press arms it, the third changes the tempo. TAP + KIT writes 0 to
+  the tap state (`0x60149F28`), so repeated recalls never change the tempo (unit test 23).
+- Flash record: the lock is bit 8 of the key word. An older pattern memory build rejects such a
+  record and falls back to the older one (documented in the "what is lost" table).
+
+### 6.8 Tooling incidents (avoid them)
+- `pkill -f <pattern>` killed its own shell, because the pattern was in its own command line.
+  Use `pgrep` and check the PIDs, or stop background tasks by their ID.
+- `site_check.mjs` failed with "unknown patch patched-kitlink-kitlock" because of files
+  `work/TR8_UPD_patched_*.BIN` left by ad-hoc tests: `run_all.sh` passes `work/TR8_UPD_*` globs
+  to it. Remove stray files in `work/` before a full run.
+- Rebuilding payloads while `run_all.sh` ran gave a meaningless result: stop it and rerun.
+- `gh issue view` refuses `--comments` together with `--json`: use `--json comments`.
+
+## 7. External sources
+
+- Roland TR-8 Owner's Manual (e02) and MIDI Implementation Chart v1.11 (Roland support site).
+  The chart: channel 10 by default, no SysEx, CC 68/69/70 received only, Program Change received
+  only (1-15).
+- Nigel Brown, "Roland TR-8 Cheatsheet": <https://airainfo.org/files/tr-8_cheatsheet.pdf>
+  (Pattern Lock = PTN SELECT + TEMPO; setup pads).
+- TR-8 EFX Type List v1.02 (the Roland URL is dead): <https://airainfo.org/files/tr-8_fx.pdf>.
+- L. Duffar, "Roland TR-8 - Aide-mémoire d'utilisation" (French guide, 2018).
+
+## 8. How a typical feature goes (the recipe that worked)
+
+1. Read the request; ask the owner the design questions (gesture, what is kept, what happens on
+   each event) with a recommended answer each.
+2. Find the firmware facts (Ghidra output, `tools/callgraph.py`), tag each `[code]`/`[hyp]`, add
+   them to FINDINGS.md.
+3. Branch `beta/<name>`; payload in `patches/<name>/`; sites in `tools/tr8patch.py`; combined
+   builds with every other mod (`tools/merge_payloads.py`); emulation test `tests/emu_<name>.py`
+   that runs the firmware's own code; `run_all.sh`; card, tutorial (EN+FR) and animated scene in
+   `site/`; credits (section 6 of DEVELOPING.md); document with a hardware checklist.
+4. Give the owner numbered test builds and the checklist. Record results with `[unit]`.
+5. With the owner's go: push the beta, draft the issue reply, post it after approval.
+6. After the requester's and the owner's tests: merge to `main`, delete `site/beta.json` and the
+   beta branch, update the CHANGELOG, and this document.
+
+## 9. Keep this document true
+
+At the end of each piece of work, update sections 1-3 (state, branches, next steps) and add the
+successes and failures to section 6 with their cause and the lesson. A document that disagrees
+with the repository is a bug (CLAUDE.md).

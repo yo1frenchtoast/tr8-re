@@ -51,6 +51,22 @@ for base in "" motion poly motion-poly chain motion-chain poly-chain motion-poly
         printf '%-14s ' "  + $t"; $PY "tests/emu_$t.py" "work/$dir/appA.bin" --payload "$payload" | tail -1
     done
 done
+# Lock and recall, alone and with every build above: its own test, then the tests of the features
+# it is combined with, on the combined image with the merged payload.
+for base in "" motion poly motion-poly chain motion-chain poly-chain motion-poly-chain \
+            cond motion-cond poly-cond motion-poly-cond chain-cond motion-chain-cond poly-chain-cond motion-poly-chain-cond; do
+    name=${base:+$base-}kitlock
+    payload=patches/kitlink/payload_lock${base:+_${base//-/_}}.json
+    dir=patched_${name//-/_}
+    run "$name" "$dir" emu_kitlock.py --payload "$payload"
+    for t in motion poly chain combo cond; do
+        case $t in
+            combo) [[ $base == *motion-poly* ]] || continue ;;
+            *)     [[ $base == *$t* ]] || continue ;;
+        esac
+        printf '%-14s ' "  + $t"; $PY "tests/emu_$t.py" "work/$dir/appA.bin" --payload "$payload" | tail -1
+    done
+done
 # The firmware's flash and MIDI drivers on the register models (tests/periph.py), stock and grown image
 printf '%-14s ' "periph";      $PY tests/emu_periph.py work/patched/appA.bin | tail -1
 printf '%-14s ' "  + mpc";     $PY tests/emu_periph.py work/patched_mpc/appA.bin | tail -1
@@ -64,5 +80,6 @@ if command -v node > /dev/null; then
     printf '%-14s ' "site"; node tests/site_check.mjs "$IN" work/TR8_UPD_motion.BIN work/TR8_UPD_poly.BIN \
         work/TR8_UPD_motion_poly.BIN work/TR8_UPD_chain.BIN work/TR8_UPD_motion_chain.BIN \
         work/TR8_UPD_poly_chain.BIN work/TR8_UPD_motion_poly_chain.BIN \
-        work/TR8_UPD_cond.BIN work/TR8_UPD_*_cond.BIN | tail -1
+        work/TR8_UPD_cond.BIN work/TR8_UPD_*_cond.BIN \
+        work/TR8_UPD_kitlock.BIN work/TR8_UPD_*_kitlock.BIN | tail -1
 fi

@@ -9,7 +9,9 @@ explains them in full.
 Reverse engineering of the Roland TR-8 firmware v1.61, and a patcher that adds features to it.
 Payloads are C for Cortex-M3 (`patches/<name>/`), hooked into the firmware by `bl` detours
 (`tools/tr8patch.py`). Firmware facts are in `docs/FINDINGS.md`; addresses are in
-`patches/include/tr8_v161.h`. Each patch has its own document in `docs/`.
+`patches/include/tr8_v161.h`. Each patch has its own document in `docs/`. The state of every
+branch, the next steps and the journal of what worked and failed are in `docs/HANDOVER.md`: read it
+first, and update it at the end of each piece of work.
 
 ## Permanent rule: credits
 
@@ -25,6 +27,9 @@ put forward, not buried:
 - first under the feature's heading in the CHANGELOG, and so in the release notes;
 - on the feature's card in the web flasher;
 - in the reply on their issue or pull request.
+
+The repository owner asked not to be credited for their own ideas (2026-12-02); this changes
+nothing for anyone else.
 
 Details: DEVELOPING.md section 6, "Credits". `tests/check_credits.py` (part of `run_all.sh`)
 checks the first five.

@@ -84,10 +84,11 @@ Runs from flash at `0x01000000`. Main flow at `0x01000B7A`:
    and compared. Each block is erased on its own with the SPI sector erase `0x20` (4 KB,
    `FUN_60003B5E`) and then programmed (`FUN_60004E56`); nothing outside first..last is touched,
    and the trailer check compares nothing with a fixed block number. [code] The patcher therefore
-   writes `last = 0x3C1` in every file it builds: the blocks above are `0xFF` padding in Roland's
-   file and hold the logs of the conditional trigs (`0x3C2000`-`0x3D9FFF`) and of the bar chain
-   (`0x3DA000`-`0x3DFFFF`), which a reflash then keeps. Builds of v1.1 and earlier wrote `0x3D9`.
-   [hyp: the firmware does not use `0x3C2000`-`0x3D9FFF`]
+   writes `last = 0x3B9` in every file it builds: the blocks above are `0xFF` padding in Roland's
+   file and hold the logs of the lock and recall (`0x3BA000`-`0x3C1FFF`), of the conditional trigs
+   (`0x3C2000`-`0x3D9FFF`) and of the bar chain (`0x3DA000`-`0x3DFFFF`), which a reflash then
+   keeps. Builds of v1.1 and earlier wrote `0x3D9`; builds made before the lock and recall wrote
+   `0x3C1`. [hyp: the firmware does not use `0x3BA000`-`0x3D9FFF`]
 4. Verify (`FUN_60004F3E`): re-reads the three modules from flash and compares each byte-sum with
    header +0x34. A mismatch is error 6. The display shows the sums.
 
@@ -410,7 +411,7 @@ unused flash at `0x3DB000`-`0x3DFFFF` (five blocks of 32 entries, entry *i* at
 [CHAIN.md](CHAIN.md) "Storage"). A pattern with no side sequence keeps the stock commit.
 Roland's update file erases that range (its trailer names blocks `0x30`-`0x3DF`, section 3), so
 the bars are lost on a stock update, while the two side lengths survive in the user area. Files
-written by `tr8patch.py` and the web flasher end the range below it (now block `0x3C1`), so they keep it. The raw primitives used are `FUN_60003E54(off, len, src)` (program, chunks <=
+written by `tr8patch.py` and the web flasher end the range below it (now block `0x3B9`), so they keep it. The raw primitives used are `FUN_60003E54(off, len, src)` (program, chunks <=
 0x100, 4-byte words), `FUN_60003EA2(off, len, dst)` (read through the mapping at `off + 0x03000000`)
 and `FUN_60003EDA(off)` (erase 4 KB); each saves and restores the flash mapping itself.
 
@@ -498,14 +499,20 @@ Setup[7] is 1, 2, 3, and lights the pad of the current type. [code]
 - The meaning of -1 is not known.
 - Each value is the type 0..7, shown on pads 1..8 [hyp: consistent with the 8 types of each effect].
 
-**Effects per pattern.** System id `0x16` (range 0..1, default 0) selects where the types are kept
+**Effects per kit.** System id `0x16` (range 0..1, default 0) selects where the types are kept
 [code]:
 
-- 0: area 2 slot 0 is global. A pattern change does not touch it.
-- 1: the pattern select `FUN_60005148` first commits area 2 slot 0 to slot *old*+1 and writes
-  flash (`FUN_6001BDD0` -> `FUN_6000FC78`), then loads slot *new*+1 into slot 0 (`FUN_6001BE22`).
+- 0: area 2 slot 0 is global. A kit change does not touch it.
+- 1: the types follow the kit. Every kit select commits area 2 slot 0 to slot *old*+1 when the
+  kit is saved (`FUN_6001BDD0` -> `FUN_6000FC78`), and loads slot *new*+1 into slot 0
+  (`FUN_6001BE22`). This happens in the KIT screen (`0x6004CABC`-`0x6004CB2A`) and in the MIDI
+  Program Change `FUN_60005148` (section "Kits").
   `FUN_6001A068` (purpose not traced; it returns early when System id 7 is 0) also commits
   area 2 to slots 1, 2, 3, ... when System id `0x16` is 1.
+
+An earlier version of this section called `FUN_60005148` a pattern select and the option
+"effects per pattern". The code says kit: its caller is the MIDI receive switch (`0x600050D4`,
+next to `FUN_60004966`), and it commits and loads area 3 (Kit), not area 4 [code].
 
 Roland documents this option as the KIT button of the setup mode (hold PTN SELECT at power on,
 light KIT, press START/STOP to save; Roland Australia, "The Ultimate Guide to the AIRA TR-8",
@@ -539,7 +546,38 @@ chain types. The list gives no value ranges and nothing on the scatter (section 
 **Setup mode** (hold PTN SELECT at power on), from the manual and user guides, not traced in the
 code [hyp]: TEMPO sets the MIDI channel (display `C10` by default); TAP + TEMPO to `OFF` stops the
 demo; A or B + instrument buttons send an instrument to the ASSIGNABLE OUT A or B; KIT = effects
-per pattern (above); START/STOP saves.
+per kit (above); START/STOP saves.
+
+### Kits
+
+Area 3 (Patch database `0x6007ED14`, ids `0x8C`-`0xC2`, 55 values) is the kit: slot 0 is the kit
+in use, slot *n*+1 is kit *n*. Setup[1] is the current kit; System `0xE` is written with it
+[code]. A kit select does these steps [code]:
+
+1. If the kit was edited, `FUN_6001AA3C(Patch, old)` copies area 3 slot 0 to slot *old*+1 and
+   asks for the flash write (`FUN_6000FC78`), then calls the Patch object's vtable +0xA4. With
+   System `0x16` = 1, it also calls `FUN_6001BDD0(Efx, old)` for the effect types.
+2. Setup[1] = *new*, System `0xE` = *new* (`FUN_600186FA`).
+3. `FUN_6001AA9C(Patch, new)` copies slot *new*+1 to slot 0 (`FUN_6000F3EC`, which notifies the
+   observers) and updates the sound (`FUN_6001AE5C`). With System `0x16` = 1, it also calls
+   `FUN_6001BE22(Efx, new)`.
+4. Repaint bit `0x04` of `0x60149B8C`.
+
+Callers: the KIT screen's pad handler (`0x6004CABC`-`0x6004CB2A`, panel task). It saves only when
+its dirty flag (screen object +0x28) is 1 and loads only when *new* differs from *old*. MIDI
+Program Change `FUN_60005148` (MIDI task) always saves. The lock and recall does the same steps
+from the panel's screen tick ([KITLOCK.md](KITLOCK.md)).
+
+**Pattern select** [code]. `FUN_60018A10(_, n)` is the panel's pattern select. When stopped
+(Setup `0x15` = 0), it sets Setup[2] = *n* and System `0xF` = *n*, then loads area 4 at once
+(`FUN_6001B842`). When playing, it sets Setup[3] = *n* (pending), which `FUN_6000E4A6` applies at
+the end of the pass (clock tick, section 7). The PTN SELECT screen's press handler `FUN_6004CCEC`
+calls it for a pad pressed with PTN SELECT held, while stopped (then requests screen `0xE`). A bare
+pad (no LAST STEP, CLEAR or PTN SELECT held) instead sets Setup[3] = pad (`0x6004CE08`); if
+Setup[3] is already that pad it first writes -1 (`0x6004CDFC`), so a second press chooses it again.
+Two pads held at once make a chain from the lowest to the highest (`FUN_60018CE8`). The pad colours
+of that screen are in section 11. It handles the pads, CLEAR, the row buttons and
+`0x2D`, and declines the other buttons (KIT `0x15` included), which then reach `FUN_6001961E`.
 
 ## 7. Sequencer
 
@@ -715,6 +753,10 @@ BD tune (id 8) is [unit] (used in the motion tests).
    (8 bytes: `type, index`) and calls `handler[type](index)` (table `0x60054658`):
    type 0 `0x60000F72` (knob table `0x60054688`: id, ADC channel, change threshold),
    type 1 `0x60001076` (fader table `0x60054718`), type 2 `FUN_60001242`. Values are 0-255.
+   Each handler keeps the last value it sent per index (u16, 0xFFFF until the first send [hyp]):
+   knobs at `0x60126540 + 0x48`, faders at `0x601269C0 + 0x16`, type 2 at `0x6007DC18 + 4`; the
+   raw ADC readings are just before them. The control table entry is byte 0 = type, word 1 =
+   index [code]. The lock and recall reads them as the physical positions ([KITLOCK.md](KITLOCK.md)).
 3. **Change event.** When a value moves past its threshold, the handler calls the callback
    `0x60000CC0(id, value)` (registered by `FUN_60000D06`). It posts `{u8 0x0B, u8 id, u16 value}`
    with `FUN_60001A2E` to the listener list at `0x6007DC28`. **Calling `0x60000CC0` yourself is
@@ -726,7 +768,8 @@ BD tune (id 8) is [unit] (used in the motion tests).
    event `{s16 10, s16 id, s16 value}` into the HMI ring (`FUN_60013B94`, 256 x 12 bytes).
 5. **HMI dispatcher** `FUN_60013C3E` (switch on the event type). Type 10 (control) goes to
    `0x60013892`:
-   - returns if `FUN_6001A27C(DAT_60013950)` reports a modal state;
+   - returns if `FUN_6001A27C(DAT_60013950)` reports a modal state (**`bl` at `0x600138A0`**:
+     the lock and recall hooks it to drop the moves of a control that is not caught);
    - stores the value in the per-control table `0x60148924 + 0x28 + id * 8`;
    - calls `FUN_60013242(screen, event)` (**`bl` at `0x600138C8`**) so the active screen can
      take the event;
@@ -813,7 +856,7 @@ handler is `FUN_6001961E(ctx, id)`:
 | 0x1A | **LAST STEP** (modifier). A step pad with it held calls `FUN_6001B8D6(obj, pad)` (`0x60019A10`), which sets `LAST_A`/`LAST_B` (Ptn index 2 + variation) | **unit** (POLY.md test 2) |
 | 0x1C | **CLEAR** (modifier). With CLEAR held, an instrument button clears its row (`FUN_600193E0`); `FUN_600192BA` (clear a step) also needs it | **unit** |
 | 0x1D-0x2B | Row buttons: 0x1D-0x20 = AC RV EC SC; 0x21-0x2B = instruments BD SD LT MT HT **HC RS** CH OH CC RC: RS and HC are swapped compared with the pattern/player order (POLY.md test 2) | **unit** (RS/HC), code (others) |
-| 0x2E | **TAP** (modifier of START/STOP, see 0x1B) | **unit** |
+| 0x2E | **TAP** (modifier of START/STOP, see 0x1B). Its press runs the tap tempo `FUN_6001A340(0x60149F28)`: halfword +0 counts the taps (0 idle, 1 armed by one tap, 3 s window; the second records the interval; the tempo, Setup `0x12`, changes from the third); writing 0 forgets them [code] | **unit** |
 | other ids above 0x2B | Not mapped (0x37 is used as a modifier somewhere) | - |
 
 ### Button held state
@@ -856,6 +899,7 @@ read with `FUN_6001B12E(0x60149F38, 0, 0)`.
   2 = INST PLAY (button 0x13) [code; unit: TR-REC + INST PLAY opens the step loop]. Mode 5 shows the effect type on pads 1-8 for the RV, EC
   and SC rows (section 6, "Effects"), as the manual says for DRUM SELECT INST: 5 = INST
   (button 0x16) [code]. 1 = PTN SELECT (0x12) and 4 = KIT (0x15) [hyp: the remaining buttons;
+  0x12 held + pad selects a pattern (`FUN_6004CCEC`) and 0x15 is the case that the lock and recall hooks (`kitlink_kit`);
   mode 1 shows pattern values Setup[2], [3]].
 - `FUN_6004D21C`, `FUN_6004D7C0` and `FUN_6004D814` seem to set 6 and 7.
 
@@ -941,6 +985,11 @@ HMI index 0x12 / 10 (`FUN_600089E6`).
   view), `0x2D` = `(0, 0, 2)` off. The normal step view `FUN_600162D2` does not use the palette:
   it calls `FUN_6001773A(led, a, b, c)` with raw levels at `0x60016376`. The view-0 pad loop of
   `FUN_60016386` uses `FUN_6001774E` (for example `0x60016506`). [code]
+  In PTN SELECT (mode 1, call at `0x60016554`) the colour of pattern pad *n* is `0x00` at the
+  play position, `0x0C` (stopped) / `0x0D` (playing) for Setup[2], `0x0F` for Setup[3] while playing
+  (`0x10` stopped), `0x10` for a pattern of the chain (`FUN_60018D36`), `0x0E` otherwise, and
+  `0x0D`/`0x11` when `0x6001677C` = 2 or 3. Palette: `0x0C`/`0x0F` = `(3, 9, 18)`, `0x0D` =
+  `(1, 9, 18)`, `0x0E` = `(1, 0, 16)`, `0x10` = `(1, 0, 18)`, `0x11` = `(3, 0, 16)`. [code]
 
 ## 12. Code space for patches
 

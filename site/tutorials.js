@@ -233,4 +233,51 @@ export const TUTORIALS = {
       ],
     },
   },
+  kitlock: {
+    doc: "docs/KITLOCK.md",
+    en: {
+      tab: "Lock and recall",
+      intro: "Freeze a pattern's kit and knobs, play a drop or a build-up, then come back to the frozen state in one gesture.",
+      steps: [
+        "Press [[PTN SELECT]] and pad [[1]], turn BD [[TUNE]] to the left. Hold [[CLEAR]] and press [[KIT]]: {{LOCK}}, pattern 1 is locked.",
+        "Play your drop: turn BD [[TUNE]] to the right, change sounds, anything.",
+        "Hold [[TAP]] and press [[KIT]]: {{ RCL}}, the locked kit and knobs come back. The knob, still on the right, does nothing until it reaches the left; then it acts as usual.",
+        "To unlock, hold [[CLEAR]] and press [[KIT]] again: {{UNLK}}.",
+      ],
+      gestures: [
+        ["Hold [[CLEAR]] + [[KIT]]", "Locks the pattern in use with the kit and knobs in use ({{LOCK}}), or unlocks it ({{UNLK}})"],
+        ["Hold [[TAP]] + [[KIT]]", "Back to the locked state ({{ RCL}}); {{----}} if the pattern is not locked"],
+        ["Change to a locked pattern", "Its locked kit and knobs come back"],
+        ["Turn a knob or fader after a recall", "Nothing happens until it reaches the recalled value; then it acts as usual"],
+      ],
+      notes: [
+        "While a pattern is locked, nothing is saved: neither the knobs nor its kit. The lock survives a power off.",
+        "Patterns that share a kit share its locked sound.",
+        "TAP + KIT does not change the tempo, even when repeated.",
+        "Tested on one TR-8. Back up your patterns and kits (USB backup) first.",
+      ],
+    },
+    fr: {
+      tab: "Verrou et rappel",
+      intro: "Figez le kit et les potards d'un pattern, jouez un drop ou une montée, puis revenez à l'état figé d'un seul geste.",
+      steps: [
+        "Appuyez sur [[PTN SELECT]] et le pad [[1]], tournez BD [[TUNE]] à gauche. Maintenez [[CLEAR]] et appuyez sur [[KIT]] : {{LOCK}}, le pattern 1 est verrouillé.",
+        "Jouez votre drop : tournez BD [[TUNE]] à droite, changez des sons, ce que vous voulez.",
+        "Maintenez [[TAP]] et appuyez sur [[KIT]] : {{ RCL}}, le kit et les potards verrouillés reviennent. Le potard, encore à droite, ne fait rien tant qu'il n'atteint pas la gauche ; ensuite il agit normalement.",
+        "Pour déverrouiller, maintenez [[CLEAR]] et appuyez à nouveau sur [[KIT]] : {{UNLK}}.",
+      ],
+      gestures: [
+        ["Maintenir [[CLEAR]] + [[KIT]]", "Verrouille le pattern en cours avec le kit et les potards en cours ({{LOCK}}), ou le déverrouille ({{UNLK}})"],
+        ["Maintenir [[TAP]] + [[KIT]]", "Retour à l'état verrouillé ({{ RCL}}) ; {{----}} si le pattern n'est pas verrouillé"],
+        ["Passer à un pattern verrouillé", "Son kit et ses potards verrouillés reviennent"],
+        ["Tourner un potard ou fader après un rappel", "Rien ne se passe tant qu'il n'atteint pas la valeur rappelée ; ensuite il agit normalement"],
+      ],
+      notes: [
+        "Tant qu'un pattern est verrouillé, rien n'est sauvegardé : ni les potards ni son kit. Le verrou survit à l'extinction.",
+        "Les patterns qui partagent un kit partagent son son verrouillé.",
+        "TAP + KIT ne change pas le tempo, même répété.",
+        "Testé sur une TR-8. Sauvegardez d'abord vos patterns et kits (sauvegarde USB).",
+      ],
+    },
+  },
 };

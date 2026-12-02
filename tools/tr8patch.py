@@ -5,8 +5,9 @@
   tr8patch.py TR8_UPD.BIN --check                  only verify that the input is supported
   tr8patch.py --list                               list the available patches
 
-Each combination of features has its own NAME: motion, poly, chain and cond (conditional trigs),
-and their combinations, named in that order (motion-poly, chain-cond, motion-poly-chain-cond...).
+Each combination of features has its own NAME: motion, poly, chain, cond (conditional trigs) and
+kitlock (lock and recall: kit and controls), and their combinations, named in that order
+(motion-poly, chain-cond, motion-poly-chain-cond-kitlock...).
 Apply one of them only. --list prints every name with its description.
 
 No Roland code is shipped here: the patcher reads the original file, checks it is exactly
@@ -148,7 +149,7 @@ PATCHES["motion-poly"] = {
 
 # Conditional trigs (patches/cond/cond.c, docs/COND.md). Code in the application image after the
 # chain's region, the condition table in patch RAM after it, with the same pool move as the chain.
-COND_IMAGE = (0x60283200, 0x60290988)
+COND_IMAGE = (0x60283200, 0x6028F750)
 PATCHES["cond"] = {
     "doc": "Conditional trigs: hold TAP, turn SCATTER, press a pad (docs/COND.md)",
     "payload": "patches/cond/payload.json",
@@ -230,6 +231,33 @@ for _base, _doc in (
         "sites": _with_cond(_base),
     }
 
+# Lock and recall (patches/kitlink/core.c + lock.c, docs/KITLOCK.md). Code at the top of the 64 KB
+# freed by the pool move, above the conditional trigs. Its three hook sites are its own, so it
+# combines with every build: the sites are the union and the payload a merge (build.sh). The
+# pattern memory (beta/kitlink) adds two sites to the same core.
+KITLINK_IMAGE = (0x6028F750, 0x60290988)
+_kitlock_sites = [
+    (0x600196FE, thumb_bl(0x600196FE, 0x600186FA), "b:kitlink_kit"),  # KIT button (global handler)
+    (0x60019F56, thumb_bl(0x60019F56, 0x6001B12E), "kitlink_tick"),   # screen tick, every 50 ms
+    (0x600138A0, thumb_bl(0x600138A0, 0x6001A27C), "kitlink_ctl"),    # control event (catch)
+    (0x600104A8, struct.pack("<I", 0x60280988), struct.pack("<I", 0x60290988)),  # RTOS pool +64 KB
+]
+PATCHES["kitlock"] = {
+    "doc": "Lock and recall (kit + controls): hold CLEAR, press KIT; hold TAP, press KIT (docs/KITLOCK.md)",
+    "payload": "patches/kitlink/payload_lock.json",
+    "allowed": [KITLINK_IMAGE],
+    "keep": [],
+    "sites": _kitlock_sites,
+}
+for _base in [n for n in list(PATCHES) if not n.startswith("kit") and not n.endswith(("-diag", "-mode", "-probe"))]:
+    PATCHES[f"{_base}-kitlock"] = {
+        "doc": f"Lock and recall + {_base} together (docs/KITLOCK.md)",
+        "payload": f"patches/kitlink/payload_lock_{_base.replace('-', '_')}.json",
+        "allowed": PATCHES[_base]["allowed"] + [KITLINK_IMAGE],
+        "keep": PATCHES[_base]["keep"],
+        "sites": _merge_sites(PATCHES[_base]["sites"], _kitlock_sites),
+    }
+
 def load_app(img):
     m = tr8fw.parse(img, dict(tr8fw.MODULES)["appA"])
     if not m["name"].startswith("TR-8:Appli      18-0926_11:19:43"):
@@ -242,17 +270,18 @@ def load_app(img):
     return bytearray(app)
 
 # The updater erases and writes only the blocks first..last of the trailer, one 4 KB sector each
-# (FINDINGS section 3). The conditional trigs keep their log in 0x3C2000..0x3D9FFF and the bar
-# chain its log and scratch block in 0x3DA000..0x3DFFFF, which the v1.61 file fills with 0xFF
-# padding. A patched file ends its range at block 0x3C1, so flashing another build keeps both;
+# (FINDINGS section 3). The lock and recall keeps its log in 0x3BA000..0x3C1FFF, the conditional
+# trigs theirs in 0x3C2000..0x3D9FFF and the bar chain its log and scratch block in
+# 0x3DA000..0x3DFFFF, which the v1.61 file fills with 0xFF padding. A patched file ends its range
+# at block 0x3B9, so flashing another build keeps all three;
 # Roland's own file still rewrites them.
-KEEP_FROM = 0x3C2
+KEEP_FROM = 0x3BA
 
 def keep_log(out):
     """End the trailer's block range below the patches' logs; only padding is left out."""
     first, last, bsz, total = tr8fw.trailer(out)
     if any(b != 0xFF for b in out[KEEP_FROM * bsz:(last + 1) * bsz]):
-        sys.exit("blocks above 0x3C1 are not padding: refusing to shorten the update range")
+        sys.exit(f"blocks from 0x{KEEP_FROM:X} on are not padding: refusing to shorten the update range")
     struct.pack_into("<I", out, len(out) - 12, KEEP_FROM - 1)
 
 def check_container(img, last_block=0x3DF):

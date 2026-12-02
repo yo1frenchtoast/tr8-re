@@ -405,7 +405,8 @@ credit is put forward. Do it in the same change as the work:
 
 Say what the person did and nothing more. Write a profile link, not an `@` mention, unless they
 are to be notified. Never remove or shorten an existing credit. `tests/check_credits.py` checks
-points 1 to 4.
+points 1 to 4. The repository owner's own ideas are not credited (the owner's choice,
+2026-12-02).
 
 **Releases.** A release is made only when a set of changes passed on the unit. Write its entry at
 the top of [CHANGELOG.md](../CHANGELOG.md) (new features, fixes, what was checked on the unit),

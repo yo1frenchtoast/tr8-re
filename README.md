@@ -48,13 +48,14 @@ features are credited.
 | **Bar chain (more than two bars)** | Hold A or B + a pad 1..8 to paint a bar and set that side's length (`A/B + CLEAR + pad n` shrinks it), A+B + pad sets both. Each side plays its own bars in order and A+B plays A then B. The step view follows the bar you hear; while A or B is held the pads show that side's bars. Saved with each pattern. **Works on a real TR-8**, alone and together with motion and poly (one firmware), and is in the web flasher. A/B + tap LAST STEP expands a side (steps 4 -> 8 -> 16, then bars 1 -> 2 -> 4 -> 8), A+B + tap LAST STEP copies A to B ([docs/CHAIN.md](docs/CHAIN.md)) |
 | **Bar chain + motion, + poly, or both** | One firmware, one payload and one set of hook sites; the chain no longer takes the developer-dump region ([docs/CHAIN.md](docs/CHAIN.md), [docs/COMBO.md](docs/COMBO.md)) |
 | **Conditional trigs** | **Works on a real TR-8**, alone and with all the other mods: in TR-REC, hold TAP, turn SCATTER to choose A:B or a probability, press a pad; while TAP is held the pads show the conditions. Saved in flash. Combines with the other mods (per bar with the chain, per loop with the per-instrument length) ([docs/COND.md](docs/COND.md)) |
+| **Lock and recall** | Hold CLEAR, press KIT: the pattern's kit and the values of its knobs and faders (all but the master volume) are locked. Play a drop or a build-up, then hold TAP and press KIT: the locked kit and values come back; a knob or fader acts again once it reaches the recalled value. Nothing is saved while locked; the lock is kept in flash. **Works on a real TR-8**, alone and with all the other mods ([docs/KITLOCK.md](docs/KITLOCK.md)) |
 | Web flasher | Same output as `tr8patch.py`, byte for byte (`tests/site_check.mjs`) |
 | Per-pattern saved motion, more than two bars | Assessed; the bar chain is implemented ([docs/FEASIBILITY.md](docs/FEASIBILITY.md), [docs/CHAIN.md](docs/CHAIN.md)) |
 
 ## Use a patch
 
 The easiest way is the [web flasher](https://yo1frenchtoast.github.io/tr8-re/): tick any
-combination of the four mods and it builds the firmware for exactly that set. With Python 3
+combination of the five mods and it builds the firmware for exactly that set. With Python 3
 instead:
 
 1. Download the TR-8 system program v1.61 from Roland and unzip it (`tr8_sys_v161/TR8_UPD.BIN`).
@@ -67,12 +68,14 @@ instead:
    python3 -I tools/tr8patch.py tr8_sys_v161/TR8_UPD.BIN TR8_UPD_motion_chain.BIN --patch motion-chain
    python3 -I tools/tr8patch.py tr8_sys_v161/TR8_UPD.BIN TR8_UPD_poly_chain.BIN --patch poly-chain
    python3 -I tools/tr8patch.py tr8_sys_v161/TR8_UPD.BIN TR8_UPD_all.BIN --patch motion-poly-chain
+   python3 -I tools/tr8patch.py tr8_sys_v161/TR8_UPD.BIN TR8_UPD_kitlock.BIN --patch kitlock # lock and recall
    ```
 3. Back up your patterns and kits, then flash the file you built, renamed to `TR8_UPD.BIN`,
    with Roland's normal procedure: [docs/UPDATE.md](docs/UPDATE.md).
 4. How to use them: [docs/MOTION.md](docs/MOTION.md), [docs/POLY.md](docs/POLY.md),
-   [docs/COMBO.md](docs/COMBO.md), [docs/CHAIN.md](docs/CHAIN.md). Every combination has its own
-   `--patch` name, and the web flasher offers the same seven builds.
+   [docs/COMBO.md](docs/COMBO.md), [docs/CHAIN.md](docs/CHAIN.md), [docs/COND.md](docs/COND.md),
+   [docs/KITLOCK.md](docs/KITLOCK.md). Every combination has its own `--patch` name
+   (`tools/tr8patch.py --list`), and the web flasher offers the same builds.
 
 ## Write your own feature
 

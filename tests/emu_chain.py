@@ -282,10 +282,11 @@ if "--probe" not in sys.argv:
     # image to cover them and the RTOS pool start (literal 0x600104A8) moves by 64 KB. There is
     # no patch RAM: the payload is written into the image, and the boot zero-fill cannot reach it.
     bss_end, pool = 0x60280987, 0x60290988
-    # (a combined payload also has cave regions; with the conditional trigs, patch RAM)
+    # (a combined payload also has cave regions; with the conditional trigs or with motion + poly
+    # (ram_init, patches/combo), patch RAM)
     codes = [(r["addr"], r["addr"] + len(r["data"]) // 2) for r in pay["regions"] if r["addr"] > bss_end]
-    expect("image: patch RAM only with the conditional trigs, and below the moved pool",
-           ("cond_tab" in S or not pay.get("ram"),
+    expect("image: patch RAM only with the conditional trigs or motion + poly, and below the moved pool",
+           ("cond_tab" in S or "ram_init" in S or not pay.get("ram"),
             all(r["addr"] + r["size"] <= pool for r in pay.get("ram", []))), (True, True))
     expect("image: the code and state sit above the firmware bss and below the moved pool",
            (codes[0][0] > bss_end, codes[-1][1] < pool), (True, True))

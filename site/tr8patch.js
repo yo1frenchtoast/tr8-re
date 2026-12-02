@@ -107,10 +107,10 @@ function trailer(img) {
   return { first: u32(img, t), last: u32(img, t + 4), bsz: u32(img, t + 8), total: u32(img, t + 12) };
 }
 
-// A patched file ends the updater's block range at 0x3C1 so that a reflash keeps the logs of the
-// conditional trigs and the bar chain (0x3C2000..0x3DFFFF, 0xFF padding in Roland's file); see
-// tools/tr8patch.py keep_log.
-const KEEP_FROM = 0x3c2;
+// A patched file ends the updater's block range at 0x3B9 so that a reflash keeps the logs of the
+// pattern memory, the conditional trigs and the bar chain (0x3BA000..0x3DFFFF, 0xFF padding in
+// Roland's file); see tools/tr8patch.py keep_log.
+const KEEP_FROM = 0x3ba;
 
 export function checkContainer(img, lastBlock = 0x3df) {
   if (img.length < 0x300000) throw new PatchError("file too small: not a TR-8 TR8_UPD.BIN");
@@ -183,7 +183,7 @@ export function pack(img, newApp, onProgress) {
   out.fill(0xff, start, end);
   out.set(comp, start);
   if (out.subarray(KEEP_FROM * t.bsz, (t.last + 1) * t.bsz).some((v) => v !== 0xff))
-    throw new PatchError("internal error: the blocks kept for the bar chain are not padding");
+    throw new PatchError("internal error: the blocks kept for the logs are not padding");
   put32(out, out.length - 12, KEEP_FROM - 1);
   return out;
 }

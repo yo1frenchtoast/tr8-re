@@ -85,6 +85,21 @@ typedef int (*tr8_screen_fn)(int screen, const int16_t *ev /* {10, id, value} */
 #define TR8_FN_SCREEN_EVENT ((tr8_screen_fn)0x60013243)         /* [unit] FUN_60013242          */
 #define TR8_HOOK_KNOB_EVENT 0x600138C8                          /* [unit] bl site               */
 
+/* Value in use of each control: the HMI control handler 0x60013892 stores each event's value at
+ * 0x60148924 + 0x28 + id * 8 (s16) before the screen sees it, unless its modal check
+ * (bl FUN_6001A27C at 0x600138A0) returns non-zero: then it returns at once. */
+#define TR8_CTRL_VALUE(id) (*(volatile int16_t *)(0x6014894C + (id) * 8))   /* [code]           */
+#define TR8_HOOK_CTRL_MODAL 0x600138A0                          /* [code] bl FUN_6001A27C site  */
+
+/* Physical position of each control: the last value the ADC driver sent (0..255; 0xFFFF before
+ * the first scan [hyp]). Control table 0x600544D0: 8 bytes per id, byte 0 = type, word 1 =
+ * index. Type 0 knob, 1 fader, 2 knob with a centre detent: each handler keeps its values in its
+ * own array (0x60000F72, 0x60001076, FUN_60001242). */
+#define TR8_CTRL_TABLE   ((const volatile uint32_t *)0x600544D0)          /* [code]             */
+#define TR8_ADC_KNOB     ((volatile uint16_t *)0x60126588)      /* [code] 0x60126540 + 0x48      */
+#define TR8_ADC_FADER    ((volatile uint16_t *)0x601269D6)      /* [code] 0x601269C0 + 0x16      */
+#define TR8_ADC_DETENT   ((volatile uint16_t *)0x6007DC1C)      /* [code] 0x6007DC18 + 4         */
+
 /* Global control -> parameter table (used when the screen does not take the event). */
 typedef void (*tr8_ctrl_apply_fn)(int id, int value);
 #define TR8_FN_CTRL_APPLY ((tr8_ctrl_apply_fn)0x60013F6B)       /* [code] FUN_60013F6A          */
@@ -105,6 +120,11 @@ typedef int (*tr8_held_fn)(unsigned id);
 /* Button of instrument i (player order BD SD LT MT HT RS HC CH OH CC RC). The buttons are
  * 0x21..0x2B in the same order except RS and HC, which are swapped: 0x26 = HC, 0x27 = RS [unit]. */
 #define TR8_BTN_INST(i)   (0x21 + ((i) == 5 ? 6 : (i) == 6 ? 5 : (i)))
+#define TR8_BTN_PTN_SELECT 0x12       /* [code] held + pad selects a pattern (FUN_6004CCEC)    */
+#define TR8_BTN_TAP       0x2E        /* [unit] TAP (tap tempo; modifier of START/STOP)         */
+/* Tap tempo state FUN_6001A340(0x60149F28): halfword +0 = taps counted (0 = idle, 1 = armed by
+ * one tap, the tempo changes from the third tap within the window). Writing 0 forgets the taps. */
+#define TR8_TAP_STATE ((volatile int16_t *)0x60149F28)          /* [code]                       */
 #define TR8_BTN_LAST_STEP 0x1A        /* [unit] held + step pad -> FUN_6001B8D6 sets LAST_A/B  */
 
 /* Set the pattern's last step (Ptn index 2 + variation) to pad 0..15. Called only from the
@@ -273,6 +293,31 @@ typedef void (*tr8_set_fn)(void *db, int idx, int value, int sub);
 typedef void (*tr8_ptn2_set_fn)(void *db, int idx, int value);
 #define TR8_PTN2_SET   ((tr8_ptn2_set_fn)0x6001D433)            /* [code] FUN_6001D432          */
 #define TR8_PTN2_SPARE 4      /* [code] first unnamed index after WEAK_ACC1/2: ids 0x12B..0x138 */
+
+/* Kits (FINDINGS section 6, "Kits"). Area 3 (Patch database, ids 0x8C..0xC2) holds the kit:
+ * slot 0 is the kit in use, slot n + 1 is kit n. Area 2 (Efx, ids 0x89..0x8B) holds the three
+ * effect types, kept per kit when System 0x16 = 1. Setup[1] is the current kit; the firmware
+ * writes System 0xE with it. The kit select of the KIT screen (0x6004CABC..0x6004CB2A) and of
+ * MIDI Program Change (FUN_60005148): COMMIT(old) when the kit was edited, then Setup[1] = n,
+ * System 0xE = n, LOAD(n), the Efx pair when System 0x16 = 1, and the repaint bit 0x04. COMMIT
+ * copies slot 0 into slot kit + 1 and asks the storage manager to write it; LOAD copies slot
+ * kit + 1 into slot 0 and notifies the observers. */
+#define TR8_KIT_VALUES  ((volatile uint32_t *)0x60144004)       /* [code] area 3 bank 0          */
+#define TR8_KIT_COUNT   0x37
+#define TR8_EFX_VALUES  ((volatile uint32_t *)0x60143F38)       /* [code] area 2 bank 0          */
+#define TR8_EFX_COUNT   3
+#define TR8_PTN2_VALUES ((volatile uint32_t *)0x60146930)       /* [code] area 6 bank 0, = TR8_PTN2_CUR */
+#define TR8_PTN2_COUNT  0x28
+#define TR8_HMI_KIT     ((void *)0x6007ED14)                    /* [code] Patch database         */
+#define TR8_HMI_EFX     ((void *)0x6007ED28)                    /* [code] Efx database           */
+#define TR8_SETUP_KIT   1                                       /* [code] Setup[1]: current kit  */
+#define TR8_SYSTEM_KIT  0xE                                     /* [code]                        */
+#define TR8_SYSTEM_EFX_LINK 0x16                                /* [code] 1 = effects with the kit */
+typedef void (*tr8_kit_fn)(void *db, int kit);
+#define TR8_KIT_COMMIT ((tr8_kit_fn)0x6001AA3D)                 /* [code] FUN_6001AA3C          */
+#define TR8_KIT_LOAD   ((tr8_kit_fn)0x6001AA9D)                 /* [code] FUN_6001AA9C          */
+#define TR8_EFX_COMMIT ((tr8_kit_fn)0x6001BDD1)                 /* [code] FUN_6001BDD0          */
+#define TR8_EFX_LOAD   ((tr8_kit_fn)0x6001BE23)                 /* [code] FUN_6001BE22          */
 
 /* Setup[0] = panel mode: 0 TR-REC, 3 INST REC (others not identified). */
 #define TR8_SETUP_MODE 0                                        /* [code]                       */

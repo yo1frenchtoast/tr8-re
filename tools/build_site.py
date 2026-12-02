@@ -105,6 +105,31 @@ for _base in [n for n in SHOWN if n != "cond"]:
         text={k: _meta["text"][k] + " " + _COND_TEXT[k] for k in _meta["text"]})
 
 
+# Lock and recall, alone and with every build above (docs/KITLOCK.md). Its hook sites and memory
+# are its own, so it combines with all of them.
+_LOCK_TEXT = {
+    "en": "Hold CLEAR and press KIT: the pattern's kit and the values of the knobs and faders are "
+          "locked. Change anything (a drop, a build-up), then hold TAP and press KIT to come back "
+          "to the locked state; a knob or fader acts again once it reaches the recalled value. "
+          "CLEAR + KIT again unlocks.",
+    "fr": "Maintenez CLEAR et appuyez sur KIT : le kit du pattern et les valeurs des potards et "
+          "faders sont verrouillés. Changez ce que vous voulez (un drop, une montée), puis "
+          "maintenez TAP et appuyez sur KIT pour revenir à l'état verrouillé ; un potard ou fader "
+          "agit à nouveau quand il atteint la valeur rappelée. CLEAR + KIT à nouveau déverrouille.",
+}
+_LOCK_TITLE = {"en": "Lock and recall", "fr": "Verrou et rappel"}
+for _base in list(SHOWN):
+    _meta = SHOWN[_base]
+    SHOWN[_base + "-kitlock"] = dict(
+        group="image", provides=_meta["provides"] + ["kitlock"], status="experimental",
+        doc="docs/KITLOCK.md",
+        title={k: v + (" + lock and recall" if k == "en" else " + verrou et rappel")
+               for k, v in _meta["title"].items()},
+        text={k: _meta["text"][k] + " " + _LOCK_TEXT[k] for k in _meta["text"]})
+SHOWN["kitlock"] = dict(group="image", provides=["kitlock"], status="experimental", doc="docs/KITLOCK.md",
+                        title=_LOCK_TITLE, text=_LOCK_TEXT)
+
+
 def main():
     out = {"app_sha256": tr8patch.APPA_SHA256, "app_name": "TR-8:Appli      18-0926_11:19:43",
            "version": "1.61", "release": tr8patch.RELEASE, "patches": {}}
