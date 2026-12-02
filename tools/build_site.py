@@ -106,7 +106,8 @@ for _base in [n for n in SHOWN if n != "cond"]:
 
 
 # Lock and recall, alone and with every build above (docs/KITLOCK.md). Its hook sites and memory
-# are its own, so it combines with all of them.
+# are its own, so it combines with all of them. Tested on a unit: kitlock alone, and with the
+# pattern memory and every mod (hardware tests 21-26); the other combinations in emulation.
 _LOCK_TEXT = {
     "en": "Hold CLEAR and press KIT: the pattern's kit and the values of the knobs and faders are "
           "locked. Change anything (a drop, a build-up), then hold TAP and press KIT to come back "
@@ -121,12 +122,12 @@ _LOCK_TITLE = {"en": "Lock and recall", "fr": "Verrou et rappel"}
 for _base in list(SHOWN):
     _meta = SHOWN[_base]
     SHOWN[_base + "-kitlock"] = dict(
-        group="image", provides=_meta["provides"] + ["kitlock"], status="experimental",
+        group="image", provides=_meta["provides"] + ["kitlock"], status="tested",
         doc="docs/KITLOCK.md",
         title={k: v + (" + lock and recall" if k == "en" else " + verrou et rappel")
                for k, v in _meta["title"].items()},
         text={k: _meta["text"][k] + " " + _LOCK_TEXT[k] for k in _meta["text"]})
-SHOWN["kitlock"] = dict(group="image", provides=["kitlock"], status="experimental", doc="docs/KITLOCK.md",
+SHOWN["kitlock"] = dict(group="image", provides=["kitlock"], status="tested", doc="docs/KITLOCK.md",
                         title=_LOCK_TITLE, text=_LOCK_TEXT)
 
 

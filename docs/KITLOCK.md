@@ -16,6 +16,7 @@ Status:
 - The core (kit load, recall, catch, flash log) passed the pattern memory's hardware tests on the
   same TR-8 (2026-11-30); the facts tagged [unit] below come from them or from tests 21-26.
 - Every build is checked in emulation (`tests/run_all.sh`).
+- Validated by the owner on 2026-12-02: the web flasher shows it as tested on a TR-8.
 
 ## Use
 

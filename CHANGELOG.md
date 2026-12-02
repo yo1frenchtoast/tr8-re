@@ -8,6 +8,14 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 "Unit" means checked on a real TR-8; everything is also checked in emulation
 (`tests/run_all.sh`).
 
+## Unreleased
+
+### Lock and recall, "kitlock" ([docs/KITLOCK.md](docs/KITLOCK.md))
+
+- **Changed:** the web flasher shows it as tested on a TR-8, and ticks it by default, at the
+  owner's validation (2026-12-02). Unit: `kitlock` alone and with every mod (with the pattern
+  memory); the other combinations are checked in emulation.
+
 ## v1.3 (2026-12-02)
 
 ### Lock and recall, "kitlock" ([docs/KITLOCK.md](docs/KITLOCK.md))

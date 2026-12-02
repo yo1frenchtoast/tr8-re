@@ -3097,7 +3097,7 @@
     "motion",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Motion recording + lock and recall",
@@ -3230,7 +3230,7 @@
     "poly",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Per-instrument length (polyrhythm) + lock and recall",
@@ -3403,7 +3403,7 @@
     "poly",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Motion + polyrhythm + lock and recall",
@@ -3605,7 +3605,7 @@
     "chain",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Bar chain + lock and recall",
@@ -3772,7 +3772,7 @@
     "chain",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Bar chain + motion + lock and recall",
@@ -4000,7 +4000,7 @@
     "chain",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Bar chain + polyrhythm + lock and recall",
@@ -4268,7 +4268,7 @@
     "chain",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Bar chain + motion + polyrhythm + lock and recall",
@@ -4564,7 +4564,7 @@
     "cond",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Conditional trigs + lock and recall",
@@ -4749,7 +4749,7 @@
     "cond",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Motion recording + conditional trigs + lock and recall",
@@ -4995,7 +4995,7 @@
     "cond",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Per-instrument length (polyrhythm) + conditional trigs + lock and recall",
@@ -5251,7 +5251,7 @@
     "cond",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Motion + polyrhythm + conditional trigs + lock and recall",
@@ -5535,7 +5535,7 @@
     "cond",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Bar chain + conditional trigs + lock and recall",
@@ -5786,7 +5786,7 @@
     "cond",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Bar chain + motion + conditional trigs + lock and recall",
@@ -6098,7 +6098,7 @@
     "cond",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Bar chain + polyrhythm + conditional trigs + lock and recall",
@@ -6420,7 +6420,7 @@
     "cond",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Bar chain + motion + polyrhythm + conditional trigs + lock and recall",
@@ -6767,7 +6767,7 @@
    "provides": [
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Lock and recall",

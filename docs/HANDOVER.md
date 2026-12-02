@@ -32,7 +32,7 @@ Last update: 2026-12-02. Update it at the end of each piece of work (section 9).
 | Motion + poly (`motion-poly`) | `main` | Released | Passed (COMBO.md) | - |
 | Bar chain (`chain`), expand, copy A to B | `main` | Released | Passed (CHAIN.md) | andrdobr666 (author, PR #1) |
 | Conditional trigs (`cond`) | `main` | Released (v1.2) | `cond` and `motion-poly-chain-cond` reported working as a whole, no result per check; the other combinations emulation only | jkanizzle (issue #4) |
-| Lock and recall (`kitlock`) | `main` (merged 2026-12-02) | Released (v1.3) | Tests 21-26 passed on the owner's TR-8 | The owner (not credited, at their request) |
+| Lock and recall (`kitlock`) | `main` (merged 2026-12-02) | Released (v1.3); validated by the owner, shown as tested in the flasher (after v1.3) | Tests 21-26 passed on the owner's TR-8 | The owner (not credited, at their request) |
 | Pattern memory (`kitlink`) | `beta/kitlink` | Beta, waiting for the requester's feedback | Tests 1-15, 17-20 passed; test 16 (flash an older build, then back) not done | Guntheriscariot (issue #5) |
 | Euclidean fill (poly) | `poly-euclid` (local) | WIP, set aside by the owner (2026-12-02) | None | - |
 
@@ -167,6 +167,9 @@ is the cross-cutting summary, with what each failure teaches.
 - The corner ribbon (top right) links to the beta list and shows only when at least one beta
   exists. On a phone it shows a short label (the long one was cut). A direct `#betas` link did
   not scroll because the list loads later: the page scrolls after the list is drawn.
+- A card's `status` in `tools/build_site.py` is `"tested"` (tag "Tested on a TR-8", ticked by
+  default) or `"experimental"` (tag "Experimental", not ticked). A feature goes to `"tested"`
+  when the owner validates it after the unit tests (kitlock: 2026-12-02, after v1.3).
 - The first tutorial step numbers (clipped hexagons) rendered badly: replaced by plain ones at
   the owner's request.
 
