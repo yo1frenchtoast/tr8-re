@@ -20,6 +20,7 @@ Last update: 2026-12-02. Update it at the end of each piece of work (section 9).
 | Roland firmware `TR8_UPD.BIN` v1.61 | Roland's site (`tr8_sys_v161.zip`); never in git | Download again |
 | `work/` (extracted modules, built images), `analysis/` (Ghidra output) | git-ignored, rebuilt by the commands in DEVELOPING.md section 1 | Rebuild |
 | Test firmwares given to the owner | `~/Téléchargements/tr8-tests/` on the owner's machine (`0_stock_TR8_UPD.BIN` is the stock file; `N_<label>_<patch>_TR8_UPD.BIN` are builds for hardware tests) | No: rebuild with `tools/tr8patch.py` |
+| Branches on GitHub | `main` and `beta/kitlink` only (cleaned 2026-12-02); the branch rules for everyone are in the README, "Branches" | Yes |
 | Branch `poly-euclid` (WIP euclidean fill, commit `829767a`, 2026-11-19) | Local only, never pushed; set aside by the owner (2026-12-02), maybe resumed later | **No** |
 | PDF manuals (Owner's Manual e02, MIDI chart v1.11, cheatsheet, EFX list) | Owner's downloads; sources in section 7 | Download again |
 

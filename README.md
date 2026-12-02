@@ -77,6 +77,19 @@ instead:
    [docs/KITLOCK.md](docs/KITLOCK.md). Every combination has its own `--patch` name
    (`tools/tr8patch.py --list`), and the web flasher offers the same builds.
 
+## Branches
+
+- `main` is the stable version. The web flasher is built from it, and each release (`v1.0` to
+  `v1.3`) is a tag on it. Use it, and start your own work from it.
+- `beta/<name>` is one feature under test, for example `beta/kitlink` (pattern memory,
+  [issue #5](https://github.com/yo1frenchtoast/tr8-re/issues/5)). It is `main` with that feature
+  on top, and it has its own web flasher at `https://yo1frenchtoast.github.io/tr8-re/beta/<name>/`,
+  listed on the main page. Its history can be rewritten when `main` moves: do not start work from
+  it. When the feature has passed its tests on a TR-8, it is merged into `main` and the branch is
+  deleted.
+- To contribute, make a branch from `main` and open a pull request against `main`
+  ([docs/DEVELOPING.md](docs/DEVELOPING.md)).
+
 ## Write your own feature
 
 Start with [docs/DEVELOPING.md](docs/DEVELOPING.md). It covers the tools, how a patch hooks the
