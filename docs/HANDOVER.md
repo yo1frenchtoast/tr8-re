@@ -15,12 +15,12 @@ Last update: 2026-12-02. Update it at the end of each piece of work (section 9).
 | Sources, documents, tests, payload JSON | `github.com/yo1frenchtoast/tr8-re` (`main`, `beta/*`) | Yes |
 | Web flasher (stable) | <https://yo1frenchtoast.github.io/tr8-re/> (GitHub Pages from `main`) | Yes |
 | Web flasher (betas) | `https://yo1frenchtoast.github.io/tr8-re/beta/<name>/`, one per remote `beta/*` branch | Yes |
-| Releases | git tags `v1.0`, `v1.1`, `v1.2` (sources only, see CHANGELOG) | Yes |
+| Releases | git tags `v1.0`, `v1.1`, `v1.2`, `v1.3` (sources only, see CHANGELOG) | Yes |
 | Requests and replies | GitHub issues #2-#7, pull request #1 | Yes |
 | Roland firmware `TR8_UPD.BIN` v1.61 | Roland's site (`tr8_sys_v161.zip`); never in git | Download again |
 | `work/` (extracted modules, built images), `analysis/` (Ghidra output) | git-ignored, rebuilt by the commands in DEVELOPING.md section 1 | Rebuild |
 | Test firmwares given to the owner | `~/Téléchargements/tr8-tests/` on the owner's machine (`0_stock_TR8_UPD.BIN` is the stock file; `N_<label>_<patch>_TR8_UPD.BIN` are builds for hardware tests) | No: rebuild with `tools/tr8patch.py` |
-| Branch `poly-euclid` (WIP euclidean fill, commit `829767a`, 2026-11-19) | Local only, never pushed | **No** (push it to keep it) |
+| Branch `poly-euclid` (WIP euclidean fill, commit `829767a`, 2026-11-19) | Local only, never pushed; set aside by the owner (2026-12-02), maybe resumed later | **No** |
 | PDF manuals (Owner's Manual e02, MIDI chart v1.11, cheatsheet, EFX list) | Owner's downloads; sources in section 7 | Download again |
 
 ## 2. State of each feature (2026-12-02)
@@ -32,9 +32,9 @@ Last update: 2026-12-02. Update it at the end of each piece of work (section 9).
 | Motion + poly (`motion-poly`) | `main` | Released | Passed (COMBO.md) | - |
 | Bar chain (`chain`), expand, copy A to B | `main` | Released | Passed (CHAIN.md) | andrdobr666 (author, PR #1) |
 | Conditional trigs (`cond`) | `main` | Released (v1.2) | `cond` and `motion-poly-chain-cond` reported working as a whole, no result per check; the other combinations emulation only | jkanizzle (issue #4) |
-| Lock and recall (`kitlock`) | `main` (merged 2026-12-02) | Not released yet (CHANGELOG "Unreleased") | Tests 21-26 passed on the owner's TR-8 | The owner (not credited, at their request) |
+| Lock and recall (`kitlock`) | `main` (merged 2026-12-02) | Released (v1.3) | Tests 21-26 passed on the owner's TR-8 | The owner (not credited, at their request) |
 | Pattern memory (`kitlink`) | `beta/kitlink` | Beta, waiting for the requester's feedback | Tests 1-15, 17-20 passed; test 16 (flash an older build, then back) not done | Guntheriscariot (issue #5) |
-| Euclidean fill (poly) | `poly-euclid` (local) | WIP, abandoned for now | None | - |
+| Euclidean fill (poly) | `poly-euclid` (local) | WIP, set aside by the owner (2026-12-02) | None | - |
 
 Open requests:
 - **#5 (pattern memory).** Guntheriscariot said on 2026-12-01 that they would try the double
@@ -66,9 +66,7 @@ Open requests:
      describe only the pattern memory and point to KITLOCK.md for the core.
    - Push it as `beta/kitlink` (this republishes the beta page; tell the owner first).
 2. **Hardware test 16 of kitlink** (an older build, then this one again): never done.
-3. **Release.** The next release (v1.3) can contain lock and recall and the beta channel. Ask
-   the owner before tagging.
-4. **cond**: per-check results on the unit were never written down; the six other combinations
+3. **cond**: per-check results on the unit were never written down; the six other combinations
    are emulation only.
 
 ## 4. Rebuilding the environment from nothing

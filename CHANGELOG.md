@@ -8,7 +8,7 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 "Unit" means checked on a real TR-8; everything is also checked in emulation
 (`tests/run_all.sh`).
 
-## Unreleased
+## v1.3 (2026-12-02)
 
 ### Lock and recall, "kitlock" ([docs/KITLOCK.md](docs/KITLOCK.md))
 
@@ -31,6 +31,12 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 - **Fixed:** FINDINGS section 6 called `FUN_60005148` a pattern select and System `0x16`
   "effects per pattern". It is the MIDI Program Change kit select, and the option keeps the
   effects per kit.
+
+### Updating from v1.2
+
+- Bars, lengths, conditions, patterns and kits are kept.
+- Files built from this version leave flash `0x3BA000`-`0x3DFFFF` alone. Flashing an older build
+  afterwards erases the locks.
 
 ## v1.2 (2026-11-29)
 
