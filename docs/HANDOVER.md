@@ -6,7 +6,7 @@ working rules the owner gave, and the successes and failures with their causes. 
 repeat the firmware facts ([FINDINGS.md](FINDINGS.md)), the developer guide
 ([DEVELOPING.md](DEVELOPING.md)) or the feature documents; it points to them.
 
-Last update: 2026-12-02. Update it at the end of each piece of work (section 9).
+Last update: 2026-12-03. Update it at the end of each piece of work (section 9).
 
 ## 1. Where things are
 
@@ -20,11 +20,12 @@ Last update: 2026-12-02. Update it at the end of each piece of work (section 9).
 | Roland firmware `TR8_UPD.BIN` v1.61 | Roland's site (`tr8_sys_v161.zip`); never in git | Download again |
 | `work/` (extracted modules, built images), `analysis/` (Ghidra output) | git-ignored, rebuilt by the commands in DEVELOPING.md section 1 | Rebuild |
 | Test firmwares given to the owner | `~/Téléchargements/tr8-tests/` on the owner's machine (`0_stock_TR8_UPD.BIN` is the stock file; `N_<label>_<patch>_TR8_UPD.BIN` are builds for hardware tests) | No: rebuild with `tools/tr8patch.py` |
-| Branches on GitHub | `main` and `beta/kitlink` only (cleaned 2026-12-02); the branch rules for everyone are in the README, "Branches" | Yes |
+| Branches on GitHub | `main` and `beta/kitlink` only (cleaned 2026-12-02: `beta/kitlock` merged then deleted, `archive/kitlock-on-kitlink` deleted, local `animated-tutorials` deleted, it was merged). The branch rules for everyone are in the README, "Branches" | Yes |
+| GitHub "About" box (description, website, topics) | Repository settings, set with `gh repo edit --description ... --homepage ... --add-topic ...`. Update the description when a feature is released | Yes |
 | Branch `poly-euclid` (WIP euclidean fill, commit `829767a`, 2026-11-19) | Local only, never pushed; set aside by the owner (2026-12-02), maybe resumed later | **No** |
 | PDF manuals (Owner's Manual e02, MIDI chart v1.11, cheatsheet, EFX list) | Owner's downloads; sources in section 7 | Download again |
 
-## 2. State of each feature (2026-12-02)
+## 2. State of each feature (2026-12-03)
 
 | Feature | Branch | State | Unit tests | Requested by |
 |---|---|---|---|---|
@@ -34,15 +35,17 @@ Last update: 2026-12-02. Update it at the end of each piece of work (section 9).
 | Bar chain (`chain`), expand, copy A to B | `main` | Released | Passed (CHAIN.md) | andrdobr666 (author, PR #1) |
 | Conditional trigs (`cond`) | `main` | Released (v1.2) | `cond` and `motion-poly-chain-cond` reported working as a whole, no result per check; the other combinations emulation only | jkanizzle (issue #4) |
 | Lock and recall (`kitlock`) | `main` (merged 2026-12-02) | Released (v1.3); validated by the owner, shown as tested in the flasher (after v1.3) | Tests 21-26 passed on the owner's TR-8 | The owner (not credited, at their request) |
-| Pattern memory (`kitlink`) | `beta/kitlink` (rebuilt on `main` and the shared core, 2026-12-02) | Beta, waiting for the requester's feedback; the beta page also offers the lock, alone and with the memory | Tests 1-15, 17-20 passed; test 16 (flash an older build, then back) not done | Guntheriscariot (issue #5) |
+| Pattern memory (`kitlink`) | `beta/kitlink` (rebuilt on `main` and the shared core, 2026-12-02; rebased on `main` again for the README) | Beta, waiting for the requester's feedback; the beta page also offers the lock, alone and with the memory | Tests 1-15, 17-20 passed; test 16 (flash an older build, then back) not done | Guntheriscariot (issue #5) |
 | Euclidean fill (poly) | `poly-euclid` (local) | WIP, set aside by the owner (2026-12-02) | None | - |
 
 Open requests:
 - **#5 (pattern memory).** Guntheriscariot said on 2026-12-01 that they would try the double
   press "tomorrow". On 2026-12-02, at the owner's request, `beta/kitlink` was rebuilt on top of
   `main` (shared core) so that its beta page also offers the lock; the pattern memory's behaviour
-  did not change (`tests/emu_kitlink.py` unchanged), but its build is new for the testers. Wait
-  for their result before you change it again.
+  did not change (`tests/emu_kitlink.py` unchanged), but its build is new for the testers. The
+  reply that explains this, lock and recall (v1.3) and what to test was posted on 2026-12-02
+  (<https://github.com/yo1frenchtoast/tr8-re/issues/5#issuecomment-7360430994>). Wait for their
+  result before you change the pattern memory again.
 - **#6 (copy A to B).** Answered: it exists in the bar chain (A+B + tap LAST STEP). Open, no
   reply from Marizu yet.
 - **#7 (more drum engines).** Answered: a new synthesis engine is not possible today (the ACB
@@ -54,10 +57,13 @@ Open requests:
 
 1. **Merge the pattern memory.** `beta/kitlink` is `main` + the pattern memory (`link.c`,
    `payload.json`, `payload_both*.json`, `tests/emu_kitlink.py`, `docs/KITLINK.md`, its cards,
-   tutorial, scene and credit). It is kept as one commit on top of `main`: when `main` moves,
-   rebase it (`git rebase main`, rebuild with `patches/kitlink/build.sh` and
-   `tools/build_site.py`, run `tests/run_all.sh`, push with the owner's go). When Guntheriscariot
-   answers:
+   tutorial, scene and credit). Its history is the kitlink commits replayed on `main` (history
+   only, they may not build) and one tip commit with the tested tree. When `main` moves, rebase
+   it: `git rebase -X theirs main`, then check that `git diff <old tip> HEAD` only shows what
+   `main` changed (if code changed: `patches/kitlink/build.sh`, `tools/build_site.py`,
+   `tests/run_all.sh`), and push with `--force-with-lease` after the owner's go. Last rebase:
+   2026-12-02, for the README "Branches" section (only README and HANDOVER differed from the
+   tested tree). When Guntheriscariot answers:
    - apply any change they ask for, run `tests/run_all.sh`, and ask the owner for a unit retest of
      `kitlink` on the shared core (tests 9-20, and test 16) before the merge; the kitlink build of
      the core itself was never flashed alone (the owner flashed `kitlink-kitlock` and
@@ -227,6 +233,11 @@ is the cross-cutting summary, with what each failure teaches.
   to it. Remove stray files in `work/` before a full run.
 - Rebuilding payloads while `run_all.sh` ran gave a meaningless result: stop it and rerun.
 - `gh issue view` refuses `--comments` together with `--json`: use `--json comments`.
+- The `pkill -f` mistake happened twice (2026-12-02 again: it killed the agent's own waiting
+  shell, exit 144). Do not use `pkill -f` with a pattern that is in your own command line.
+- A beta page is the site of its own branch, not of `main`: after a release on `main`, a beta
+  branch based on an older `main` still shows the older flasher (the owner saw the lock
+  "replaced" on the kitlink beta page). Rebase the beta branches after each release.
 - `tests/kitemu.py` loads `patches/kitlink/payload_lock.json` when no `--payload` is given (on
   `main` there is no pattern memory payload). A test of another payload must pass `--payload`:
   `emu_kitlink.py` without it failed on 2026-12-02 (`KeyError: 'kitlink_pad'`), and `run_all.sh`
