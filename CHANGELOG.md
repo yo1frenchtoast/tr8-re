@@ -8,7 +8,7 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 "Unit" means checked on a real TR-8; everything is also checked in emulation
 (`tests/run_all.sh`).
 
-## Unreleased
+## v1.4 (2026-12-04)
 
 ### Motion recording ([docs/MOTION.md](docs/MOTION.md))
 
@@ -26,6 +26,27 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 - **Changed:** the web flasher shows it as tested on a TR-8, and ticks it by default, at the
   owner's validation (2026-12-02). Unit: `kitlock` alone and with every mod (with the pattern
   memory); the other combinations are checked in emulation.
+
+### MIDI monitor, a developer tool ([docs/MIDIMON.md](docs/MIDIMON.md))
+
+- **New:** `--patch midimon` (stock + monitor) or `--patch <build>-midimon` (any build + monitor)
+  adds a small SysEx handler that reads the TR-8's RAM over MIDI while it plays, with
+  `tools/midimon.py` on a computer with a MIDI interface. Read only; it stores nothing. It is a
+  research tool: the web flasher does not offer it. Unit (DIN MIDI).
+
+### Documentation
+
+- **Fixed:** FINDINGS section 7: the sequencer counter counts steps, not half steps, in all four
+  SCALE settings; SCALE sets the ticks per step; the word +0x28 is not the scale. Measured on the
+  unit with the MIDI monitor.
+- **New:** FINDINGS section 10, "SysEx": the firmware answers the Universal Identity Request and
+  has Roland RQ1/DT1 and "00 20 7F" handlers, which the MIDI chart does not list. The TR-8 echoes
+  every received message to its MIDI OUT.
+
+### Updating from v1.3
+
+- Bars, lengths, conditions, locks, patterns and kits are kept. The motion is in RAM only, as
+  before.
 
 ## v1.3 (2026-12-02)
 

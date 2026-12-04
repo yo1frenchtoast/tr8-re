@@ -42,7 +42,8 @@ features are credited.
 | Update file format, compression, checks | Decoded; modules can be rebuilt |
 | Boot loader, updater, recovery path | Decoded; recovery confirmed in use |
 | Sequencer, controls, buttons, panel mode, sound parameter path | Mapped ([docs/FINDINGS.md](docs/FINDINGS.md)) |
-| **Motion recording** | **Works on a real TR-8**: hold TR-REC to record, hold CLEAR to erase. RAM only, one global buffer |
+| **Motion recording** | **Works on a real TR-8**: hold TR-REC to record, hold CLEAR to erase. 16 steps per variation (8 before v1.4). RAM only, one global buffer |
+| **MIDI monitor** (developer tool) | **Works on a real TR-8**: read the unit's RAM over MIDI SysEx while it plays, with any build (`--patch <build>-midimon`, `tools/midimon.py`). Not in the web flasher ([docs/MIDIMON.md](docs/MIDIMON.md)) |
 | **Per-instrument length** | **Works on a real TR-8**: hold LAST STEP + an instrument, press a pad. In TR-REC, LAST STEP blinks while the selected instrument has its own length. Saved with each pattern ([docs/POLY.md](docs/POLY.md)) |
 | **Motion + per-instrument length together** | **Works on a real TR-8** ([docs/COMBO.md](docs/COMBO.md)) |
 | **Bar chain (more than two bars)** | Hold A or B + a pad 1..8 to paint a bar and set that side's length (`A/B + CLEAR + pad n` shrinks it), A+B + pad sets both. Each side plays its own bars in order and A+B plays A then B. The step view follows the bar you hear; while A or B is held the pads show that side's bars. Saved with each pattern. **Works on a real TR-8**, alone and together with motion and poly (one firmware), and is in the web flasher. A/B + tap LAST STEP expands a side (steps 4 -> 8 -> 16, then bars 1 -> 2 -> 4 -> 8), A+B + tap LAST STEP copies A to B ([docs/CHAIN.md](docs/CHAIN.md)) |
@@ -118,6 +119,7 @@ tests/run_all.sh "$F"                                # build every patch, run al
 | [docs/CHAIN.md](docs/CHAIN.md) | Bar chain (more than two bars): gestures, display, how it works, storage, test history |
 | [docs/COND.md](docs/COND.md) | Conditional trigs: use, combinations, how it works, storage, hardware checklists |
 | [docs/DEVELOPING.md](docs/DEVELOPING.md) | Guide for writing new features |
+| [docs/MIDIMON.md](docs/MIDIMON.md) | MIDI monitor: read the unit's memory over MIDI, for research and unit tests |
 | [docs/FINDINGS.md](docs/FINDINGS.md) | Firmware reference: file format, boot, memory map, sequencer, controls, buttons, parameters, display, code space |
 | [docs/FEASIBILITY.md](docs/FEASIBILITY.md) | Assessment of further features |
 
@@ -131,12 +133,14 @@ tests/run_all.sh "$F"                                # build every patch, run al
 | `tools/build_site.py` | Patch table -> `site/patches.json` for the web flasher |
 | `tools/merge_payloads.py` | Union of separately linked payloads (chain + motion/poly) |
 | `tools/callgraph.py` | Callers, callee lists and pointer references in your local disassembly (which task can run a site) |
+| `tools/midimon.py` | Talk to a unit with the MIDI monitor: `ping`, `identity`, `read`, `dump` (needs `amidi`) |
 | `tools/analyze.sh`, `tools/*.java` | Ghidra headless: decompile every function and list strings |
 | `patches/include/tr8_v161.h` | Known firmware addresses and functions, with confidence tags |
 | `patches/motion/` | Motion recording: `motion.c`, hardware probe `probe.c`, `link.ld`, `build.sh`, generated `payload*.json` |
 | `patches/poly/` | Per-instrument length: `poly.c`, `link.ld`, `build.sh`, generated `payload.json` |
 | `patches/chain/` | Bar chain (image build): `chain.c`, `link.ld`, `probe.c`/`probe.ld`, `build.sh`, generated `payload*.json` (chain and its combinations) |
 | `patches/cond/` | Conditional trigs: `cond.c`, `store.c`, `cond.h`, `link*.ld`, `build.sh`, generated `payload*.json` (cond and its combinations) |
+| `patches/midimon/` | MIDI monitor: `midimon.c`, `midimon.ld`, `build.sh`, generated `payload.json` |
 | `patches/combo/` | Motion + poly: `ram.c` (patch RAM), `link.ld`, `build.sh`, generated `payload.json` |
 | `site/` | Web flasher (static page, `tr8patch.js` = JS port of the patcher) |
 | `tests/` | Unicorn emulation tests, `site_check.mjs` (web flasher = Python output) and `run_all.sh` |
