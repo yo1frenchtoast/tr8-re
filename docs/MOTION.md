@@ -6,10 +6,9 @@ recording of later Roland drum machines.
 Status: **works on a real TR-8** (hardware tests 5, 6 and 7 below). RAM only: one global motion
 buffer, lost at power off.
 
-**Fixed on 2026-12-04 (`beta/motion-fix`):** until then a 16-step pattern had only 8 motion
-positions, because the code took the sequencer counter for half steps. Two neighbouring steps
-shared one value. The MIDI monitor (branch `beta/midimon`, `docs/MIDIMON.md` there) showed it
-on the unit (History, 7).
+**Fixed in v1.4 (2026-12-04):** until then a 16-step pattern had only 8 motion positions,
+because the code took the sequencer counter for half steps. Two neighbouring steps shared one
+value. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) showed it on the unit (History, 7).
 
 ## Use
 
@@ -141,7 +140,7 @@ Each hardware test was done on one TR-8 with the build of the given commit.
    TR-REC mode build was not tried.)
 6. `613191c`, hold rule as default plus "hold CLEAR to erase": **works**, playing or stopped,
    other controls keep their motion. Confirms that button 0x1C is CLEAR.
-7. 2026-12-04, with the MIDI monitor (branch `beta/midimon`), which reads the motion table
+7. 2026-12-04, with the MIDI monitor ([MIDIMON.md](MIDIMON.md)), which reads the motion table
    (`m_val` at `0x60011488`, `m_mask`) over MIDI. Pattern of 16 steps, 136 BPM, VARI on A, first
    SCALE; TR-REC held and BD TUNE turned over one bar.
    - Build 18 (`motion-midimon`, the code of `main`): only slots 0-7 of A held values, because
@@ -150,7 +149,7 @@ Each hardware test was done on one TR-8 with the build of the given commit.
      One value was in slot 23 (variation B, step 14 or 15) although VARI and the variation word
      read A: the panel task read the variation at the end of the pattern [hyp: a transient
      value while the sequencer task restarts the pattern].
-   - Build 19 (`motion-midimon`, `beta/motion-fix`): slots 4-10 and 12-15 of A recorded
+   - Build 19 (`motion-midimon`, the fix, released in v1.4): slots 4-10 and 12-15 of A recorded
      (`m_mask` `0x0000F7F0`; the knob did not move on the other steps), nothing in B. Then VARI
      on B, recorded again: slots 1-4 and 8-11 of B, A unchanged. The owner hears a finer
      playback. **Works.**

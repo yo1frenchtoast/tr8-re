@@ -595,7 +595,7 @@ State struct at `0x6007E100`:
 | +0x28 | `0x32` in all four SCALE settings: **not** the scale [unit]. Meaning not known (a clock mode?) |
 | +0x30 | ticks per step, from SCALE: 6, 3, 8, 4 for the 1st..4th setting (1/16, 1/32, 1/8 triplet, 1/16 triplet at 24 ticks per quarter note) [unit] |
 
-Measured on 2026-12-04 with the MIDI monitor (branch `beta/midimon`) on a stock v1.61 + monitor
+Measured on 2026-12-04 with the MIDI monitor ([MIDIMON.md](MIDIMON.md)) on a stock v1.61 + monitor
 build: 16-step pattern, 136 BPM, internal clock, about 2700 reads of +0x18..+0x33 while the
 owner changed SCALE. Step length 110.3, 55.5, 146.3 and 73.5 ms; the expected values at 24 ticks
 per quarter note are 110.3, 55.1, 147.1 and 73.5 ms. Earlier versions of this table said that
@@ -930,6 +930,46 @@ Exceptions in the table: id 0 (VOLM) sets Setup[6]; ids 45 and 46 (SHFL, FINE) s
 0x13 and, for FINE, recompute the tempo (`FUN_600089E6`, `FUN_60008A2A`). The tempo itself is
 HMI index 0x12 / 10 (`FUN_600089E6`).
 
+### SysEx (not in the MIDI implementation chart)
+
+The chart says that the TR-8 neither sends nor receives SysEx. The firmware has a SysEx path all
+the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
+
+- **Receive** [code]. The MIDI assign task (`task_asgn.cpp`; its event handler `0x60004F7E` is
+  installed by `FUN_600082C4`) gets USB-MIDI packets. `FUN_60007DC4` collects a SysEx (from a
+  packet with code index 4 and `F0`) into a ring at `0x60129C64`: word 0 = write index, word 1 =
+  read index, then 256 packets; +0x408 a length, +0x40A "in a SysEx". At the end of the message
+  the caller (`0x60005048`) calls the dispatcher `FUN_60007FE6(ring, 3, ports)`, with ports = 1,
+  2 or 4 for the packet's cable 0, 1 or 2, then resets the ring (`FUN_6004C5C4`).
+- `FUN_60007E1A(ring, i)` returns byte `i` of the message (0 = `F0`) [unit]. It wraps the packet
+  index with `> 0x100`, not `>= 0x100` [code: an off-by-one, harmless below 256 packets].
+- **The dispatcher** stores its arguments at `0x6007E05C` (byte, 3) and `0x6007E068` (ports)
+  [unit], then tries three handlers in order:
+  1. `FUN_60007F62`: messages `F0 00 20 7F 20 7F cc ...`. cc 0 sets a flag (`0x6007E060`), calls
+     `FUN_6001B432` and `FUN_60008A2A` (tempo) and sends one realtime byte, `FA` (Start) if
+     `FUN_6001B12E(0x60149F38, 0x15)` is not 0, else `FC` (Stop); cc 1 sets `0x6007E064`; cc 2
+     clears the flag and calls `FUN_60008AF6` [code]. It looks like a host sync protocol [hyp].
+     Not tried on the unit.
+  2. `FUN_60007E6E`: the Universal Identity Request `F0 7E 7F 06 01 F7` (device `7F` or `10`).
+     Reply: `F0 7E 10 06 02 41 7D 02 00 00 00 03 01 00 F7`: device id `10`, Roland (`41`), family
+     `7D 02`, model `00 00`, version `00 03 01 00` [unit, 2 ms after the request].
+  3. `FUN_60007EB0`: Roland `F0 41 10 00 00 7D cmd a3 a2 a1 a0 ... sum F7` (model id `00 00 7D`
+     at `0x600556A0`), with the Roland checksum. cmd `11` (RQ1) and `12` (DT1) look up a
+     parameter table at `0x6007E02C` (16-byte entries `{address, size, set, get}`, ended by the
+     address `FF FF FF FF` at `0x600556A3`). The table holds three dummy entries only (set =
+     `FUN_60007CE8`, empty; get = `FUN_60007CEA`, returns 0) [code]. A DT1 to an address
+     `70 xx xx xx` with up to 0x800 bytes goes to the fast-code routine `0x0100923A` [code; what
+     it does is not known: do not send it to a unit]. Not tried on the unit.
+- **Send** [code]. `FUN_60006C5A(bytes, len, arg, ports)` calls `FUN_60006B88`, which turns the
+  bytes into USB-MIDI packets with `FUN_60006D14` (3 SysEx bytes per packet) and sends them to
+  each port bit: bit 2 to `FUN_60006AAC` (the MIDI UART queue, the DIN jack [unit: the monitor's
+  replies come out there]), bits 0 and 1 to `FUN_600087E0`, bit 3 to `FUN_60005100`. Each send
+  asserts (hangs) above 0x56 packets (`SIZE_OF_MIDI2PMIDI_BUF`, `midi_tx.cpp`).
+- **Echo** [unit]. The TR-8 sends every message it receives on its MIDI IN back out of its MIDI
+  OUT: Note On and Note Off with their velocity, SysEx (seen on channel 12, DIN, stock v1.61).
+  The request comes out before the reply. Whether a setting turns this off is not known.
+- During a firmware update the MIDI OUT sends nothing [unit].
+
 ## 11. Display and LEDs
 
 - **Text:** `FUN_60015980(any, const char *s)` loads the display object `0x6014891C` and jumps to
@@ -1042,6 +1082,12 @@ HMI index 0x12 / 10 (`FUN_600089E6`).
   is not zeroed at boot; `patches/combo/ram.c` zeroes it before calling the pool setup. Do not
   move the pool end instead: a table at `0x6007638E` lists SDRAM blocks up to `0x62000000`. The
   chain only uses the pool move to keep the pool off its image region; it needs no patch RAM.
+- **MIDI monitor region (`midimon`, [MIDIMON.md](MIDIMON.md)).** `0x60290988`-`0x60291987`
+  (4 KB) above the 64 KB, with the RTOS pool start moved to `0x60291988` (literal at
+  `0x600104A8`). No literal in the image points into it: the 11 words of the image with a value
+  in `0x60290000`-`0x60292FFF` are instruction bytes [code]. **[unit]**: builds 18 and 19
+  (`motion-midimon`) boot and run with this pool start, and the code read back over MIDI is the
+  payload.
 - **Other dead code:** not searched systematically. Candidates: developer and test functions
   reachable only from the boot modes above 3.
 
@@ -1067,3 +1113,8 @@ HMI index 0x12 / 10 (`FUN_600089E6`).
 11. How does the DSP receive its code and its audio data? Can ARM code send it audio samples?
     The answer decides if a new sound engine is possible (section 4, "Limits for new sound
     engines").
+12. The SysEx `F0 00 20 7F 20 7F cc` handler (section 10, "SysEx"): which host sends it, and what
+    its mode changes. The MIDI monitor can read its flags (`0x6007E060`, `0x6007E064`).
+13. The sequencer word +0x28 (`0x6007E128`): `0x32` in all four SCALE settings with the internal
+    clock [unit]. Does it change with an external MIDI clock?
+14. Does the TR-8 echo received MIDI because of a setting, and does it echo the CCs too?
