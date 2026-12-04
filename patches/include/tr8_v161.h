@@ -371,6 +371,26 @@ typedef void (*tr8_led3_fn)(int id, int a, int b);
 typedef void (*tr8_led_fn)(int id, int a, int b, int c);
 #define TR8_LED ((tr8_led_fn)0x6001A7ED)                        /* [hyp]                        */
 
+/* ---------------------------------------------------------------- MIDI SysEx */
+
+/* Received SysEx (FINDINGS section 10, "SysEx"). The MIDI assign task collects a message in a
+ * ring of 4-byte USB-MIDI packets (0x60129C64) and calls the dispatcher FUN_60007FE6(ring, 3,
+ * ports). The dispatcher stores its two arguments at 0x6007E05C (byte) and 0x6007E068, then
+ * calls FUN_60007F62 (the "00 20 7F" handler) first: hook that call (0x60007FF8) to see every
+ * SysEx before the stock handlers. [unit]: the MIDI monitor (patches/midimon) works this way. */
+typedef unsigned (*tr8_syx_byte_fn)(const void *ring, unsigned index);
+#define TR8_FN_SYX_BYTE ((tr8_syx_byte_fn)0x60007E1B)          /* [unit] FUN_60007E1A: byte `index` (0 = F0) */
+typedef int (*tr8_syx_handler_fn)(const void *ring);
+#define TR8_FN_SYX_207F ((tr8_syx_handler_fn)0x60007F63)       /* [code] FUN_60007F62: 1 = handled */
+#define TR8_SYX_ARG     (*(volatile uint8_t  *)0x6007E05C)      /* [unit] dispatcher argument 2 (3) */
+#define TR8_SYX_PORTS   (*(volatile uint32_t *)0x6007E068)      /* [unit] dispatcher argument 3: port bits */
+/* Send `len` bytes (a whole SysEx, F0..F7) to the ports of the received message, as the stock
+ * Identity Reply does (FUN_60006C5A(reply, 15, arg, ports)). FUN_60006D14 turns the bytes into
+ * USB-MIDI packets (3 SysEx bytes each); more than 0x56 packets (about 258 bytes) hangs the
+ * unit (assert in midi_tx.cpp). */
+typedef void (*tr8_syx_send_fn)(const uint8_t *bytes, unsigned len, unsigned arg, uint32_t ports);
+#define TR8_FN_SYX_SEND ((tr8_syx_send_fn)0x60006C5B)          /* [unit] FUN_60006C5A          */
+
 /* ---------------------------------------------------------------- control ids */
 
 enum {

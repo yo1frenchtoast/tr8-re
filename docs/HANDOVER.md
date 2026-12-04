@@ -6,7 +6,7 @@ working rules the owner gave, and the successes and failures with their causes. 
 repeat the firmware facts ([FINDINGS.md](FINDINGS.md)), the developer guide
 ([DEVELOPING.md](DEVELOPING.md)) or the feature documents; it points to them.
 
-Last update: 2026-12-03. Update it at the end of each piece of work (section 9).
+Last update: 2026-12-04. Update it at the end of each piece of work (section 9).
 
 ## 1. Where things are
 
@@ -19,6 +19,7 @@ Last update: 2026-12-03. Update it at the end of each piece of work (section 9).
 | Requests and replies | GitHub issues #2-#7, pull request #1 | Yes |
 | Roland firmware `TR8_UPD.BIN` v1.61 | Roland's site (`tr8_sys_v161.zip`); never in git | Download again |
 | `work/` (extracted modules, built images), `analysis/` (Ghidra output) | git-ignored, rebuilt by the commands in DEVELOPING.md section 1 | Rebuild |
+| MIDI interface on the owner's machine | ESI MIDIMATE eX, `hw:2,0,0` = from the TR-8's MIDI OUT, `hw:2,0,1` = to its MIDI IN (2026-12-04; the numbers can change). TR-8 on MIDI channel 12 | - |
 | Test firmwares given to the owner | `~/Téléchargements/tr8-tests/` on the owner's machine (`0_stock_TR8_UPD.BIN` is the stock file; `N_<label>_<patch>_TR8_UPD.BIN` are builds for hardware tests) | No: rebuild with `tools/tr8patch.py` |
 | Branches on GitHub | `main` and `beta/kitlink` only (cleaned 2026-12-02: `beta/kitlock` merged then deleted, `archive/kitlock-on-kitlink` deleted, local `animated-tutorials` deleted, it was merged). The branch rules for everyone are in the README, "Branches" | Yes |
 | GitHub "About" box (description, website, topics) | Repository settings, set with `gh repo edit --description ... --homepage ... --add-topic ...`. Update the description when a feature is released | Yes |
@@ -36,6 +37,7 @@ Last update: 2026-12-03. Update it at the end of each piece of work (section 9).
 | Conditional trigs (`cond`) | `main` | Released (v1.2) | `cond` and `motion-poly-chain-cond` reported working as a whole, no result per check; the other combinations emulation only | jkanizzle (issue #4) |
 | Lock and recall (`kitlock`) | `main` (merged 2026-12-02) | Released (v1.3); validated by the owner, shown as tested in the flasher (after v1.3) | Tests 21-26 passed on the owner's TR-8 | The owner (not credited, at their request) |
 | Pattern memory (`kitlink`) | `beta/kitlink` (rebuilt on `main` and the shared core, 2026-12-02; rebased on `main` again for the README) | Beta, waiting for the requester's feedback; the beta page also offers the lock, alone and with the memory | Tests 1-15, 17-20 passed; test 16 (flash an older build, then back) not done | Guntheriscariot (issue #5) |
+| MIDI monitor (`midimon`, `<build>-midimon`), a research tool | `beta/midimon` (local, from `main`, 2026-12-04) | Works; not pushed. Not for the web flasher | Passed on the owner's TR-8 (MIDIMON.md, builds 17-19) | The owner (not credited) |
 | Euclidean fill (poly) | `poly-euclid` (local) | WIP, set aside by the owner (2026-12-02) | None | - |
 
 Open requests:
@@ -55,6 +57,10 @@ Open requests:
 
 ## 3. Next steps, in order
 
+0. **MIDI monitor (`beta/midimon`).** Use it for every unit question: it reads RAM over DIN MIDI
+   (MIDIMON.md). With the owner's go, merge it to `main` (it is a developer tool: no card in the
+   web flasher, no beta page needed). Open questions it can answer next: FINDINGS section 13,
+   items 12-14, and any `[code]` fact that a test on the unit should raise to `[unit]`.
 1. **Merge the pattern memory.** `beta/kitlink` is `main` + the pattern memory (`link.c`,
    `payload.json`, `payload_both*.json`, `tests/emu_kitlink.py`, `docs/KITLINK.md`, its cards,
    tutorial, scene and credit). Its history is the kitlink commits replayed on `main` (history
@@ -242,6 +248,22 @@ is the cross-cutting summary, with what each failure teaches.
   `main` there is no pattern memory payload). A test of another payload must pass `--payload`:
   `emu_kitlink.py` without it failed on 2026-12-02 (`KeyError: 'kitlink_pad'`), and `run_all.sh`
   stopped there.
+
+### 6.10 MIDI monitor (2026-12-04)
+- The owner asked whether the agent could talk to the TR-8 directly. The firmware has a SysEx path
+  that the MIDI chart does not list (FINDINGS section 10): the stock Identity Request answered on
+  the unit before any patch, which proved the path. The monitor hooks the first call of that
+  dispatcher and answers read requests; everything else passes on.
+- The agent's first capture of the MIDI OUT timestamped each message when the *next* status byte
+  arrived (`amidi -d` ends a line only then). It made a cable-plug glitch (`FC`) look like a Stop
+  sent before a note. Use `amidi -d -T realtime` for timing, or read raw bytes.
+- The first build put the code in the developer-dump cave; it did not fit next to `motion`.
+  The monitor got its own 4 KB above the 64 KB (pool start `0x60291988`), so it combines with
+  every build; that pool move is now [unit].
+- `tools/midimon.py` blocked once after ~2700 reads (a lost reply). It now waits in short slices
+  with a deadline and repeats a request three times; reads are harmless to repeat.
+- Its first use found the motion bug (6.11) and corrected the sequencer facts of FINDINGS
+  section 7 (on `beta/motion-fix`).
 
 ## 7. External sources
 

@@ -258,6 +258,54 @@ for _base in [n for n in list(PATCHES) if not n.startswith("kit") and not n.ends
         "sites": _merge_sites(PATCHES[_base]["sites"], _kitlock_sites),
     }
 
+# MIDI monitor, a research tool (patches/midimon/midimon.c, docs/MIDIMON.md): SysEx requests
+# F0 7D 54 38 ... read the unit's memory. The stock SysEx dispatcher's first call (to
+# FUN_60007F62) goes to the payload, which passes every other message on. The code has its own
+# 4 KB above the 64 KB that the other patches share, and the RTOS pool start moves 4 KB further
+# (0x60291988), so "<build>-midimon" exists for every build. Nothing is stored.
+MIDIMON_IMAGE = (0x60290988, 0x60291988)
+_POOL_SITE, _POOL_STOCK = 0x600104A8, struct.pack("<I", 0x60280988)
+_midimon_sites = [
+    (0x60007FF8, thumb_bl(0x60007FF8, 0x60007F62), "midimon_sysex"),  # SysEx dispatcher
+    (_POOL_SITE, _POOL_STOCK, struct.pack("<I", MIDIMON_IMAGE[1])),   # RTOS pool +68 KB
+]
+PATCHES["midimon"] = {
+    "doc": "MIDI monitor: read the unit's memory with SysEx, for research (docs/MIDIMON.md)",
+    "payload": "patches/midimon/payload.json",
+    "allowed": [MIDIMON_IMAGE],
+    "keep": [],
+    "sites": _midimon_sites,
+}
+for _base in [n for n in list(PATCHES) if n != "midimon"]:
+    PATCHES[f"{_base}-midimon"] = {
+        "doc": f"MIDI monitor + {_base} (docs/MIDIMON.md)",
+        "payload": [PATCHES[_base]["payload"], "patches/midimon/payload.json"],
+        "allowed": PATCHES[_base]["allowed"] + [MIDIMON_IMAGE],
+        "keep": PATCHES[_base]["keep"],
+        # the monitor's pool move (+68 KB) replaces the build's own (+64 KB), if it has one
+        "sites": [s for s in PATCHES[_base]["sites"] if s[0] != _POOL_SITE] + _midimon_sites,
+    }
+
+def load_payload(spec):
+    """The spec's payload; a list of payloads (a "-midimon" build) is merged as a union, as
+    tools/merge_payloads.py does: the parts were linked for disjoint regions."""
+    paths = spec["payload"] if isinstance(spec["payload"], list) else [spec["payload"]]
+    pay = {"regions": [], "symbols": {}, "ram": []}
+    for path in paths:
+        p = json.load(open(os.path.join(ROOT, path)))
+        for r in p["regions"]:
+            a, n = r["addr"], len(r["data"]) // 2
+            for q in pay["regions"]:
+                if q["addr"] < a + n and a < q["addr"] + len(q["data"]) // 2 and q != r:
+                    sys.exit(f"payload regions overlap at 0x{a:08x} ({path})")
+            if r not in pay["regions"]:
+                pay["regions"].append(r)
+        for k, v in p["symbols"].items():
+            if pay["symbols"].setdefault(k, v) != v:
+                sys.exit(f"symbol {k} differs between payloads ({path})")
+        pay["ram"] += [r for r in p.get("ram", []) if r not in pay["ram"]]
+    return pay
+
 def load_app(img):
     m = tr8fw.parse(img, dict(tr8fw.MODULES)["appA"])
     if not m["name"].startswith("TR-8:Appli      18-0926_11:19:43"):
@@ -293,7 +341,7 @@ def check_container(img, last_block=0x3DF):
             sys.exit(f"module {key} byte-sum is wrong: corrupted input file")
 
 def apply(app, spec):
-    pay = json.load(open(os.path.join(ROOT, spec["payload"])))
+    pay = load_payload(spec)
     syms = pay["symbols"]
     for addr, orig, repl in spec["sites"]:
         o = addr - BASE

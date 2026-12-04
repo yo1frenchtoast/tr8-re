@@ -293,6 +293,11 @@ because the updater needs step [1] held at power-on.
 3. If nothing happens, do not guess: build variants that remove conditions (`motion-diag`) or a
    probe that makes each link audible (`motion-probe`, `patches/motion/probe.c`). One flash per
    question.
+   Better, when a MIDI interface is at hand: flash `<build>-midimon` and read the firmware's
+   state and your patch's own variables over MIDI while the unit plays (`tools/midimon.py`,
+   [MIDIMON.md](MIDIMON.md)). A measurement beats a guess from the sound: the motion patch had 8
+   positions instead of 16 for three weeks, and the monitor showed it in one read of its table.
+   Get the addresses of your variables with `llvm-nm` on your ELF.
 4. Recover with step [1] at power-on and the original file whenever needed.
 5. Record the result, even a failure, in the patch document ("History" in
    [MOTION.md](MOTION.md)) and update the confidence tags in FINDINGS.md.
