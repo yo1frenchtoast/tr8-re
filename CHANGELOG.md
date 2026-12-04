@@ -10,6 +10,17 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 
 ## Unreleased
 
+### Motion recording ([docs/MOTION.md](docs/MOTION.md))
+
+- **Fixed:** a 16-step pattern had only 8 motion positions per variation: the code took the
+  sequencer counter for half steps, so two neighbouring steps shared one value. Each step now has
+  its own value, in A and in B. This applies to every build with motion (`motion`,
+  `motion-poly`, and every combination with the chain, conditional trigs and the lock). Unit:
+  `motion` (with the MIDI monitor, which reads the motion table), 2026-12-04.
+- **Fixed:** a value recorded at the end of a pattern could go to the other variation. The value
+  now goes to the step and the variation that the sequencer plays. Checked in emulation; seen once
+  on the unit before the fix.
+
 ### Lock and recall, "kitlock" ([docs/KITLOCK.md](docs/KITLOCK.md))
 
 - **Changed:** the web flasher shows it as tested on a TR-8, and ticks it by default, at the

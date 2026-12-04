@@ -31,7 +31,7 @@ def knob(i, v):
     uc.mem_write(EV, struct.pack("<3h", 10, i, v))
     return [n if n != "apply" else (n, a) for n, a in call(0x60013892, EV)]   # firmware event-10 handler
 def state(running, step):
-    uc.mem_write(0x6007E102, bytes([running])); uc.mem_write(0x6007E118, struct.pack("<I", 2 * step))
+    uc.mem_write(0x6007E102, bytes([running])); uc.mem_write(0x6007E118, struct.pack("<I", step))
 step = lambda: [(n, a) for n, a in call(STEP, 0x5678, 0) if n == "post"]
 fails = 0
 def expect(name, got, want):

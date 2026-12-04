@@ -3,8 +3,13 @@
 Record knob and fader moves per step and play them back with the pattern, like the motion
 recording of later Roland drum machines.
 
-Status: **works on a real TR-8** (hardware tests 5 and 6 below). RAM only: one global motion
+Status: **works on a real TR-8** (hardware tests 5, 6 and 7 below). RAM only: one global motion
 buffer, lost at power off.
+
+**Fixed on 2026-12-04 (`beta/motion-fix`):** until then a 16-step pattern had only 8 motion
+positions, because the code took the sequencer counter for half steps. Two neighbouring steps
+shared one value. The MIDI monitor (branch `beta/midimon`, `docs/MIDIMON.md` there) showed it
+on the unit (History, 7).
 
 ## Use
 
@@ -46,8 +51,11 @@ python3 -I tools/tr8patch.py TR8_UPD.BIN TR8_UPD_motion.BIN
   is kept. The image size does not change.
 - **Capture.** `motion_knob(screen, ev)` sees every control event `{10, id, value}` before the
   active screen and the global control table. With TR-REC held and the sequencer running, it
-  stores the value at slot `variation * 16 + ((counter >> 1) & 15)`, then calls the original
-  `FUN_60013242`. The sequencer counter counts half steps.
+  stores the value at the slot of the step being played, then calls the original
+  `FUN_60013242`. The slot is `variation * 16 + (counter & 15)`: the sequencer counter counts
+  steps [unit]. When the counter still shows the step that `motion_step` played last (`m_last`),
+  the slot is `m_last`, so the variation comes from the sequencer task and not from a read in
+  the panel task (History, 7). `m_last` is written by the sequencer task only.
 - **Erase.** With CLEAR held, the control's 32-bit slot mask is cleared.
 - **Playback.** `motion_step` calls the original function, then posts `{0x0B, id, value}` for
   each control with a value at this slot, through the ADC change callback `0x60000CC0`: the same
@@ -92,10 +100,12 @@ tests/run_all.sh TR8_UPD.BIN            # builds every variant and runs all test
 ```
 
 `tests/emu_motion.py` runs the payload inside the patched application with Unicorn; the firmware
-functions it calls are stubs. 30 scenarios for `motion`, 27 for `motion-mode`, 22 for
-`motion-diag`: record, hold, playback, echo, A/B, erase, record and erase conditions, half-step
-counter, once per step, and an integration test that runs the firmware's own control-event
-handler `0x60013892`. `tests/emu_probe.py` checks the probe.
+functions it calls are stubs. 39 scenarios for `motion`, 36 for `motion-mode`, 31 for
+`motion-diag`: record, hold, playback, echo, A/B, erase, record and erase conditions, once per
+step, 16 slots per variation, the variation of the step being played, a stale `m_last` after a
+stop, and an integration test that runs the firmware's own control-event handler `0x60013892`.
+The scenarios of History 7 fail with the code before the fix. `tests/emu_probe.py` checks the
+probe.
 
 The emulation does not prove real timing, display behaviour, or side effects in other screens.
 
@@ -105,8 +115,8 @@ The emulation does not prove real timing, display behaviour, or side effects in 
   space ([FEASIBILITY.md](FEASIBILITY.md)).
 - The display may show the parameter value on each played-back step.
 - Values are 8-bit (the controls give 0-255), the same resolution as the panel.
-- With scale value `0x32` the firmware also runs steps on odd counter values; two steps then
-  share one slot. Not checked on the unit.
+- A pattern of one step (LAST = 0) plays its motion once only: the dedupe sees the same slot at
+  every step.
 - If a played-back event never reaches `motion_knob` (another screen took it), the pending flag
   stays set until the next playback of that control; one real move with the same value could
   then be ignored.
@@ -131,6 +141,20 @@ Each hardware test was done on one TR-8 with the build of the given commit.
    TR-REC mode build was not tried.)
 6. `613191c`, hold rule as default plus "hold CLEAR to erase": **works**, playing or stopped,
    other controls keep their motion. Confirms that button 0x1C is CLEAR.
+7. 2026-12-04, with the MIDI monitor (branch `beta/midimon`), which reads the motion table
+   (`m_val` at `0x60011488`, `m_mask`) over MIDI. Pattern of 16 steps, 136 BPM, VARI on A, first
+   SCALE; TR-REC held and BD TUNE turned over one bar.
+   - Build 18 (`motion-midimon`, the code of `main`): only slots 0-7 of A held values, because
+     `counter >> 1` maps two steps to one slot. The sequencer counter counts steps: 0..15 for 16
+     steps, one count per 110 ms at 136 BPM, in all four SCALE settings (FINDINGS section 7).
+     One value was in slot 23 (variation B, step 14 or 15) although VARI and the variation word
+     read A: the panel task read the variation at the end of the pattern [hyp: a transient
+     value while the sequencer task restarts the pattern].
+   - Build 19 (`motion-midimon`, `beta/motion-fix`): slots 4-10 and 12-15 of A recorded
+     (`m_mask` `0x0000F7F0`; the knob did not move on the other steps), nothing in B. Then VARI
+     on B, recorded again: slots 1-4 and 8-11 of B, A unchanged. The owner hears a finer
+     playback. **Works.**
+   The earlier tests (1-6) passed because 8 positions over 16 steps still sound like motion.
 
 ## Rebuild the payload
 

@@ -160,7 +160,7 @@ poly ([CHAIN.md](CHAIN.md) "Hardware check for the image build").
 | Need | Use | Notes |
 |---|---|---|
 | Is the sequencer playing? | `TR8_SEQ_RUNNING` | byte, 1 while playing [unit] |
-| Current step | `TR8_SEQ_COUNTER >> 1` | the counter counts half steps [unit] |
+| Current step | `TR8_SEQ_COUNTER` | the counter counts steps, 0..`TR8_SEQ_LAST` [unit] |
 | Variation A/B | `TR8_SEQ_VARIATION` | 0 = A [unit] |
 | Run code once per step | detour `bl FUN_6000978E` at `0x60009862` and `0x60009808` | runs twice per step: dedupe on the step number [unit] |
 | See every control move | detour `bl FUN_60013242` at `0x600138C8` | before the screen and the global table [unit] |
@@ -322,7 +322,11 @@ The beta page reads the payloads committed on the branch, so push again after ev
 - The decompiler can make a function look like the only path. Check the callers and the
   dispatchers: `FUN_6001446A` maps controls to parameters but is only used by some screens; the
   normal path is the HMI event handler and `FUN_60013F6A`.
-- The sequencer counter counts half steps, and the per-step code runs twice per step.
+- The per-step code runs twice per step.
+- A fact can look confirmed because a feature "works" on the unit. The motion patch took the
+  sequencer counter for half steps, and the tag said [unit] because motion worked: it worked
+  with 8 positions instead of 16, and nobody heard the difference. The counter counts steps
+  (MOTION.md, History 7). Tag a fact [unit] only when a test on the unit measures that fact.
 - Your own posted events come back through your hook: filter the echo.
 - Conditions taken from one code path (boot mode, knob redirect) can be wrong on another path.
   Remove what you cannot justify on the path you hook.

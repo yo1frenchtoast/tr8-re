@@ -64,14 +64,14 @@ def call(fn, *args):
 
 w8  = lambda a, v: uc.mem_write(a, bytes([v]))
 w32 = lambda a, v: uc.mem_write(a, struct.pack("<I", v & 0xFFFFFFFF))
-def state(running, step, var=0, mode=0, redirect=0, rec=0, half=0, clear=0):
-    """step = pattern step; the firmware counter at +0x18 counts half steps.
+def state(running, step, var=0, mode=0, redirect=0, rec=0, clear=0):
+    """step = pattern step = the firmware counter at +0x18 (it counts steps, MOTION.md).
     rec = Setup[0] (0 = TR-REC); in the default build rec != 0 means "TR-REC not held".
     clear = CLEAR button held (default build)."""
     setup0[0] = rec
     held[0x11] = 1 if rec == 0 else 0
     held[0x1C] = clear
-    w8(0x6007E102, running); w32(0x6007E118, 2 * step + half); w32(0x6012FA74, var)
+    w8(0x6007E102, running); w32(0x6007E118, step); w32(0x6012FA74, var)
     w32(0x6007E574, mode); w8(0x6007E580, redirect)
 EV = 0x70001000
 def knob(i, v):
@@ -128,9 +128,9 @@ state(1, 9); expect("firmware knob handler -> payload -> screen -> global table"
 state(1, 10); step(); state(1, 11); step()
 state(1, 9); expect("knob seen by the firmware handler is replayed", step(), [("post", [30, 99])])
 # Firmware step details
-state(1, 12, half=1); knob(20, 33)              # knob between two steps: counter is odd
+state(1, 12); knob(20, 33)                      # knob between two step calls of step 12
 state(1, 13); step(); state(1, 14); step()       # hold
-state(1, 12); expect("half-step counter: recorded at step 12, replayed at 12", step(), [("post", [20, 33])])
+state(1, 12); expect("recorded at step 12, replayed at 12", step(), [("post", [20, 33])])
 expect("second call for the same step does not replay again", step(again=True), [])
 state(1, 4); step()
 state(1, 12); expect("next pass replays once", step(), [("post", [20, 33])])
@@ -164,4 +164,26 @@ else:
     state(1, 8, rec=2, mode=4); knob(11, 77)
     state(1, 9, rec=2, mode=4); step(); state(1, 10); step()
     state(1, 8, rec=2, mode=4); expect("diag: records and replays in any mode", step(), [("post", [11, 77])])
+# Unit bugs of 2026-12-04 (MOTION.md "History" 7), found with the MIDI monitor. Fresh lanes.
+# 1. The counter counts steps: with counter >> 1, steps 2k and 2k+1 shared one slot.
+state(1, 0); step(); knob(40, 10)
+state(1, 1); step(); knob(40, 20)
+state(1, 2); step(); state(1, 3); step()
+state(1, 0); expect("16 steps: step 0 keeps its own value", step(), [("post", [40, 10])])
+state(1, 1); expect("16 steps: step 1 keeps its own value", step(), [("post", [40, 20])])
+state(1, 11); expect("16 steps: nothing recorded at step 11", step(), [])
+state(1, 13); step(); knob(43, 90); state(1, 14); step(); state(1, 15); step()
+state(1, 13); expect("16 steps: step 13 recorded and replayed", step(), [("post", [43, 90])])
+state(1, 6); expect("... not at step 6 (the old slot of step 13)", step(), [])
+# 2. The panel task read the variation as B at the end of a pattern with VARI on A: the value
+#    goes to the slot that the step function played.
+state(1, 15); step(); w32(0x6012FA74, 1); knob(41, 55)
+state(1, 0); step(); state(1, 1); step()
+state(1, 15); expect("variation read as B at step 15: recorded in A", step(), [("post", [41, 55])])
+state(1, 15, var=1); expect("... and not in B", step(), [])
+# 3. A stale m_last (no step call since a stop) does not match the counter: the counter decides.
+state(1, 5); step(); state(0, 5); state(1, 6); knob(42, 66)
+state(1, 7); step(); state(1, 10); step()
+state(1, 6); expect("after a restart, before the first step call: counter's slot", step(), [("post", [42, 66])])
+state(1, 5); expect("... not the slot played before the stop", step(), [])
 print("FAILED" if fails else "ALL PASS"); sys.exit(1 if fails else 0)

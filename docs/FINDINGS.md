@@ -588,17 +588,25 @@ State struct at `0x6007E100`:
 | +0x02 | **running** (1 while playing) [unit] |
 | +0x03 / +0x04 | started / pre-step flags |
 | +0x14 | step callback, called as `cb(step, variation)` (installed at run time, not traced) |
-| +0x18 | **step counter in half steps** [unit]: the step functions run on even values; with scale value `0x32` on odd values too |
-| +0x1C | last counter value of the pattern (from the pattern struct) |
-| +0x20 | tick inside the half step |
+| +0x18 | **step counter**: 0..+0x1C, one count per step, in all four SCALE settings [unit] |
+| +0x1C | last step of the pattern (from the pattern struct): 15 for 16 steps [unit] |
+| +0x20 | tick inside the step, 0..+0x30 - 1 [unit] |
 | +0x24, +0x2C | tick period and timing values (from the tempo, float) |
-| +0x28 | scale/clock mode (`0x32` seen) |
-| +0x30 | ticks per half step |
+| +0x28 | `0x32` in all four SCALE settings: **not** the scale [unit]. Meaning not known (a clock mode?) |
+| +0x30 | ticks per step, from SCALE: 6, 3, 8, 4 for the 1st..4th setting (1/16, 1/32, 1/8 triplet, 1/16 triplet at 24 ticks per quarter note) [unit] |
+
+Measured on 2026-12-04 with the MIDI monitor (branch `beta/midimon`) on a stock v1.61 + monitor
+build: 16-step pattern, 136 BPM, internal clock, about 2700 reads of +0x18..+0x33 while the
+owner changed SCALE. Step length 110.3, 55.5, 146.3 and 73.5 ms; the expected values at 24 ticks
+per quarter note are 110.3, 55.1, 147.1 and 73.5 ms. Earlier versions of this table said that
++0x18 counts half steps [unit]; that came from the code below and from the motion patch
+"working", and it was wrong (MOTION.md, History 7).
 
 - `FUN_6000989C`: clock tick handler. Increments +0x20; at +0x30 it advances +0x18, wraps after
   +0x1C (`FUN_600095F0` resets), then runs the step function.
-- `FUN_6000981E` (even counter) and `FUN_600097DA` (odd counter in scale `0x32`) both call
-  `FUN_6000978E(p, step)` and the step callback. `FUN_6000981E` first calls `FUN_600097DA` when
+- `FUN_6000981E` and `FUN_600097DA` both call `FUN_6000978E(p, step)` and the step callback.
+  The code reads as "`FUN_6000981E` on even counter values, `FUN_600097DA` also on odd values
+  when +0x28 is `0x32`" [code]; on the unit +0x28 is `0x32` and every counter value is a step. `FUN_6000981E` first calls `FUN_600097DA` when
   +0x04 is 0, so **the per-step code usually runs twice per step** [unit]. Call sites
   `0x60009862` and `0x60009808` are good per-step hooks.
 - `FUN_60009746` builds the triggers of the step, then `FUN_6000DE34(ctx, mask, levels[11],

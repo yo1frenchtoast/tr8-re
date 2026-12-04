@@ -14,8 +14,15 @@
  * Storage: 49 controls x (16 steps x 2 variations) values plus a 32-bit mask per control.
  *
  * Firmware facts this code depends on (docs/FINDINGS.md, docs/MOTION.md "History"):
- *   - the sequencer counter counts half steps: step = counter >> 1;
+ *   - the sequencer counter counts steps (0..LAST), in every SCALE [unit, MIDI monitor]. Before
+ *     the fix of 2026-12-04 this code used counter >> 1, so a 16-step pattern had 8 slots;
  *   - the per-step function usually runs twice per step: replay once per slot (m_last);
+ *   - a control event runs in the panel task, the step function in the sequencer task. When the
+ *     counter still shows the step that the step function played last (m_last), the value goes
+ *     to that slot, so the variation comes from the sequencer task too: on the unit, a value
+ *     whose variation was read in the panel task at the end of a pattern landed in variation B
+ *     with VARI on A. m_last is only written by the sequencer task; a stale m_last (after a
+ *     stop) does not match the counter and is ignored;
  *   - our own replay comes back through motion_knob: the pending flag/value filters that echo.
  *
  * Hooks (tools/tr8patch.py):
@@ -44,11 +51,11 @@ uint32_t m_mask[NCTRL];
 uint8_t  m_hold[NCTRL];
 uint8_t  m_pend[NCTRL];
 uint8_t  m_pendval[NCTRL];
-uint8_t  m_last = 0xFF;                           /* slot replayed last, 0xFF = none */
+uint8_t  m_last = 0xFF;                           /* slot of the step played last, 0xFF = none */
 
 static inline int cur_slot(void)
 {
-    return (SEQ_VARIATION ? 16 : 0) + (int)((SEQ_STEP >> 1) & 15);
+    return (SEQ_VARIATION ? 16 : 0) + (int)(SEQ_STEP & 15);
 }
 
 static inline int rec_on(void)
@@ -84,6 +91,8 @@ int motion_knob(int screen, const int16_t *ev)
                 m_mask[id] = 0;                   /* erase this lane (A and B) */
             } else if (SEQ_RUNNING && rec_on()) {
                 int s = cur_slot();
+                if (m_last != 0xFF && (m_last & 15) == (s & 15))
+                    s = m_last;                   /* same step: take the variation it played */
                 m_val[id][s] = (uint8_t)value;
                 m_mask[id] |= 1u << s;
                 m_hold[id] = 2;

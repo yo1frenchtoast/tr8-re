@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 build() {   # $1 = output suffix, $2 = source, $3.. = extra clang flags
     local sfx=$1 src=$2; shift 2
-    clang --target=thumbv7m-none-eabi -mcpu=cortex-m3 -mthumb -Os -ffreestanding -fno-builtin \
+    clang --target=thumbv7m-none-eabi -mcpu=cortex-m3 -mthumb -Oz -ffreestanding -fno-builtin \
           -fno-common -ffunction-sections -fdata-sections -nostdlib -Wall -Wextra -I../include "$@" \
           -c $src -o motion$sfx.o
     ld.lld -T link.ld --gc-sections -e motion_knob -u motion_step motion$sfx.o -o motion$sfx.elf

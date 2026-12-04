@@ -34,7 +34,7 @@ void motion_step(void *p, int step)
 {
     ORIG_STEP(p, step);
     if (!SEQ_RUNNING) { m_last = 0xFF; return; }
-    uint8_t s = (uint8_t)(SEQ_STEP >> 1);
+    uint8_t s = (uint8_t)SEQ_STEP;                 /* the counter counts steps (MOTION.md) */
     if (s == m_last) return;
     m_last = s;
     if (p_id < 49) {

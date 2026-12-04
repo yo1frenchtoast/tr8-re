@@ -19,10 +19,12 @@
 
 /* Sequencer state struct at 0x6007E100. */
 #define TR8_SEQ_RUNNING   (*(volatile uint8_t  *)0x6007E102)  /* [unit] 1 while playing      */
-#define TR8_SEQ_COUNTER   (*(volatile uint32_t *)0x6007E118)  /* [unit] HALF steps: step = counter >> 1 */
-#define TR8_SEQ_LAST      (*(volatile uint32_t *)0x6007E11C)  /* [code] last counter value of the pattern */
-#define TR8_SEQ_TICK      (*(volatile uint32_t *)0x6007E120)  /* [code] tick inside the half step */
-#define TR8_SEQ_TICKS     (*(volatile uint32_t *)0x6007E130)  /* [code] ticks per half step   */
+/* The counter counts steps (0..LAST), in all four SCALE settings; SCALE changes the ticks per
+ * step only (24 per quarter note: 6, 3, 8, 4 for the 1st..4th setting). [unit, 2026-12-04] */
+#define TR8_SEQ_COUNTER   (*(volatile uint32_t *)0x6007E118)  /* [unit] current step          */
+#define TR8_SEQ_LAST      (*(volatile uint32_t *)0x6007E11C)  /* [unit] last step (15 for 16 steps) */
+#define TR8_SEQ_TICK      (*(volatile uint32_t *)0x6007E120)  /* [unit] tick inside the step  */
+#define TR8_SEQ_TICKS     (*(volatile uint32_t *)0x6007E130)  /* [unit] ticks per step        */
 #define TR8_SEQ_VARIATION (*(volatile uint32_t *)0x6012FA74)  /* [unit] 0 = A, other = B      */
 
 /* Player struct 0x6012FA64 (what FUN_600095F0 and FUN_6000E404 take):

@@ -6,7 +6,7 @@ working rules the owner gave, and the successes and failures with their causes. 
 repeat the firmware facts ([FINDINGS.md](FINDINGS.md)), the developer guide
 ([DEVELOPING.md](DEVELOPING.md)) or the feature documents; it points to them.
 
-Last update: 2026-12-03. Update it at the end of each piece of work (section 9).
+Last update: 2026-12-04. Update it at the end of each piece of work (section 9).
 
 ## 1. Where things are
 
@@ -36,6 +36,7 @@ Last update: 2026-12-03. Update it at the end of each piece of work (section 9).
 | Conditional trigs (`cond`) | `main` | Released (v1.2) | `cond` and `motion-poly-chain-cond` reported working as a whole, no result per check; the other combinations emulation only | jkanizzle (issue #4) |
 | Lock and recall (`kitlock`) | `main` (merged 2026-12-02) | Released (v1.3); validated by the owner, shown as tested in the flasher (after v1.3) | Tests 21-26 passed on the owner's TR-8 | The owner (not credited, at their request) |
 | Pattern memory (`kitlink`) | `beta/kitlink` (rebuilt on `main` and the shared core, 2026-12-02; rebased on `main` again for the README) | Beta, waiting for the requester's feedback; the beta page also offers the lock, alone and with the memory | Tests 1-15, 17-20 passed; test 16 (flash an older build, then back) not done | Guntheriscariot (issue #5) |
+| Motion fix: 16 positions per variation (`motion` and every build with it) | `beta/motion-fix` (local, from `main`, 2026-12-04) | Fixed, not pushed, not released | Passed on the owner's TR-8 (MOTION.md, History 7, build 19 = `motion-midimon`) | The owner (not credited) |
 | Euclidean fill (poly) | `poly-euclid` (local) | WIP, set aside by the owner (2026-12-02) | None | - |
 
 Open requests:
@@ -55,6 +56,12 @@ Open requests:
 
 ## 3. Next steps, in order
 
+0. **Motion fix (`beta/motion-fix`).** Tested on the unit with `motion-midimon`. With the
+   owner's go: push the branch (beta page), then merge to `main` and release. Every build with
+   motion changes (14 payload files). Before the merge, rebase on `main` and rerun
+   `tests/run_all.sh`; the payloads of `chain`, `cond` and `kitlink` must be rebuilt **after**
+   `motion` (their build scripts merge `motion/payload.json`; a wrong order made `run_all.sh`
+   fail on 2026-12-04).
 1. **Merge the pattern memory.** `beta/kitlink` is `main` + the pattern memory (`link.c`,
    `payload.json`, `payload_both*.json`, `tests/emu_kitlink.py`, `docs/KITLINK.md`, its cards,
    tutorial, scene and credit). Its history is the kitlink commits replayed on `main` (history
@@ -242,6 +249,23 @@ is the cross-cutting summary, with what each failure teaches.
   `main` there is no pattern memory payload). A test of another payload must pass `--payload`:
   `emu_kitlink.py` without it failed on 2026-12-02 (`KeyError: 'kitlink_pad'`), and `run_all.sh`
   stopped there.
+
+### 6.11 Motion had 8 positions, not 16 (2026-12-04)
+- Found with the MIDI monitor (`beta/midimon`), which reads the unit's RAM over MIDI: on a
+  16-step pattern the sequencer counter goes 0..15, one count per step, in all four SCALE
+  settings. FINDINGS, the header and `motion.c` said "half steps" [unit]. The tag came from the
+  motion patch "working" on the unit: it worked with 8 positions per 16 steps, and nobody heard
+  the difference. Lesson: a feature that works is not a measurement of the fact it relies on
+  (now in DEVELOPING.md section 5).
+- The monitor then read the motion table directly: slots 0-7 only before the fix, 0-15 after.
+  Reading the patch's own RAM made the unit test exact, with no listening.
+- Second defect seen once: a value in variation B with VARI on A, at the end of a pattern. The
+  knob event (panel task) read the variation word; the fix takes the variation of the step that
+  the sequencer task played (`m_last`). The cause of the transient value is [hyp].
+- `motion/build.sh` moved from `-Os` to `-Oz`: with the fix, `motion-mode` overflowed the cave
+  by 17 bytes. Every other payload was already `-Oz`.
+- Before rebuilding, check that the compiler reproduces the committed payloads (it did, clang 23):
+  then only the changed code moves.
 
 ## 7. External sources
 
