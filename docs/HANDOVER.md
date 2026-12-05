@@ -41,6 +41,7 @@ Last update: 2026-12-05. Update it at the end of each piece of work (section 9).
 | MIDI monitor (`midimon`, `<build>-midimon`), a research tool | `main` (merged 2026-12-04) | Released (v1.4). Not in the web flasher (tools only) | Passed on the owner's TR-8 (MIDIMON.md, builds 17-19) | The owner (not credited) |
 | Monitor over USB; `tools/midimon.py` on alsa-lib, reads in flight, `snap`/`diff`/`watch`; `tools/unitcheck.py` | `research/unitcheck` (local, on `tools/midimon-snap` on `docs/midimon-usb`; not pushed) | Waits for the owner's go to merge | Tool checked on the owner's TR-8 over USB and DIN, 2026-12-05 (MIDIMON.md, hardware tests 5-6); `tests/check_midimon_tool.py` | The owner (not credited) |
 | Monitor version 2: fast read (203 bytes a request) and trace (debug text, parameter writes, sound-engine writes, eight other engine calls with a change filter); region 8 KB | `research/midimon-trace` (local, on `research/unitcheck`; not pushed) | Waits for the owner's go to merge | Passed on the owner's TR-8 (MIDIMON.md, hardware tests 7-15, builds 20-30; build 20 did not boot, fixed) | The owner (not credited) |
+| Effects probe (`efx-probe`), issue #8 | `beta/efx` (local; rebased on `main` 2026-12-06) | Research: a probe that puts the hidden delay types 8-16 on the DELAY pads; no feature yet | Emulation only (`tests/emu_efx.py`); not flashed | h7g8yf7n6t-alt (issue #8) |
 | Euclidean fill (poly) | `poly-euclid` (local) | WIP, set aside by the owner (2026-12-02) | None | - |
 
 Open requests:
@@ -57,6 +58,13 @@ Open requests:
   sounds are on the DSP side; FINDINGS, "limits for new sound engines"). andrdobr666 made a
   sample-based experiment outside this repository (`github.com/andrdobr666/tr8-samples`).
   wtkdwc may test it.
+
+- **#8 (new effects, high-pass filter).** Asked by h7g8yf7n6t-alt (has a TR-8, can test). The
+  stock already has filters on the effect sound (reverb 8 "High Pass", Plate and Filter, the Bit
+  Crusher cutoff), not on the dry mix. The code has 17 delay types and the pads reach 8
+  ([EFX.md](EFX.md)). Probe build on `beta/efx`; no reply posted on the issue yet (draft given to
+  the owner on 2026-12-03). Not in `tools/credits.py` yet: `check_credits.py` needs a flasher card,
+  so the entry comes with the feature; the credit is in the introduction of EFX.md.
 
 ## 3. Next steps, in order
 
@@ -289,6 +297,17 @@ is the cross-cutting summary, with what each failure teaches.
   `main` there is no pattern memory payload). A test of another payload must pass `--payload`:
   `emu_kitlink.py` without it failed on 2026-12-02 (`KeyError: 'kitlink_pad'`), and `run_all.sh`
   stopped there.
+
+### 6.9 Effects research, issue #8 (2026-12-03)
+- The delay type callback `FUN_600216E2` bounds the type at 16, not 7: that led to the two
+  jump tables and the 12 distinct DSP programs. Reading the bound of a callback is a cheap way to
+  find hidden values.
+- The callback is reached through a word of the parameter-change table, not by a `bl`. The patcher
+  had no way to change a pointer to a payload symbol: `"ptr:symbol"` was added to `apply()` in
+  `tools/tr8patch.py` (the web flasher's `site/tr8patch.js` does not know it yet; add it there
+  before a site build uses it).
+- `tools/credits.py` cannot take a credit before the feature has a flasher card
+  (`check_credits.py`); the probe documents the credit in EFX.md only.
 
 ### 6.10 MIDI monitor (2026-12-04)
 - The owner asked whether the agent could talk to the TR-8 directly. The firmware has a SysEx path

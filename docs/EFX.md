@@ -1,0 +1,137 @@
+# Effects: hidden delay types and a high-pass filter (issue #8)
+
+Add new effects to the effects section, for example a high-pass filter on the REVERB or DELAY
+knob for cuts, drops and transitions. Idea and request by
+[h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt) in
+[issue #8](https://github.com/yo1frenchtoast/tr8-re/issues/8).
+
+Status: **research**. There is no feature yet, only a hardware probe (`efx-probe`). The probe is
+checked in emulation only (`tests/emu_efx.py`); no one has flashed it yet.
+
+## What the stock TR-8 already has
+
+From Roland's EFX Type List ([FINDINGS.md](FINDINGS.md), "Effects"):
+
+- REVERB pad 8, "High Pass": a reverb with a high-pass filter.
+- REVERB pads 4 and 5, "Plate and Filter": GATE sets the cutoff (manual) or the sweep time (auto).
+- DELAY pad 8, "Bit Crusher": FEEDBACK sets a filter cutoff.
+
+All three filter the effect sound only. None filters the whole mix (the dry sound), which is what
+a DJ-style high-pass sweep does.
+
+## Why a new effect is not simple
+
+The sound is made by the DSP. The ARM code that a patch can change only selects a DSP program and
+sends parameters to it. The format of the DSP programs is not known, so a patch cannot write a
+new one today ([FINDINGS.md](FINDINGS.md), "Limits for new sound engines"). A patch can only use
+the programs and the parameters that the firmware already has.
+
+## What the code shows [code]
+
+**Delay: 17 types, the pads reach 8.** The delay type callback `FUN_600216E2(mode, type)`
+accepts the types 0..16 (a type above 16 becomes 0). The parameter-change table calls it through
+the word at `0x6007F260` when the delay type (Efx id `0x8A`) changes. For each type it:
+
+1. loads a DSP program: a pair of pointers from `0x6008FBE4` and `0x6008FC28` (index = type),
+   given to `FUN_600226A0`;
+2. runs the setup of the type: `FUN_60021208`, two jump tables of 17 entries. The first gives a
+   variant 0 or 1; the second jumps to the setup code of the algorithm, which writes the preset
+   values of the variant to the DSP object of the algorithm;
+3. re-sends the knob values. The knob handler `FUN_600217BC` has one case per type.
+
+| Type | Pad | DSP program | Setup (variant) | Stock name |
+|---|---|---|---|---|
+| 0 | 1 | `0x600830E4` | `0x600212A8` (0) | One Head Tape |
+| 1 | 2 | `0x600830E4` | `0x600212A8` (1) | Three Head Tape |
+| 2 | 3 | `0x600833CC` | `0x60021246` (0) | Digital Single Delay |
+| 3 | 4 | `0x600833CC` | `0x60021246` (1) | Digital Pan Delay |
+| 4 | 5 | `0x600838B8` | `0x600213FE` (0) | Reverse Single Delay |
+| 5 | 6 | `0x600838B8` | `0x600213FE` (1) | Reverse Pan Delay |
+| 6 | 7 | `0x60083C70` | `0x6002135A` (1) | Stereo Flanger |
+| 7 | 8 | `0x60085330` | `0x60021526` (0) | Bit Crusher |
+| 8 | - | `0x60086AE8` | `0x60021660` (0) | not known |
+| 9 | - | `0x60083C70` | `0x6002135A` (0) | not known: the other variant of the flanger |
+| 10 | - | `0x600840BC` | `0x60021568` (0) | not known |
+| 11 | - | `0x60084838` | `0x600213BC` (0) | not known |
+| 12 | - | `0x60084BD0` | `0x600214EE` (0) | not known |
+| 13 | - | `0x6008586C` | `0x600215E6` (0) | not known |
+| 14 | - | `0x6008640C` | `0x60021650` (0) | not known |
+| 15 | - | `0x60085ED8` | `0x60021628` (0) | not known |
+| 16 | - | `0x60085ED8` | `0x60021628` (1) | not known: the other variant of 15 |
+
+The pad gives the type directly: the Efx value (0..7) is the argument of the callback. That pad
+*n* is type *n* - 1 agrees with the variant pairs (0/1 tape, 2/3 digital, 4/5 reverse) and with
+the order of the EFX Type List [hyp: not heard on the unit].
+
+So the firmware has 7 more delay algorithms (types 8, 10-15) and 2 more variants (9, 16) that no
+pad selects. Their sound is not known. One of them can be a filter; it can also be an effect of
+another Roland product that shares this code (the main board is also the System-1 board).
+
+**Reverb: one algorithm, 8 presets.** The reverb callback (`0x600210C8`) calls `0x60021040`,
+which reads a record of 8 words per type in the table `0x60068BC0` and sends 7 of them to the DSP
+object (`0x6002C1AC`, `0x6002C554`, `0x6002C57C`, `0x6002C608`, `0x6002C6D6`, `0x6002C72E`,
+`0x6002C794`). The record of "High Pass" (pad 8) differs from "Room" (pad 2) in word 2 (`0x11`
+against `5`) and word 4 [code]. Word 2 is the low cut: a first-order high-pass filter of the
+reverb, 800 Hz for pad 8 and 50 Hz for pad 2; word 3 is a high cut ([FINDINGS.md](FINDINGS.md),
+section 10, "Reverb types are presets of one algorithm") [unit, 2026-12-06]. By ear, pad 8 is
+still a reverb (TIME and GATE work) with a high-passed response [unit]. The filter is in the
+reverb engine object, so it does not filter the dry mix [hyp]. A new reverb type could be a new
+record, without a new DSP program [hyp].
+
+## The probe (`efx-probe`)
+
+The probe makes the hidden delay types audible. It changes the table word at `0x6007F260` so
+that the firmware calls the probe (`patches/efx/probe.c`) instead of the delay type callback. The
+probe moves each DELAY pad to a hidden type, then calls the stock callback, and shows the type on
+the display:
+
+| Pad | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Type | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 16 |
+| Display | `d08` | `d09` | `d10` | `d11` | `d12` | `d13` | `d14` | `d16` |
+
+Type 15 is not on a pad: it is the same program and setup as 16, in the other variant.
+
+```sh
+python3 -I tools/tr8patch.py TR8_UPD.BIN TR8_UPD_efx_probe.BIN --patch efx-probe
+```
+
+The probe is not in the web flasher. Flash it as described in [UPDATE.md](UPDATE.md). To go back,
+flash the stock file or any other build.
+
+**Tasks.** The probe runs where the stock callback runs: in the panel task for a pad press, and
+in the MIDI task for a Program Change when the effects follow the kit (System id `0x16` = 1)
+[hyp: through the observers of the Efx area, not traced]. It
+does no flash access and writes no shared variable (only its own display text buffer).
+
+**Stored data.** Nothing new. The stored Efx value stays the pad number (0..7): the pad LEDs,
+the kits and the factory data see stock values. A power cut loses nothing. After a stock reflash
+or another patch, the DELAY pads give the stock types again.
+
+**Risks.** The hidden programs were never heard. Before the test, set the master volume and the
+DELAY LEVEL low: a program can be loud or noisy. If the TR-8 stops responding, switch it off and
+flash the stock file in update mode ([UPDATE.md](UPDATE.md)).
+
+### Hardware test (not done)
+
+Play a pattern with the DELAY send on for some instruments. Press DELAY, then for each pad:
+
+| Check | Pad 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| The display shows `dNN` | | | | | | | | |
+| What you hear (delay, filter, chorus, nothing...) | | | | | | | | |
+| What DELAY LEVEL, TIME and FEEDBACK do | | | | | | | | |
+| Does the sound change with the tempo? | | | | | | | | |
+| The unit still responds | | | | | | | | |
+
+Write the results here with `[unit]`, and in FINDINGS.md, "Effects".
+
+## Next steps
+
+1. Flash the probe (the owner first, then h7g8yf7n6t-alt) and fill the table above.
+2. If a hidden type is a usable filter or effect: decide with the requester how to select it (a
+   pad that replaces a stock type, or a gesture), then make a feature `efx` on `beta/efx`, with
+   its credit everywhere (CLAUDE.md, "Permanent rule: credits").
+3. If none is: try a reverb record with a higher filter frequency (word 2 of `0x60068BC0`).
+4. A filter on the whole mix needs a DSP block on the dry path. None is known; the side chain
+   (External In) and the scatter are the next places to read.

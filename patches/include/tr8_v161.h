@@ -412,6 +412,18 @@ typedef void (*tr8_syx_send_fn)(const uint8_t *bytes, unsigned len, unsigned arg
 typedef int (*tr8_vprint_fn)(const char *fmt, void *sink, const uint32_t *va);
 #define TR8_FN_VPRINT ((tr8_vprint_fn)0x6004AC2D)              /* [code] FUN_6004AC2C          */
 
+/* ---------------------------------------------------------------- effects */
+
+/* Delay type callback FUN_600216E2(mode, type) (docs/FINDINGS.md "Effects", docs/EFX.md).
+ * The parameter-change table calls it through the word at 0x6007F260 when Efx id 0x8A (delay
+ * type, pads 1..8 = 0..7) changes. mode 0 loads the DSP program of the type and re-sends the
+ * knob values; mode 1 only stores the type and re-sends the knobs. type > 16 becomes 0. The
+ * code has 17 types (0..16): the pads reach 0..7 only [code]. */
+typedef void (*tr8_efx_type_fn)(int mode, unsigned type);
+#define TR8_FN_DELAY_TYPE ((tr8_efx_type_fn)0x600216E3)         /* [code] FUN_600216E2          */
+#define TR8_DELAY_TYPE_SLOT 0x6007F260                          /* [code] table word -> it      */
+#define TR8_DELAY_TYPES   17                                    /* [code] bound 0x10 in it      */
+
 /* ---------------------------------------------------------------- control ids */
 
 enum {

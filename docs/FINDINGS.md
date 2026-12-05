@@ -520,6 +520,17 @@ Setup[7] is 1, 2, 3, and lights the pad of the current type. [code]
   (no reverb type is synced). The LED code agrees: Setup[7] = 1, 2, 3 (row buttons `0x1E`-`0x20`,
   RV EC SC) selects Efx index 0, 1, 2.
 - The meaning of -1 is not known.
+- **The delay has 17 types, the pads reach 8** [code]. The callback `FUN_600216E2(mode, type)`
+  (table word `0x6007F260`) accepts 0..16 (above 16: 0). Per type it loads a DSP program
+  (pointer pairs at `0x6008FBE4` / `0x6008FC28`), runs the setup of the algorithm with a variant
+  0/1 (`FUN_60021208`, two 17-entry jump tables) and re-sends the knobs (`FUN_600217BC`, one
+  case per type). Types 8 and 10-15 are algorithms that no pad selects; 9 is the other variant of
+  the flanger (6), 16 the other variant of 15. Their sound is not known. Table and probe:
+  [EFX.md](EFX.md) (issue #8).
+- **The reverb is one algorithm with 8 presets** [code]. `0x60021040` reads a record of 8 words
+  per type at `0x60068BC0` and sends 7 of them to the DSP object (`0x6002C1AC`...`0x6002C794`).
+  "High Pass" (record 7) differs from "Room" (record 1) in words 2 and 4; what each word sets is
+  not known [hyp: word 2 is a filter frequency].
 - Each value is the type 0..7, shown on pads 1..8 [hyp: consistent with the 8 types of each effect].
 
 **Effects per kit.** System id `0x16` (range 0..1, default 0) selects where the types are kept
@@ -1642,3 +1653,5 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
     clock, and also with an external MIDI clock (section 7) [unit]. Its meaning is still open.
 14. ~~Does the TR-8 echo the CCs too?~~ Yes: everything received on DIN, on every channel
     (section 10, "Echo") [unit]. Still open: whether a setting turns the echo off.
+15. What do the hidden delay types 8-16 sound like ([EFX.md](EFX.md))? Is there a DSP block that
+    filters the dry mix (side chain, scatter)?
