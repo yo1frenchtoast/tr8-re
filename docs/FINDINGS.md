@@ -151,11 +151,11 @@ blocks `0x4014xxxx`-`0x4017xxxx` that the first scan found are such constants, n
 |---|---|---|---|
 | `0x40005000` | **Serial flash controller** (the 4 MB flash) | `FUN_60003D74`-`FUN_60003F8A` write the SPI opcode to +0x18: `0x01` (write status, data `0x3C`), `0x02` (page program), `0x20` (sector erase). +0x1C address, +0x10 length (`0x60000000` + byte count), +0x30 transmit FIFO, +0x08 FIFO level, +0x00 bits 29-30 mode (0 = memory-mapped read, 3 = command). | [code] |
 | `0x40029800` | **MIDI UART** | `midi_drv.cpp` (`FUN_60006438`) sets channel 6 to 31250 baud through the ROM table. The receive interrupt (fast code, load address `0x6012F074`) reads the status at `0x40029804` (error bits `0x3800`; bit 11 is reported as error 3, the others as error 2; writing bit 15 clears them), the byte at `0x40029808` and the receive FIFO level at `0x40029818` bits 8-15. The transmit service (load address `0x6012F0CE`) passes `0x40029808` to `FUN_600069A0`, which writes up to 16 queued packets there, then clears bit 9 of `0x40029814` (transmit interrupt enable) when the queue is empty. | [code] |
-| `0x40029C00` | Second serial channel, same layout as `0x40029800` | The boot loader initialises both with the same code (`0x01001AC6`, `0x01001B5C`). Use not known. | [code] |
+| `0x40029C00` | Second serial channel, same layout as `0x40029800`: **the link to the second processor** | The boot loader initialises both with the same code (`0x01001AC6`, `0x01001B5C`). It is channel 0 of the controller `0x40028000` (channels 0x400 apart); the `cmni` task configures it and sends the parameter messages on it through the DMA `0x40003000`; `appB` uses it too (section 10, "Knobs to sound-engine calls"). | [code] |
 | `0x4002C000` | **ADC** (knobs and faders) | `ad_drv2.c`: `FUN_60001C00` configures it. The interrupt (load address `0x6012B260`) reads 8 results at +0x10-+0x2C for one of 8 multiplexer ports (`ADDRV_CONFIG_NUMOF_MPX`). `FUN_6012B34C` returns the median of 4 samples. | [code] |
 | `0x40025000` | **Timer**, channels 0x20 apart | `ad_drv2.c` (`FUN_60001AD4`): period `0x2616` at +0x00, control `0x46` at +0x08. The same values at +0x20/+0x28 (`FUN_60001DC0`). It paces the ADC scan [hyp]. | [code] |
 | `0x40007000`, `0x40008000`, `0x40044000` | **USB host** and its DMA | `usbh_dma_drv.cpp` (`FUN_6000075E`, `FUN_600007E6`) writes `0x40008608` and `0x40008C00`. The boot loader sends `appB` to the second processor (`FUN_01002374`) through these three blocks. Which block is the controller, the DMA or the PHY is not known. | [code] |
-| `0x40003000` | DMA controller, used as the link to the second processor [hyp] | `FUN_600002C0` waits for a free channel, writes +0x94 (length) and +0x9C (source), then sets bits 30-31 of +0xA0 (start). It sends the parameter messages (section 10, "Knobs to sound-engine calls"). A receive channel (+0x14, +0x1C, +0x20) is set up near `0x600003C4`. `appB` has 3 literals of this address. | [code] for the send of the parameter messages; [hyp] for the destination |
+| `0x40003000` | DMA controller, used as the link to the second processor [hyp] | `FUN_600002C0` waits for a free channel, writes +0x94 (length) and +0x9C (source), then sets bits 30-31 of +0xA0 (start). It sends the parameter messages (section 10, "Knobs to sound-engine calls"). A receive channel (+0x14, +0x1C, +0x20) is set up near `0x600003C4`. `appB` has 3 literals of this address. | [code]: the DMA of the link on `0x40029C00` |
 | `0x4002D000` | Memory controller (SDRAM) [hyp] | The boot loader writes +0x00-+0x30 early (`0x010004E0`), before it decompresses to SDRAM. `FUN_6001029A` writes the same offsets. | [hyp] |
 | `0x40100000`, `0x40101000` | DSP interface [hyp] | Only fast code uses them, from the `esc2_dsp_drv.cpp` paths (`FUN_6012C9EC` and others). `appB` uses them too. The scatter writes its step tables to `0x40101000` + 4 x word index, in two banks 0x400 apart (section 8, "Scatter") [code]: a DSP parameter memory [hyp]. | [hyp]; [code] for the scatter writes |
 | `0x40010000` | System control (clocks, reset) [hyp] | About 30 small read-modify-write functions, from `task_sys.cpp`, `task_dsp.cpp` and the drivers. The USB-MIDI send also writes packets to `+0x190`/`+0x194` (section 10, "USB-MIDI send"). | [hyp] |
@@ -1188,8 +1188,23 @@ USB host DMA wait of section 5). Its receive channel takes a 0x200-byte buffer a
 a second ring (`0x6027A52C`, message type 2) is drained to fast code through the thunk
 `0x6004B872` [code]. **Notes do not use this link**: a BD, an LT and a CH note on USB port 1 add
 nothing to either ring, while each LT note writes its value through the main processor's `dsp`
-thunk (`0x60061924`) [unit, 2026-12-05]. How the second processor gets its notes is open (from
-DSP to DSP? [hyp]).
+thunk (`0x60061924`) [unit, 2026-12-05].
+
+**The link, both sides** [code]. The hardware is channel 0 of the serial controller
+`0x40028000` (channels 0x400 apart, channel *n* at `0x40028000 + (7 - n) x 0x400`, so channel 0
+= `0x40029C00`), with the DMA block `0x40003000` (send: +0x94, +0x9C, +0xA0; receive: +0x14,
++0x1C, +0x20). The main processor's `cmni` start (`0x6000039A`) configures channel 0 through
+`FUN_60002EBC(0, ...)`, then sends one byte `0x77`; `appB` waits for that byte (`0x60000440`).
+`appB` uses the same blocks (`0x40003000`, `0x40029C10`) and the same send code (`0x6000026C`).
+Its receive accepts 1-byte or 8-byte transfers; an 8-byte message goes to a callback in its fast
+code, `0x010037D7` (`appB`'s fast code is at image `0x600FE740` = `0x01000000`: 9 of the 10 most
+called thunk targets start a function there), which queues it; `0x60101F44` drains the queue and
+switches on byte 0: types 1 and 3 are system messages (an answer, a wait), types 4 to 11 are
+operations on the parameter areas (area, id, value; type 4 is the message of the main
+processor's parameter write). **There is no note message.** So the second processor's
+instruments do not get their notes over this link [code], nor over the link's other uses; the
+main processor writes the trigger of all 11 instruments to its own DSP (LT included [unit]) and
+mutes all 11 there [unit]. The triggers probably go from DSP to DSP [hyp].
 
 **Effects to engine calls** [unit, 2026-12-05, `eng` and `prm` trace while the owner changed the
 reverb type and back, the delay type and back, then turned REVERB TIME (CC 89, id `0x80`) and
@@ -1432,8 +1447,9 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
 4. What runs on the second processor (`appB`) and over which link? It is the same chip as the
    main processor, a Roland ESC2 [unit]. Partly answered: it plays LT, MT, HT, RS, CH, OH, CC
    and RC, and the main processor sends it the parameter changes (section 10, "Knobs to
-   sound-engine calls") [code]. Still open: the link (the `0x40003000` transfers, or USB: host
-   on the main processor, device on the second [hyp]) and how the notes reach it.
+   sound-engine calls") [code]. The link is serial channel 0 (`0x40029C00`) with the DMA
+   `0x40003000`, and it carries parameters, not notes (same section) [code].
+   Still open: how the notes reach it (DSP to DSP? [hyp]).
 9. ~~Which chip is the main processor?~~ Answered: two Roland ESC2 chips, read on the board
    (section 4, "Processor and peripherals"). [unit]
 5. LED function arguments; display text lifetime and how to keep a message visible.

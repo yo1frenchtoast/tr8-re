@@ -78,9 +78,10 @@ Open requests:
      OH tune and the effects call `0x01006F71` with a parameter number; LT, MT, HT, RS, CH, OH
      (decay, level), CC and RC call none of the eight traced routines. Next: find their path
      (answered: `appB` plays them [code], FINDINGS section 10; the link is the `cmni` task
-     (parameters, type 1 messages, a `0x77` byte at start) and carries no notes [unit]; next: how
-     notes reach `appB` (DSP to DSP? read `appB`'s `task_dsp` and its DSP interface use), and
-     `appB`'s set functions per model); effects (FINDINGS section 10, "Effects to engine calls"): types in area 2
+     (parameters, type 1 messages, a `0x77` byte at start) and carries no notes [unit]; the link is
+     serial channel 0 `0x40029C00` + DMA `0x40003000`; `appB`'s receive has no note message type
+     (types 1, 3 system, 4-11 parameters) [code], so notes go another way (DSP to DSP? [hyp]);
+     `appB`'s fast code is at image `0x600FE740`); effects (FINDINGS section 10, "Effects to engine calls"): types in area 2
      (`0x89` reverb, `0x8A` delay), a reverb type change rewrites 19 DSP delay lengths [hyp];
      the scatter on the unit (ids `0x33`-`0x36` as in the Setup table; ON = engine
      coefficient `0x60062460`; the depth makes no engine call); the scatter writes its step tables
