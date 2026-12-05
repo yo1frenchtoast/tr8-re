@@ -80,8 +80,9 @@ Open requests:
      (answered: `appB` plays them [code], FINDINGS section 10; the link is the `cmni` task
      (parameters, type 1 messages, a `0x77` byte at start) and carries no notes [unit]; next: how
      notes reach `appB` (DSP to DSP? read `appB`'s `task_dsp` and its DSP interface use), and
-     `appB`'s set functions per model); name the effect
-     parameters `0x2D`-`0x6B` per effect; the 500 Hz on/off is the mute (checked with the owner,
+     `appB`'s set functions per model); effects (FINDINGS section 10, "Effects to engine calls"): types in area 2
+     (`0x89` reverb, `0x8A` delay), a reverb type change rewrites 19 DSP delay lengths [hyp];
+     next: the other types and the scatter; the 500 Hz on/off is the mute (checked with the owner,
      BD, LT, CH): the main engine mutes the second processor's instruments too, so their audio
      probably passes through it [hyp]; id `0x37` is the MUTE mode (INST PLAY, step 16) [unit];
    - the debug text goes to the ITM: nothing else to read at boot than the USB host DMA lines;

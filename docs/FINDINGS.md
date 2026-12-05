@@ -1147,6 +1147,28 @@ nothing to either ring, while each LT note writes its value through the main pro
 thunk (`0x60061924`) [unit, 2026-12-05]. How the second processor gets its notes is open (from
 DSP to DSP? [hyp]).
 
+**Effects to engine calls** [unit, 2026-12-05, `eng` and `prm` trace while the owner changed the
+reverb type and back, the delay type and back, then turned REVERB TIME (CC 89, id `0x80`) and
+DELAY TIME (CC 17, id `0x83`)]:
+
+- The types are in area 2: reverb type id `0x89` (here 4, set to 0 and back), delay type id
+  `0x8A` (here 3, set to 0 and back), written from `0x6001BD8C`. Area 1 ids `0x2A` (4, 5), `0x31`
+  (1, 2) and `0x3B` (-1) were written just before, from the panel code (`0x6001B18C`): the menu
+  page and the selected effect [hyp].
+- A reverb type change rebuilds the reverb: `0x01008107` writes integers (`0x98`-`0x1B00`) for
+  19 table entries `0x60061F9C`-`0x600621CC`, with `0x40100900` (the DSP interface, section 4)
+  as its stack argument; `0x01007F31` writes the same entries with pointers; `0x0100746F` sets
+  about 30 coefficients (`0x60062350`-`0x60062430`); `0x01006F71` sets `0x4E` and `0x4F` to 0
+  during the change and back to 1, and sets `0x51`, `0x53`-`0x56`. The integers look like delay
+  line lengths in the DSP memory [hyp].
+- A delay type change: `0x01006FC3` writes `0x69`-`0x70`, `0x01006F71` writes `0x67`, `0x68`,
+  `0x0100771B` writes table entries.
+- REVERB TIME: `0x0100746F` writes four coefficients (`0x60062380`, `0x60062398`, `0x600623B0`,
+  `0x600623C8`; 0.999 at 255) and `0x600623B8` (0 at 255), at each change.
+- DELAY TIME: `0x0100771B` writes an integer to `0x6006D2D0` and half of it to `0x6006D2E8`:
+  192 000 at 255, 31 998 at 108 (a length in samples [hyp]).
+- REVERB GATE (CC 90, id `0x81`) moved by 2 steps: `0x01006F71` parameter `0x56`.
+
 At rest, `0x01006F71` is called about 5500 times a second [unit]: r2 = `0x3B`-`0x45`, r3 = 1.0,
 11 calls 500 times a second (one per instrument [hyp]). The callers (`0x600273BA` and the next
 ten functions) send 1.0 when their argument is 1, else 0.0, to the parameter number in the
