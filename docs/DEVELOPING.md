@@ -297,7 +297,9 @@ because the updater needs step [1] held at power-on.
    state and your patch's own variables over MIDI while the unit plays (`tools/midimon.py`,
    [MIDIMON.md](MIDIMON.md)). A measurement beats a guess from the sound: the motion patch had 8
    positions instead of 16 for three weeks, and the monitor showed it in one read of its table.
-   Get the addresses of your variables with `llvm-nm` on your ELF.
+   Get the addresses of your variables with `llvm-nm` on your ELF. To find a firmware variable,
+   run `tools/midimon.py --port <USB port 2> watch <ranges>` and change the value on the unit:
+   the tool prints the bytes that change.
 4. Recover with step [1] at power-on and the original file whenever needed.
 5. Record the result, even a failure, in the patch document ("History" in
    [MOTION.md](MOTION.md)) and update the confidence tags in FINDINGS.md.

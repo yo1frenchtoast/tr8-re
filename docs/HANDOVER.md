@@ -39,6 +39,7 @@ Last update: 2026-12-05. Update it at the end of each piece of work (section 9).
 | Pattern memory (`kitlink`) | `beta/kitlink` (rebuilt on `main` and the shared core, 2026-12-02; rebased on `main` again for the README) | Beta, waiting for the requester's feedback; the beta page also offers the lock, alone and with the memory | Tests 1-15, 17-20 passed; test 16 (flash an older build, then back) not done | Guntheriscariot (issue #5) |
 | Motion fix: 16 positions per variation (`motion` and every build with it) | `main` (merged 2026-12-04) | Released (v1.4) | Passed on the owner's TR-8 (MOTION.md, History 7, build 19 = `motion-midimon`) | The owner (not credited) |
 | MIDI monitor (`midimon`, `<build>-midimon`), a research tool | `main` (merged 2026-12-04) | Released (v1.4). Not in the web flasher (tools only) | Passed on the owner's TR-8 (MIDIMON.md, builds 17-19) | The owner (not credited) |
+| Monitor over USB; `tools/midimon.py` on alsa-lib, reads in flight, `snap`/`diff`/`watch` | `tools/midimon-snap` (local, from `docs/midimon-usb`; not pushed) | Waits for the owner's go to merge | Tool checked on the owner's TR-8 over USB and DIN, 2026-12-05 (MIDIMON.md, hardware tests 5-6); `tests/check_midimon_tool.py` | The owner (not credited) |
 | Euclidean fill (poly) | `poly-euclid` (local) | WIP, set aside by the owner (2026-12-02) | None | - |
 
 Open requests:
@@ -62,7 +63,9 @@ Open requests:
    (8 positions). Rebase it on `main` (routine in step 1) only when its tester allows it (do not
    change a beta under its tester). When `beta/efx` goes on, rebase it on `main` too: it changes
    `tools/tr8patch.py` near the lines that v1.4 changed.
-   Use the MIDI monitor for every unit question: it reads RAM over DIN MIDI (MIDIMON.md). Open
+   Use the MIDI monitor for every unit question: it reads RAM over USB MIDI at about 25 KB/s
+   (MIDIMON.md); `watch` shows which bytes change when the owner turns a knob or presses a button.
+   First use planned: the effect parameters for `beta/efx`. Open
    questions it can answer next: FINDINGS section 13, items 12-14, and any `[code]` fact that a
    test on the unit should raise to `[unit]`. When a payload changes, rebuild `motion` first, then
    `combo`, `chain`, `cond`, `kitlink` (their build scripts merge `motion/payload.json`; a wrong
@@ -287,6 +290,20 @@ is the cross-cutting summary, with what each failure teaches.
   by 17 bytes. Every other payload was already `-Oz`.
 - Before rebuilding, check that the compiler reproduces the committed payloads (it did, clang 23):
   then only the changed code moves.
+
+### 6.12 The monitor over USB, and a tool to find variables (2026-12-05)
+- The owner connected the TR-8's USB port too and asked for a way to talk to the firmware. The
+  USB port shows two MIDI ports; both reach the dispatcher, and port 2 does not echo (FINDINGS
+  section 10). `lsusb -v`: four vendor-class interfaces (control only, audio out, audio in,
+  MIDI); no debug interface.
+- The tool spent most of its time starting `amidi` for each request (170 reads/s). On alsa-lib
+  with up to 8 reads in flight it reads 25 KB/s; more than 4 in flight is not faster.
+- The first `watch` printed hundreds of changes with the unit at rest: two rings of USB-MIDI
+  packets in TCM fill slowly, so 10 s of learning does not see all their bytes. They are now
+  hidden by name (`KNOWN_NOISE`), and a change is printed only when it stays for two passes.
+  After that, 30 s at rest printed 3 bytes.
+- A run of changed bytes was grouped across two ranges (`tcm` then `iram`, so a negative
+  distance) and printed a negative length; `tests/check_midimon_tool.py` has the case.
 
 ## 7. External sources
 

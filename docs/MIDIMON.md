@@ -22,12 +22,13 @@ python3 -I tools/tr8patch.py TR8_UPD.BIN TR8_UPD_mon.BIN --patch motion-midimon
 ```
 
 Wiring: **a USB cable is enough.** The TR-8's USB port shows two MIDI ports, "TR-8 MIDI 1" and
-"TR-8 MIDI 2"; use port 2 for both `--in` and `--out` (it does not echo, see below). The DIN
-jacks work too, through a MIDI interface (its OUT to the TR-8's MIDI IN, its IN to the TR-8's
-MIDI OUT). `amidi -l` lists the ports. `tools/midimon.py` needs `amidi` (alsa-utils):
+"TR-8 MIDI 2"; give port 2 with `--port` (it does not echo, see below). The DIN jacks work too,
+through a MIDI interface (its OUT to the TR-8's MIDI IN, its IN to the TR-8's MIDI OUT): give
+`--in` and `--out`. `amidi -l` lists the ports. `tools/midimon.py` needs alsa-lib (libasound),
+which `amidi` also uses:
 
 ```sh
-M="python3 -I tools/midimon.py --in hw:4,0,1 --out hw:4,0,1"   # USB, "TR-8 MIDI 2"
+M="python3 -I tools/midimon.py --port hw:4,0,1"     # USB, "TR-8 MIDI 2"
 # DIN: --in = the interface port from the TR-8's MIDI OUT, --out = the port to its MIDI IN
 $M ping                               # midimon version 1
 $M identity                           # the stock Identity Reply (works without the monitor)
@@ -35,10 +36,40 @@ $M read 0x6007E100 52                 # hex dump of the sequencer state
 $M dump 0x60011488 1568 motion.bin    # save a block to a file
 ```
 
-From Python, `tools/midimon.py` is also a module: `Link(port_in, port_out)` and
-`read(link, address, n)` (n <= 32). On the owner's unit a loop reads about 170 blocks of 32 bytes
-per second over USB (about 5.4 KB/s; the tool's `amidi` call per request is the limit), and
-11-29 blocks per second over DIN.
+### Find a variable: snap, diff, watch
+
+To find where the firmware keeps a value, change it on the unit and see which bytes change.
+
+```sh
+$M watch iram tcm                     # learns the noise for 10 s, then prints each change
+$M snap rest1.snap iram tcm bss       # or: snapshots to compare later
+$M snap rest2.snap iram tcm bss       # a second one at rest: what changes by itself
+$M snap after.snap iram tcm bss       # after you change the value on the unit
+python3 -I tools/midimon.py diff rest1.snap after.snap --noise rest2.snap
+```
+
+- A range is `START-END`, `START+LENGTH` or a region of [FINDINGS.md](FINDINGS.md) section 4:
+  `iram` (internal RAM data and bss, 21 KB), `tcm` (tightly coupled RAM, 25 KB), `stacks`
+  (32 KB of internal RAM zeroed at start), `bss` (main bss, 1.4 MB). `snap` takes `iram tcm` when no
+  range is given.
+- `watch` first reads the ranges again and again for `--settle` seconds (10) with the unit left
+  alone, and hides the bytes that change in that time (counters, stacks). Then it prints a change
+  when the new value is the same in two passes in a row, so a value that moves all the time is
+  not printed. A pass of `iram tcm` (46 KB) takes 1.8 s; give a smaller range for a faster
+  pass.
+- `diff` hides the bytes that differ between the first snapshot and any `--noise` snapshot.
+- Both hide two buffers of USB-MIDI packets that change with every message (`KNOWN_NOISE` in the
+  tool; FINDINGS section 10): `--all` shows them, `--ignore RANGE` hides more.
+- A snapshot file is `TR8SNAP1`, a line of JSON (ranges, time, `--note`), then the bytes.
+
+From Python, `tools/midimon.py` is also a module: `Link(port_in, port_out)`, `read(link,
+address, n)` (n <= 32), `read_block(link, address, size)`, `snapshot(link, ranges)`,
+`changed(a, b)`.
+
+Speed: the tool sends up to 8 read requests before the first reply comes back (`--window`), and
+sends a request again when its reply does not come in 0.3 s. On the owner's unit over USB:
+about 25 KB/s with 4 requests or more in flight (10 KB/s with one), so `iram tcm` in 1.8 s and
+the main bss (1.4 MB) in 56 s. Over DIN: about 0.3 KB/s.
 
 Where requests and replies go (owner's unit, 2026-12-05) [unit]:
 
@@ -53,8 +84,9 @@ Messages that the TR-8 makes itself (a knob's CC) go out on all three.
 ## Protocol
 
 Every message starts with `F0 7D 54 38`: `7D` is the MIDI id for non-commercial use, `54 38` is
-"T8". The TR-8 echoes every message it receives to its MIDI OUT (stock behaviour), so the host
-sees its own request before the reply; the reply has bit 6 set in the command byte.
+"T8". The TR-8 echoes a message it receives on DIN or on USB port 1 (stock behaviour, table
+above), so the host can see its own request before the reply; the reply has bit 6 set in the
+command byte.
 
 | Request | Reply | |
 |---|---|---|
@@ -128,6 +160,12 @@ message without F7; and the longest reply turned into packets by the firmware's
 `FUN_60006D14` (26, the limit is 0x56). `tests/run_all.sh` runs it on `midimon` and on
 `motion-midimon` (with the motion tests).
 
+`tests/check_midimon_tool.py` checks `tools/midimon.py` without a unit: a fake TR-8 answers from
+a memory map, loses replies, answers out of order and echoes requests. It checks the parsing of
+the MIDI stream (clocks inside a SysEx), reads in flight, the retry limit, error replies, the
+snapshot file, `diff` with noise and ignored ranges, and `watch` (a counter and an ignored
+buffer are hidden, a changed value is shown). `tests/run_all.sh` runs it.
+
 ## Hardware test
 
 On the owner's TR-8, 2026-12-04, DIN MIDI through an ESI MIDIMATE eX, MIDI channel 12.
@@ -146,17 +184,25 @@ On the owner's TR-8, 2026-12-04, DIN MIDI through an ESI MIDIMATE eX, MIDI chann
 4. Build 19, `motion-midimon` with the motion fix: 585 reads of 32 bytes in 20 s, no error.
 5. Build 19 again, 2026-12-05, with the TR-8's USB port also connected: ping and reads work on
    USB port 1 and port 2 (about 1350 reads of 32 bytes in 8 s on each); routing table above.
+6. Same day, the tool on alsa-lib with reads in flight: `iram` (21 KB) in 0.8 s with 4, 8 or 16
+   in flight (2.0 s with one); `iram tcm` in 1.8 s; the main bss in 55.7 s; no error. `watch iram
+   tcm` with the unit left alone for 30 s after 15 s of learning printed 6 changes of 3 bytes
+   (a byte that moves slowly is not learned in 15 s).
 
 ## Limitations
 
 - Read only. A write command would make the monitor a debugger that can break a unit; it is
   left out on purpose.
-- 32 bytes per request: about 5.4 KB/s on USB, under 1 KB/s on DIN MIDI.
+- 32 bytes per request: about 25 KB/s on USB, 0.3 KB/s on DIN MIDI.
+- A pass of `watch` reads the ranges one after the other: a value that changes and changes back
+  between two reads of its address is not seen.
 - The monitor uses the same SysEx path as the stock handlers. A message the monitor answers is
   not seen by them; every other message is.
 
 ## History
 
+- 2026-12-05: the monitor over USB MIDI; the tool on alsa-lib with reads in flight (5 times
+  faster), and `snap`, `diff`, `watch` to find variables.
 - 2026-12-04: idea of the owner (talk to the unit directly). The stock SysEx handler was found
   while looking for a hook; the Identity Request proved the path on the unit before any patch.
   First build in the developer-dump cave (build 17); moved to its own 4 KB so that it combines

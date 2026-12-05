@@ -158,7 +158,7 @@ blocks `0x4014xxxx`-`0x4017xxxx` that the first scan found are such constants, n
 | `0x40003000` | DMA controller [hyp] | `FUN_600002C0` waits for a free channel, writes +0x94 and +0x9C (addresses [hyp]), then sets bits 30-31 of +0xA0 (enable [hyp]). | [hyp] |
 | `0x4002D000` | Memory controller (SDRAM) [hyp] | The boot loader writes +0x00-+0x30 early (`0x010004E0`), before it decompresses to SDRAM. `FUN_6001029A` writes the same offsets. | [hyp] |
 | `0x40100000`, `0x40101000` | DSP interface [hyp] | Only fast code uses them, from the `esc2_dsp_drv.cpp` paths (`FUN_6012C9EC` and others). `appB` uses them too. | [hyp] |
-| `0x40010000` | System control (clocks, reset) [hyp] | About 30 small read-modify-write functions, from `task_sys.cpp`, `task_dsp.cpp` and the drivers. | [hyp] |
+| `0x40010000` | System control (clocks, reset) [hyp] | About 30 small read-modify-write functions, from `task_sys.cpp`, `task_dsp.cpp` and the drivers. The USB-MIDI send also writes packets to `+0x190`/`+0x194` (section 10, "USB-MIDI send"). | [hyp] |
 | `0x40001000`, `0x40002000`, `0x40012000`, `0x40017000`, `0x40023000`, `0x40030000`, `0x40040000` | Not known | Few accesses each. `0x40012000`: `esc2_dsp_drv.cpp` path. `0x40040000`: also used by `appB`. | |
 
 **MIDI transmit queue** [code]. The MIDI context `0x200057E4` (tightly coupled RAM) holds at +4
@@ -965,6 +965,18 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
   each port bit: bit 2 to `FUN_60006AAC` (the MIDI UART queue, the DIN jack), bits 0 and 1 to
   `FUN_600087E0`, bit 3 to `FUN_60005100`. Each send asserts (hangs) above 0x56 packets
   (`SIZE_OF_MIDI2PMIDI_BUF`, `midi_tx.cpp`).
+- **USB-MIDI send** [code]. `FUN_600087E0(any, packets, count)` returns 0 when USB is not ready.
+  Otherwise, when bit 2 of `0x40010124` (or `0x4001012C`, chosen by bits 20-21 of `0x4001017C`)
+  is set and `FUN_600521C4` returns non-zero (the ring is empty [hyp]), it writes packets directly to `0x40010190` (or `0x40010194`), as many as bits 21-29 of
+  `0x40010210` (or `0x40010218`) allow. The rest go to a ring of 32 packets at `0x20004514`
+  (`0x60129A34` holds its write and read pointers); when the ring is full it waits for a
+  semaphore, at most 200 ticks (what happens to the rest after a timeout was not read). So `0x40010000` is more than system control: a
+  USB device or a link to the second processor would fit [hyp].
+- **Buffers seen in TCM** [unit, 2026-12-05, with `watch`]. Two areas of USB-MIDI packets change
+  with every message: the ring above (`0x20004514`-`0x20004593`) and a 4 KB ring at
+  `0x200047E4`-`0x200057E3` with clock (`1F F8`), active sensing (`0F FE`) and CC packets
+  (`1B BB 47 xx`, CC 71 on channel 12, with values that move). What fills the 4 KB ring is
+  not known. `tools/midimon.py` hides both by default.
 - **Ports** [unit, 2026-12-05, with the MIDI monitor]. A request on the DIN jack, on USB MIDI port
   1 ("TR-8 MIDI 1") or on USB MIDI port 2 ("TR-8 MIDI 2") reaches the dispatcher, and the reply
   comes out on the same port only. So the USB MIDI ports reach the main processor's MIDI assign

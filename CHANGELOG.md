@@ -8,6 +8,18 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 "Unit" means checked on a real TR-8; everything is also checked in emulation
 (`tests/run_all.sh`).
 
+## Unreleased
+
+### MIDI monitor ([docs/MIDIMON.md](docs/MIDIMON.md))
+
+- **New:** the monitor works over the TR-8's USB port: no MIDI interface is needed. Use the
+  port "TR-8 MIDI 2". Unit: 2026-12-05.
+- **New:** `tools/midimon.py` reads about 25 KB/s over USB (5 times faster): it talks to ALSA
+  directly and keeps several reads in flight. It needs alsa-lib instead of `amidi`, and takes
+  `--port` for one USB port (`--in` and `--out` stay, for DIN).
+- **New:** `snap`, `diff` and `watch`, to find where the firmware keeps a value: change it on
+  the unit and see which bytes change. Unit: 2026-12-05.
+
 ## v1.4 (2026-12-04)
 
 ### Motion recording ([docs/MOTION.md](docs/MOTION.md))

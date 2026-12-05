@@ -43,7 +43,7 @@ features are credited.
 | Boot loader, updater, recovery path | Decoded; recovery confirmed in use |
 | Sequencer, controls, buttons, panel mode, sound parameter path | Mapped ([docs/FINDINGS.md](docs/FINDINGS.md)) |
 | **Motion recording** | **Works on a real TR-8**: hold TR-REC to record, hold CLEAR to erase. 16 steps per variation (8 before v1.4). RAM only, one global buffer |
-| **MIDI monitor** (developer tool) | **Works on a real TR-8**: read the unit's RAM over MIDI SysEx while it plays, with any build (`--patch <build>-midimon`, `tools/midimon.py`). Not in the web flasher ([docs/MIDIMON.md](docs/MIDIMON.md)) |
+| **MIDI monitor** (developer tool) | **Works on a real TR-8**: read the unit's RAM over USB or DIN MIDI while it plays, with any build (`--patch <build>-midimon`, `tools/midimon.py`). Not in the web flasher ([docs/MIDIMON.md](docs/MIDIMON.md)) |
 | **Per-instrument length** | **Works on a real TR-8**: hold LAST STEP + an instrument, press a pad. In TR-REC, LAST STEP blinks while the selected instrument has its own length. Saved with each pattern ([docs/POLY.md](docs/POLY.md)) |
 | **Motion + per-instrument length together** | **Works on a real TR-8** ([docs/COMBO.md](docs/COMBO.md)) |
 | **Bar chain (more than two bars)** | Hold A or B + a pad 1..8 to paint a bar and set that side's length (`A/B + CLEAR + pad n` shrinks it), A+B + pad sets both. Each side plays its own bars in order and A+B plays A then B. The step view follows the bar you hear; while A or B is held the pads show that side's bars. Saved with each pattern. **Works on a real TR-8**, alone and together with motion and poly (one firmware), and is in the web flasher. A/B + tap LAST STEP expands a side (steps 4 -> 8 -> 16, then bars 1 -> 2 -> 4 -> 8), A+B + tap LAST STEP copies A to B ([docs/CHAIN.md](docs/CHAIN.md)) |
@@ -133,7 +133,7 @@ tests/run_all.sh "$F"                                # build every patch, run al
 | `tools/build_site.py` | Patch table -> `site/patches.json` for the web flasher |
 | `tools/merge_payloads.py` | Union of separately linked payloads (chain + motion/poly) |
 | `tools/callgraph.py` | Callers, callee lists and pointer references in your local disassembly (which task can run a site) |
-| `tools/midimon.py` | Talk to a unit with the MIDI monitor: `ping`, `identity`, `read`, `dump` (needs `amidi`) |
+| `tools/midimon.py` | Talk to a unit with the MIDI monitor, over USB or DIN: `ping`, `identity`, `read`, `dump`, and `snap`, `diff`, `watch` to find a variable (needs alsa-lib) |
 | `tools/analyze.sh`, `tools/*.java` | Ghidra headless: decompile every function and list strings |
 | `patches/include/tr8_v161.h` | Known firmware addresses and functions, with confidence tags |
 | `patches/motion/` | Motion recording: `motion.c`, hardware probe `probe.c`, `link.ld`, `build.sh`, generated `payload*.json` |
