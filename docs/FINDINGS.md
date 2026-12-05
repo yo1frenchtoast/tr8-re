@@ -1206,6 +1206,23 @@ instruments do not get their notes over this link [code], nor over the link's ot
 main processor writes the trigger of all 11 instruments to its own DSP (LT included [unit]) and
 mutes all 11 there [unit]. The triggers probably go from DSP to DSP [hyp].
 
+**Search for the DSP program (static, 2026-12-05).** No separate DSP program image was found yet.
+What the search found [code], in both programs unless stated:
+
+| Item | Where | What |
+|---|---|---|
+| DSP memory blocks | `0x40140000`, `0x40144000`, `0x4014C000`, `0x4014E000`, `0x40150000`, and the same + `0x20000` | Two cores, one at `0x4014xxxx`-`0x4015xxxx`, one at `0x4016xxxx`-`0x4017xxxx`. `appA` and `appB` use the same addresses. |
+| Memory test at start | `appA` `0x60024BFC` | Stops the DSP (`0x40100000` +0x7C bit 8, waits on +0x08 bit 30), writes and checks patterns in `0x40160000` and `0x40164000` (0x400 words each), then clears them. |
+| Block write | `appA` `0x6012C48E` (fast code) | Writes words to core 0 (`0x40150000`) or core 1 (`0x40170000`) in chunks of 0x200 words. |
+| Section loader | `appA` `0x6012DA3A` (fast code, run `0x0100784E`) | Writes a list of 12-byte entries {address, length, source}. No reference to it was found (not called directly, not in a table). |
+| Development loader | `appA` `0x6001E95C` -> `0x6001E632` | Takes USB-MIDI SysEx packets (code index 4 to 7) and writes their (address, data) records into the DSP memory. A tool for the developers, not the start-up path. |
+| Per-model tables | `appA` `0x60080448`-`0x60091000` | Read by the instrument model code (`0x60021198`, `0x60021A0C`, `0x60021E1C`, `0x60022B74`, `0x60022C98`). Not ARM code; format not known. |
+| **PCM samples** | `appA` `0x600910E0`-about `0x60126000` (about 600 KB) | 16-bit words with 8-bit values. A fast-code routine (`appA` image `0x6012F87A`) reads them (`ldrh`, shift left 16) and writes them to the ports `0x40101420`-`0x4010148C`. `appB` has the same ports (`0x60105B08`...). |
+
+So some sounds are played from PCM samples that the ARM sends to the DSP; which instruments use
+them is not known (the TR-909 hats and cymbals were PCM [hyp]). How the routine is reached
+(probably an interrupt) is not known.
+
 **Effects to engine calls** [unit, 2026-12-05, `eng` and `prm` trace while the owner changed the
 reverb type and back, the delay type and back, then turned REVERB TIME (CC 89, id `0x80`) and
 DELAY TIME (CC 17, id `0x83`)]:
@@ -1449,7 +1466,8 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
    and RC, and the main processor sends it the parameter changes (section 10, "Knobs to
    sound-engine calls") [code]. The link is serial channel 0 (`0x40029C00`) with the DMA
    `0x40003000`, and it carries parameters, not notes (same section) [code].
-   Still open: how the notes reach it (DSP to DSP? [hyp]).
+   Still open: how the notes reach it (DSP to DSP? [hyp]). The DSP program image was not found
+   yet; `appA` has a PCM sample bank sent to the DSP by the ARM (section 10) [code].
 9. ~~Which chip is the main processor?~~ Answered: two Roland ESC2 chips, read on the board
    (section 4, "Processor and peripherals"). [unit]
 5. LED function arguments; display text lifetime and how to keep a message visible.

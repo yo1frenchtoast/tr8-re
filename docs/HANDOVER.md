@@ -80,7 +80,10 @@ Open requests:
      (answered: `appB` plays them [code], FINDINGS section 10; the link is the `cmni` task
      (parameters, type 1 messages, a `0x77` byte at start) and carries no notes [unit]; the link is
      serial channel 0 `0x40029C00` + DMA `0x40003000`; `appB`'s receive has no note message type
-     (types 1, 3 system, 4-11 parameters) [code], so notes go another way (DSP to DSP? [hyp]);
+     (types 1, 3 system, 4-11 parameters) [code], so notes go another way (DSP to DSP? [hyp]); DSP program search
+     (FINDINGS section 10, "Search for the DSP program"): no program image found, a PCM sample
+     bank `0x600910E0`-`0x60126000` streamed by the ARM to ports `0x40101420`+; next: find what
+     calls the stream routine (`0x0100968F`, an interrupt?) and which instruments use samples;
      `appB`'s fast code is at image `0x600FE740`); effects (FINDINGS section 10, "Effects to engine calls"): types in area 2
      (`0x89` reverb, `0x8A` delay), a reverb type change rewrites 19 DSP delay lengths [hyp];
      the scatter on the unit (ids `0x33`-`0x36` as in the Setup table; ON = engine
