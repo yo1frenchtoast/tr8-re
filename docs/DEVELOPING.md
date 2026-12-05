@@ -368,6 +368,11 @@ The beta page reads the payloads committed on the branch, so push again after ev
 - A comment or a document that describes the code must change in the same commit as the code.
   Addresses, block counts and sizes in FINDINGS.md that no longer match the code mislead the next
   author and the reviewer.
+- A hook that takes the place of a `bl` must hand on every register that the original callee
+  reads, not only the ones that the call site sets just before the `bl`. Read the callee: r1-r3
+  can still hold the caller's own arguments. The monitor's first `prm` hook kept r0 only, and the
+  unit did not boot (MIDIMON.md, History). Test: an emulation test that stubs the callee checks
+  r0-r3 and sp at its entry against the stock values (`tests/emu_midimon.py`, "kind 2").
 
 ## 6. Adding a patch: checklist
 

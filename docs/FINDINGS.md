@@ -262,6 +262,20 @@ C++, task based (RTOS in the fast code). Source paths in assert strings:
 `hmi\parameter\hmi_prm_{patch,patch2,setup,system,ptn,ptn2,efx,testmode}.cpp`,
 `control\task_ctrl*.cpp`, `dsp_firm\*`, `driver\{ad_drv2,led_drv,led_drv_mgr,esc2_dsp_drv}.*`,
 `writer\force_updater.cpp`, `task_frame\*`.
+Debug text: `FUN_60049F84(fmt, ...)` is a printf (15 direct callers, for example the sound
+engine's "change_dramio_rw_adrs ... error" messages) that calls `FUN_6004AC2C(fmt, sink,
+va_list)` at `0x60049F8E` with the sink in the literal at `0x60049F98` [code]. Where the text goes
+goes to the Cortex-M ITM [code]: `FUN_6004AC2C` sends each character through the fast-code routine
+`0x01004AF8` (image `0x6012ACE4`), which writes it to ITM stimulus port 0 (`0xE0000000`) when ITM
+(`0xE0000E80` bit 0) and port 0 (`0xE0000E00` bit 0) are on, and drops it if not. So on a unit
+without a debug probe the text is lost; the monitor's `txt` trace (MIDIMON.md) logs each call.
+[unit, 2026-12-05]: four lines at each boot and none after. They come from
+`cmni\usbh_dma_drv.cpp` (USB host DMA driver): `FUN_6000087A` sets up two DMA channels
+(`FUN_6000075E`, `FUN_600007E6`, argument 1); each writes a command (`0x00088E80`, then
+`0x80008D80`) and waits while the byte at `0x40008608` is not 0, printing the value at each turn
+(`a%08x`, `b%08x`, `c%08x`, `d%08x`) and asserting after 100 turns. One line each, so each wait
+took one turn. This is the main processor's USB host, the probable link to the second processor
+(section 13, question 4) [hyp].
 
 Tasks that matter for patches:
 
@@ -346,9 +360,15 @@ Bank table `0x6005D2A4` (bank x 0x40 + area x 8: base, slots). A value is a 32-b
 `base + 4 * (count * slot + id - first)`. [unit, 2026-12-05]: CC 91 (reverb level, id `0x82`)
 sent over USB MIDI on channel 12 changes only the word at `0x60143F1C` = `0x60143DBC + 4 * (0x82
 - 0x2A)` in iram, tcm and the main bss: CC 0, 20, 64, 100, 127 give 0, 40, 128, 200, 255
-(`v * 255 / 127`, rounded down). Found with `tools/midimon.py` snapshots (MIDIMON.md). Slot 0 is the current pattern or kit; the handlers read
+(`v * 255 / 127`, rounded down). Found with `tools/midimon.py` snapshots (MIDIMON.md); the
+`prm` trace shows the same values written by `FUN_6000F920` from `0x6000482E` (CC receive).
+[unit, `prm` trace]: the knob scan writes a knob's parameter at each change of its reading, from
+`0x60006F4E` (`FUN_6000FA2C`): on the owner's unit the ACCENT knob (id `0x86`), untouched,
+moves between 190 and 194, so its parameter is written several times a second. Slot 0 is the current pattern or kit; the handlers read
 it with `FUN_6000F80E(ctx, area, 0)` + `FUN_6000F844(ctx, id, &v)`. Setters (`FUN_6000F9E0` init,
-`FUN_6000FA2C` -> `FUN_6000F920` write, `FUN_6000FA20` commit) check the range in the parameter
+`FUN_6000FA2C` -> `FUN_6000F920` write, `FUN_6000FA20` commit; the monitor's `prm` trace logs
+each `FUN_6000F920(ctx, id, value)` call; `FUN_6000F694(ctx, id, value)` is its range check)
+check the range in the parameter
 table `0x6005D3EC` (16 bytes per id: min, max, default, flags; flags byte 2 = change group), mark
 the group and notify (`FUN_60010148`), which leads to the save. `prm_storage_sub.cpp`
 (`FUN_6000FD28`, `FUN_6000FE80`) copies whole areas between slots and to flash
@@ -996,7 +1016,51 @@ The functions send the mask to the sound engine (`FUN_60026B48`, `FUN_60026B6E`,
 accent keeps a copy, in the player object at +0x80 (word `0x20`). [unit, `tools/unitcheck.py`, 2026-12-05]: on USB port 1, note 12
 sets `0x6014A1E4` to `0xFFFF`, note 19 then sets it to 0, Note Off or velocity 0 puts back the
 pattern's mask, and the same note on another channel does nothing. Notes 14-24 send to the
-engine only, so the monitor cannot see them: listen for them [hyp until heard].
+engine only, so the monitor cannot see them: listen for them [hyp until heard]. The fast-code call
+goes through a thunk at `0x6004BCBE` (`movw r12, #0x7753`; `movt r12, #0x0100`; `bx r12`) that
+77 calls use, with (r0, r1, r2, r3) = (sound-engine object, handle, parameter, value as a float)
+[code; the meaning of r1 and r2 is hyp]. The monitor's `dsp` trace (MIDIMON.md) logs r1, r2, r3 at
+this thunk. [unit, 2026-12-05, `dsp` trace]: r1 is 0 in every record seen and r2 is an address in
+the image (`0x6006xxxx`, a parameter descriptor [hyp]). Note 12 writes 3.99994 (`0xFFFF` x 2^-14)
+to `0x600617BC` from `FUN_60026B48`, then 0 at Note Off; note 19 writes 0 there. Note 14 writes
+3.99994 to `0x60061774` (from `0x60051EF4`) and 1.0 to `0x600617A4` (from `0x6000E018`), then 0
+to both at Note Off. So notes 14-24 reach the sound engine [unit]; their sound is still to be
+heard. With the unit idle, no write goes through the thunk in 8 s.
+
+**Sound-engine parameters while a pattern plays.** [unit, 2026-12-05, `dsp` trace, Start and 144
+MIDI clocks on USB port 1 = 24 steps, 677 writes, none lost]:
+
+| r2 (descriptor) | Written | Values | From |
+|---|---|---|---|
+| `0x60061714` | every half step | the step, 0 to 15 (each value twice); 15 after Stop | `0x60026378`; Stop: `0x600268F2` |
+| `0x6006172C` | every step | 0 then 1 | `0x6002638E`, `0x600263A2` |
+| `0x60061744` | Start, Stop | 1, 0 | `0x600268C8` |
+| `0x600618AC` + `0x30 * i`, i = 0..10 | every half step | 0; for i = 0, 12.2498 on every 4th step (6 times in 24 steps) | `0x6002678A` + `0xC * i`, `0x60026422` |
+| `0x60061834` | every beat (4 steps) | 0 then 1 | `0x60026810`, `0x60026824` |
+| `0x6006184C`, `0x60061864`, `0x6006187C`, `0x60061894` | every beat | 0 | `0x60026830`-`0x60026854` |
+
+So the eleven instruments have one engine parameter each at a stride of `0x30`, written at each
+half step: the trigger [hyp: 12.2498 is BD's level in the pattern that played, a step every 4;
+the other instruments had no step in it].
+
+[unit, 2026-12-05, `dsp` trace]: each instrument's MIDI note (velocity 100, channel 12, USB port
+1) writes a value to `0x600618C4 + 0x30 * i` at Note On and 0 at Note Off, from its own code
+(`0x6002714C` for BD ... `0x6002739E` for RC). The order of i is the panel order: 0 BD, 1 SD,
+2 LT, 3 MT, 4 HT, 5 RS, 6 HC, 7 CH, 8 OH, 9 CC, 10 RC. So instrument i has two descriptors,
+`0x600618AC + 0x30 * i` (written by the sequencer) and `0x600618C4 + 0x30 * i` (written by a MIDI
+note). The Note On value was 22.1 for eight instruments and 9 for CH, MT and HT at velocity 100.
+It grows with the velocity, but not in proportion (velocity 1, 32, 64, 100, 127): BD 0.08, 2.56,
+7.85, 22.1, 36.5; CH 0.01, 0.32, 2.13, 9, 16.31. Linear up to 32, steeper after: a curve or a
+table, with a factor per instrument. Not the level knob [unit]: BD level (CC 24) at 127, 64, 0 and
+CH level (CC 63) at 127, 64 left the Note On value at 22.1 and 9, and a level change wrote nothing
+through the thunk (the level goes to the engine another way). Each note also writes `0x6006181C` (0 then 1), `0x6006184C`, `0x60061864`,
+`0x6006187C`, `0x60061894` (0). The descriptors are a table of `0x18`-byte entries at `0x60061714`
+(91 entries up to `0x60061F9C`; the last ones do not look like entries) [code]: word 0 = type
+(1, 2 or 3), word 2 = an engine number (`0x15`, `0x16`, `0x17`...), word 3 = an index, word 4 =
+a count, word 5 = a pointer to 16 bytes at `0x6007F730`-`0x6007FD9F`. Those 16 bytes did not
+change while the pattern played (they equal the image): constant data, probably the parameter's
+address in the sound engine (for example `00 02 0C 00 00 00 00 00 D0 01 00 00 18 00 00 00`) [hyp;
+compare the "change_dramio_rw_adrs" error strings].
 
 **Shuffle** [unit, `tools/unitcheck.py`, 2026-12-05]. CC 9 writes its value as it is to Setup `0x14` (id `0x3E`) when it is 0..100;
 a value above 100 is ignored.
@@ -1181,12 +1245,13 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
   is not zeroed at boot; `patches/combo/ram.c` zeroes it before calling the pool setup. Do not
   move the pool end instead: a table at `0x6007638E` lists SDRAM blocks up to `0x62000000`. The
   chain only uses the pool move to keep the pool off its image region; it needs no patch RAM.
-- **MIDI monitor region (`midimon`, [MIDIMON.md](MIDIMON.md)).** `0x60290988`-`0x60291987`
-  (4 KB) above the 64 KB, with the RTOS pool start moved to `0x60291988` (literal at
+- **MIDI monitor region (`midimon`, [MIDIMON.md](MIDIMON.md)).** `0x60290988`-`0x60292987`
+  (8 KB) above the 64 KB, with the RTOS pool start moved to `0x60292988` (literal at
   `0x600104A8`). No literal in the image points into it: the 11 words of the image with a value
-  in `0x60290000`-`0x60292FFF` are instruction bytes [code]. **[unit]**: builds 18 and 19
-  (`motion-midimon`) boot and run with this pool start, and the code read back over MIDI is the
-  payload.
+  in `0x60290000`-`0x60292FFF` are instruction bytes [code]. **[unit]** for the first 4 KB
+  only: builds 18 and 19 (`motion-midimon`, monitor version 1) boot and run with the pool start
+  at `0x60291988`, and the code read back over MIDI is the payload. The 8 KB layout (version 2,
+  with the trace) is not yet tried on a unit.
 - **Other dead code:** not searched systematically. Candidates: developer and test functions
   reachable only from the boot modes above 3.
 

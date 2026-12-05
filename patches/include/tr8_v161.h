@@ -393,6 +393,25 @@ typedef int (*tr8_syx_handler_fn)(const void *ring);
 typedef void (*tr8_syx_send_fn)(const uint8_t *bytes, unsigned len, unsigned arg, uint32_t ports);
 #define TR8_FN_SYX_SEND ((tr8_syx_send_fn)0x60006C5B)          /* [unit] FUN_60006C5A          */
 
+/* Trace sites of the MIDI monitor (patches/midimon, docs/MIDIMON.md "Trace"). Each is the
+ * place where one call carries the arguments that the trace records. [code]
+ * - Sound engine: every call into the fast-code routine 0x01007752 (77 calls: DSP parameter
+ *   writes, FINDINGS section 10, "Notes") goes through the thunk at 0x6004BCBE:
+ *   movw r12, #0x7753; movt r12, #0x0100; bx r12. Change its target to see them all.
+ * - Parameter write: FUN_6000F920(ctx, id, value) (reached by tail branches from FUN_6000FA2C
+ *   and one more caller) calls FUN_6000F694 at 0x6000F930 with r4 = ctx, r5 = value,
+ *   r6 = id, and the caller of FUN_6000F920 in the word at sp + 28. FUN_6000F694(ctx, id, value)
+ *   is the range check (r1 and r2 still hold id and value there).
+ * - Debug text: FUN_60049F84(fmt, ...) (Roland's printf: asserts, DSP errors) calls
+ *   FUN_6004AC2C(fmt, sink, va_list) at 0x60049F8E. */
+#define TR8_TRACE_DSP_THUNK 0x6004BCBE   /* [code] movw/movt r12 at +0 and +4               */
+#define TR8_FN_DSP_WRITE    0x01007753   /* [code] fast code, through the thunk above       */
+#define TR8_TRACE_PRM_SITE  0x6000F930   /* [code] bl FUN_6000F694 in FUN_6000F920          */
+#define TR8_FN_PRM_CHECK    0x6000F695   /* [code] FUN_6000F694(ctx, id, value), range check */
+#define TR8_TRACE_TXT_SITE  0x60049F8E   /* [code] bl FUN_6004AC2C in FUN_60049F84          */
+typedef int (*tr8_vprint_fn)(const char *fmt, void *sink, const uint32_t *va);
+#define TR8_FN_VPRINT ((tr8_vprint_fn)0x6004AC2D)              /* [code] FUN_6004AC2C          */
+
 /* ---------------------------------------------------------------- control ids */
 
 enum {

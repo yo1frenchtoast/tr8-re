@@ -40,6 +40,7 @@ Last update: 2026-12-05. Update it at the end of each piece of work (section 9).
 | Motion fix: 16 positions per variation (`motion` and every build with it) | `main` (merged 2026-12-04) | Released (v1.4) | Passed on the owner's TR-8 (MOTION.md, History 7, build 19 = `motion-midimon`) | The owner (not credited) |
 | MIDI monitor (`midimon`, `<build>-midimon`), a research tool | `main` (merged 2026-12-04) | Released (v1.4). Not in the web flasher (tools only) | Passed on the owner's TR-8 (MIDIMON.md, builds 17-19) | The owner (not credited) |
 | Monitor over USB; `tools/midimon.py` on alsa-lib, reads in flight, `snap`/`diff`/`watch`; `tools/unitcheck.py` | `research/unitcheck` (local, on `tools/midimon-snap` on `docs/midimon-usb`; not pushed) | Waits for the owner's go to merge | Tool checked on the owner's TR-8 over USB and DIN, 2026-12-05 (MIDIMON.md, hardware tests 5-6); `tests/check_midimon_tool.py` | The owner (not credited) |
+| Monitor version 2: fast read (203 bytes a request) and trace (debug text, parameter writes, sound-engine writes); region 8 KB | `research/midimon-trace` (local, on `research/unitcheck`; not pushed) | Waits for the owner's go to merge | Passed on the owner's TR-8 (MIDIMON.md, hardware tests 7-11, builds 20-26; build 20 did not boot, fixed) | The owner (not credited) |
 | Euclidean fill (poly) | `poly-euclid` (local) | WIP, set aside by the owner (2026-12-02) | None | - |
 
 Open requests:
@@ -65,6 +66,19 @@ Open requests:
    `tools/tr8patch.py` near the lines that v1.4 changed.
    Use the MIDI monitor for every unit question: it reads RAM over USB MIDI at about 25 KB/s
    (MIDIMON.md); `watch` shows which bytes change when the owner turns a knob or presses a button.
+   The monitor version 2 works on the unit (build 26, stock + monitor). Still to do: a
+   `motion-midimon` build of version 2 on the unit. Leads opened by the trace (FINDINGS):
+   - the sound-engine parameter table at `0x60061714` (91 descriptors of `0x18` bytes): name each
+     entry with `trace dsp` while one knob, one instrument or one effect changes; then the
+     16-byte data that each one points to (an address in the engine? [hyp]);
+   - the per-instrument parameters (`0x600618AC` and `0x600618C4` + `0x30 * i`, panel order,
+     confirmed with MIDI notes): what the values are (22.1 or 9 at velocity 100; 12.25 from the
+     sequencer); try other velocities and the instrument level knobs;
+   - the level knobs reach the engine without the traced thunk: the thunks next to it
+     (`0x6004BCA0`-`0x6004BCE2`, to `0x01007423`, `0x010084AD`, `0x01006E7B`, `0x0100771B`,
+     `0x01007F31`, `0x01008107`...) are the next ones to trace (the same movw/movt site kind);
+   - the debug text goes to the ITM: nothing else to read at boot than the USB host DMA lines;
+   - the ACCENT knob reading that moves by itself (hardware noise, or a worn knob?).
    The effects (`beta/efx`) are set aside (owner, 2026-12-05): the work now is to check FINDINGS
    on the unit with `tools/unitcheck.py` and to open new research with the monitor (journal
    6.13). Next candidates: listen to notes 14-24 (FINDINGS section 10, "Notes"); the mute ids
@@ -333,6 +347,37 @@ is the cross-cutting summary, with what each failure teaches.
 - After a reboot of the PC the ALSA card numbers changed (TR-8 = card 0) and `/dev/snd` belonged
   to the login screen session until the owner gave the agent access (`setfacl`, in a real
   terminal: `sudo` cannot ask for a password through the agent).
+
+### 6.14 Monitor version 2: fast read and trace (2026-12-05)
+- The owner asked to improve the monitor itself (not a separate tool) now that USB is fast.
+  Version 2 adds a fast read (03: 7 bytes in 8, 203 bytes a request, 82 packets, under the
+  0x56 assert), the trace address (04) and mask (05), and three hooks that write a ring of 192
+  records in the payload's own data: the sound-engine thunk at `0x6004BCBE` (a new kind of
+  patch site, `movw12:`/`movt12:` in `tools/tr8patch.py`), `FUN_6000F920` at `0x6000F930`, and
+  Roland's printf at `0x60049F8E`. The region grew to 8 KB (pool start `0x60292988`); the
+  data is in the image, so the boot loads an empty trace.
+- `tests/emu_midimon.py` failed with "invalid instruction" on `mrs primask`: unicorn ran an
+  A-profile CPU. It now runs on `UC_MODE_MCLASS` with the Cortex-M3 model (from
+  `unicorn.arm_const`).
+- The naked hooks were dropped by `--gc-sections` (nothing calls them in the payload): the
+  build keeps them with `-u`.
+- `tools/midimon.py` asks the version and uses the fast read with version 2; `trace KINDS`
+  prints the records and puts the mask back to `txt` on exit.
+- **Build 20 did not boot** (all dark; recovered with step [1] and the stock update). Builds
+  with part of the sites, flashed one by one (21 no hook, 22 `txt`, 23 `prm`, 24 `dsp`), found
+  the `prm` hook in four flashes: it handed on r0 only, but `FUN_6000F694` is the range check
+  `(ctx, id, value)` and reads r1 and r2. The emulation test had a stub that checked r0 only.
+  Fixed; the test now checks r0-r2 and sp at the callee (it fails on the old code); the pitfall
+  is in DEVELOPING.md section 5 and CLAUDE.md. Build 26 (all hooks, fixed) boots and works.
+  Lesson: when a hook replaces a `bl`, read the callee; and on a new hook set, keep a build
+  without hooks ready to tell the region from the hooks.
+- On the unit: the fast read gives 79 KB/s (3.2 times the 02 read); the debug text prints four
+  lines at boot; notes 12, 14, 19 reach the sound engine; the ACCENT knob reading moves.
+- `timeout` stopped `trace` with SIGTERM and left the mask set; the tool now handles SIGTERM.
+- First research with the trace (build 26): the four boot lines are the USB host DMA driver
+  waiting for its registers; Roland's printf writes to the ITM (lost without a probe); a
+  pattern played from MIDI clock gives 677 engine writes in 3 s, none lost: the step position,
+  a step pulse, a beat pulse, play/stop, and one parameter per instrument at each half step.
 
 ## 7. External sources
 

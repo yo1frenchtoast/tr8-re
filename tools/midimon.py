@@ -8,6 +8,13 @@
   midimon.py --port hw:4,0,1 snap before.snap iram tcm 0x6007E000+0x200
   midimon.py diff before.snap after.snap [--noise rest.snap ...]
   midimon.py --port hw:4,0,1 watch iram tcm
+  midimon.py --port hw:4,0,1 trace txt,prm,dsp
+
+Version 2 of the monitor has a fast read (203 bytes a request, 7 bits packed) and a trace;
+the tool asks the version first and uses the fast read when it is there (--slow: never).
+`trace KINDS` turns the trace kinds on (txt = Roland's debug text, prm = parameter writes,
+dsp = sound-engine writes), prints the records as they come, and on Ctrl-C (or SIGTERM) sets the
+trace back to txt only, as at boot.
 
 Over USB, give the TR-8's port "TR-8 MIDI 2" with --port (it does not echo). Over DIN, give
 --in (the interface port that receives the TR-8's MIDI OUT) and --out (the port that drives its
@@ -16,11 +23,14 @@ MIDI IN). `amidi -l` lists the ports. Needs libasound (alsa-lib).
 A RANGE is START-END, START+LENGTH or a region name: iram (internal RAM data and bss), tcm
 (tightly coupled RAM), stacks (internal RAM that is zeroed at start), bss (main bss, 1.4 MB).
 """
-import argparse, ctypes, ctypes.util, errno, json, select, sys, time
+import argparse, ctypes, ctypes.util, errno, json, re, select, signal, struct, sys, time
 
 H = [0xF0, 0x7D, 0x54, 0x38]
 ERRORS = {1: "bad message", 2: "address not allowed", 3: "unknown command"}
-MAXREAD = 32
+MAXREAD = 32           # request 02 (every monitor version)
+MAXFAST = 203          # request 03 (version 2 and later)
+TRACE_KINDS = {"dsp": 1, "prm": 2, "txt": 3}
+TRACE_DEFAULT = 1 << 3                         # the mask at boot: debug text only
 REGIONS = {                                   # docs/FINDINGS.md section 4
     "iram": (0x01010000, 0x01015274),
     "stacks": (0x01020000, 0x01028000),
@@ -171,6 +181,27 @@ def read_request(a, n):
     return H + [0x02] + addr7(a) + [n, 0xF7]
 
 
+def fast_request(a, n):
+    return H + [0x03] + addr7(a) + [n >> 7, n & 0x7F, 0xF7]
+
+
+def unpack7(p):
+    """Groups of 8 bytes: one with bit 7 of the next 7 (bit k = byte k), then the 7 bytes."""
+    out = bytearray()
+    for i in range(0, len(p), 8):
+        out += bytes(b | ((p[i] >> k) & 1) << 7 for k, b in enumerate(p[i + 1:i + 8]))
+    return bytes(out)
+
+
+def parse_fast_reply(m):
+    """(address, data) of a whole fast-read reply, or None."""
+    if not is_mon(m) or m[4] != 0x43 or len(m) < 13:
+        return None
+    n = m[10] << 7 | m[11]
+    data = unpack7(m[12:-1])
+    return (unaddr7(m[5:10]), data) if len(data) == n else None
+
+
 def parse_read_reply(m):
     """(address, data) of a whole read reply, or None."""
     if not is_mon(m) or m[4] != 0x42 or len(m) < 12 or len(m) != 12 + 2 * m[10]:
@@ -199,7 +230,10 @@ def request(link, msg, want, match=None, timeout=0.5, tries=3):
 
 
 def ping(link):
-    return request(link, H + [0x01, 0xF7], 0x41)[5]
+    """The monitor's version; also remembered on the link (version 2 has the fast read)."""
+    v = request(link, H + [0x01, 0xF7], 0x41)[5]
+    link.version = v
+    return v
 
 
 def read(link, a, n):
@@ -210,12 +244,17 @@ def read(link, a, n):
     return parse_read_reply(request(link, read_request(a, n), 0x42, ok))[1]
 
 
-def read_block(link, a, size, window=8, timeout=0.3, tries=5, progress=None):
+def read_block(link, a, size, window=8, timeout=0.3, tries=5, progress=None, fast=None):
     """Read `size` bytes from `a`, with up to `window` requests in flight. A request with no
     reply after `timeout` seconds is sent again, up to `tries` times (a reply can be lost: the
     firmware's USB send gives up when its ring stays full; a request is a read, so a repeat is
-    harmless). `link` is a Link, or any object with send(bytes) and message(timeout)."""
-    chunks = [(a + o, min(MAXREAD, size - o)) for o in range(0, size, MAXREAD)]
+    harmless). `link` is a Link, or any object with send(bytes) and message(timeout). The fast
+    read (203 bytes a request) is used when ping() saw version 2 or later, or with fast=True."""
+    if fast is None:
+        fast = getattr(link, "version", 1) >= 2
+    step, make, parse = (MAXFAST, fast_request, parse_fast_reply) if fast else \
+        (MAXREAD, read_request, parse_read_reply)
+    chunks = [(a + o, min(step, size - o)) for o in range(0, size, step)]
     queue = list(chunks)
     sent = dict.fromkeys((ca for ca, _ in chunks), 0)
     flying = {}                               # address -> (n, deadline)
@@ -226,12 +265,12 @@ def read_block(link, a, size, window=8, timeout=0.3, tries=5, progress=None):
             sent[ca] += 1
             if sent[ca] > tries:
                 raise MidiError(f"no reply for {ca:#010x} after {tries} tries")
-            link.send(read_request(ca, n))
+            link.send(make(ca, n))
             flying[ca] = (n, time.monotonic() + timeout)
         m = link.message(min(d for _, d in flying.values()) - time.monotonic())
         if m is not None:
             check_error(m)
-            r = parse_read_reply(m)
+            r = parse(m)
             if r and r[0] in flying and flying[r[0]][0] == len(r[1]):
                 del flying[r[0]]
                 got[r[0]] = r[1]
@@ -244,6 +283,100 @@ def read_block(link, a, size, window=8, timeout=0.3, tries=5, progress=None):
                 del flying[ca]
                 queue.insert(0, (ca, n))
     return b"".join(got[ca] for ca, _ in chunks)
+
+
+# ---------------------------------------------------------------- trace
+
+def trace_address(link):
+    return unaddr7(request(link, H + [0x04, 0xF7], 0x44)[5:10])
+
+
+def trace_mask(link, mask):
+    return unaddr7(request(link, H + [0x05] + addr7(mask) + [0xF7], 0x45)[5:10])
+
+
+class Trace:
+    """Reads the monitor's trace ring (patches/midimon/midimon.c): poll() returns the records
+    written since the last poll, oldest first, and counts the ones lost (overwritten before
+    they were read)."""
+
+    def __init__(self, link, read=None):
+        self.link = link
+        self.read = read or (lambda a, n: read_block(link, a, n))
+        self.base = trace_address(link)
+        magic, version, words, self.nrec, self.seq = struct.unpack("<5I", self.read(self.base, 20))
+        if magic != 0x45435254 or words != 8:
+            raise MidiError(f"no trace at {self.base:#010x} (magic {magic:#x})")
+        self.lost = 0
+        self.strings = {}
+
+    def poll(self):
+        seq = struct.unpack("<I", self.read(self.base + 16, 4))[0]
+        first = max(self.seq, seq - self.nrec)
+        self.lost += first - self.seq
+        out = []
+        s = first
+        while s < seq:                          # read contiguous runs of the ring
+            i = s % self.nrec
+            n = min(seq - s, self.nrec - i)
+            data = self.read(self.base + 32 + 32 * i, 32 * n)
+            for k in range(n):
+                r = struct.unpack_from("<8I", data, 32 * k)
+                if r[0] == s + k + 1:
+                    out.append(r)
+                else:
+                    self.lost += 1              # overwritten while we read it
+            s += n
+        self.seq = seq
+        return out
+
+    def string(self, a, limit=160):
+        if a not in self.strings:
+            raw = b""
+            try:
+                while b"\0" not in raw and len(raw) < limit:
+                    raw += self.read(a + len(raw), 32)
+            except MidiError:
+                pass
+            self.strings[a] = raw.split(b"\0")[0].decode("latin-1")
+        return self.strings[a]
+
+    def describe(self, r):
+        seq, kind, w0, w1, w2, w3, _, ipsr = r
+        where = f" [irq {ipsr}]" if ipsr else ""
+        if kind == 1:
+            f = struct.unpack("<f", struct.pack("<I", w2))[0]
+            return (f"{seq:7} dsp  r1 {w0:#010x}  r2 {w1:#010x}  r3 {w2:#010x} ({f:.6g})"
+                    f"  from {w3 & ~1:#010x}{where}")
+        if kind == 2:
+            v = w2 - (1 << 32) if w2 >= 1 << 31 else w2
+            return (f"{seq:7} prm  area {w0 & 0xFF}  id {w1:#05x}  value {v}"
+                    f"  from {w3 & ~1:#010x}{where}")
+        if kind == 3:
+            return f"{seq:7} txt  {cformat(self.string(w0), [w1, w2, w3], self.string)!r}{where}"
+        return f"{seq:7} kind {kind}: {w0:#x} {w1:#x} {w2:#x} {w3:#x}"
+
+
+def cformat(fmt, args, string=lambda a: f"<{a:#x}>"):
+    """Format a C printf string with 32-bit arguments (%d %i %u %x %X %c %s %p, flags, width).
+    Missing arguments read as 0 (the trace keeps only the first three)."""
+    args = list(args)
+
+    def conv(m):
+        flags, width, prec, c = m.group(1), m.group(2), m.group(3) or "", m.group(5)
+        if c == "%":
+            return "%"
+        v = args.pop(0) if args else 0
+        if c in "di":
+            return ("%" + flags.replace("#", "") + width + prec + "d") % (v - (1 << 32) if v >= 1 << 31 else v)
+        if c == "s":
+            return ("%" + flags + width + prec + "s") % string(v)
+        if c == "c":
+            return chr(v & 0xFF)
+        if c == "p":
+            return f"{v:#010x}"
+        return ("%" + flags + width + prec + c) % v
+    return re.sub(r"%([-+ #0]*)(\d*)(\.\d+)?(hh|h|ll|l)?([diuxXcsp%])", conv, fmt)
 
 
 # ---------------------------------------------------------------- snapshots
@@ -407,6 +540,10 @@ def watch(link, ranges, settle, ignore=(), out=print):
         prev = s
 
 
+def _interrupt(*_):
+    raise KeyboardInterrupt
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", help="one port for both directions (USB: \"TR-8 MIDI 2\")")
@@ -420,7 +557,10 @@ def main():
     ap.add_argument("--all", action="store_true",
                     help="diff, watch: also show the MIDI buffers that are hidden by default")
     ap.add_argument("--settle", type=float, default=10, help="watch: seconds to learn the noise")
-    ap.add_argument("cmd", choices=["ping", "identity", "read", "dump", "snap", "diff", "watch"])
+    ap.add_argument("--slow", action="store_true", help="do not use the fast read")
+    ap.add_argument("--interval", type=float, default=0.05, help="trace: seconds between polls")
+    ap.add_argument("cmd", choices=["ping", "identity", "read", "dump", "snap", "diff", "watch",
+                                    "trace"])
     ap.add_argument("args", nargs="*")
     a = ap.parse_args()
     ignore = [] if a.all else list(KNOWN_NOISE)
@@ -438,8 +578,11 @@ def main():
         if not pin or not pout:
             ap.error("give --port, or --in and --out")
         with Link(pin, pout) as link:
+            v = ping(link) if a.cmd != "identity" else 1
+            if a.slow:
+                link.version = 1
             if a.cmd == "ping":
-                print(f"midimon version {ping(link)}")
+                print(f"midimon version {v}")
             elif a.cmd == "identity":
                 print(bytes(request(link, [0xF0, 0x7E, 0x7F, 0x06, 0x01, 0xF7], None))
                       .hex(" ").upper())
@@ -468,6 +611,30 @@ def main():
                           out=lambda t: print(t, flush=True))
                 except KeyboardInterrupt:
                     pass
+            elif a.cmd == "trace":
+                if v < 2:
+                    sys.exit(f"the monitor on the unit is version {v}: the trace needs version 2")
+                kinds = (a.args or ["txt"])[0].split(",")
+                bad = [k for k in kinds if k not in TRACE_KINDS]
+                if bad:
+                    ap.error(f"trace kinds are {','.join(TRACE_KINDS)}, not {','.join(bad)}")
+                tr = Trace(link)
+                signal.signal(signal.SIGTERM, _interrupt)
+                try:
+                    trace_mask(link, sum(1 << TRACE_KINDS[k] for k in kinds))
+                    tr.poll()                               # skip what came before
+                    while True:
+                        for r in tr.poll():
+                            print(tr.describe(r), flush=True)
+                        if tr.lost:
+                            print(f"({tr.lost} records lost: read faster, or trace fewer kinds)",
+                                  flush=True)
+                            tr.lost = 0
+                        time.sleep(a.interval)
+                except KeyboardInterrupt:
+                    pass
+                finally:
+                    trace_mask(link, TRACE_DEFAULT)
     except MidiError as e:
         sys.exit(str(e))
 

@@ -56,7 +56,8 @@ A review of a patch checks these points. An author checks them before opening a 
    change on a failed write, every slot checked before use, sequence-number wrap, and a statement
    of what is lost on a power cut, a stock reflash, another patch and a firmware update.
 3. **Pitfalls** (DEVELOPING.md section 5, "Pitfalls found in review"): VARI is 0/1/2, side index
-   vs. A+B position, unchecked flash slots as indexes.
+   vs. A+B position, unchecked flash slots as indexes, a hook that must hand on every register
+   its callee reads.
 4. **Tests**: each rule above that has a "Test" line in DEVELOPING.md has an emulation test.
    Each reported bug gets a test that fails before the fix.
 5. **Header**: no unused firmware entry points (function pointers) are added to `tr8_v161.h`.

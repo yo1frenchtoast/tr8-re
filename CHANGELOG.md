@@ -23,6 +23,10 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
   kit select by Program Change, Start and external clock, MIDI echo, and the hidden notes 12/19.
   65 results pass on the
   owner's unit; FINDINGS.md has the new `[unit]` facts.
+- **New:** monitor version 2: a fast read (203 bytes a request instead of 32) and a trace of
+  what the firmware does: Roland's debug text, the parameter writes and the writes to the sound
+  engine (`midimon.py trace txt,prm,dsp`). Its region is 8 KB. Unit: 2026-12-05 (79 KB/s over
+  USB; a first build did not boot because of a hook, fixed before release).
 - **Fixed:** `tools/midimon.py` hung when it opened USB port 1 or DIN, which receive the TR-8's
   clock all the time.
 

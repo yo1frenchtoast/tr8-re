@@ -36,6 +36,12 @@ def thumb_bl(src, dst, link=True):
 
 NOP_W = bytes.fromhex("aff30080")
 
+def thumb_mov16(rd, imm16, top=False):
+    """Thumb-2 MOVW (top=False) or MOVT (top=True) rd, #imm16."""
+    i, imm4, imm3, imm8 = (imm16 >> 11) & 1, imm16 >> 12, (imm16 >> 8) & 7, imm16 & 0xFF
+    return struct.pack("<HH", (0xF2C0 if top else 0xF240) | (i << 10) | imm4,
+                       (imm3 << 12) | (rd << 8) | imm8)
+
 PATCHES = {
     "motion": {
         "doc": "Motion recording: hold TR-REC to record, hold CLEAR to erase (docs/MOTION.md)",
@@ -259,15 +265,20 @@ for _base in [n for n in list(PATCHES) if not n.startswith("kit") and not n.ends
     }
 
 # MIDI monitor, a research tool (patches/midimon/midimon.c, docs/MIDIMON.md): SysEx requests
-# F0 7D 54 38 ... read the unit's memory. The stock SysEx dispatcher's first call (to
-# FUN_60007F62) goes to the payload, which passes every other message on. The code has its own
-# 4 KB above the 64 KB that the other patches share, and the RTOS pool start moves 4 KB further
-# (0x60291988), so "<build>-midimon" exists for every build. Nothing is stored.
-MIDIMON_IMAGE = (0x60290988, 0x60291988)
+# F0 7D 54 38 ... read the unit's memory and its trace. The stock SysEx dispatcher's first call
+# (to FUN_60007F62) goes to the payload, which passes every other message on. Three trace hooks:
+# the sound-engine thunk (its movw/movt target), the parameter write and Roland's printf. The
+# payload has its own 8 KB above the 64 KB that the other patches share, and the RTOS pool start
+# moves 8 KB further (0x60292988), so "<build>-midimon" exists for every build. Nothing is stored.
+MIDIMON_IMAGE = (0x60290988, 0x60292988)
 _POOL_SITE, _POOL_STOCK = 0x600104A8, struct.pack("<I", 0x60280988)
 _midimon_sites = [
     (0x60007FF8, thumb_bl(0x60007FF8, 0x60007F62), "midimon_sysex"),  # SysEx dispatcher
-    (_POOL_SITE, _POOL_STOCK, struct.pack("<I", MIDIMON_IMAGE[1])),   # RTOS pool +68 KB
+    (0x6004BCBE, thumb_mov16(12, 0x7753), "movw12:mm_tr_dsp"),        # sound-engine thunk
+    (0x6004BCC2, thumb_mov16(12, 0x0100, True), "movt12:mm_tr_dsp"),
+    (0x6000F930, thumb_bl(0x6000F930, 0x6000F694), "mm_tr_prm"),      # parameter write
+    (0x60049F8E, thumb_bl(0x60049F8E, 0x6004AC2C), "mm_tr_txt"),      # Roland's printf
+    (_POOL_SITE, _POOL_STOCK, struct.pack("<I", MIDIMON_IMAGE[1])),   # RTOS pool +72 KB
 ]
 PATCHES["midimon"] = {
     "doc": "MIDI monitor: read the unit's memory with SysEx, for research (docs/MIDIMON.md)",
@@ -350,7 +361,10 @@ def apply(app, spec):
         if isinstance(repl, bytes):                     # raw replacement (a literal)
             app[o:o + 4] = repl
         else:
+            sym, top = repl.split(":")[-1], repl.startswith("movt")
             app[o:o + 4] = NOP_W if repl == "nop" else \
+                thumb_mov16(int(repl[4:repl.index(":")]), (syms[sym] >> 16) if top
+                            else syms[sym] & 0xFFFF, top) if repl.startswith(("movw", "movt")) else \
                 thumb_bl(addr, syms[repl[2:]] & ~1, link=False) if repl.startswith("b:") else \
                 thumb_bl(addr, syms[repl] & ~1)
     for r in pay["regions"]:

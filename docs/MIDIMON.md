@@ -2,10 +2,13 @@
 
 A research tool, not a feature for players: it reads the TR-8's memory over MIDI while the unit
 runs, so that a firmware fact or a patch's state can be checked on a real TR-8 without guessing
-from the sound. Requests are SysEx messages; a small payload in the firmware answers them.
+from the sound. It also records what the firmware does (the trace): its debug text, the
+parameter writes and the writes to the sound engine. Requests are SysEx messages; a small
+payload in the firmware answers them.
 
-Status: **works on a real TR-8** (hardware tests below). Read only: it never writes memory or
-flash and stores nothing.
+Status: reads **work on a real TR-8** (version 1, hardware tests below). Version 2 (fast read
+and trace) **works on a real TR-8** too (hardware tests 7-11). The monitor never writes firmware
+memory or flash and stores nothing: it writes only its own trace.
 
 The web flasher does not offer it, on purpose: it is useless without a MIDI interface and a
 computer, and it is not a feature for players. Build it with `tools/tr8patch.py` only
@@ -30,11 +33,35 @@ which `amidi` also uses:
 ```sh
 M="python3 -I tools/midimon.py --port hw:4,0,1"     # USB, "TR-8 MIDI 2"
 # DIN: --in = the interface port from the TR-8's MIDI OUT, --out = the port to its MIDI IN
-$M ping                               # midimon version 1
+$M ping                               # midimon version 2
 $M identity                           # the stock Identity Reply (works without the monitor)
 $M read 0x6007E100 52                 # hex dump of the sequencer state
 $M dump 0x60011488 1568 motion.bin    # save a block to a file
+$M trace txt,prm                      # print the debug text and the parameter writes, live
 ```
+
+### Trace: what the firmware does
+
+`trace KINDS` turns trace kinds on and prints the records as the unit makes them, until Ctrl-C;
+then it sets the trace back to `txt` only, as at boot. The kinds:
+
+| Kind | Hook | A record shows |
+|---|---|---|
+| `txt` | Roland's printf `FUN_60049F84` (asserts, "... error" messages of the sound engine) | the text, formatted with its first three arguments |
+| `prm` | the parameter write `FUN_6000F920` (knobs, MIDI CC, Setup, kit, effects) | area, id, value, and the caller |
+| `dsp` | the thunk to the sound engine's routine `0x01007752` (77 callers, see FINDINGS section 10, "Notes") | its arguments r1, r2, r3 (r3 also as a float) and the caller |
+
+The output looks like this (the values are an example, not a measurement):
+
+```text
+    412 prm  area 1  id 0x03e  value 100  from 0x6000fa56
+    413 dsp  r1 0x00000002  r2 0x00000020  r3 0x3f800000 (1)  from 0x60026b5a
+```
+
+The record also has the SysTick value and the exception number (`[irq n]` when not 0, so
+the call came from an interrupt). The ring keeps the last 192 records; the tool reads it every
+0.05 s (`--interval`) and prints how many records it lost, if any. `dsp` is the busiest kind:
+use it with a short test.
 
 ### Find a variable: snap, diff, watch
 
@@ -66,14 +93,17 @@ python3 -I tools/midimon.py diff rest1.snap after.snap --noise rest2.snap
 it sends MIDI (every CC, Program Change, Start and clock) and compares the RAM with the document
 (`--list` shows the checks). 65 results passed on the owner's unit on 2026-12-05.
 
-From Python, `tools/midimon.py` is also a module: `Link(port_in, port_out)`, `read(link,
-address, n)` (n <= 32), `read_block(link, address, size)`, `snapshot(link, ranges)`,
-`changed(a, b)`.
+From Python, `tools/midimon.py` is also a module: `Link(port_in, port_out)`, `ping(link)`,
+`read(link, address, n)` (n <= 32), `read_block(link, address, size)`, `snapshot(link, ranges)`,
+`changed(a, b)`, `Trace(link)` (`poll()`, `describe(record)`), `trace_mask(link, mask)`.
 
 Speed: the tool sends up to 8 read requests before the first reply comes back (`--window`), and
-sends a request again when its reply does not come in 0.3 s. On the owner's unit over USB:
-about 25 KB/s with 4 requests or more in flight (10 KB/s with one), so `iram tcm` in 1.8 s and
-the main bss (1.4 MB) in 56 s. Over DIN: about 0.3 KB/s.
+sends a request again when its reply does not come in 0.3 s. With version 1 (32 bytes a
+request), on the owner's unit over USB: about 25 KB/s with 4 requests or more in flight
+(10 KB/s with one), so `iram tcm` in 1.8 s and the main bss (1.4 MB) in 56 s. Over DIN: about
+0.3 KB/s. Version 2 sends 203 bytes a request in 245 bytes (the 02 read sends 32 in 76): the
+speed on the owner's unit over USB is 79 KB/s (3.2 times the 02 read). The tool uses the fast read when `ping` gives 2 or more
+(`--slow`: never).
 
 Where requests and replies go (owner's unit, 2026-12-05) [unit]:
 
@@ -94,13 +124,42 @@ command byte.
 
 | Request | Reply | |
 |---|---|---|
-| `F0 7D 54 38 01 F7` | `F0 7D 54 38 41 vv F7` | ping, `vv` = version (1) |
+| `F0 7D 54 38 01 F7` | `F0 7D 54 38 41 vv F7` | ping, `vv` = version (2) |
 | `F0 7D 54 38 02 a4 a3 a2 a1 a0 nn F7` | `F0 7D 54 38 42 a4..a0 nn d.. F7` | read `nn` bytes (1..32) |
+| `F0 7D 54 38 03 a4..a0 n1 n0 F7` | `F0 7D 54 38 43 a4..a0 n1 n0 p.. F7` | fast read, `n` = 1..203 (version 2) |
+| `F0 7D 54 38 04 F7` | `F0 7D 54 38 44 a4..a0 F7` | address of the trace (version 2) |
+| `F0 7D 54 38 05 m4..m0 F7` | `F0 7D 54 38 45 m4..m0 F7` | set the trace mask, reply = the mask kept (version 2) |
 | any other monitor request | `F0 7D 54 38 7F cc ee F7` | error `ee` for command `cc` |
 
-- Address: 32 bits in five 7-bit groups, `a4` first (`a4` = bits 31..28, so 0..15).
-- Data: two bytes per byte read, high nibble first. The longest reply is 76 bytes.
+- Address and mask: 32 bits in five 7-bit groups, `a4` first (`a4` = bits 31..28, so 0..15).
+- Read (02): two bytes per byte read, high nibble first. The longest reply is 76 bytes.
+- Fast read (03): `n = n1 << 7 | n0`. The bytes go in groups of 7: first a byte with their bit 7
+  (bit k = byte k of the group), then the 7 bytes with bit 7 cleared; the last group can be
+  shorter. The longest reply is 245 bytes, 82 USB-MIDI packets (the limit is 0x56 = 86).
+- Mask (05): bit k turns trace kind k on (1 = `dsp`, 2 = `prm`, 3 = `txt`); other bits are
+  cleared. At boot the mask is `0x08` (`txt` only).
 - Errors: 1 = bad message (length, `nn`, `a4`), 2 = address not allowed, 3 = unknown command.
+  A version 1 monitor answers 03, 04 and 05 with error 3.
+
+The trace (at the address that 04 gives, in the monitor's own memory):
+
+| Offset | Word |
+|---|---|
+| 0 | magic `0x45435254` ("TRCE") |
+| 4, 8, 12 | layout version (1), words per record (8), records (192) |
+| 16 | `seq`: records written since boot |
+| 20 | mask |
+| 32 + 32 i | record i: `seq + 1` (0 = empty), kind, w0, w1, w2, w3, SysTick value, exception number |
+
+The record of `seq` s is record `s % 192`. A hook writes it with interrupts off and writes its
+first word last, so a reader that sees `seq + 1` there has the whole record; a different value
+means that the record was written again while it was read. The words per kind:
+
+| Kind | w0 | w1 | w2 | w3 |
+|---|---|---|---|---|
+| 1 `dsp` | r1 | r2 | r3 | lr: the caller of the thunk |
+| 2 `prm` | the word at ctx + 4 (byte 0 = area) | id | value | the caller of `FUN_6000F920` |
+| 3 `txt` | the format string (an address in the image) | argument 1 | argument 2 | argument 3 |
 
 Only these ranges can be read; a read elsewhere is refused with error 2, because it can fault
 (MPU, unmapped addresses) or change a peripheral (reading a FIFO register removes a byte):
@@ -128,47 +187,81 @@ ring of 4-byte USB-MIDI packets and calls the dispatcher `FUN_60007FE6`, whose f
 | Site | Original | New |
 |---|---|---|
 | `0x60007FF8` in `FUN_60007FE6` | `bl FUN_60007F62` | `bl midimon_sysex` |
-| `0x600104A8` (literal, RTOS pool start) | `0x60280988` (or `0x60290988` in builds that move it) | `0x60291988` |
+| `0x6004BCBE`, `0x6004BCC2` (thunk to `0x01007752`) | `movw r12, #0x7753`; `movt r12, #0x0100` | the address of `mm_tr_dsp` |
+| `0x6000F930` in `FUN_6000F920` | `bl FUN_6000F694` | `bl mm_tr_prm` |
+| `0x60049F8E` in `FUN_60049F84` | `bl FUN_6004AC2C` | `bl mm_tr_txt` |
+| `0x600104A8` (literal, RTOS pool start) | `0x60280988` (or `0x60290988` in builds that move it) | `0x60292988` |
 
 - `midimon_sysex(ring)` reads the first bytes with the firmware's reader `FUN_60007E1A`. A
   message that does not start with `F0 7D 54 38` goes to `FUN_60007F62` and the rest of the stock
   dispatcher unchanged: the Identity Reply still works (checked on the unit).
 - The reply goes out through `FUN_60006C5A` with the dispatcher's own arguments (stored at
   `0x6007E05C` and `0x6007E068`), as the stock Identity Reply does: to the port of the request.
-  `FUN_60006C5A` asserts (hangs) above 0x56 USB-MIDI packets; the longest reply is 26.
-- **Task:** the MIDI assign task (the dispatcher's caller at `0x60005048`), not the sequencer
-  task. No flash access. The monitor writes no firmware memory and has no variables.
-- **Space:** 468 bytes of code at `0x60290988`, in its own 4 KB (`0x60290988`-`0x60291987`)
-  above the 64 KB that the other patches share ([FINDINGS.md](FINDINGS.md) section 12). The
-  patcher grows the image to cover it, and the RTOS pool start moves to `0x60291988` (the
-  `motion-poly` move plus 4 KB). No literal in the image points into the new 4 KB [code]. The code
-  has no data or bss (the linker script checks it), so nothing needs zeroing at boot.
+  `FUN_60006C5A` asserts (hangs) above 0x56 USB-MIDI packets; the longest reply is 82.
+- **Trace hooks.** Each hook writes a record (`mm_log`, interrupts off) when its kind is on, then
+  goes on to the original code with the registers and stack it got:
+  - `mm_tr_dsp` (naked): the thunk's `movw`/`movt` load its address in r12 instead of
+    `0x01007753`, and the thunk's `bx r12` goes there. It saves r0-r4 and lr, logs r1, r2, r3, lr,
+    restores them and jumps to `0x01007753`. So the 77 calls through the thunk are seen, not the
+    other calls into the fast code.
+  - `mm_tr_prm` (naked) takes the `bl FUN_6000F694` of `FUN_6000F920(ctx, id, value)`, which has
+    r4 = ctx, r5 = value, r6 = id, and its caller's lr in the word at sp + 28. It logs, then
+    jumps to `FUN_6000F694` with r0-r3 as it got them and the return address of the original
+    `bl`. `FUN_6000F694(ctx, id, value)` is the range check of the parameter: it reads r1 and r2
+    too. The first version restored only r0, and the unit did not boot (History).
+  - `mm_tr_txt(fmt, sink, va)` takes the `bl FUN_6004AC2C` of Roland's printf, logs fmt and
+    `va[0..2]`, and calls `FUN_6004AC2C(fmt, sink, va)`.
+  The hooks use more stack than the code they hook: 40 bytes in `mm_tr_dsp` and `mm_tr_prm`, 32 in
+  `mm_tr_txt` when their kind is off, 20 more when it is on. A stack that was nearly full can
+  overflow; this is a reason for the hardware test below.
+- **Tasks:** the requests run in the MIDI assign task (the dispatcher's caller at
+  `0x60005048`), not the sequencer task. The hooks run in the task or interrupt of the code they
+  hook; a record is written with interrupts off, so writers in two tasks do not mix. No flash
+  access. The monitor writes only its own memory: the trace (written by the hooks and by
+  request 05, the mask) and the reply buffer (written by the MIDI assign task only).
+- **Space:** 1044 bytes of code and 6421 bytes of data (the trace, 6176 bytes, and the reply
+  buffer) at `0x60290988`, in its own 8 KB (`0x60290988`-`0x60292987`) above the 64 KB that the
+  other patches share ([FINDINGS.md](FINDINGS.md) section 12). The patcher grows the image to
+  cover it, and the RTOS pool start moves to `0x60292988` (the `motion-poly` move plus 8 KB). No
+  literal in the image points into the new 8 KB [code]. The data is part of the image, so the
+  boot loads it: every boot starts with an empty trace and the mask `0x08`.
 - `tools/tr8patch.py` makes `<build>-midimon` for every build: the build's sites, minus its own
-  pool move if it has one, plus the two sites above; the payloads are merged at patch time.
+  pool move if it has one, plus the sites above; the payloads are merged at patch time. No other
+  patch uses the four trace sites.
 
 ## Stored data
 
 None. A power cut, a stock reflash, another patch or a firmware update loses nothing, because
-the monitor stores nothing. Flashing a monitor build keeps the patches' flash logs like any
+the monitor stores nothing. The trace is in RAM: a power cut empties it. Flashing a monitor build keeps the patches' flash logs like any
 build (the update range ends at block `0x3B9`).
 
 ## Tests
 
 `tests/emu_midimon.py` runs the firmware's own SysEx dispatcher `FUN_60007FE6` on a message put
 in the receive ring, with the payload in place; the send function is a stub that records the
-reply. 35 checks: the hook site and the pool literal; the Identity Request still answered on the
-same port; other SysEx (another maker's id, `7D` without "T8") passed on with no reply; ping;
-reads in the three ranges, at their ends; refused addresses (flash window, a MIDI register, the
-ROM table, the system control space, ranges that cross an end); bad lengths and commands; a
-message without F7; and the longest reply turned into packets by the firmware's
-`FUN_60006D14` (26, the limit is 0x56). `tests/run_all.sh` runs it on `midimon` and on
-`motion-midimon` (with the motion tests).
+reply. It runs on an emulated Cortex-M3 (the hooks use `mrs primask`, `cpsid` and `ipsr`).
+68 checks: the five sites and the pool literal; the trace header in the image; the Identity
+Request still answered on the same port; other SysEx (another maker's id, `7D` without "T8")
+passed on with no reply; ping; reads in the three ranges, at their ends; refused addresses
+(flash window, a MIDI register, the ROM table, the system control space, ranges that cross an
+end); bad lengths and commands; a message without F7; fast reads of 1, 7, 8, 100 and 203 bytes,
+every byte value, refused and bad fast reads; the trace address and mask. The hooks are called
+through the firmware's own code: the thunk at `0x6004BCBE` (kind off: no record; on: the same
+registers and stack reach `0x01007752`), the accent setter `FUN_60026B48` (one record from
+inside it), `FUN_6000F920` (it still calls `FUN_6000F694` with ctx, id and value and the stock
+stack: this check fails on the first version) and Roland's printf (it
+still prints with the same arguments); mask 0 writes nothing; the ring wraps at 192. The two
+longest replies are turned into packets by the firmware's `FUN_60006D14` (26 and 82, the limit
+is 0x56). `tests/run_all.sh` runs it on `midimon` and on `motion-midimon` (with the motion
+tests).
 
 `tests/check_midimon_tool.py` checks `tools/midimon.py` without a unit: a fake TR-8 answers from
 a memory map, loses replies, answers out of order and echoes requests. It checks the parsing of
 the MIDI stream (clocks inside a SysEx), reads in flight, the retry limit, error replies, the
 snapshot file, `diff` with noise and ignored ranges, and `watch` (a counter and an ignored
-buffer are hidden, a changed value is shown). `tests/run_all.sh` runs it.
+buffer are hidden, a changed value is shown). For version 2: the 7-bit unpacking, fast reads in
+flight, the old read for a version 1 unit, and the trace reader (records, the ring that wraps
+with lost records counted, the printf format, the mask). `tests/run_all.sh` runs it.
 
 ## Hardware test
 
@@ -193,11 +286,41 @@ On the owner's TR-8, 2026-12-04, DIN MIDI through an ESI MIDIMATE eX, MIDI chann
    tcm` with the unit left alone for 30 s after 15 s of learning printed 6 changes of 3 bytes
    (a byte that moves slowly is not learned in 15 s).
 
+Monitor version 2, 2026-12-05, owner's unit, stock firmware + monitor, over USB port 2:
+
+7. Build 20 (all hooks): the unit stays dark (no LED, no display); recovered with step [1] and
+   the stock update. Diagnostic builds with the same payload and part of the sites:
+   21 (no hook) starts; 22 (`txt` only) starts; 23 (`prm` only) stays dark. Cause: the `prm`
+   hook did not hand on r1 and r2 to the range check (History).
+8. Build 21: `ping` gives 2; the code read back is the payload; the trace header is there and
+   the mask can be set and set back. Fast read: 20 KB of internal RAM in 0.3 s (79 KB/s; the
+   02 read: 0.8 s, 24 KB/s); 20 reads of 20 KB in 5 s, no error.
+9. Build 22: `txt` recorded four lines at boot: `a00088e80`, `b80008d80`, `c00088e80`,
+   `d80008d80` (one letter and 8 hex digits; meaning unknown).
+10. Build 24 (`dsp` only): starts. No `dsp` record in 8 s with the unit idle. Notes 12 and 14 on
+   USB port 1, channel 12: note 12 writes 3.99994 (0xFFFF x 2^-14) to `0x600617BC` from
+   `FUN_60026B48`, then 0 at Note Off; note 14 writes 3.99994 to `0x60061774` (from
+   `0x60051EF4`) and 1.0 to `0x600617A4` (from `0x6000E018`), then 0 to both.
+11. Build 26 (`midimon`, all hooks, with the `prm` fix): starts. `trace txt,prm,dsp`:
+   the four boot lines; CC 91 = 20, 64, 100, 0 gives `prm` id `0x82` = 40, 128, 200, 0 from
+   `0x6000482E` (in the CC receive `FUN_60004804`); note 19 writes 0 to `0x600617BC`. With
+   nobody touching the unit, `prm` id `0x86` (ACCENT knob) changes between 190 and 194 from
+   `0x60006F4E` (knob scan): the knob reading moves by a few steps and each change is written.
+   The tool put the mask back to `0x08` on Ctrl-C, but not when `timeout` stopped it with
+   SIGTERM; it now does on SIGTERM too.
+
+To do: `trace dsp` while a pattern plays, and a `motion-midimon` build (version 2 with the
+motion payload) on the unit.
+
 ## Limitations
 
-- Read only. A write command would make the monitor a debugger that can break a unit; it is
-  left out on purpose.
-- 32 bytes per request: about 25 KB/s on USB, 0.3 KB/s on DIN MIDI.
+- No write command. A write command would make the monitor a debugger that can break a unit;
+  it is left out on purpose. Request 05 changes only the monitor's own mask.
+- Up to 203 bytes per request (32 with version 1): with version 1, about 25 KB/s on USB,
+  0.3 KB/s on DIN MIDI.
+- The trace keeps 192 records and the host reads it over MIDI: a burst of more than 192
+  records between two polls loses the oldest (the tool counts them). Each kind sees only the
+  calls through its hook: `dsp` misses calls into the fast code that do not use the thunk.
 - A pass of `watch` reads the ranges one after the other: a value that changes and changes back
   between two reads of its address is not seen.
 - The monitor uses the same SysEx path as the stock handlers. A message the monitor answers is
@@ -205,6 +328,14 @@ On the owner's TR-8, 2026-12-04, DIN MIDI through an ESI MIDIMATE eX, MIDI chann
 
 ## History
 
+- 2026-12-05: build 20 (version 2, all hooks) did not boot. Builds with part of the sites found
+  the `prm` hook: it called `FUN_6000F694` with the right r0 but with r1 and r2 changed by
+  `mm_log`, and that function is the range check `(ctx, id, value)`, not `(ctx)`. The
+  emulation test had replaced the function with a stub that checked r0 only. The hook now
+  hands on r0-r3, and the test checks r0-r2 and the stack at the function.
+- 2026-12-05: version 2, the owner's request to get more out of the USB link: the fast read
+  (6 times more data per request) and the trace (debug text, parameter writes, sound-engine
+  writes). The region grew to 8 KB. Works on the unit (builds 21-26).
 - 2026-12-05: `Link` stopped forever when it opened USB port 1 or DIN: it dropped what was
   already received until the port was quiet, and the TR-8 sends its clock there all the time. It
   now stops after 0.3 s (`tests/check_midimon_tool.py` has the case).
