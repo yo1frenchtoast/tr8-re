@@ -39,7 +39,7 @@ Last update: 2026-12-05. Update it at the end of each piece of work (section 9).
 | Pattern memory (`kitlink`) | `beta/kitlink` (rebuilt on `main` and the shared core, 2026-12-02; rebased on `main` again for the README) | Beta, waiting for the requester's feedback; the beta page also offers the lock, alone and with the memory | Tests 1-15, 17-20 passed; test 16 (flash an older build, then back) not done | Guntheriscariot (issue #5) |
 | Motion fix: 16 positions per variation (`motion` and every build with it) | `main` (merged 2026-12-04) | Released (v1.4) | Passed on the owner's TR-8 (MOTION.md, History 7, build 19 = `motion-midimon`) | The owner (not credited) |
 | MIDI monitor (`midimon`, `<build>-midimon`), a research tool | `main` (merged 2026-12-04) | Released (v1.4). Not in the web flasher (tools only) | Passed on the owner's TR-8 (MIDIMON.md, builds 17-19) | The owner (not credited) |
-| Monitor over USB; `tools/midimon.py` on alsa-lib, reads in flight, `snap`/`diff`/`watch` | `tools/midimon-snap` (local, from `docs/midimon-usb`; not pushed) | Waits for the owner's go to merge | Tool checked on the owner's TR-8 over USB and DIN, 2026-12-05 (MIDIMON.md, hardware tests 5-6); `tests/check_midimon_tool.py` | The owner (not credited) |
+| Monitor over USB; `tools/midimon.py` on alsa-lib, reads in flight, `snap`/`diff`/`watch`; `tools/unitcheck.py` | `research/unitcheck` (local, on `tools/midimon-snap` on `docs/midimon-usb`; not pushed) | Waits for the owner's go to merge | Tool checked on the owner's TR-8 over USB and DIN, 2026-12-05 (MIDIMON.md, hardware tests 5-6); `tests/check_midimon_tool.py` | The owner (not credited) |
 | Euclidean fill (poly) | `poly-euclid` (local) | WIP, set aside by the owner (2026-12-02) | None | - |
 
 Open requests:
@@ -65,9 +65,12 @@ Open requests:
    `tools/tr8patch.py` near the lines that v1.4 changed.
    Use the MIDI monitor for every unit question: it reads RAM over USB MIDI at about 25 KB/s
    (MIDIMON.md); `watch` shows which bytes change when the owner turns a knob or presses a button.
-   First use planned: the effect parameters for `beta/efx`. Open
-   questions it can answer next: FINDINGS section 13, items 12-14, and any `[code]` fact that a
-   test on the unit should raise to `[unit]`. When a payload changes, rebuild `motion` first, then
+   The effects (`beta/efx`) are set aside (owner, 2026-12-05): the work now is to check FINDINGS
+   on the unit with `tools/unitcheck.py` and to open new research with the monitor (journal
+   6.13). Next candidates: listen to notes 14-24 (FINDINGS section 10, "Notes"); the mute ids
+   while the owner mutes an instrument; the 0..127 id that CC 120/123 clear (one per instrument), the meaning of
+   +0x28, the step trigger and player object while playing, area 4/6 pattern data against a
+   pattern written with known steps. When a payload changes, rebuild `motion` first, then
    `combo`, `chain`, `cond`, `kitlink` (their build scripts merge `motion/payload.json`; a wrong
    order made `run_all.sh` fail on 2026-12-04).
 1. **Merge the pattern memory.** `beta/kitlink` is `main` + the pattern memory (`link.c`,
@@ -310,6 +313,26 @@ is the cross-cutting summary, with what each failure teaches.
   keeping only the bytes that give the same value for the same CC left one.
 - A run of changed bytes was grouped across two ranges (`tcm` then `iram`, so a negative
   distance) and printed a negative length; `tests/check_midimon_tool.py` has the case.
+
+### 6.13 Checking FINDINGS on the unit with MIDI (2026-12-05)
+- The owner put the effects aside and asked to use the monitor to check FINDINGS and open new
+  research. `tools/unitcheck.py` sends MIDI over USB and reads the RAM: 64 results passed. New
+  `[unit]` facts: the CC -> id map of the receive switch (46 CCs, all in area 1), shuffle,
+  scatter down to the scatter object, the kit select by Program Change (4 steps), the external
+  clock (step and tick per clock; +0x28 is still 0x32), the echo is a soft thru on every channel.
+- New research from the code, then checked: eight MIDI notes that the chart does not list (12-24)
+  force the AC, RV, EC, SC rows to every step or none while held; the unit confirmed notes 12
+  and 19 on the accent mask (the others go to the sound engine only: the owner can listen).
+  The ids between the knob ids of each instrument are the mute (0..1) and an unknown 0..127.
+- The first `pc` check expected a pattern change: FINDINGS had said "kit" for a long time, the
+  check was wrong. Read the section before writing the check.
+- Start and clock on USB port 2 do nothing; CCs on port 2 work. The transport check sends the
+  clock on USB port 1 (`--clock-port`).
+- The tool hung twice: `Link.drain` waited for a quiet port, and USB port 1 and DIN get the
+  TR-8's clock all the time. Fixed with a time limit and a test.
+- After a reboot of the PC the ALSA card numbers changed (TR-8 = card 0) and `/dev/snd` belonged
+  to the login screen session until the owner gave the agent access (`setfacl`, in a real
+  terminal: `sudo` cannot ask for a password through the agent).
 
 ## 7. External sources
 

@@ -51,7 +51,7 @@ typedef uint64_t (*tr8_step_fn)(void *p, int step);
 #define TR8_PLAYER     ((volatile uint32_t *)0x6014A164)      /* [unit] DAT_6000991C          */
 #define TR8_PL_RUN     1      /* [unit] != 0: a trigger with step -1 advances the position   */
 #define TR8_PL_LAST    3      /* [unit] last step index (FUN_600268F4)                       */
-#define TR8_PL_ACCENT  0x20   /* [code] global accent mask (AC row)                          */
+#define TR8_PL_ACCENT  0x20   /* [unit] global accent mask (AC row)                          */
 #define TR8_PL_INST    0x21   /* [unit] + i: step mask of instrument i (BD SD LT MT HT RS HC CH OH CC RC) */
 #define TR8_PL_ACC     0x42   /* [unit] + i: accent mask of instrument i                     */
 #define TR8_PL_FLAM    0x67   /* [code] + i: flam mask of instrument i                       */

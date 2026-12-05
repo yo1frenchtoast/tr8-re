@@ -62,6 +62,10 @@ python3 -I tools/midimon.py diff rest1.snap after.snap --noise rest2.snap
   tool; FINDINGS section 10): `--all` shows them, `--ignore RANGE` hides more.
 - A snapshot file is `TR8SNAP1`, a line of JSON (ranges, time, `--note`), then the bytes.
 
+`tools/unitcheck.py` uses the monitor to check facts of [FINDINGS.md](FINDINGS.md) on the unit:
+it sends MIDI (every CC, Program Change, Start and clock) and compares the RAM with the document
+(`--list` shows the checks). 65 results passed on the owner's unit on 2026-12-05.
+
 From Python, `tools/midimon.py` is also a module: `Link(port_in, port_out)`, `read(link,
 address, n)` (n <= 32), `read_block(link, address, size)`, `snapshot(link, ranges)`,
 `changed(a, b)`.
@@ -201,6 +205,9 @@ On the owner's TR-8, 2026-12-04, DIN MIDI through an ESI MIDIMATE eX, MIDI chann
 
 ## History
 
+- 2026-12-05: `Link` stopped forever when it opened USB port 1 or DIN: it dropped what was
+  already received until the port was quiet, and the TR-8 sends its clock there all the time. It
+  now stops after 0.3 s (`tests/check_midimon_tool.py` has the case).
 - 2026-12-05: the monitor over USB MIDI; the tool on alsa-lib with reads in flight (5 times
   faster), and `snap`, `diff`, `watch` to find variables.
 - 2026-12-04: idea of the owner (talk to the unit directly). The stock SysEx handler was found

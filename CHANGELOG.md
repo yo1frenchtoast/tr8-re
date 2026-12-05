@@ -19,6 +19,12 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
   `--port` for one USB port (`--in` and `--out` stay, for DIN).
 - **New:** `snap`, `diff` and `watch`, to find where the firmware keeps a value: change it on
   the unit and see which bytes change. Unit: 2026-12-05.
+- **New:** `tools/unitcheck.py` checks firmware facts on a unit: every knob CC, shuffle, scatter,
+  kit select by Program Change, Start and external clock, MIDI echo, and the hidden notes 12/19.
+  65 results pass on the
+  owner's unit; FINDINGS.md has the new `[unit]` facts.
+- **Fixed:** `tools/midimon.py` hung when it opened USB port 1 or DIN, which receive the TR-8's
+  clock all the time.
 
 ## v1.4 (2026-12-04)
 

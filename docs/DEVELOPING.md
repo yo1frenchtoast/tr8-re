@@ -299,7 +299,9 @@ because the updater needs step [1] held at power-on.
    positions instead of 16 for three weeks, and the monitor showed it in one read of its table.
    Get the addresses of your variables with `llvm-nm` on your ELF. To find a firmware variable,
    run `tools/midimon.py --port <USB port 2> watch <ranges>` and change the value on the unit:
-   the tool prints the bytes that change.
+   the tool prints the bytes that change. To check a fact of FINDINGS.md that MIDI can reach,
+   add a check to `tools/unitcheck.py` (it sends the MIDI, reads the RAM and compares), so that
+   the `[unit]` tag has a test that anyone can run again.
 4. Recover with step [1] at power-on and the original file whenever needed.
 5. Record the result, even a failure, in the patch document ("History" in
    [MOTION.md](MOTION.md)) and update the confidence tags in FINDINGS.md.

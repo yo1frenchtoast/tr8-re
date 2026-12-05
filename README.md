@@ -134,6 +134,7 @@ tests/run_all.sh "$F"                                # build every patch, run al
 | `tools/merge_payloads.py` | Union of separately linked payloads (chain + motion/poly) |
 | `tools/callgraph.py` | Callers, callee lists and pointer references in your local disassembly (which task can run a site) |
 | `tools/midimon.py` | Talk to a unit with the MIDI monitor, over USB or DIN: `ping`, `identity`, `read`, `dump`, and `snap`, `diff`, `watch` to find a variable (needs alsa-lib) |
+| `tools/unitcheck.py` | Check firmware facts on a unit with the monitor: it sends MIDI (CCs, Program Change, Start and clock) and compares the RAM with FINDINGS.md |
 | `tools/analyze.sh`, `tools/*.java` | Ghidra headless: decompile every function and list strings |
 | `patches/include/tr8_v161.h` | Known firmware addresses and functions, with confidence tags |
 | `patches/motion/` | Motion recording: `motion.c`, hardware probe `probe.c`, `link.ld`, `build.sh`, generated `payload*.json` |

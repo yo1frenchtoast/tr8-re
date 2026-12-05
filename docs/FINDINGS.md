@@ -568,7 +568,10 @@ in use, slot *n*+1 is kit *n*. Setup[1] is the current kit; System `0xE` is writ
 
 Callers: the KIT screen's pad handler (`0x6004CABC`-`0x6004CB2A`, panel task). It saves only when
 its dirty flag (screen object +0x28) is 1 and loads only when *new* differs from *old*. MIDI
-Program Change `FUN_60005148` (MIDI task) always saves. The lock and recall does the same steps
+Program Change `FUN_60005148` (MIDI task) always saves. [unit, `tools/unitcheck.py`, 2026-12-05]: with kit 4 in use, PC 5 sets
+Setup[1] and System `0xE` to 5, area 3 slot 0 becomes equal to slot 6 and slot 5 equal to the
+former slot 0; PC 4 brings back kit 4. (The MIDI chart says the TR-8 receives Program Change; it
+selects the kit, not the pattern.) The lock and recall does the same steps
 from the panel's screen tick ([KITLOCK.md](KITLOCK.md)).
 
 **Pattern select** [code]. `FUN_60018A10(_, n)` is the panel's pattern select. When stopped
@@ -595,7 +598,7 @@ State struct at `0x6007E100`:
 | +0x1C | last step of the pattern (from the pattern struct): 15 for 16 steps [unit] |
 | +0x20 | tick inside the step, 0..+0x30 - 1 [unit] |
 | +0x24, +0x2C | tick period and timing values (from the tempo, float) |
-| +0x28 | `0x32` in all four SCALE settings: **not** the scale [unit]. Meaning not known (a clock mode?) |
+| +0x28 | `0x32` in all four SCALE settings, with the internal clock and with an external MIDI clock: **not** the scale, not the clock source [unit]. Meaning not known |
 | +0x30 | ticks per step, from SCALE: 6, 3, 8, 4 for the 1st..4th setting (1/16, 1/32, 1/8 triplet, 1/16 triplet at 24 ticks per quarter note) [unit] |
 
 Measured on 2026-12-04 with the MIDI monitor ([MIDIMON.md](MIDIMON.md)) on a stock v1.61 + monitor
@@ -604,6 +607,13 @@ owner changed SCALE. Step length 110.3, 55.5, 146.3 and 73.5 ms; the expected va
 per quarter note are 110.3, 55.1, 147.1 and 73.5 ms. Earlier versions of this table said that
 +0x18 counts half steps [unit]; that came from the code below and from the motion patch
 "working", and it was wrong (MOTION.md, History 7).
+
+**External MIDI clock** [unit, `tools/unitcheck.py`, 2026-12-05]. With the unit stopped, a MIDI Start on USB port 1 or on DIN
+sets +0x02 (running); then each MIDI clock is one tick: after *k* clocks the step is
+(*k* - 1) / +0x30 and the tick (*k* - 1) mod +0x30, so the first clock after Start is step 0, tick
+0. A Stop clears +0x02 and leaves the step where it is. Start and clock sent on USB port 2 are
+ignored (the CCs on that port are not, section 10). Checked with SCALE 1 (6 ticks per step), the
+clock at 120 BPM, 48 clocks.
 
 - `FUN_6000989C`: clock tick handler. Increments +0x20; at +0x30 it advances +0x18, wraps after
   +0x1C (`FUN_600095F0` resets), then runs the step function.
@@ -668,7 +678,7 @@ written by `FUN_6000E152` and the change handlers (setters `FUN_60026AAE`... ) [
 |---|---|
 | P[1] | run: set by `FUN_60026894(P, 0, run)` (start `0x6000966E`, stop `0x600096AE`) |
 | P[3] | last step index (`FUN_600268F4`) |
-| P[0x20] | global accent mask; P[0x4D] weak accent |
+| P[0x20] | global accent mask [unit: MIDI notes 12 and 19 set it, section 10, "Notes"]; P[0x4D] weak accent |
 | P[0x21 + i] | step mask of instrument i |
 | P[0x42 + i] | accent mask of instrument i. The panel's weak note (TR-REC, instrument held + pad, purple step) is in this mask or in the flam mask: a weak note follows the poly head, which swaps both [unit, POLY.md]; which one is open |
 | P[0x66] | **play position** (step 0..last). Stop sets it to last, so the next advance plays 0 |
@@ -825,7 +835,10 @@ System id `0x12` keeps a copy of the type: the dial handler writes it after each
   [hyp: System `0x25` selects latch or momentary]. START/STOP that stops the sequencer clears the
   flag and Setup 9 when the flag is set.
 - **MIDI** (`FUN_60004966`, receive): CC 68 -> Setup 0xB and System `0x12`, value
-  `(v * 18 / 127 + 1) >> 1` (0..9); CC 69 -> Setup 0xC, same scaling; CC 70 -> Setup 9 = `v >= 64`.
+  `(v * 18 / 127 + 1) >> 1` (0..9); CC 69 -> Setup 0xC, same scaling; CC 70 -> Setup 9 = `v >= 64`
+  [unit, `tools/unitcheck.py`, 2026-12-05]: CC 68 at 0, 127, 64, 20 gives 0, 9, 5, 1 in Setup 0xB, System `0x12` and S +0x2C; CC 69
+  the same in Setup 0xC and S +0x30; CC 70 at 127, 0, 64, 63 gives 1, 0, 1, 0 in Setup 9 and
+  S word 2.
 
 **Effect.** The parameter-change callback table (12-byte entries `{global id, on change, second
 callback}`, around `0x6007EE48`-`0x6007F730`) has, for the scatter ids, entries at `0x6007EF2C`
@@ -926,6 +939,67 @@ CC numbers (BD tune 20, BD attack 21, ...; table in section 8). So:
 
 - To change a sound parameter, a patch can call `FUN_60015906(0, cc, value)` with the panel's
   0-255 value [code; the value range on this path is the raw knob value].
+
+**MIDI CC received** [unit, `tools/unitcheck.py`, 2026-12-05]. The receive switch `FUN_60004966` maps a CC to a global parameter id
+and `FUN_60004804(id, v)` stores `v * max / 127` (max from the parameter table `0x6005D3EC`; 255
+for all of these) in area 1 slot 0, the word at `0x60143DBC + 4 * (id - 0x2A)`. On the unit, every
+CC below gives the expected value for 0, 127, 64 and 37, and changes no other id of area 1:
+
+| CC | Id | CC | Id | CC | Id | CC | Id |
+|---|---|---|---|---|---|---|---|
+| 12 EXT level | `0x88` | 25 SD tune | `0x4C` | 52 HT tune | `0x5D` | 71 accent | `0x86` |
+| 13 EXT side chain | `0x87` | 26 SD snappy | `0x4D` | 53 HT decay | `0x5E` | 80 OH tune | `0x71` |
+| 16 delay level | `0x85` | 27 SD comp. | `0x4F` | 54 HT level | `0x5F` | 81 OH decay | `0x72` |
+| 17 delay time | `0x83` | 28 SD decay | `0x4E` | 55 RS tune | `0x62` | 82 OH level | `0x73` |
+| 18 delay feedback | `0x84` | 29 SD level | `0x50` | 56 RS decay | `0x63` | 83 CC tune | `0x76` |
+| 20 BD tune | `0x45` | 46 LT tune | `0x53` | 57 RS level | `0x64` | 84 CC decay | `0x77` |
+| 21 BD attack | `0x46` | 47 LT decay | `0x54` | 58 HC tune | `0x67` | 85 CC level | `0x78` |
+| 22 BD comp. | `0x48` | 48 LT level | `0x55` | 59 HC decay | `0x68` | 86 RC tune | `0x7B` |
+| 23 BD decay | `0x47` | 49 MT tune | `0x58` | 60 HC level | `0x69` | 87 RC decay | `0x7C` |
+| 24 BD level | `0x49` | 50 MT decay | `0x59` | 61 CH tune | `0x6C` | 88 RC level | `0x7D` |
+| | | 51 MT level | `0x5A` | 62 CH decay | `0x6D` | 89 reverb time | `0x80` |
+| | | | | 63 CH level | `0x6E` | 90 reverb gate | `0x81` |
+| | | | | | | 91 reverb level | `0x82` |
+
+So the knob and fader values are in area 1, which has one slot: they are not kit or pattern
+data [code]. Each instrument has 5 ids for BD and SD and 3 for the others, then gaps: `0x4A`,
+`0x4B`, `0x51`, `0x52`, `0x56`, `0x57`, ... CC 120 and CC 123 (`FUN_60004840`) set `0x4B`, `0x52`,
+`0x57`, `0x5C`, `0x61`, `0x66`, `0x6B`, `0x70`, `0x75`, `0x7A`, `0x7F` to 0, one per instrument
+[code; what these ids are is not known, not sent to the unit]. Other CCs: 9 (shuffle) and 68-70
+(scatter), below and in section 8.
+
+**Per-instrument ids between the knobs** [code]. After the knob ids of each instrument come two
+ids (BD `0x4A`, `0x4B`; SD `0x51`, `0x52`; LT `0x56`, `0x57`; ... RC `0x7E`, `0x7F`): the first
+has the range 0..1, the second 0..127. The change group (byte 2 of the flags) is the
+instrument's, as for its knobs. The first is the **mute**: `FUN_6000C15A` reads `0x4A` and calls
+`FUN_60052664(pattern struct, v)`, which writes the mute bytes +0x34 and +0x76 (BD steps and BD
+accents, section 7), and sets bit 0 of a halfword +0x38 that `FUN_6000E71C` checks before it
+queues a MIDI-note trigger. The second is not known: `FUN_6000C09C` passes it to `FUN_60051A00`
+(the MIDI-note trigger) when it is not 0, and CC 120 and 123 set it to 0. Both read 0 on the
+unit at rest, and Note On did not change them [unit].
+
+**Notes** (`FUN_60004BE8` for Note Off and velocity 0, its twin after `0x60004D8C` for Note On;
+the TR-8's channel only). Besides the instrument notes of the MIDI chart (35-51), the switch
+takes eight notes that the chart does not list [code]. While held, they force a row of the
+effect steps (pattern struct +0x20, +0x24, +0x28, +0x2C: AC RV EC SC) to every step or to none;
+on release the row of the pattern comes back:
+
+| Note | While held | Note | While held |
+|---|---|---|---|
+| 12 (C) | accent on every step | 19 (G) | no accent |
+| 14 (D) | reverb on every step | 21 (A) | no reverb step |
+| 16 (E) | delay on every step | 23 (B) | no delay step |
+| 17 (F) | 4th row (SC) on every step | 24 (C) | no 4th-row step |
+
+The functions send the mask to the sound engine (`FUN_60026B48`, `FUN_60026B6E`, `FUN_60026B90`,
+`FUN_60026BB2`: int to float, scaled by 2^-14, then the fast-code call `0x01007752`). Only the
+accent keeps a copy, in the player object at +0x80 (word `0x20`). [unit, `tools/unitcheck.py`, 2026-12-05]: on USB port 1, note 12
+sets `0x6014A1E4` to `0xFFFF`, note 19 then sets it to 0, Note Off or velocity 0 puts back the
+pattern's mask, and the same note on another channel does nothing. Notes 14-24 send to the
+engine only, so the monitor cannot see them: listen for them [hyp until heard].
+
+**Shuffle** [unit, `tools/unitcheck.py`, 2026-12-05]. CC 9 writes its value as it is to Setup `0x14` (id `0x3E`) when it is 0..100;
+a value above 100 is ignored.
 - Posting a control event (section 8, step 3) also updates the screen state and the display; a
   direct CC does not.
 
@@ -984,13 +1058,15 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
   1 ("TR-8 MIDI 1") or on USB MIDI port 2 ("TR-8 MIDI 2") reaches the dispatcher, and the reply
   comes out on the same port only. So the USB MIDI ports reach the main processor's MIDI assign
   task, and the three port bits 4, 1 and 2 are DIN, USB 1 and USB 2 [hyp for the bit of each USB
-  port: from the caller's cable 0/1/2 -> 1/2/4 mapping and the ports' order].
+  port: from the caller's cable 0/1/2 -> 1/2/4 mapping and the ports' order]. CCs work on all
+  three; MIDI Start and clock work on DIN and USB port 1, not on USB port 2 (section 7) [unit].
 - **Echo** [unit]. The TR-8 sends every message it receives on its MIDI IN back out of its MIDI
   OUT: Note On and Note Off with their velocity, SysEx (seen on channel 12, DIN, stock v1.61).
   The request comes out before the reply. With USB connected: a message received on DIN goes out
   on DIN and USB port 1; one received on USB port 1 goes out on DIN; one received on USB port 2
-  is not echoed. Messages the TR-8 makes (a knob's CC) go out on all three. Whether a setting
-  turns the echo off is not known.
+  is not echoed. Messages the TR-8 makes (a knob's CC) go out on all three. On DIN, the echo is a
+  soft MIDI thru: CC, Note On and Off and Program Change come back unchanged, also on a channel
+  that is not the TR-8's [unit, `tools/unitcheck.py`, 2026-12-05]. Whether a setting turns it off is not known.
 - During a firmware update the MIDI OUT sends nothing [unit].
 
 ## 11. Display and LEDs
@@ -1137,7 +1213,9 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
     The answer decides if a new sound engine is possible (section 4, "Limits for new sound
     engines").
 12. The SysEx `F0 00 20 7F 20 7F cc` handler (section 10, "SysEx"): which host sends it, and what
-    its mode changes. The MIDI monitor can read its flags (`0x6007E060`, `0x6007E064`).
+    its mode changes. Its flags (`0x6007E060`, `0x6007E064`) are both 0 at rest on the unit
+    (2026-12-05) [unit].
 13. The sequencer word +0x28 (`0x6007E128`): `0x32` in all four SCALE settings with the internal
-    clock [unit]. Does it change with an external MIDI clock?
-14. Does the TR-8 echo received MIDI because of a setting, and does it echo the CCs too?
+    clock, and also with an external MIDI clock (section 7) [unit]. Its meaning is still open.
+14. ~~Does the TR-8 echo the CCs too?~~ Yes: everything received on DIN, on every channel
+    (section 10, "Echo") [unit]. Still open: whether a setting turns the echo off.
