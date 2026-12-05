@@ -83,7 +83,7 @@ Open requests:
      `appB`'s set functions per model); name the effect
      parameters `0x2D`-`0x6B` per effect; the 500 Hz on/off is the mute (checked with the owner,
      BD, LT, CH): the main engine mutes the second processor's instruments too, so their audio
-     probably passes through it [hyp]; what id `0x37` is (written 1 before the first mute);
+     probably passes through it [hyp]; id `0x37` is the MUTE mode (INST PLAY, step 16) [unit];
    - the debug text goes to the ITM: nothing else to read at boot than the USB host DMA lines;
    - the ACCENT knob reading that moves by itself (hardware noise, or a worn knob?).
    The effects (`beta/efx`) are set aside (owner, 2026-12-05): the work now is to check FINDINGS

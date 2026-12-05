@@ -996,9 +996,10 @@ instrument's, as for its knobs. The first is the **mute**: `FUN_6000C15A` reads 
 accents, section 7), and sets bit 0 of a halfword +0x38 that `FUN_6000E71C` checks before it
 queues a MIDI-note trigger. The second is not known: `FUN_6000C09C` passes it to `FUN_60051A00`
 (the MIDI-note trigger) when it is not 0, and CC 120 and 123 set it to 0. Both read 0 on the
-unit at rest, and Note On did not change them [unit]. The owner muting BD, LT, CH, then BD and LT together, writes
-`0x4A`, `0x56`, `0x6F` = 1 then 0, from `0x6001B18C`; before the first one, id `0x37` = 1 was
-written from the same place [unit, 2026-12-05, `prm` trace].
+unit at rest, and Note On did not change them [unit]. The owner muting BD, LT, CH, then BD and LT together (INST PLAY,
+step 16 MUTE, then the step buttons and the instrument selectors) writes `0x4A`, `0x56`, `0x6F` =
+1 then 0, from `0x6001B18C`. Id `0x37` is the MUTE mode: 1 when step 16 turns it on, 0 when it
+ends, from the same place [unit, 2026-12-05, `prm` trace].
 
 **Notes** (`FUN_60004BE8` for Note Off and velocity 0, its twin after `0x60004D8C` for Note On;
 the TR-8's channel only). Besides the instrument notes of the MIDI chart (35-51), the switch
