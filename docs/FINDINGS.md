@@ -1219,9 +1219,18 @@ What the search found [code], in both programs unless stated:
 | Per-model tables | `appA` `0x60080448`-`0x60091000` | Read by the instrument model code (`0x60021198`, `0x60021A0C`, `0x60021E1C`, `0x60022B74`, `0x60022C98`). Not ARM code; format not known. |
 | **PCM samples** | `appA` `0x600910E0`-about `0x60126000` (about 600 KB) | 16-bit words with 8-bit values. A fast-code routine (`appA` image `0x6012F87A`) reads them (`ldrh`, shift left 16) and writes them to the ports `0x40101420`-`0x4010148C`. `appB` has the same ports (`0x60105B08`...). |
 
-So some sounds are played from PCM samples that the ARM sends to the DSP; which instruments use
-them is not known (the TR-909 hats and cymbals were PCM [hyp]). How the routine is reached
-(probably an interrupt) is not known.
+On the unit (2026-12-05, monitor reads only):
+
+- The sample area holds the same bytes as the image (`0x600C0000`, `0x60110000`) [unit]: it is
+  fixed data.
+- The vector table is in RAM at `0x01000000` (176 entries) [unit]. Neither stream routine
+  (run `0x01009589`, `0x0100968F`) is in it, nor anywhere in the image.
+- The stream routines keep their state in `0x600910E0`-`0x6009111F`. It stayed zero while MIDI
+  notes on channel 12 played all 11 instruments, 30 rounds, with the kit then loaded (models
+  `1 1 1 2 2 1 1 0 1 1 1`) [unit].
+
+So this kit's sounds do not use the sample bank. Nothing seen calls the stream routines; they may
+be test code (`dsp_test0.cpp` is in `appA`) or used by other kits [hyp].
 
 **Effects to engine calls** [unit, 2026-12-05, `eng` and `prm` trace while the owner changed the
 reverb type and back, the delay type and back, then turned REVERB TIME (CC 89, id `0x80`) and
@@ -1467,7 +1476,8 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
    sound-engine calls") [code]. The link is serial channel 0 (`0x40029C00`) with the DMA
    `0x40003000`, and it carries parameters, not notes (same section) [code].
    Still open: how the notes reach it (DSP to DSP? [hyp]). The DSP program image was not found
-   yet; `appA` has a PCM sample bank sent to the DSP by the ARM (section 10) [code].
+   yet. `appA` has a PCM sample bank and routines that send it to the DSP [code], but they did
+   not run while all 11 instruments played (section 10) [unit].
 9. ~~Which chip is the main processor?~~ Answered: two Roland ESC2 chips, read on the board
    (section 4, "Processor and peripherals"). [unit]
 5. LED function arguments; display text lifetime and how to keep a message visible.

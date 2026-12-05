@@ -82,8 +82,10 @@ Open requests:
      serial channel 0 `0x40029C00` + DMA `0x40003000`; `appB`'s receive has no note message type
      (types 1, 3 system, 4-11 parameters) [code], so notes go another way (DSP to DSP? [hyp]); DSP program search
      (FINDINGS section 10, "Search for the DSP program"): no program image found, a PCM sample
-     bank `0x600910E0`-`0x60126000` streamed by the ARM to ports `0x40101420`+; next: find what
-     calls the stream routine (`0x0100968F`, an interrupt?) and which instruments use samples;
+     bank `0x600910E0`-`0x60126000` with routines that send it to ports `0x40101420`+; on the
+     unit their state stays zero while all 11 instruments play, and they are not in the RAM
+     vector table (`0x01000000`) [unit]: not used by that kit; next: the per-model tables
+     `0x60080448`-`0x60091000` (DSP code fragments? [hyp]);
      `appB`'s fast code is at image `0x600FE740`); effects (FINDINGS section 10, "Effects to engine calls"): types in area 2
      (`0x89` reverb, `0x8A` delay), a reverb type change rewrites 19 DSP delay lengths [hyp];
      the scatter on the unit (ids `0x33`-`0x36` as in the Setup table; ON = engine
