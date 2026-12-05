@@ -77,8 +77,8 @@ Open requests:
    - knobs to engine calls (FINDINGS section 10, "Knobs to sound-engine calls"): BD, SD, HC,
      OH tune and the effects call `0x01006F71` with a parameter number; LT, MT, HT, RS, CH, OH
      (decay, level), CC and RC call none of the eight traced routines. Next: find their path
-     (the driver's set table has no function for them [code]: who reads the parameter
-     message ring of `FUN_6000066E`, and is it sent to the second processor?); name the effect
+     (answered: `appB` plays them [code], FINDINGS section 10; next: the destination of the
+     `0x40003000` transfer, how notes reach `appB`, and `appB`'s set functions per model); name the effect
      parameters `0x2D`-`0x6B` per effect; the 500 Hz on/off per instrument (mute? ask the owner
      to mute one instrument during a trace);
    - the debug text goes to the ITM: nothing else to read at boot than the USB host DMA lines;
@@ -392,6 +392,13 @@ is the cross-cutting summary, with what each failure teaches.
   The knob values were saved first; the CC resolution is 2 (0-255 in steps of 2), so ten odd
   values came back 1 lower (BD attack 250, LT tune 172, HT tune 58, CC tune 156, CC decay 0,
   CC 89 98, CC 90 172, CC 17 106, CC 13 2, ACCENT 168).
+- Why LT and the others made no call: the sound driver's `{id, set, get}` table (`0x6007ED88`)
+  has no set function for them, and `appB` has a table of the same format with exactly those.
+  The parameter write posts `{4, area, 0, flag, id, value}` to a ring that a task sends out on
+  the `0x40003000` block; seen on the unit with an LT tune change (ring at `0x6027B540`). The
+  model switches of BD, SD and HC read `0x6009106C + 4 x instrument` (the unit: 1 1 1 2 2 1 1 0
+  1 1 1). Correction: `0x010081DB` takes (engine, 0); the `0x40101000` in the trace was a
+  leftover r2 (the float 2.25), not a peripheral.
 
 ## 7. External sources
 

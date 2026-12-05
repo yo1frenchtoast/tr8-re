@@ -155,7 +155,7 @@ blocks `0x4014xxxx`-`0x4017xxxx` that the first scan found are such constants, n
 | `0x4002C000` | **ADC** (knobs and faders) | `ad_drv2.c`: `FUN_60001C00` configures it. The interrupt (load address `0x6012B260`) reads 8 results at +0x10-+0x2C for one of 8 multiplexer ports (`ADDRV_CONFIG_NUMOF_MPX`). `FUN_6012B34C` returns the median of 4 samples. | [code] |
 | `0x40025000` | **Timer**, channels 0x20 apart | `ad_drv2.c` (`FUN_60001AD4`): period `0x2616` at +0x00, control `0x46` at +0x08. The same values at +0x20/+0x28 (`FUN_60001DC0`). It paces the ADC scan [hyp]. | [code] |
 | `0x40007000`, `0x40008000`, `0x40044000` | **USB host** and its DMA | `usbh_dma_drv.cpp` (`FUN_6000075E`, `FUN_600007E6`) writes `0x40008608` and `0x40008C00`. The boot loader sends `appB` to the second processor (`FUN_01002374`) through these three blocks. Which block is the controller, the DMA or the PHY is not known. | [code] |
-| `0x40003000` | DMA controller [hyp] | `FUN_600002C0` waits for a free channel, writes +0x94 and +0x9C (addresses [hyp]), then sets bits 30-31 of +0xA0 (enable [hyp]). | [hyp] |
+| `0x40003000` | DMA controller, used as the link to the second processor [hyp] | `FUN_600002C0` waits for a free channel, writes +0x94 (length) and +0x9C (source), then sets bits 30-31 of +0xA0 (start). It sends the parameter messages (section 10, "Knobs to sound-engine calls"). A receive channel (+0x14, +0x1C, +0x20) is set up near `0x600003C4`. `appB` has 3 literals of this address. | [code] for the send of the parameter messages; [hyp] for the destination |
 | `0x4002D000` | Memory controller (SDRAM) [hyp] | The boot loader writes +0x00-+0x30 early (`0x010004E0`), before it decompresses to SDRAM. `FUN_6001029A` writes the same offsets. | [hyp] |
 | `0x40100000`, `0x40101000` | DSP interface [hyp] | Only fast code uses them, from the `esc2_dsp_drv.cpp` paths (`FUN_6012C9EC` and others). `appB` uses them too. | [hyp] |
 | `0x40010000` | System control (clocks, reset) [hyp] | About 30 small read-modify-write functions, from `task_sys.cpp`, `task_dsp.cpp` and the drivers. The USB-MIDI send also writes packets to `+0x190`/`+0x194` (section 10, "USB-MIDI send"). | [hyp] |
@@ -1105,8 +1105,17 @@ function pointers, indexed by id). The ids are the parameter ids (`0x45` BD tune
 exactly the knobs that made no call on the unit: LT `0x53`-`0x55`, MT `0x58`-`0x5A`, HT
 `0x5D`-`0x5F`, RS `0x62`-`0x64`, CH `0x6C`-`0x6E`, OH `0x72`-`0x73`, CC `0x76`-`0x78`, RC
 `0x7B`-`0x7D`, and the levels `0xFD`-`0x100`, `0x102`-`0x105` (all but BD, SD, HC). OH tune
-(`0x71`) has one. So the main processor does not send these knobs to its own sound engine; where
-they go is open (the second processor, over the USB host link? [hyp; section 13, question 4]).
+(`0x71`) has one. So the main processor does not send these knobs to its own sound engine.
+
+**The second processor plays the other instruments** [code]. `appB` has a table of the same
+format (196 entries at file offset `0x26CEC`, set functions in `0x60007279`-`0x6000955F`) with a
+set function for exactly the ids that `appA` leaves empty: LT, MT, HT, RS, CH, OH, CC, RC (tune,
+decay, level: `0x53`-`0x7D`), their levels `0xFD`-`0x100` and `0x102`-`0x105`, `0x8E`-`0x91` and `0x93`-`0x96`,
+and `0x15F`-`0x165`; and none for BD, SD, HC (`0x45`-`0x50`, `0x67`-`0x69`) or the effects. So
+the main processor's engine makes BD, SD, HC and the effects, and the second processor's engine
+makes the eight other instruments [code; agrees with the unit trace above]. `appB` has its own
+`prm_mgr` (`\App_Master\prm_mgr\prm_area.cpp`, `prm_array.cpp`, `prmnotify_serv.cpp`),
+`dsp_firm\task_dsp.cpp` and `esc2_dsp_drv.cpp`. OH tune (`0x71`) has a set function in both.
 
 The set functions of BD, SD and HC switch on the instrument's **model** (TR-808, TR-909...): the
 word `0x6009106C + 4 x instrument` (panel order) holds the model number, and each model has its own
@@ -1116,7 +1125,14 @@ HC 7) [code]. On the owner's unit the 11 words are `1 1 1 2 2 1 1 0 1 1 1` [unit
 A parameter write (`FUN_6000F920`) posts an 8-byte message `{4, area, 0, flag, id (16 bits),
 value (16 bits)}` to a ring of `0x800` entries (`FUN_6000066E`) and calls the notify service
 (`prm_mgr\prmnotify_serv.cpp`, `FUN_6000F756`), which stores a stamp at `0x20005948 + 4 x id`
-[code]. Who reads the ring and the stamps is not known yet.
+[code]. On the unit, an LT tune change from 172 to 192 and back adds `04 01 00 00 53 00 C0 00`
+then `04 01 00 00 53 00 AC 00` to the ring (object `0x6027B540`: entries at +8, read index
++0x4008, write index +0x400C), and the read index follows at once [unit, 2026-12-05]. The
+reader (`FUN_60000580` -> `FUN_6000062A`, registered for message type 4 by `FUN_600005C8`) gives
+each 8-byte entry to `FUN_600002C0`, which starts a transfer on the `0x40003000` block (length at
++0x94, source at +0x9C, start at +0xA0) [code]. This is how the knob values reach the second
+processor [hyp: the destination of the transfer is not read yet]. A RAM diff (internal RAM, tightly
+coupled RAM, SDRAM bss) of the same LT change shows no other value that follows it [unit].
 
 At rest, `0x01006F71` is called about 5500 times a second [unit]: r2 = `0x3B`-`0x45`, r3 = 1.0,
 11 calls 500 times a second (one per instrument [hyp]). The callers (`0x600273BA` and the next
@@ -1330,8 +1346,10 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
 3. Is the 16-step limit only in the application, or also in the sound engine (fast code, second
    processor)?
 4. What runs on the second processor (`appB`) and over which link? It is the same chip as the
-   main processor, a Roland ESC2 [unit]. The link is probably USB: host on the main processor,
-   device on the second [hyp] (section 4, "Processor and peripherals").
+   main processor, a Roland ESC2 [unit]. Partly answered: it plays LT, MT, HT, RS, CH, OH, CC
+   and RC, and the main processor sends it the parameter changes (section 10, "Knobs to
+   sound-engine calls") [code]. Still open: the link (the `0x40003000` transfers, or USB: host
+   on the main processor, device on the second [hyp]) and how the notes reach it.
 9. ~~Which chip is the main processor?~~ Answered: two Roland ESC2 chips, read on the board
    (section 4, "Processor and peripherals"). [unit]
 5. LED function arguments; display text lifetime and how to keep a message visible.
