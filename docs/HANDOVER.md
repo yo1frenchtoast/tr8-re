@@ -302,6 +302,12 @@ is the cross-cutting summary, with what each failure teaches.
   packets in TCM fill slowly, so 10 s of learning does not see all their bytes. They are now
   hidden by name (`KNOWN_NOISE`), and a change is printed only when it stays for two passes.
   After that, 30 s at rest printed 3 bytes.
+- The knobs do not need the owner: most have a CC (FINDINGS section 8), and a CC sent on USB
+  port 2 reaches the sound engine. CC 91 at 0, 127, 64, 20, 100, ... and a snapshot after each
+  gave one word that follows it: the reverb level in parameter area 1, where the formula of
+  FINDINGS section 6 puts it. So any parameter with a CC can be read by its id, without a scan.
+  A first scan with 3 values let ~200 bytes through (stacks, counters); repeating values and
+  keeping only the bytes that give the same value for the same CC left one.
 - A run of changed bytes was grouped across two ranges (`tcm` then `iram`, so a negative
   distance) and printed a negative length; `tests/check_midimon_tool.py` has the case.
 

@@ -343,7 +343,10 @@ Parameter areas (`prm_mgr`; area table `0x6005EB0C`, 16 bytes each: first id, co
 | 6 | 0x127-0x14E | Ptn2: weak accent, flams, 16 unnamed ids | `0x60146930`, 17 slots | `0x6005BEA4` |
 
 Bank table `0x6005D2A4` (bank x 0x40 + area x 8: base, slots). A value is a 32-bit word at
-`base + 4 * (count * slot + id - first)`. Slot 0 is the current pattern or kit; the handlers read
+`base + 4 * (count * slot + id - first)`. [unit, 2026-12-05]: CC 91 (reverb level, id `0x82`)
+sent over USB MIDI on channel 12 changes only the word at `0x60143F1C` = `0x60143DBC + 4 * (0x82
+- 0x2A)` in iram, tcm and the main bss: CC 0, 20, 64, 100, 127 give 0, 40, 128, 200, 255
+(`v * 255 / 127`, rounded down). Found with `tools/midimon.py` snapshots (MIDIMON.md). Slot 0 is the current pattern or kit; the handlers read
 it with `FUN_6000F80E(ctx, area, 0)` + `FUN_6000F844(ctx, id, &v)`. Setters (`FUN_6000F9E0` init,
 `FUN_6000FA2C` -> `FUN_6000F920` write, `FUN_6000FA20` commit) check the range in the parameter
 table `0x6005D3EC` (16 bytes per id: min, max, default, flags; flags byte 2 = change group), mark
