@@ -996,7 +996,9 @@ instrument's, as for its knobs. The first is the **mute**: `FUN_6000C15A` reads 
 accents, section 7), and sets bit 0 of a halfword +0x38 that `FUN_6000E71C` checks before it
 queues a MIDI-note trigger. The second is not known: `FUN_6000C09C` passes it to `FUN_60051A00`
 (the MIDI-note trigger) when it is not 0, and CC 120 and 123 set it to 0. Both read 0 on the
-unit at rest, and Note On did not change them [unit].
+unit at rest, and Note On did not change them [unit]. The owner muting BD, LT, CH, then BD and LT together, writes
+`0x4A`, `0x56`, `0x6F` = 1 then 0, from `0x6001B18C`; before the first one, id `0x37` = 1 was
+written from the same place [unit, 2026-12-05, `prm` trace].
 
 **Notes** (`FUN_60004BE8` for Note Off and velocity 0, its twin after `0x60004D8C` for Note On;
 the TR-8's channel only). Besides the instrument notes of the MIDI chart (35-51), the switch
@@ -1147,7 +1149,12 @@ DSP to DSP? [hyp]).
 At rest, `0x01006F71` is called about 5500 times a second [unit]: r2 = `0x3B`-`0x45`, r3 = 1.0,
 11 calls 500 times a second (one per instrument [hyp]). The callers (`0x600273BA` and the next
 ten functions) send 1.0 when their argument is 1, else 0.0, to the parameter number in the
-instrument's descriptor (+8) [code]: an on/off per instrument (mute? [hyp]). Each note also writes `0x6006181C` (0 then 1), `0x6006184C`, `0x60061864`,
+instrument's descriptor (+8) [code]. It is the **mute**: while the owner mutes an instrument,
+the parameter `0x3B + instrument` (panel order) gets 0.0, and 1.0 again when the mute ends: BD
+`0x3B` (from `0x600273D4`), LT `0x3D` (`0x60027418`), CH `0x42` (`0x600274C2`) [unit,
+2026-12-05]. LT and CH are played by the second processor, yet the main processor's engine mutes
+them: their sound probably goes through the main processor's engine (a mixer with one gain per
+instrument) [hyp]. Each note also writes `0x6006181C` (0 then 1), `0x6006184C`, `0x60061864`,
 `0x6006187C`, `0x60061894` (0). The descriptors are a table of `0x18`-byte entries at `0x60061714`
 (91 entries up to `0x60061F9C`; the last ones do not look like entries) [code]: word 0 = type
 (1, 2 or 3), word 2 = an engine number (`0x15`, `0x16`, `0x17`...), word 3 = an index, word 4 =
