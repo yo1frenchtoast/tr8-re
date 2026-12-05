@@ -128,9 +128,11 @@ class Link:
                 raise MidiError("read: " + self.a.snd_strerror(int(r)).decode())
             self.feed(self.buf.raw[:r])
 
-    def drain(self):
-        """Drop what is already received."""
-        while self._read(0.05):
+    def drain(self, limit=0.3):
+        """Drop what is already received. Stop after `limit` seconds: a port that receives
+        the TR-8's clock (USB port 1, DIN) is never quiet."""
+        end = time.monotonic() + limit
+        while time.monotonic() < end and self._read(min(0.05, end - time.monotonic())):
             pass
         self.messages, self.sysex = [], None
 

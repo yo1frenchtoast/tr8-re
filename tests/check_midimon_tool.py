@@ -4,7 +4,7 @@
 
   python3 -I tests/check_midimon_tool.py
 """
-import os, random, sys, tempfile
+import os, random, sys, tempfile, time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
 import midimon as M  # noqa: E402
@@ -70,6 +70,22 @@ link.feed(bytes([0xF0, 0x7D, 0xF8, 0x54, 0x38, 0x41, 0x01, 0xFE, 0xF7, 0x9B, 0x2
 expect("feed: clocks inside a SysEx are dropped, a status byte ends an open SysEx",
        link.messages == [[0xF0, 0x7D, 0x54, 0x38, 0x41, 0x01, 0xF7], [0xF0, 0x7E, 0xF7]],
        link.messages)
+
+# --- opening a port that never stops receiving (the TR-8 sends its clock on USB 1 and DIN)
+class Busy(M.Link):
+    def __init__(self):
+        self.sysex, self.messages, self.reads = None, [], 0
+
+    def _read(self, timeout):
+        self.reads += 1
+        self.feed(bytes([0xF8]))
+        return True
+
+
+busy = Busy()
+t = time.monotonic()
+busy.drain(0.2)
+expect("drain: ends on a port that is never quiet", time.monotonic() - t < 1 and busy.reads > 0)
 
 # --- addresses and replies
 expect("addr7 / unaddr7", all(M.unaddr7(M.addr7(a)) == a
