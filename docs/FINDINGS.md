@@ -1134,6 +1134,16 @@ each 8-byte entry to `FUN_600002C0`, which starts a transfer on the `0x40003000`
 processor [hyp: the destination of the transfer is not read yet]. A RAM diff (internal RAM, tightly
 coupled RAM, SDRAM bss) of the same LT change shows no other value that follows it [unit].
 
+These functions are in `cmni\task_cmni_evt.cpp` (the communication task; `appB` has the same file
+and `cmni\cmni_usb_dev_drv.cpp`) [code]. `FUN_600002C0` has three callers: the drain above, a
+type 1 message (`0x600006C2`), and one byte `0x77` sent once at start (`0x6000045C`, after the
+USB host DMA wait of section 5). Its receive channel takes a 0x200-byte buffer at `0x20000148`;
+a second ring (`0x6027A52C`, message type 2) is drained to fast code through the thunk
+`0x6004B872` [code]. **Notes do not use this link**: a BD, an LT and a CH note on USB port 1 add
+nothing to either ring, while each LT note writes its value through the main processor's `dsp`
+thunk (`0x60061924`) [unit, 2026-12-05]. How the second processor gets its notes is open (from
+DSP to DSP? [hyp]).
+
 At rest, `0x01006F71` is called about 5500 times a second [unit]: r2 = `0x3B`-`0x45`, r3 = 1.0,
 11 calls 500 times a second (one per instrument [hyp]). The callers (`0x600273BA` and the next
 ten functions) send 1.0 when their argument is 1, else 0.0, to the parameter number in the
