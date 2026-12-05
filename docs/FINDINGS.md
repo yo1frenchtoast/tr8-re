@@ -157,7 +157,7 @@ blocks `0x4014xxxx`-`0x4017xxxx` that the first scan found are such constants, n
 | `0x40007000`, `0x40008000`, `0x40044000` | **USB host** and its DMA | `usbh_dma_drv.cpp` (`FUN_6000075E`, `FUN_600007E6`) writes `0x40008608` and `0x40008C00`. The boot loader sends `appB` to the second processor (`FUN_01002374`) through these three blocks. Which block is the controller, the DMA or the PHY is not known. | [code] |
 | `0x40003000` | DMA controller, used as the link to the second processor [hyp] | `FUN_600002C0` waits for a free channel, writes +0x94 (length) and +0x9C (source), then sets bits 30-31 of +0xA0 (start). It sends the parameter messages (section 10, "Knobs to sound-engine calls"). A receive channel (+0x14, +0x1C, +0x20) is set up near `0x600003C4`. `appB` has 3 literals of this address. | [code] for the send of the parameter messages; [hyp] for the destination |
 | `0x4002D000` | Memory controller (SDRAM) [hyp] | The boot loader writes +0x00-+0x30 early (`0x010004E0`), before it decompresses to SDRAM. `FUN_6001029A` writes the same offsets. | [hyp] |
-| `0x40100000`, `0x40101000` | DSP interface [hyp] | Only fast code uses them, from the `esc2_dsp_drv.cpp` paths (`FUN_6012C9EC` and others). `appB` uses them too. | [hyp] |
+| `0x40100000`, `0x40101000` | DSP interface [hyp] | Only fast code uses them, from the `esc2_dsp_drv.cpp` paths (`FUN_6012C9EC` and others). `appB` uses them too. The scatter writes its step tables to `0x40101000` + 4 x word index, in two banks 0x400 apart (section 7, "Scatter") [code]: a DSP parameter memory [hyp]. | [hyp]; [code] for the scatter writes |
 | `0x40010000` | System control (clocks, reset) [hyp] | About 30 small read-modify-write functions, from `task_sys.cpp`, `task_dsp.cpp` and the drivers. The USB-MIDI send also writes packets to `+0x190`/`+0x194` (section 10, "USB-MIDI send"). | [hyp] |
 | `0x40001000`, `0x40002000`, `0x40012000`, `0x40017000`, `0x40023000`, `0x40030000`, `0x40040000` | Not known | Few accesses each. `0x40012000`: `esc2_dsp_drv.cpp` path. `0x40040000`: also used by `appB`. | |
 
@@ -896,6 +896,26 @@ and back, the depth and back, then turned the scatter on and off twice with a pa
   (`0x6000E704`). START writes `0x40` = 1 and `0x3F` = 1 (`0x6001B18C`, and `0x3F` again from
   `0x60009686`); STOP writes 0 to both.
 
+**How the scatter reaches the sound** [code]. Not through the engine routines: the scatter
+writes the DSP's memory directly. After a type or depth change, `0x60029BFC` runs the setup of
+the type's algorithm. For algorithm 10 (types 1, 2, 5, 6, 9), `0x60029B5A` switches on the depth
+(S +0x30) and calls `FUN_60028F36(S, type, offset, period)`, then sends a rate to the engine
+coefficient `0x60062440` (`0x0100746F`):
+
+| Depth | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Period (steps) | 16 | 8 | 4 | 2 | 1 | 1 | 1 | 1 | 1 | 1 |
+| Rate | 1 | 1 | 1 | 1 | 1 | 1/2 | 1/3 | 1/4 | 1/8 | 1/16 |
+
+`FUN_60028F36` fills 32 slots (16 steps, twice): step *i* takes the per-step data (16 bytes at
+type record +0x24) of step `(i mod period) + offset`, and `FUN_60028E72` writes four words for
+the slot to `0x40101000 + 4 x (base + slot)`, with base = word +8 of the descriptors
+`0x60061AD4`, `0x60061AEC`, `0x60061B04`, `0x60061B1C` (`0x3D`, `0x5D`, `0x7D`, `0x9D`). Word 0 of
+S selects the bank: +0 or +0x400 (two banks, so the DSP never reads a half-written table
+[hyp]). So the depth is the length of the loop that the scatter repeats: 16 steps down to one
+step, then one step cut into 2 to 16 [code; the sound of each type is not checked]. On the unit,
+the type change sent rate 1.0 to `0x60062440`: depth 0 [unit, 2026-12-05].
+
 S is 0x34 bytes below the player object P (`0x6014A164`, section 7); whether both are parts of one
 sequencer object is not known.
 
@@ -1116,8 +1136,8 @@ parameters of the whole engine (BD `0x02`-`0x05`, SD `0x12`-`0x18`, HC `0x22`-`0
 call to the eight routines**, neither when the knob moves nor at the next note (LT tune checked
 with an LT note before and after: the same calls) [unit]. A note writes its value through the
 `dsp` thunk and then calls `0x010081DB(engine, 0)` (`0x600271CC`): r2 and r3 are what is left
-from the call before, not arguments [code] (the trace shows them, e.g. r2 = `0x40101000`, which
-is the float 2.25, not an address).
+from the call before, not arguments [code] (the trace shows them, e.g. r2 = `0x40101000`, the
+DSP memory that the code before it wrote, see "Scatter").
 
 The code agrees [code]. The sound driver has a table of 206 entries `{id, set, get}` (12 bytes
 each, `0x6007ED88`-`0x6007F730`; `FUN_6001F0AC` copies it at boot into two arrays of `0x172`
