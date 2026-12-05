@@ -914,7 +914,11 @@ the slot to `0x40101000 + 4 x (base + slot)`, with base = word +8 of the descrip
 S selects the bank: +0 or +0x400 (two banks, so the DSP never reads a half-written table
 [hyp]). So the depth is the length of the loop that the scatter repeats: 16 steps down to one
 step, then one step cut into 2 to 16 [code; the sound of each type is not checked]. On the unit,
-the type change sent rate 1.0 to `0x60062440`: depth 0 [unit, 2026-12-05].
+the type change sent rate 1.0 to `0x60062440`: depth 0 [unit, 2026-12-05]. The rate row is
+checked on the unit [unit, 2026-12-05, type 1, pattern playing, scatter on, depth 0 to 9 and
+back]: `0x60062440` = 1.0 up to depth 4, then 0.5, 0.3333, 0.25, 0.125, 0.0625 at depths 5-9,
+from `0x60029C2E`, at each change. The period row is not checked (it is written straight into
+the DSP memory, which the monitor does not read).
 
 S is 0x34 bytes below the player object P (`0x6014A164`, section 7); whether both are parts of one
 sequencer object is not known.
