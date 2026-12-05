@@ -30,15 +30,19 @@
  * Not the serial flash window 0x03000000: it is readable only while the flash controller is in
  * memory-mapped mode, and another task can switch it to command mode at any time.
  *
- * Trace: three hooks write records to a ring in this payload's own memory (mm_trace); the host
- * finds it with request 04 and reads it with fast reads. Record kinds (bit k of the mask turns
- * kind k on; at boot only kind 3 is on):
+ * Trace: hooks write records to a ring in this payload's own memory (mm_trace); the host finds
+ * it with request 04 and reads it with fast reads. Record kinds (bit k of the mask turns kind k
+ * on; at boot only kind 3 is on):
  *   1  sound engine write: the args r1, r2, r3 of the fast-code routine 0x01007752 and its caller
  *   2  parameter write: the word at ctx + 4 (byte 0 = area), id, value, caller of FUN_6000F920
- * Each hook hands on r0-r3, sp and lr as it got them: the code after it reads its arguments.
  *   3  debug text: fmt (an address in the image), the first three arguments, 0
- * Record (8 words): seq + 1 (written last; 0 = empty), kind, w0, w1, w2, w3, SysTick value,
- * IPSR (0 = a task, other = an exception number). The record of seq s is at index s % nrec.
+ *   4  other sound-engine calls (MM_ENGINE below): r1, r2, r3, the first stack argument; the
+ *      caller in the SysTick word; the routine called (its low 16 bits, 0x0100xxxx) in the high
+ *      half of the IPSR word. Only calls whose r3 changed, unless mask bit 8 is set (mm_eng).
+ * Each hook hands on r0-r3, sp and lr as it got them: the code after it reads its arguments.
+ * Record (8 words): seq + 1 (written last; 0 = empty), kind, w0, w1, w2, w3, SysTick value
+ * (kind 4: the caller), IPSR (0 = a task, other = an exception number; kind 4: | target << 16).
+ * The record of seq s is at index s % nrec.
  *
  * Tasks: the requests run in the MIDI assign task (the dispatcher's caller at 0x60005048). The
  * hooks run in the task (or interrupt) of the code they hook; a record is written with
@@ -55,8 +59,11 @@
 #define MM_MAXREQ  16          /* longest request is 13 bytes */
 #define MM_MAXREAD 32          /* 02: reply 12 + 2 * 32 = 76 bytes = 26 packets */
 #define MM_MAXFAST 203         /* 03: reply 12 + 29 + 203 + 1 = 245 bytes = 82 packets; limit 0x56 */
-#define MM_NREC    192         /* trace records of 32 bytes: 6 KB */
-#define MM_KINDS   0x0E        /* kinds 1..3 */
+#define MM_NREC    160         /* trace records of 32 bytes: 5 KB */
+#define MM_KINDS   0x11E       /* kinds 1..4, and bit 8: kind 4 without the filter */
+#define MM_ALL     (1u << 8)
+#define MM_NSEEN   64          /* kind 4 filter: last r3 per (routine, r1, r2) */
+#define MM_PROBE   4           /* slots searched for a key */
 #define MM_STR_(x) #x
 #define MM_STR(x)  MM_STR_(x)
 
@@ -68,6 +75,7 @@ typedef struct {
 
 mm_trace_t mm_trace = { 0x45435254 /* "TRCE" */, 1, 8, MM_NREC, 0, 1u << 3, { 0, 0 }, { { 0 } } };
 static uint8_t mm_out[12 + 29 + MM_MAXFAST + 1];
+static uint32_t mm_seen[MM_NSEEN][4];                  /* routine (0 = empty), r1, r2, r3 */
 
 static const uint32_t mm_ranges[][2] = {
     { 0x01000000, 0x01028000 },
@@ -98,8 +106,13 @@ void mm_log(uint32_t kind, const uint32_t *w)
     r[0] = 0;
     r[1] = kind;
     r[2] = w[0]; r[3] = w[1]; r[4] = w[2]; r[5] = w[3];
-    r[6] = *(volatile uint32_t *)0xE000E018;       /* SysTick current value (counts down) */
-    r[7] = ipsr;
+    if (kind == 4) {                                /* w[4] = caller, w[5] = target */
+        r[6] = w[4];
+        r[7] = w[5] << 16 | ipsr;
+    } else {
+        r[6] = *(volatile uint32_t *)0xE000E018;   /* SysTick value (counts down) */
+        r[7] = ipsr;
+    }
     r[0] = s + 1;
     __asm volatile("msr primask, %0" :: "r"(pm) : "memory");
 }
@@ -147,6 +160,81 @@ __attribute__((naked)) void mm_tr_prm(void)
         "pop {r0, r1, r2, r3, r4, lr}\n\t"
         "ldr r12, =" MM_STR(TR8_FN_PRM_CHECK) "\n\t"   /* returns to FUN_6000F920 */
         "bx r12\n\t"
+        ".ltorg\n\t");
+}
+
+/* Kind 4 filter: the engine gets the same calls again and again (on the owner's unit, 5500 a
+ * second at rest: 11 instruments x 500 Hz, always the same value). A call is logged only when
+ * its r3 differs from the last one seen for the same routine, r1 (the instrument's handle) and
+ * r2 (the parameter), unless the mask has MM_ALL. w = r1, r2, r3, [sp], caller, routine. The
+ * key is exact and looked for in 4 slots; when all 4 hold other keys, one is taken over, and
+ * the next call of the key that lost it is logged (a collision never hides a call). Request
+ * 05 empties the table, so that the first call of each key after a mask change is logged. */
+void mm_eng(const uint32_t *w)
+{
+    if (!(mm_trace.mask & (1u << 4)))
+        return;
+    if (!(mm_trace.mask & MM_ALL)) {
+        uint32_t h = w[5] ^ w[0] ^ w[0] >> 8 ^ w[1] * 0x9E37u;
+        h = (h ^ h >> 6 ^ h >> 12) % MM_NSEEN;
+        uint32_t pm;
+        __asm volatile("mrs %0, primask\n\tcpsid i" : "=r"(pm) :: "memory");
+        uint32_t *e = 0, *empty = 0;
+        for (unsigned i = 0; i < MM_PROBE; i++) {      /* the key, or a free slot, near h */
+            uint32_t *x = mm_seen[(h + i) % MM_NSEEN];
+            if (x[0] == w[5] && x[1] == w[0] && x[2] == w[1]) { e = x; break; }
+            if (!x[0] && !empty) empty = x;
+        }
+        int same = e && e[3] == w[2];
+        if (!e)
+            e = empty ? empty : mm_seen[h];             /* full: the slot at h is taken over */
+        e[0] = w[5]; e[1] = w[0]; e[2] = w[1]; e[3] = w[2];
+        __asm volatile("msr primask, %0" :: "r"(pm) : "memory");
+        if (same)
+            return;
+    }
+    mm_log(4, w);
+}
+
+/* Kind 4: eight more thunks of the row at 0x6004B84A-0x6004BE4E lead into the sound engine's
+ * fast code (their callers are in 0x6001F000-0x6002DFFF, FINDINGS section 10). tr8patch.py
+ * changes the movw/movt of each to the entry mm_tr_e<n> below, which keeps the target in r4 and
+ * goes on to the common code. The calls have up to 6 arguments: r0 = engine object, r1 = handle,
+ * r2, r3, then [sp] and [sp + 4]. The order must match MIDIMON_ENGINE in tr8patch.py; the
+ * emulation test calls each thunk and checks that its own target is reached. */
+#define MM_ENGINE(n, target)                         \
+    ".global mm_tr_e" #n "\n\t"                       \
+    ".thumb_func\n"                                   \
+    "mm_tr_e" #n ":\n\t"                              \
+    "push {r0-r4, lr}\n\t"                            \
+    "ldr r4, =" #target "\n\t"                        \
+    "b mm_tr_eng\n\t"
+
+__attribute__((naked)) void mm_tr_eng(void)
+{
+    __asm volatile(
+        "ldr r0, [sp, #24]\n\t"              /* the first stack argument, above our push */
+        "sub sp, #24\n\t"
+        "str r1, [sp, #0]\n\t"
+        "str r2, [sp, #4]\n\t"
+        "str r3, [sp, #8]\n\t"
+        "str r0, [sp, #12]\n\t"
+        "str lr, [sp, #16]\n\t"
+        "str r4, [sp, #20]\n\t"
+        "mov r0, sp\n\t"
+        "bl mm_eng\n\t"
+        "add sp, #24\n\t"
+        "mov r12, r4\n\t"
+        "pop {r0-r4, lr}\n\t"
+        "bx r12\n\t"
+        MM_ENGINE(0, 0x01006F71)              /* thunk 0x6004BB88, 431 calls */
+        MM_ENGINE(1, 0x0100746F)              /* 0x6004BBB0, 325 calls */
+        MM_ENGINE(2, 0x010081DB)              /* 0x6004B962, 59 */
+        MM_ENGINE(3, 0x01008189)              /* 0x6004BB9C, 38 */
+        MM_ENGINE(4, 0x01006FC3)              /* 0x6004BB92, 35 */
+        MM_ENGINE(5, 0x01008107)              /* 0x6004BCDC, 25 */
+        MM_ENGINE(6, 0x01007F31)              /* 0x6004BCD2, 22 */
+        MM_ENGINE(7, 0x0100771B)              /* 0x6004BCC8, 9 */
         ".ltorg\n\t");
 }
 
@@ -270,6 +358,8 @@ int midimon_sysex(const void *ring)
     case 0x05:
         if (len != 11 || !mm_word(m + 5, &a)) break;
         mm_trace.mask = a & MM_KINDS;
+        for (unsigned i = 0; i < MM_NSEEN; i++)
+            mm_seen[i][0] = 0;
         mm_out[4] = 0x45;
         o = mm_put_word(5, mm_trace.mask);
         mm_out[o++] = 0xF7;

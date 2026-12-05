@@ -271,6 +271,11 @@ for _base in [n for n in list(PATCHES) if not n.startswith("kit") and not n.ends
 # payload has its own 8 KB above the 64 KB that the other patches share, and the RTOS pool start
 # moves 8 KB further (0x60292988), so "<build>-midimon" exists for every build. Nothing is stored.
 MIDIMON_IMAGE = (0x60290988, 0x60292988)
+# Trace kind 4: thunks into the sound engine's fast code (thunk, target), in the order of the
+# entries mm_tr_e0..e7 in midimon.c.
+MIDIMON_ENGINE = [(0x6004BB88, 0x01006F71), (0x6004BBB0, 0x0100746F), (0x6004B962, 0x010081DB),
+                  (0x6004BB9C, 0x01008189), (0x6004BB92, 0x01006FC3), (0x6004BCDC, 0x01008107),
+                  (0x6004BCD2, 0x01007F31), (0x6004BCC8, 0x0100771B)]
 _POOL_SITE, _POOL_STOCK = 0x600104A8, struct.pack("<I", 0x60280988)
 _midimon_sites = [
     (0x60007FF8, thumb_bl(0x60007FF8, 0x60007F62), "midimon_sysex"),  # SysEx dispatcher
@@ -278,6 +283,11 @@ _midimon_sites = [
     (0x6004BCC2, thumb_mov16(12, 0x0100, True), "movt12:mm_tr_dsp"),
     (0x6000F930, thumb_bl(0x6000F930, 0x6000F694), "mm_tr_prm"),      # parameter write
     (0x60049F8E, thumb_bl(0x60049F8E, 0x6004AC2C), "mm_tr_txt"),      # Roland's printf
+] + [
+    site for n, (thunk, target) in enumerate(MIDIMON_ENGINE) for site in (
+        (thunk, thumb_mov16(12, target & 0xFFFF), f"movw12:mm_tr_e{n}"),
+        (thunk + 4, thumb_mov16(12, target >> 16, True), f"movt12:mm_tr_e{n}"))
+] + [
     (_POOL_SITE, _POOL_STOCK, struct.pack("<I", MIDIMON_IMAGE[1])),   # RTOS pool +72 KB
 ]
 PATCHES["midimon"] = {

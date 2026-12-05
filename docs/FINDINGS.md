@@ -1053,7 +1053,75 @@ It grows with the velocity, but not in proportion (velocity 1, 32, 64, 100, 127)
 7.85, 22.1, 36.5; CH 0.01, 0.32, 2.13, 9, 16.31. Linear up to 32, steeper after: a curve or a
 table, with a factor per instrument. Not the level knob [unit]: BD level (CC 24) at 127, 64, 0 and
 CH level (CC 63) at 127, 64 left the Note On value at 22.1 and 9, and a level change wrote nothing
-through the thunk (the level goes to the engine another way). Each note also writes `0x6006181C` (0 then 1), `0x6006184C`, `0x60061864`,
+through the thunk (the level goes to the engine another way).
+
+**Knobs to sound-engine calls.** The thunks next to `0x6004BCBE` (row `0x6004B84A`-`0x6004BE4E`,
+219 thunks in the image, each `movw r12`/`movt r12`/`bx r12`) lead into the fast code; eight of
+them have their callers in `0x6001F000`-`0x6002DFFF` (the sound engine's driver) [code]:
+`0x01006F71` (431 calls), `0x0100746F` (325), `0x010081DB` (59), `0x01008189` (38), `0x01006FC3`
+(35), `0x01008107` (25), `0x01007F31` (22), `0x0100771B` (9). The calls of `0x01006F71` look like
+`(engine, unit, parameter, float value, 0, 0)`: r0 a fixed object, r1 = 0 or 1, r2 a small
+number, r3 the value, two more words on the stack. [unit, 2026-12-05, `eng` trace, each knob's CC
+moved by 2 and back on USB port 1]:
+
+| Knob (CC, id) | Engine call (`0x01006F71`, r1, r2: value) |
+|---|---|
+| BD tune (20, `0x45`) | 1, `0x05`: 0.9985 |
+| BD attack (21, `0x46`) | 1, `0x03`: 1.62-1.65 |
+| BD comp (22, `0x48`) | 0, `0x4A`: 0.98-1.0 |
+| BD decay (23, `0x47`) | 1, `0x04`: 0.9998 |
+| BD level (24, `0x49`) | 1, `0x02`: 1.7378 x value / 255 |
+| SD tune (25, `0x4C`) | 1, `0x12`, `0x13`, `0x14` |
+| SD snappy (26, `0x4D`) | 1, `0x17` |
+| SD comp (27, `0x4F`) | 0, `0x4D` |
+| SD decay (28, `0x4E`) | 1, `0x15`, `0x16` |
+| SD level (29, `0x50`) | 1, `0x18` |
+| HC tune (58, `0x67`) | 1, `0x27`, `0x28` |
+| HC decay (59, `0x68`) | 1, `0x23`, `0x26` |
+| HC level (60, `0x69`) | 1, `0x22`; 0, `0x43` |
+| OH tune (80, `0x71`) | 1, `0x00`, `0x01` (1.0 each, first stack word 2) |
+| reverb level (91, `0x82`) | 0, `0x51`: value / 255; 0, `0x2E`: 1 or 0 (on or off [hyp]) |
+| CC 16 (`0x85`) | 0, `0x69`; 0, `0x2D`: 1 or 0 |
+| CC 18 (`0x84`) | 0, `0x6B` |
+| CC 12 (`0x88`) | 0, `0x02` |
+| CC 13 (`0x87`) | 0, `0x65` |
+| CC 89 (`0x80`) | 0, `0x41`; and `0x0100746F` with r2 = table addresses `0x60062370`-`0x600623C8` |
+| CC 90 (`0x81`) | 0, `0x56`; and `0x0100746F` with r2 = `0x600623F8` |
+| CC 17 (`0x83`) | `0x0100771B` with r2 = `0x6006D2D0`, `0x6006D2E8` |
+
+So BD, SD, HC and the effects are set through `0x01006F71` when the knob moves; r2 numbers the
+parameters of the whole engine (BD `0x02`-`0x05`, SD `0x12`-`0x18`, HC `0x22`-`0x28`, effects
+`0x2D`-`0x6B`). **LT, MT, HT, RS, CH, CC, RC (tune, decay, level) and OH decay and level make no
+call to the eight routines**, neither when the knob moves nor at the next note (LT tune checked
+with an LT note before and after: the same calls) [unit]. A note writes its value through the
+`dsp` thunk and then calls `0x010081DB(engine, 0)` (`0x600271CC`): r2 and r3 are what is left
+from the call before, not arguments [code] (the trace shows them, e.g. r2 = `0x40101000`, which
+is the float 2.25, not an address).
+
+The code agrees [code]. The sound driver has a table of 206 entries `{id, set, get}` (12 bytes
+each, `0x6007ED88`-`0x6007F730`; `FUN_6001F0AC` copies it at boot into two arrays of `0x172`
+function pointers, indexed by id). The ids are the parameter ids (`0x45` BD tune ... `0x88`), and
+`0xFB`-`0x105` are the 11 instrument levels of another path. Ids with no set function include
+exactly the knobs that made no call on the unit: LT `0x53`-`0x55`, MT `0x58`-`0x5A`, HT
+`0x5D`-`0x5F`, RS `0x62`-`0x64`, CH `0x6C`-`0x6E`, OH `0x72`-`0x73`, CC `0x76`-`0x78`, RC
+`0x7B`-`0x7D`, and the levels `0xFD`-`0x100`, `0x102`-`0x105` (all but BD, SD, HC). OH tune
+(`0x71`) has one. So the main processor does not send these knobs to its own sound engine; where
+they go is open (the second processor, over the USB host link? [hyp; section 13, question 4]).
+
+The set functions of BD, SD and HC switch on the instrument's **model** (TR-808, TR-909...): the
+word `0x6009106C + 4 x instrument` (panel order) holds the model number, and each model has its own
+engine object and handlers (`tbb` switches at `0x60023796`-`0x60024798`; BD has 11 models, SD 8,
+HC 7) [code]. On the owner's unit the 11 words are `1 1 1 2 2 1 1 0 1 1 1` [unit, 2026-12-05].
+
+A parameter write (`FUN_6000F920`) posts an 8-byte message `{4, area, 0, flag, id (16 bits),
+value (16 bits)}` to a ring of `0x800` entries (`FUN_6000066E`) and calls the notify service
+(`prm_mgr\prmnotify_serv.cpp`, `FUN_6000F756`), which stores a stamp at `0x20005948 + 4 x id`
+[code]. Who reads the ring and the stamps is not known yet.
+
+At rest, `0x01006F71` is called about 5500 times a second [unit]: r2 = `0x3B`-`0x45`, r3 = 1.0,
+11 calls 500 times a second (one per instrument [hyp]). The callers (`0x600273BA` and the next
+ten functions) send 1.0 when their argument is 1, else 0.0, to the parameter number in the
+instrument's descriptor (+8) [code]: an on/off per instrument (mute? [hyp]). Each note also writes `0x6006181C` (0 then 1), `0x6006184C`, `0x60061864`,
 `0x6006187C`, `0x60061894` (0). The descriptors are a table of `0x18`-byte entries at `0x60061714`
 (91 entries up to `0x60061F9C`; the last ones do not look like entries) [code]: word 0 = type
 (1, 2 or 3), word 2 = an engine number (`0x15`, `0x16`, `0x17`...), word 3 = an index, word 4 =

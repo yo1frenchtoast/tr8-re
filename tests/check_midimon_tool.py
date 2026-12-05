@@ -203,6 +203,12 @@ for i in range(NREC + 3):
 got = tr.poll()
 expect("trace: the ring wrapped, 3 lost, the last NREC kept",
        (tr.lost, len(got), got[-1][3]) == (3, NREC, NREC + 2), (tr.lost, len(got)))
+log(4, 0x2B0, 5, 0x3F800000, 0x5555)                # kind 4: caller and routine in words 6, 7
+seq[0] -= 1; put(TR + 32 + 32 * (seq[0] % NREC), seq[0] + 1, 4, 0x2B0, 5, 0x3F800000, 0x5555,
+                  0x6001F56B, 0x6F71 << 16 | 15); seq[0] += 1
+d = tr.describe(tr.poll()[-1])
+expect("trace: engine call", "eng  0x01006f70  r1 0x000002b0  r2 0x0005  r3 0x3f800000 (1)  sp0 0x5555"
+       "  from 0x6001f56a [irq 15]" in d, d)
 expect("trace: nothing new", tr.poll() == [])
 expect("trace mask", M.trace_mask(fake, 0xFF) == 0x0E and fake.mask == 0x0E)
 expect("cformat", M.cformat("%5d|%-3u|%02X|%c|%%|%s", [-1 & 0xFFFFFFFF, 7, 10, 65]) ==

@@ -13,8 +13,9 @@
 Version 2 of the monitor has a fast read (203 bytes a request, 7 bits packed) and a trace;
 the tool asks the version first and uses the fast read when it is there (--slow: never).
 `trace KINDS` turns the trace kinds on (txt = Roland's debug text, prm = parameter writes,
-dsp = sound-engine writes), prints the records as they come, and on Ctrl-C (or SIGTERM) sets the
-trace back to txt only, as at boot.
+dsp = sound-engine writes, eng = other sound-engine calls, only when the value changes; add
+all to see every call), prints the records as they come,
+and on Ctrl-C (or SIGTERM) sets the trace back to txt only, as at boot.
 
 Over USB, give the TR-8's port "TR-8 MIDI 2" with --port (it does not echo). Over DIN, give
 --in (the interface port that receives the TR-8's MIDI OUT) and --out (the port that drives its
@@ -29,7 +30,7 @@ H = [0xF0, 0x7D, 0x54, 0x38]
 ERRORS = {1: "bad message", 2: "address not allowed", 3: "unknown command"}
 MAXREAD = 32           # request 02 (every monitor version)
 MAXFAST = 203          # request 03 (version 2 and later)
-TRACE_KINDS = {"dsp": 1, "prm": 2, "txt": 3}
+TRACE_KINDS = {"dsp": 1, "prm": 2, "txt": 3, "eng": 4, "all": 8}   # all: eng without its filter
 TRACE_DEFAULT = 1 << 3                         # the mask at boot: debug text only
 REGIONS = {                                   # docs/FINDINGS.md section 4
     "iram": (0x01010000, 0x01015274),
@@ -343,7 +344,8 @@ class Trace:
 
     def describe(self, r):
         seq, kind, w0, w1, w2, w3, _, ipsr = r
-        where = f" [irq {ipsr}]" if ipsr else ""
+        irq = ipsr & 0x1FF                     # kind 4 keeps its routine in the high half
+        where = f" [irq {irq}]" if irq else ""
         if kind == 1:
             f = struct.unpack("<f", struct.pack("<I", w2))[0]
             return (f"{seq:7} dsp  r1 {w0:#010x}  r2 {w1:#010x}  r3 {w2:#010x} ({f:.6g})"
@@ -354,6 +356,11 @@ class Trace:
                     f"  from {w3 & ~1:#010x}{where}")
         if kind == 3:
             return f"{seq:7} txt  {cformat(self.string(w0), [w1, w2, w3], self.string)!r}{where}"
+        if kind == 4:                 # r1, r2, r3, [sp]; caller; routine in the high half of word 7
+            f = struct.unpack("<f", struct.pack("<I", w2))[0]
+            return (f"{seq:7} eng  {0x01000000 | (ipsr >> 16) & ~1:#010x}  r1 {w0:#010x}"
+                    f"  r2 {w1:#06x}  r3 {w2:#010x} ({f:.6g})  sp0 {w3:#x}"
+                    f"  from {r[6] & ~1:#010x}{where}")
         return f"{seq:7} kind {kind}: {w0:#x} {w1:#x} {w2:#x} {w3:#x}"
 
 
@@ -618,6 +625,8 @@ def main():
                 bad = [k for k in kinds if k not in TRACE_KINDS]
                 if bad:
                     ap.error(f"trace kinds are {','.join(TRACE_KINDS)}, not {','.join(bad)}")
+                if "all" in kinds and "eng" not in kinds:
+                    ap.error("all applies to eng: give eng,all")
                 tr = Trace(link)
                 signal.signal(signal.SIGTERM, _interrupt)
                 try:

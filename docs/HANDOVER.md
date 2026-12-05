@@ -40,7 +40,7 @@ Last update: 2026-12-05. Update it at the end of each piece of work (section 9).
 | Motion fix: 16 positions per variation (`motion` and every build with it) | `main` (merged 2026-12-04) | Released (v1.4) | Passed on the owner's TR-8 (MOTION.md, History 7, build 19 = `motion-midimon`) | The owner (not credited) |
 | MIDI monitor (`midimon`, `<build>-midimon`), a research tool | `main` (merged 2026-12-04) | Released (v1.4). Not in the web flasher (tools only) | Passed on the owner's TR-8 (MIDIMON.md, builds 17-19) | The owner (not credited) |
 | Monitor over USB; `tools/midimon.py` on alsa-lib, reads in flight, `snap`/`diff`/`watch`; `tools/unitcheck.py` | `research/unitcheck` (local, on `tools/midimon-snap` on `docs/midimon-usb`; not pushed) | Waits for the owner's go to merge | Tool checked on the owner's TR-8 over USB and DIN, 2026-12-05 (MIDIMON.md, hardware tests 5-6); `tests/check_midimon_tool.py` | The owner (not credited) |
-| Monitor version 2: fast read (203 bytes a request) and trace (debug text, parameter writes, sound-engine writes); region 8 KB | `research/midimon-trace` (local, on `research/unitcheck`; not pushed) | Waits for the owner's go to merge | Passed on the owner's TR-8 (MIDIMON.md, hardware tests 7-11, builds 20-26; build 20 did not boot, fixed) | The owner (not credited) |
+| Monitor version 2: fast read (203 bytes a request) and trace (debug text, parameter writes, sound-engine writes, eight other engine calls with a change filter); region 8 KB | `research/midimon-trace` (local, on `research/unitcheck`; not pushed) | Waits for the owner's go to merge | Passed on the owner's TR-8 (MIDIMON.md, hardware tests 7-15, builds 20-30; build 20 did not boot, fixed) | The owner (not credited) |
 | Euclidean fill (poly) | `poly-euclid` (local) | WIP, set aside by the owner (2026-12-02) | None | - |
 
 Open requests:
@@ -74,9 +74,13 @@ Open requests:
    - the per-instrument parameters (`0x600618AC` and `0x600618C4` + `0x30 * i`, panel order,
      confirmed with MIDI notes): what the values are (22.1 or 9 at velocity 100; 12.25 from the
      sequencer); try other velocities and the instrument level knobs;
-   - the level knobs reach the engine without the traced thunk: the thunks next to it
-     (`0x6004BCA0`-`0x6004BCE2`, to `0x01007423`, `0x010084AD`, `0x01006E7B`, `0x0100771B`,
-     `0x01007F31`, `0x01008107`...) are the next ones to trace (the same movw/movt site kind);
+   - knobs to engine calls (FINDINGS section 10, "Knobs to sound-engine calls"): BD, SD, HC,
+     OH tune and the effects call `0x01006F71` with a parameter number; LT, MT, HT, RS, CH, OH
+     (decay, level), CC and RC call none of the eight traced routines. Next: find their path
+     (the driver's set table has no function for them [code]: who reads the parameter
+     message ring of `FUN_6000066E`, and is it sent to the second processor?); name the effect
+     parameters `0x2D`-`0x6B` per effect; the 500 Hz on/off per instrument (mute? ask the owner
+     to mute one instrument during a trace);
    - the debug text goes to the ITM: nothing else to read at boot than the USB host DMA lines;
    - the ACCENT knob reading that moves by itself (hardware noise, or a worn knob?).
    The effects (`beta/efx`) are set aside (owner, 2026-12-05): the work now is to check FINDINGS
@@ -378,6 +382,16 @@ is the cross-cutting summary, with what each failure teaches.
   waiting for its registers; Roland's printf writes to the ITM (lost without a probe); a
   pattern played from MIDI clock gives 677 engine writes in 3 s, none lost: the step position,
   a step pulse, a beat pulse, play/stop, and one parameter per instrument at each half step.
+- Kind `eng` (builds 27-30): the eight thunks into the fast code that the sound engine's driver
+  calls most, with the same `movw12`/`movt12` sites. Build 27 (no filter) overflowed: the firmware
+  calls `0x01006F71` 5500 times a second at rest with the same values. Build 28 added a filter
+  (record only a changed r3 per key); build 29 recorded r1 and the routine but two keys of that
+  loop shared a slot and threw each other out (1000 records a second); build 30 looks in 4 slots
+  (a test reproduces the loop and fails with one slot). With build 30, a script moved each knob
+  CC by 2 steps and back, one at a time, and read the trace after each: the map in FINDINGS.
+  The knob values were saved first; the CC resolution is 2 (0-255 in steps of 2), so ten odd
+  values came back 1 lower (BD attack 250, LT tune 172, HT tune 58, CC tune 156, CC decay 0,
+  CC 89 98, CC 90 172, CC 17 106, CC 13 2, ACCENT 168).
 
 ## 7. External sources
 

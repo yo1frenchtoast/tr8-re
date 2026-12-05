@@ -99,8 +99,9 @@ expect("payload inside the image (grown), below the pool", (len(img) >= end - 0x
        end <= 0x60292988), (True, True))
 SYM = pay["symbols"]
 TRACE = SYM["mm_trace"]
-expect("trace header in the image: TRCE, version 1, 8 words, 192 records, seq 0, mask = kind 3",
-       struct.unpack_from("<6I", img, TRACE - 0x60000000), (0x45435254, 1, 8, 192, 0, 8))
+NREC = 160
+expect(f"trace header in the image: TRCE, version 1, 8 words, {NREC} records, seq 0, mask = kind 3",
+       struct.unpack_from("<6I", img, TRACE - 0x60000000), (0x45435254, 1, 8, NREC, 0, 8))
 from tr8patch import thumb_mov16
 expect("sound-engine thunk jumps to mm_tr_dsp", img[0x4BCBE:0x4BCC6],
        thumb_mov16(12, SYM["mm_tr_dsp"] & 0xFFFF) + thumb_mov16(12, SYM["mm_tr_dsp"] >> 16, True))
@@ -184,12 +185,12 @@ expect("fast read, short: error 1", one(H + b"\x03\x06\x00\x00\x00\x00\x08\xF7")
 expect("trace address", one(H + b"\x04\xF7"), H + b"\x44" + addr7(TRACE) + b"\xF7")
 def mask(m): return one(H + b"\x05" + addr7(m) + b"\xF7")
 word = lambda a: struct.unpack("<I", uc.mem_read(a, 4))[0]
-expect("mask 0xFFFFFFFF keeps the kinds 1-3", (mask(0xFFFFFFFF), word(TRACE + 20)),
-       (H + b"\x45" + addr7(0x0E) + b"\xF7", 0x0E))
+expect("mask 0xFFFFFFFF keeps the kinds 1-4 and bit 8", (mask(0xFFFFFFFF), word(TRACE + 20)),
+       (H + b"\x45" + addr7(0x11E) + b"\xF7", 0x11E))
 expect("mask, short: error 1", one(H + b"\x05\x00\xF7"), err(5, 1))
 
 def record(seq):
-    r = struct.unpack("<8I", uc.mem_read(TRACE + 32 + 32 * ((seq - 1) % 192), 32))
+    r = struct.unpack("<8I", uc.mem_read(TRACE + 32 + 32 * ((seq - 1) % NREC), 32))
     return r
 def last():
     return record(word(TRACE + 16))
@@ -244,13 +245,72 @@ mask(0x00)
 run(0x60049F84, fmt, 7, 8, 9)
 expect("mask 0: no record", last()[1:6], (3, fmt, 7, 8, 9))
 
-# The ring wraps: record seq s is at index s % 192, seq + 1 in its first word
+# Kind 4: each engine thunk logs (target, r2, r3, first stack argument; caller in word 6), then
+# reaches its own target with r0-r3, the stack and the stack arguments as it got them
+from tr8patch import MIDIMON_ENGINE
+expect("eight engine thunks", len(MIDIMON_ENGINE), 8)
+for n, (thunk, target) in enumerate(MIDIMON_ENGINE):
+    expect(f"engine thunk {thunk:#x} jumps to mm_tr_e{n}", img[thunk - 0x60000000:thunk - 0x60000000 + 8],
+           thumb_mov16(12, SYM[f"mm_tr_e{n}"] & 0xFFFF) + thumb_mov16(12, SYM[f"mm_tr_e{n}"] >> 16, True))
+uc.mem_write(0x7000E000, struct.pack("<2I", 0x5555, 0x6666))       # the 5th and 6th arguments
+for m in (0x0E, 0x1E):
+    mask(m)
+    for n, (thunk, target) in enumerate(MIDIMON_ENGINE):
+        STUBS[target & ~1] = 0x40 + n
+        reached.clear()
+        seq0 = word(TRACE + 16)
+        r0 = run(thunk, 0x7000C000, 0x11, 0x22 + n, 0x3F800000)
+        at = reached[-1] if reached else (None, [])
+        stack = struct.unpack("<2I", uc.mem_read(0x7000E000, 8))
+        ok = (at[0], at[1], r0, stack) == (target & ~1, [0x7000C000, 0x11, 0x22 + n, 0x3F800000, 0x7000E000],
+                                          0x40 + n, (0x5555, 0x6666))
+        if m == 0x0E:
+            expect(f"kind 4 off, thunk {thunk:#x}: target reached as stock, no record",
+                   (ok, word(TRACE + 16) - seq0), (True, 0))
+        else:
+            expect(f"kind 4, thunk {thunk:#x}: target reached as stock", ok, True)
+            expect(f"kind 4, thunk {thunk:#x}: record (r1, r2, r3, [sp], caller, routine << 16)",
+                   last()[1:8], (4, 0x11, 0x22 + n, 0x3F800000, 0x5555, RET | 1, (target & 0xFFFF) << 16))
+        del STUBS[target & ~1]
+
+# Kind 4 filter: a call is logged only when its r3 changed for the same thunk and r2
+thunk, target = MIDIMON_ENGINE[0]
+STUBS[target & ~1] = 0
+def eng(r2, r3, r1=0x11):
+    seq0 = word(TRACE + 16)
+    run(thunk, 0x7000C000, r1, r2, r3)
+    return word(TRACE + 16) - seq0
+mask(0x10)
+expect("filter: the first call of a key is logged, the same again is not, a new r3 is",
+       [eng(0x3B, 1), eng(0x3B, 1), eng(0x3B, 2), eng(0x3C, 2), eng(0x3C, 2), eng(0x3B, 2)],
+       [1, 0, 1, 1, 0, 0])
+expect("filter: the same r2 and r3 for another r1 (instrument) is logged", [eng(0x3B, 2, 0x12),
+       eng(0x3B, 2, 0x12), eng(0x3B, 2)], [1, 0, 0])
+eng(0x3B, 2, 0x11 + 0x100)
+expect("filter: r1 differing only above bit 8 is another key", eng(0x3B, 2, 0x11 + 0x100), 0)
+mask(0x10)
+for k in range(12):                        # the 11 instruments' keys of the 500 Hz loop, and one
+    eng(0x3B + k, 1, 0)
+expect("filter: 12 keys called again with the same values log nothing",
+       sum(eng(0x3B + k, 1, 0) for k in range(12) for _ in range(3)), 0)
+mask(0x10)
+expect("filter: a mask change empties it", eng(0x3B, 2), 1)
+mask(0x110)
+expect("filter off (mask bit 8): every call is logged", [eng(0x3B, 2), eng(0x3B, 2)], [1, 1])
+mask(0x10)
+for k in range(300):                       # more keys than slots: collisions log, never hide
+    eng(0x1000 + k, 7)
+expect("filter: 300 keys, each logged once, then each change logged",
+       (sum(eng(0x1000 + k, 8) for k in range(300))), 300)
+del STUBS[target & ~1]
+
+# The ring wraps: record seq s is at index s % NREC, seq + 1 in its first word
 mask(0x0E)
 for i in range(200):
     run(0x6004BCBE, 0, i, 0, 0)
 s = word(TRACE + 16)
-expect("ring: the last 192 records are the last 192 calls",
-       [record(k)[0:4] for k in (s - 191, s)], [(s - 191, 1, 8, 0), (s, 1, 199, 0)])
+expect(f"ring: the last {NREC} records are the last {NREC} calls",
+       [record(k)[0:4] for k in (s - NREC + 1, s)], [(s - NREC + 1, 1, 200 - NREC, 0), (s, 1, 199, 0)])
 
 # The longest replies must fit the firmware's packet buffer (0x56 packets, assert in midi_tx.cpp)
 for rep in (read_rep(0x60000000, img_at(0x60000000, 32)), one(fast_req(0x60000000, 203))):
