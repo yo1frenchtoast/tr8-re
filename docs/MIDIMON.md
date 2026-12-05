@@ -21,12 +21,14 @@ build that `tools/tr8patch.py --list` shows (`motion-midimon`,
 python3 -I tools/tr8patch.py TR8_UPD.BIN TR8_UPD_mon.BIN --patch motion-midimon
 ```
 
-Wiring: a MIDI interface with its OUT to the TR-8's MIDI IN and its IN to the TR-8's MIDI OUT
-(DIN jacks; USB MIDI was not tried). `amidi -l` lists the ports. `tools/midimon.py` needs
-`amidi` (alsa-utils):
+Wiring: **a USB cable is enough.** The TR-8's USB port shows two MIDI ports, "TR-8 MIDI 1" and
+"TR-8 MIDI 2"; use port 2 for both `--in` and `--out` (it does not echo, see below). The DIN
+jacks work too, through a MIDI interface (its OUT to the TR-8's MIDI IN, its IN to the TR-8's
+MIDI OUT). `amidi -l` lists the ports. `tools/midimon.py` needs `amidi` (alsa-utils):
 
 ```sh
-M="python3 -I tools/midimon.py --in hw:2,0,0 --out hw:2,0,1"   # --in: from the TR-8's MIDI OUT
+M="python3 -I tools/midimon.py --in hw:4,0,1 --out hw:4,0,1"   # USB, "TR-8 MIDI 2"
+# DIN: --in = the interface port from the TR-8's MIDI OUT, --out = the port to its MIDI IN
 $M ping                               # midimon version 1
 $M identity                           # the stock Identity Reply (works without the monitor)
 $M read 0x6007E100 52                 # hex dump of the sequencer state
@@ -34,8 +36,19 @@ $M dump 0x60011488 1568 motion.bin    # save a block to a file
 ```
 
 From Python, `tools/midimon.py` is also a module: `Link(port_in, port_out)` and
-`read(link, address, n)` (n <= 32). On the owner's unit a loop reads about 29 blocks of 32 bytes
-per second (about 0.9 KB/s) while a pattern plays.
+`read(link, address, n)` (n <= 32). On the owner's unit a loop reads about 170 blocks of 32 bytes
+per second over USB (about 5.4 KB/s; the tool's `amidi` call per request is the limit), and
+11-29 blocks per second over DIN.
+
+Where requests and replies go (owner's unit, 2026-12-05) [unit]:
+
+| Request on | Reply on | The TR-8 echoes the request to |
+|---|---|---|
+| DIN MIDI IN | DIN MIDI OUT only | DIN MIDI OUT and USB port 1 |
+| USB port 1 ("TR-8 MIDI 1") | USB port 1 only | DIN MIDI OUT |
+| USB port 2 ("TR-8 MIDI 2") | USB port 2 only | nowhere |
+
+Messages that the TR-8 makes itself (a knob's CC) go out on all three.
 
 ## Protocol
 
@@ -131,13 +144,14 @@ On the owner's TR-8, 2026-12-04, DIN MIDI through an ESI MIDIMATE eX, MIDI chann
    sequencer measurements and the motion table are in FINDINGS section 7 and MOTION.md
    (History 7). **Works.**
 4. Build 19, `motion-midimon` with the motion fix: 585 reads of 32 bytes in 20 s, no error.
+5. Build 19 again, 2026-12-05, with the TR-8's USB port also connected: ping and reads work on
+   USB port 1 and port 2 (about 1350 reads of 32 bytes in 8 s on each); routing table above.
 
 ## Limitations
 
 - Read only. A write command would make the monitor a debugger that can break a unit; it is
   left out on purpose.
-- 32 bytes per request, about 0.9 KB/s on DIN MIDI.
-- USB MIDI was not tried. The reply goes to the port of the request, so it should work [hyp].
+- 32 bytes per request: about 5.4 KB/s on USB, under 1 KB/s on DIN MIDI.
 - The monitor uses the same SysEx path as the stock handlers. A message the monitor answers is
   not seen by them; every other message is.
 

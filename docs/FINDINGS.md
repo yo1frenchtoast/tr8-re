@@ -962,12 +962,20 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
      it does is not known: do not send it to a unit]. Not tried on the unit.
 - **Send** [code]. `FUN_60006C5A(bytes, len, arg, ports)` calls `FUN_60006B88`, which turns the
   bytes into USB-MIDI packets with `FUN_60006D14` (3 SysEx bytes per packet) and sends them to
-  each port bit: bit 2 to `FUN_60006AAC` (the MIDI UART queue, the DIN jack [unit: the monitor's
-  replies come out there]), bits 0 and 1 to `FUN_600087E0`, bit 3 to `FUN_60005100`. Each send
-  asserts (hangs) above 0x56 packets (`SIZE_OF_MIDI2PMIDI_BUF`, `midi_tx.cpp`).
+  each port bit: bit 2 to `FUN_60006AAC` (the MIDI UART queue, the DIN jack), bits 0 and 1 to
+  `FUN_600087E0`, bit 3 to `FUN_60005100`. Each send asserts (hangs) above 0x56 packets
+  (`SIZE_OF_MIDI2PMIDI_BUF`, `midi_tx.cpp`).
+- **Ports** [unit, 2026-12-05, with the MIDI monitor]. A request on the DIN jack, on USB MIDI port
+  1 ("TR-8 MIDI 1") or on USB MIDI port 2 ("TR-8 MIDI 2") reaches the dispatcher, and the reply
+  comes out on the same port only. So the USB MIDI ports reach the main processor's MIDI assign
+  task, and the three port bits 4, 1 and 2 are DIN, USB 1 and USB 2 [hyp for the bit of each USB
+  port: from the caller's cable 0/1/2 -> 1/2/4 mapping and the ports' order].
 - **Echo** [unit]. The TR-8 sends every message it receives on its MIDI IN back out of its MIDI
   OUT: Note On and Note Off with their velocity, SysEx (seen on channel 12, DIN, stock v1.61).
-  The request comes out before the reply. Whether a setting turns this off is not known.
+  The request comes out before the reply. With USB connected: a message received on DIN goes out
+  on DIN and USB port 1; one received on USB port 1 goes out on DIN; one received on USB port 2
+  is not echoed. Messages the TR-8 makes (a knob's CC) go out on all three. Whether a setting
+  turns the echo off is not known.
 - During a firmware update the MIDI OUT sends nothing [unit].
 
 ## 11. Display and LEDs

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Talk to a TR-8 that runs the MIDI monitor build (patches/midimon, docs/MIDIMON.md).
 
-  midimon.py --in hw:2,0,0 --out hw:2,0,1 ping
-  midimon.py --in hw:2,0,0 --out hw:2,0,1 read 0x6007E100 32
-  midimon.py --in hw:2,0,0 --out hw:2,0,1 dump 0x6007E100 0x400 seq.bin
-  midimon.py --in hw:2,0,0 --out hw:2,0,1 identity
+  midimon.py --in hw:4,0,1 --out hw:4,0,1 ping
+  midimon.py --in hw:4,0,1 --out hw:4,0,1 read 0x6007E100 32
+  midimon.py --in hw:4,0,1 --out hw:4,0,1 dump 0x6007E100 0x400 seq.bin
+  midimon.py --in hw:4,0,1 --out hw:4,0,1 identity
 
---in is the port that receives the TR-8's MIDI OUT, --out the port that drives its MIDI IN
+Over USB, give the TR-8's port "TR-8 MIDI 2" for both (it does not echo). Over DIN, --in is the
+interface port that receives the TR-8's MIDI OUT, --out the port that drives its MIDI IN
 (`amidi -l` lists them). Needs `amidi` (alsa-utils). The TR-8 echoes every message it receives
 to its MIDI OUT; the tool skips the echo of its own request.
 """
