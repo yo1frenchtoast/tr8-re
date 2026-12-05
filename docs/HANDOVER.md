@@ -85,7 +85,7 @@ Open requests:
      the scatter on the unit (ids `0x33`-`0x36` as in the Setup table; ON = engine
      coefficient `0x60062460`; the depth makes no engine call); the scatter writes its step tables
      straight into the DSP memory `0x40101000` (depth = loop length 16..1 steps, then 1/2..1/16
-     of a step) [code]; next: the other algorithms, the other effect types; the 500 Hz on/off is the mute (checked with the owner,
+     of a step) [code; unit for type 1: rates traced, loop lengths heard by the owner]; next: the other algorithms, the other effect types; the 500 Hz on/off is the mute (checked with the owner,
      BD, LT, CH): the main engine mutes the second processor's instruments too, so their audio
      probably passes through it [hyp]; id `0x37` is the MUTE mode (INST PLAY, step 16) [unit];
    - the debug text goes to the ITM: nothing else to read at boot than the USB host DMA lines;

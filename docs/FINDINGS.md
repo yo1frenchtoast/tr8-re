@@ -917,8 +917,10 @@ step, then one step cut into 2 to 16 [code; the sound of each type is not checke
 the type change sent rate 1.0 to `0x60062440`: depth 0 [unit, 2026-12-05]. The rate row is
 checked on the unit [unit, 2026-12-05, type 1, pattern playing, scatter on, depth 0 to 9 and
 back]: `0x60062440` = 1.0 up to depth 4, then 0.5, 0.3333, 0.25, 0.125, 0.0625 at depths 5-9,
-from `0x60029C2E`, at each change. The period row is not checked (it is written straight into
-the DSP memory, which the monitor does not read).
+from `0x60029C2E`, at each change. The period row is checked by ear (it is written straight
+into the DSP memory, which the monitor does not read): in the same test the owner heard the
+loop get shorter from depth 0 to 4 (16, 8, 4, 2 steps, then one step) and the step cut faster
+and faster from 5 to 9 [unit, 2026-12-05, by ear, type 1].
 
 S is 0x34 bytes below the player object P (`0x6014A164`, section 7); whether both are parts of one
 sequencer object is not known.
