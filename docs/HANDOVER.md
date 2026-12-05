@@ -82,7 +82,9 @@ Open requests:
      notes reach `appB` (DSP to DSP? read `appB`'s `task_dsp` and its DSP interface use), and
      `appB`'s set functions per model); effects (FINDINGS section 10, "Effects to engine calls"): types in area 2
      (`0x89` reverb, `0x8A` delay), a reverb type change rewrites 19 DSP delay lengths [hyp];
-     next: the other types and the scatter; the 500 Hz on/off is the mute (checked with the owner,
+     the scatter on the unit (ids `0x33`-`0x36` as in the Setup table; ON = engine
+     coefficient `0x60062460`; the depth makes no engine call); next: the other effect types,
+     and what the scatter changes per step; the 500 Hz on/off is the mute (checked with the owner,
      BD, LT, CH): the main engine mutes the second processor's instruments too, so their audio
      probably passes through it [hyp]; id `0x37` is the MUTE mode (INST PLAY, step 16) [unit];
    - the debug text goes to the ITM: nothing else to read at boot than the USB host DMA lines;

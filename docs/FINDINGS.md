@@ -878,6 +878,24 @@ Word 0 is the algorithm, which selects one of 14 setup functions in `FUN_6002A16
 interpolation follows the switch; what the range controls is not known]. The rest of each record
 is not decoded.
 
+**On the unit** [unit, 2026-12-05, `prm` and `eng` trace while the owner changed the scatter type
+and back, the depth and back, then turned the scatter on and off twice with a pattern playing]:
+
+- Type: `0x35` = 1 then 0 (dial position 2, back to 1), each followed by System `0x12` (area 0)
+  with the same value, from the panel code `0x6001B18C` / `0x6001B490`. The first change
+  reprograms the engine: `0x0100746F` writes `0x60062440` (1.0), `0x60062450`, `0x60062458`
+  (0.0), and `0x01006F71` writes parameters `0x57`-`0x5D` (`0x60029C2E`-`0x6002A076`).
+- Depth: `0x34` = 1 (DEPTH mode, so the `[hyp]` above holds), `0x36` = 1 then 0, `0x34` = 0. A
+  depth change makes no engine call: the depth is used when the scatter runs (`0x60029BFC`).
+- ON: `0x33` = 1 sets the engine coefficient `0x60062460` to 1.0 (and, the first time,
+  `0x60062468` to 0.025, from `0x6002A196`); `0x33` = 0 sets `0x60062460` to 0.0. Turned on
+  while playing, no other engine call than the usual step calls appears: what the scatter does
+  to the sound per step is not in these eight routines.
+- While a pattern plays, id `0x44` (area 1) is the step, 0..15, written at each step from
+  `0x60026362`; at the end of each bar `0x2C` = 255 (`0x6000E6F8`) and `0x2D` = -1
+  (`0x6000E704`). START writes `0x40` = 1 and `0x3F` = 1 (`0x6001B18C`, and `0x3F` again from
+  `0x60009686`); STOP writes 0 to both.
+
 S is 0x34 bytes below the player object P (`0x6014A164`, section 7); whether both are parts of one
 sequencer object is not known.
 
