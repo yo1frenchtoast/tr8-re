@@ -424,6 +424,9 @@ is the cross-cutting summary, with what each failure teaches.
 - Gate and sequencer (same day): `seq.py`-style driving works by writing Start, clock (24 per
   beat) and Stop to `/dev/snd/midiC4D0`. During play the reverb and its gate behave; with the
   sequencer stopped the reverb for MIDI notes comes and goes with a state not identified.
+- `pw-record` sometimes writes a file of zeros (not a TR-8 fault): retry when no hit is found.
+  To measure during play, set the pattern's instruments to level 0 by CC (find them from the
+  `dsp` trace, `0x600618AC` + `0x30` x i) and play an instrument the pattern does not use.
 - A waiter `while pgrep -f "<name>"` finds itself when the name is in its own command line: use
   `pgrep -f` on a pattern the waiter does not contain, or wait on the PID.
 

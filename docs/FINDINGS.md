@@ -586,6 +586,13 @@ capture with PipeWire's stereo node of the TR-8]:
   removes it again. A diff of iram, tcm and the main bss between the two states (two snapshots of
   each as noise) shows only stacks and counters: the state is not in that RAM [hyp: in the sound
   processor].
+- During play [unit, 2026-12-06]: with the pattern's instruments at level 0 by CC (the pattern
+  stays silent) and SD (not in the pattern) played by MIDI 0.5 s after Start, the SD has the reverb
+  (gone with reverb LEVEL 0), and its tail is the same at GATE 0, 32, 64, 100 and 127, with note 14
+  or note 21 held, or none. So while the sequencer runs, neither the GATE nor the reverb row
+  changes the reverb of a MIDI note. With the hidden delay type 12 stored and the delay LEVEL at
+  187, the direct SD peak is 0.34 instead of 0.99 (delay LEVEL 0): that type acts on the dry
+  sound.
 - At Start the firmware sends three pattern rows to the engine before the steps:
   `0x60061774` and `0x6006175C` (3.99994 = `0xFFFF` x 2^-14 for the pattern used) and `0x600617D4`
   (0), from `0x6000E178`-`0x6000E19C`; then per step `0x60061714` (step) and `0x6006172C` (0, 1),
