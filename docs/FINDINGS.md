@@ -578,6 +578,20 @@ capture with PipeWire's stereo node of the TR-8]:
   type change no longer brought it back. The state that decides it is not known [hyp: a gate
   envelope that `0x56` = 0 freezes, opened by the DSP program reload of a type change]. For
   measurements, play the effects with the sequencer running.
+- After a power cycle [unit, 2026-12-06]: the capture at rest is digital zero on both channels
+  (nothing from EXT IN), and one RS hit is the same every time. Knobs read at boot (area 1):
+  reverb TIME 41, GATE 41, LEVEL 175. No reverb on a MIDI note (note 14 held) at boot, nor after
+  CC 90 = 127; after a reverb type change (7 -> 6) the reverb is there (-31 dB at 0.15-0.45 s,
+  -57 dB at 0.8-1.1 s, the same on each hit). One bar of the sequencer (Start, 96 clocks, Stop)
+  removes it again. A diff of iram, tcm and the main bss between the two states (two snapshots of
+  each as noise) shows only stacks and counters: the state is not in that RAM [hyp: in the sound
+  processor].
+- At Start the firmware sends three pattern rows to the engine before the steps:
+  `0x60061774` and `0x6006175C` (3.99994 = `0xFFFF` x 2^-14 for the pattern used) and `0x600617D4`
+  (0), from `0x6000E178`-`0x6000E19C`; then per step `0x60061714` (step) and `0x6006172C` (0, 1),
+  and at Stop `0x60061744` = 0 and `0x60061714` = 15 [unit, `dsp` trace]. The descriptors at
+  `0x60061714` + `0x18` x n hold {1 or 3, 0, global index `0x15` + n, n, 1, pointer}; the pointer is
+  to 16 bytes {`0x000C0200`, 0, two small numbers}, maybe addresses in the sound program [hyp].
 - Delay types 0-5, TIME 64, FEEDBACK 64, RS: echo every 370 ms (type 0), taps at 180/365/550 ms
   left/right/left (1), 375 ms (2), 190 ms alternating left/right (3), 325 ms (4), 325/490 ms
   alternating (5). This agrees with the type names (One Head Tape, Three Head Tape, Digital

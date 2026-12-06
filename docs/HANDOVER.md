@@ -98,7 +98,7 @@ Open requests:
    - the ACCENT knob reading that moves by itself (hardware noise, or a worn knob?).
    The effects (`beta/efx`) are set aside (owner, 2026-12-05): the work now is to check FINDINGS
    on the unit with `tools/unitcheck.py` and to open new research with the monitor (journal
-   6.13). Next candidates: notes 14/16 heard (they give the reverb/delay to MIDI notes, FINDINGS section 6, "Effects in the USB capture"); the effects can now be measured from the USB capture; the reverb with the sequencer stopped (FINDINGS section 6: works while playing; stopped, it depends on a state not found yet; next: `dsp` trace of a working and a failing state, maybe after a power cycle); the mute ids
+   6.13). Next candidates: notes 14/16 heard (they give the reverb/delay to MIDI notes, FINDINGS section 6, "Effects in the USB capture"); the effects can now be measured from the USB capture; the reverb with the sequencer stopped (FINDINGS section 6: works while playing; stopped, it depends on a state not found yet; a power cycle gives a working state, one bar of the sequencer ends it, the RAM diff shows nothing: the state is in the sound processor [hyp]; for measurements use the sequencer running, ideally on an empty pattern chosen by the owner); the mute ids
    while the owner mutes an instrument; the 0..127 id that CC 120/123 clear (one per instrument), the meaning of
    +0x28, the step trigger and player object while playing, area 4/6 pattern data against a
    pattern written with known steps. When a payload changes, rebuild `motion` first, then
