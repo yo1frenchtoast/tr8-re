@@ -286,6 +286,22 @@ for _base in [n for n in list(PATCHES) if not n.startswith("kit") and not n.ends
             "sites": _merge_sites(PATCHES[_base]["sites"], _sites),
         }
 
+# Hidden delay types on step pads 9-16 for issue #8 (patches/efx/efx.c, docs/EFX.md). The range
+# max of Efx id 0x8A (delay type) in the parameter table goes from 7 to 15, so the panel handler
+# FUN_6004DDF0 takes pads 9-16 (values 8..15); the delay type callback (table word 0x6007F260)
+# maps 12..15 to the types 13..16. 20 bytes in the developer-dump cave; nothing new is stored.
+EFX_RANGE_MAX = 0x6005D3EC + 16 * 0x8A + 4        # max word of the id's 16-byte record
+PATCHES["efx"] = {
+    "doc": "DELAY step pads 9-16 select the hidden delay types 8-11, 13-16 (docs/EFX.md)",
+    "payload": "patches/efx/payload.json",
+    "allowed": PATCHES["motion"]["allowed"],
+    "keep": PATCHES["motion"]["keep"],
+    "sites": PATCHES["motion"]["sites"][:2] + [
+        (EFX_RANGE_MAX, struct.pack("<i", 7), struct.pack("<i", 15)),       # delay type range max
+        (0x6007F260, struct.pack("<I", 0x600216E3), "ptr:efx_delay_type"),  # delay type callback
+    ],
+}
+
 # Effects probe for issue #8 (patches/efx/probe.c, docs/EFX.md): pads 1..8 of DELAY play the
 # delay types 8..13, 16, 15 that the pads do not reach, and the display shows the type. The parameter-
 # change table word of the delay type callback (0x6007F260, FUN_600216E2) points to the payload

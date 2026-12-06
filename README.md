@@ -27,10 +27,9 @@ accepts.
 - **Conditional trigs** ([docs/COND.md](docs/COND.md)): idea and request by
   [jkanizzle](https://github.com/jkanizzle): Elektron-style A:B and probability per step, quick to
   set while playing ([issue #4](https://github.com/yo1frenchtoast/tr8-re/issues/4)).
-- **Pattern memory** ([docs/KITLINK.md](docs/KITLINK.md)): idea and request by
-  [Guntheriscariot](https://github.com/Guntheriscariot): each pattern remembers its kit and the
-  values of its knobs and faders, as on an Electribe, with PTN SELECT + KIT to switch it on or off
-  ([issue #5](https://github.com/yo1frenchtoast/tr8-re/issues/5)).
+- **Hidden delay types** ([docs/EFX.md](docs/EFX.md)): idea and request by
+  [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt): a high-pass filter in the effects for
+  cuts, drops and transitions ([issue #8](https://github.com/yo1frenchtoast/tr8-re/issues/8)).
 
 ## Request a feature
 

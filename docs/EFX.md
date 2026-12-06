@@ -5,9 +5,10 @@ knob for cuts, drops and transitions. Idea and request by
 [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt) in
 [issue #8](https://github.com/yo1frenchtoast/tr8-re/issues/8).
 
-Status: **research**. There is no feature yet, only a hardware probe (`efx-probe`). The owner
-flashed it on 2026-12-06: the hidden delay type 16 is a resonant high-pass filter (TIME = cutoff,
-FEEDBACK = resonance) [unit, by ear].
+Status: **beta, emulation only**. The feature `efx` (section "The feature") puts eight hidden
+delay types on the step pads 9-16 of the DELAY type selection. Type 16 (pad 16) is a resonant
+high-pass filter on the whole mix (TIME = cutoff, FEEDBACK = resonance, LEVEL = dry/wet), heard
+with the hardware probe `efx-probe` on 2026-12-06 [unit, by ear].
 
 ## What the stock TR-8 already has
 
@@ -78,6 +79,59 @@ section 10, "Reverb types are presets of one algorithm") [unit, 2026-12-06]. By 
 still a reverb (TIME and GATE work) with a high-passed response [unit]. The filter is in the
 reverb engine object, so it does not filter the dry mix [hyp]. A new reverb type could be a new
 record, without a new DSP program [hyp].
+
+## The feature (`efx`)
+
+**Use.** Select the DELAY type as on a stock TR-8 (the DELAY type button, then a step pad).
+Pads 1-8 give the stock types. Pads 9-16 give the hidden types, and the pad of the current type
+lights like a stock one:
+
+| Pad | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 |
+|---|---|---|---|---|---|---|---|---|
+| Type | 8 | 9 | 10 | 11 | 13 | 14 | 15 | 16 |
+| Sound [unit, by ear] | high-pass delay | flanger | phaser | phaser, more resonance | distortion | LFO filter | distortion or bit crusher | resonant high-pass on the whole mix |
+
+Type 12 is left out: the owner heard nothing of use in it.
+
+**How** (`patches/efx/efx.c`, `tools/tr8patch.py` `PATCHES["efx"]`). Two changes:
+
+1. The max of the range record of Efx id `0x8A` (the word at `0x6005DC90`) goes from 7 to 15.
+   The pad handler `FUN_6004DDF0` then takes pads 9-16 and stores the values 8..15, the setter
+   `FUN_600186FA` does not clamp them, and the range check `FUN_6000F694` lets them through.
+   The LED code (`FUN_60016386`, delay case `0x60016866`) lights the pad whose index is the
+   value, dims the pads up to the max and turns the others off, so pads 9-16 light as available
+   [code]. The records of `0x89` (reverb) and `0x8B` (side chain) do not change.
+2. The parameter-change table word at `0x6007F260` points to `efx_delay_type` (20 bytes in the
+   developer-dump cave), which gives the stock callback `FUN_600216E2` the type of each value:
+   12..15 become 13..16, every other value goes on unchanged.
+
+**Tasks.** The callback runs where the stock one runs (the panel task for a pad, the MIDI task
+for a Program Change that loads a kit). It calls only the stock callback; no flash access, no
+shared buffer.
+
+**Stored data.** Nothing new is stored. The value is the stock Efx word of the kit (area 2, a
+32-bit word per kit), written by the stock store:
+
+- Power cut: the same as for a stock type change (the stock store's journal).
+- Failed write: the stock code; the patch does not change RAM state of its own.
+- Values used as an index: the stock callback takes 0..16 (above 16: 0); the map gives at most
+  16, and the range check keeps stored values in -1..15.
+- Stock reflash: the stock getter (`FUN_6000F844` -> `FUN_6000F7DE`) checks every read against
+  the range, -1..7 there, and gives the default 0 for a value 8..15 [code]. So a kit with a
+  hidden type plays type 0 (pad 1); the value stays in the kit and comes back with this patch.
+- Another patch: no other patch uses the record or the table word. The code is in the
+  developer-dump cave, so this build does not combine with `motion` and `poly` yet.
+- Firmware update: only v1.61 is supported, as for every patch.
+- USB backup: the value is written as it is; a stock firmware that restores it gives the default.
+
+**Tests.** `tests/emu_efx_pads.py` runs the firmware's own pad handler on the patched image for
+the 16 pads in the three type selections (only the delay one takes pads 9-16), the range check
+of the store, and the callback map; on the stock image, pads 9-16 do nothing in the delay
+selection (the check that fails without the patch).
+
+**Hardware test (to do).** Flash `efx`: pads 9-16 select the types in the table, the pad LED
+follows, a kit saved with a hidden type keeps it after a power cycle, pads 1-8 are as stock, and
+the reverb and side chain selections still ignore pads 9-16.
 
 ## The probe (`efx-probe`)
 
@@ -181,11 +235,9 @@ range check). The type the pad gives is the key itself: pad n selects type n - 1
 
 ## Next steps
 
-1. Flash the probe (the owner first, then h7g8yf7n6t-alt) and fill the table above.
-2. If a hidden type is a usable filter or effect: decide with the requester how to select it (a
-   pad that replaces a stock type, or a gesture), then make a feature `efx` on `beta/efx`, with
-   its credit everywhere (CLAUDE.md, "Permanent rule: credits").
-3. If none is: a reverb record cannot go above 800 Hz with the stock table (index 17 is the
+1. Hardware test of `efx` (above), by the owner, then a beta flasher for h7g8yf7n6t-alt.
+2. Combine with `motion` and `poly`: move the 20 bytes out of the developer-dump cave.
+3. If a reverb filter is wanted later: a reverb record cannot go above 800 Hz with the stock table (index 17 is the
    last high-pass entry, FINDINGS section 10); a higher cutoff needs new coefficients, and it
    still filters only the reverb sound [hyp].
 4. A filter on the whole mix needs a DSP block on the dry path. None is known; the side chain

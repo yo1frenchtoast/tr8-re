@@ -18,6 +18,7 @@ run() {   # patch name, output dir, test script, extra test args
 }
 IN=$1
 $PY -I tools/tr8patch.py "$IN" --check
+$PY -I tools/tr8fw.py extract "$IN" work/patched_stock > /dev/null       # the stock image, for tests that compare
 run motion       patched       emu_motion.py
 run motion-mode  patched_mode  emu_motion.py --mode
 run motion-diag  patched_diag  emu_motion.py --diag
@@ -30,6 +31,7 @@ run motion-midimon patched_motion_midimon emu_midimon.py
 printf '%-14s ' "  + motion";  $PY tests/emu_motion.py work/patched_motion_midimon/appA.bin | tail -1
 printf '%-14s ' "  tool";      $PY -I tests/check_midimon_tool.py | tail -1
 printf '%-14s ' "  unitcheck"; $PY -I tests/check_unitcheck.py | tail -1
+run efx      patched_efx   emu_efx_pads.py work/patched_stock/appA.bin
 run efx-probe patched_efx_probe emu_efx.py
 run efx-probe-midimon patched_efx_probe_midimon emu_midimon.py
 printf '%-14s ' "  + efx";     $PY tests/emu_efx.py work/patched_efx_probe_midimon/appA.bin | tail -1
@@ -109,6 +111,6 @@ if command -v node > /dev/null; then
     printf '%-14s ' "site"; node tests/site_check.mjs "$IN" work/TR8_UPD_motion.BIN work/TR8_UPD_poly.BIN \
         work/TR8_UPD_motion_poly.BIN work/TR8_UPD_chain.BIN work/TR8_UPD_motion_chain.BIN \
         work/TR8_UPD_poly_chain.BIN work/TR8_UPD_motion_poly_chain.BIN \
-        work/TR8_UPD_cond.BIN work/TR8_UPD_*_cond.BIN work/TR8_UPD_kitlink.BIN work/TR8_UPD_*_kitlink.BIN \
-        work/TR8_UPD_kitlock.BIN work/TR8_UPD_*_kitlock.BIN | tail -1
+        work/TR8_UPD_cond.BIN work/TR8_UPD_*_cond.BIN \
+        work/TR8_UPD_kitlock.BIN work/TR8_UPD_*_kitlock.BIN work/TR8_UPD_efx.BIN | tail -1
 fi

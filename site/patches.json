@@ -15044,6 +15044,85 @@
     "kitlink_ctl": 1613299181
    },
    "ram": []
+  },
+  "efx": {
+   "group": "cave",
+   "provides": [
+    "efx"
+   ],
+   "status": "experimental",
+   "doc": "docs/EFX.md",
+   "title": {
+    "en": "Hidden delay types",
+    "fr": "Types de delay cach\u00e9s"
+   },
+   "text": {
+    "en": "In the DELAY type selection, step pads 9-16 select eight delay types that the TR-8 has but does not offer: a high-pass delay, a flanger, two phasers, a distortion, an LFO filter, a bit crusher and a resonant high-pass filter on the whole mix (pad 16). Pads 1-8 are unchanged. Saved with the kit.",
+    "fr": "Dans la s\u00e9lection du type de DELAY, les pads 9 \u00e0 16 choisissent huit types de delay que la TR-8 contient sans les proposer : un delay passe-haut, un flanger, deux phasers, une distorsion, un filtre \u00e0 LFO, un bit crusher et un filtre passe-haut r\u00e9sonant sur tout le mix (pad 16). Les pads 1 \u00e0 8 ne changent pas. Sauvegard\u00e9 avec le kit."
+   },
+   "credits": [
+    {
+     "feature": "efx",
+     "doc": "docs/EFX.md",
+     "name": "h7g8yf7n6t-alt",
+     "login": "h7g8yf7n6t-alt",
+     "role": {
+      "en": "Idea and request by",
+      "fr": "Id\u00e9e et demande de"
+     }
+    }
+   ],
+   "sites": [
+    {
+     "addr": 1610685952,
+     "orig": "fff7a5f9",
+     "repl": "nop"
+    },
+    {
+     "addr": 1610685956,
+     "orig": "fff7d5fa",
+     "repl": "nop"
+    },
+    {
+     "addr": 1610996880,
+     "orig": "07000000",
+     "repl": {
+      "bytes": "0f000000"
+     }
+    },
+    {
+     "addr": 1611133536,
+     "orig": "e3160260",
+     "repl": "ptr:efx_delay_type"
+    }
+   ],
+   "allowed": [
+    [
+     1610682704,
+     1610683492
+    ],
+    [
+     1610683528,
+     1610685366
+    ]
+   ],
+   "keep": [
+    [
+     1610683492,
+     1610683524
+    ]
+   ],
+   "regions": [
+    {
+     "section": ".text",
+     "addr": 1610682704,
+     "data": "21f003020c2a024a08bf0131104700bfe3160260"
+    }
+   ],
+   "symbols": {
+    "efx_delay_type": 1610682705
+   },
+   "ram": []
   }
  }
 }

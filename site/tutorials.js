@@ -341,4 +341,45 @@ export const TUTORIALS = {
       ],
     },
   },
+  efx: {
+    doc: "docs/EFX.md",
+    en: {
+      tab: "Hidden delay types",
+      intro: "Eight more DELAY types on step pads 9-16, among them a high-pass filter on the whole mix for cuts and drops.",
+      steps: [
+        "Open the DELAY type selection as on a stock TR-8 (Roland's EFX Type List). Pads 1-8 are the stock types.",
+        "Press pad [[16]]: the resonant high-pass filter. Turn [[LEVEL]] up (dry/wet), then sweep [[TIME]] (cutoff); [[FEEDBACK]] sets the resonance.",
+        "Try pads [[9]] to [[15]]: high-pass delay, flanger, two phasers, distortion ([[TIME]] = gain), LFO filter ([[TIME]] = rate), bit crusher.",
+      ],
+      gestures: [
+        ["DELAY type selection, pad [[1]]-[[8]]", "The stock types, as before"],
+        ["DELAY type selection, pad [[9]]-[[16]]", "Types 8, 9, 10, 11, 13, 14, 15, 16; the pad lights like a stock one"],
+      ],
+      notes: [
+        "The type is saved with the kit, like a stock type.",
+        "After a stock reflash, a kit with one of these types plays type 1 (pad 1).",
+        "Not yet combined with motion and polyrhythm.",
+        "Beta: checked in emulation. Back up your patterns and kits (USB backup) first.",
+      ],
+    },
+    fr: {
+      tab: "Types de delay cachés",
+      intro: "Huit types de DELAY de plus sur les pads 9 à 16, dont un filtre passe-haut sur tout le mix pour les coupures et les drops.",
+      steps: [
+        "Ouvrez la sélection du type de DELAY comme sur une TR-8 d'origine (EFX Type List de Roland). Les pads 1 à 8 sont les types d'origine.",
+        "Appuyez sur le pad [[16]] : le filtre passe-haut résonant. Montez [[LEVEL]] (dry/wet), puis balayez [[TIME]] (fréquence de coupure) ; [[FEEDBACK]] règle la résonance.",
+        "Essayez les pads [[9]] à [[15]] : delay passe-haut, flanger, deux phasers, distorsion ([[TIME]] = gain), filtre à LFO ([[TIME]] = vitesse), bit crusher.",
+      ],
+      gestures: [
+        ["Sélection du type de DELAY, pad [[1]]-[[8]]", "Les types d'origine, comme avant"],
+        ["Sélection du type de DELAY, pad [[9]]-[[16]]", "Types 8, 9, 10, 11, 13, 14, 15, 16 ; le pad s'allume comme un pad d'origine"],
+      ],
+      notes: [
+        "Le type est sauvegardé avec le kit, comme un type d'origine.",
+        "Après un retour au firmware d'origine, un kit réglé sur l'un de ces types joue le type 1 (pad 1).",
+        "Pas encore combiné avec motion et le polyrythme.",
+        "Bêta : vérifié en émulation. Sauvegardez d'abord vos patterns et kits (sauvegarde USB).",
+      ],
+    },
+  },
 };

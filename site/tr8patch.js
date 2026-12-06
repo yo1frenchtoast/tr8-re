@@ -15,6 +15,9 @@ const sum32 = (b) => { let s = 0; for (let i = 0; i < b.length; i++) s = (s + b[
 const hex = (b) => Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
 const unhex = (s) => Uint8Array.from(s.match(/../g) || [], (x) => parseInt(x, 16));
 
+function le32(v) {                                   // a 32-bit word, little-endian
+  return new Uint8Array([v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF]);
+}
 export function thumbBl(src, dst, link = true) {   // BL, or B.W (a tail call) without link
   const off = dst - (src + 4);
   const s = (off >> 24) & 1, i1 = (off >> 23) & 1, i2 = (off >> 22) & 1;
@@ -142,6 +145,7 @@ export function applyPatch(app, spec, log) {
     for (let k = 0; k < 4; k++)
       if (app[o + k] !== orig[k]) throw new PatchError(`unexpected bytes at 0x${s.addr.toString(16)} (patches cannot be combined?)`);
     app.set(s.repl.bytes ? unhex(s.repl.bytes) : s.repl === "nop" ? NOP_W
+            : s.repl.startsWith("ptr:") ? le32((syms[s.repl.slice(4)] | 1) >>> 0)   // a code pointer (Thumb)
             : s.repl.startsWith("b:") ? thumbBl(s.addr, syms[s.repl.slice(2)] & ~1, false)
             : thumbBl(s.addr, syms[s.repl] & ~1), o);
   }
