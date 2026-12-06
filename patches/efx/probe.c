@@ -9,11 +9,12 @@
  * to a hidden type and shows that type on the display:
  *
  *    pad    1   2   3   4   5   6   7   8
- *    type   8   9  10  11  12  13  14  16
- *    shown d08 d09 d10 d11 d12 d13 d14 d16
+ *    type   8   9  10  11  12  13  16  15
+ *    shown d08 d09 d10 d11 d12 d13 d16 d15
  *
  * Type 15 has the same DSP program and setup as type 16, in the other variant (the stock pairs
- * 0/1, 2/3 and 4/5 differ in the same way): pad 8 gives 16. Type 9 is the other variant of the
+ * 0/1, 2/3 and 4/5 differ in the same way). Type 14 (an LFO filter, heard on 2026-12-06 with the
+ * first map) gave its pad to 16, so that pad 8 can play 15. Type 9 is the other variant of the
  * stock flanger (type 6).
  *
  * Nothing is stored: the Efx value stays the pad number 0..7, so the pad LEDs, the kit and a
@@ -22,7 +23,7 @@
  */
 #include "tr8_v161.h"
 
-static const uint8_t efx_map[8] = { 8, 9, 10, 11, 12, 13, 14, 16 };
+static const uint8_t efx_map[8] = { 8, 9, 10, 11, 12, 13, 16, 15 };
 
 void efx_delay_type(int mode, unsigned type)
 {

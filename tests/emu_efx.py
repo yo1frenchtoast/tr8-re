@@ -40,7 +40,7 @@ def expect(name, got, want):
     print(f"{'PASS' if ok else 'FAIL'} {name}: {got}" + ("" if ok else f"  (want {want})"))
 
 expect("table word points to the probe", struct.unpack_from("<I", img, SLOT - 0x60000000)[0], FN | 1)
-for pad, t in enumerate([8, 9, 10, 11, 12, 13, 14, 16]):
+for pad, t in enumerate([8, 9, 10, 11, 12, 13, 16, 15]):
     expect(f"pad {pad + 1}: type {t}, shown", call(0, pad), [("type", 0, t), ("text", f"d{t:02d}")])
 expect("mode 1 (store only): mapped, nothing shown", call(1, 3), [("type", 1, 11)])
 expect("value -1 goes to the firmware unchanged", call(0, 0xFFFFFFFF), [("type", 0, 0xFFFFFFFF)])

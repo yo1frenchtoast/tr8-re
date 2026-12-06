@@ -287,11 +287,11 @@ for _base in [n for n in list(PATCHES) if not n.startswith("kit") and not n.ends
         }
 
 # Effects probe for issue #8 (patches/efx/probe.c, docs/EFX.md): pads 1..8 of DELAY play the
-# delay types 8..16 that the pads do not reach, and the display shows the type. The parameter-
+# delay types 8..13, 16, 15 that the pads do not reach, and the display shows the type. The parameter-
 # change table word of the delay type callback (0x6007F260, FUN_600216E2) points to the payload
 # instead ("ptr:" replacement). Code in the developer-dump cave; nothing is stored.
 PATCHES["efx-probe"] = {
-    "doc": "Effects probe: DELAY pads 1..8 play the hidden delay types 8..16 (docs/EFX.md)",
+    "doc": "Effects probe: DELAY pads 1..8 play the hidden delay types 8-13, 16, 15 (docs/EFX.md)",
     "payload": "patches/efx/payload_probe.json",
     "allowed": PATCHES["motion"]["allowed"],
     "keep": PATCHES["motion"]["keep"],

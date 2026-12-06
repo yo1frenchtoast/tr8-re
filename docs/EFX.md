@@ -88,10 +88,12 @@ the display:
 
 | Pad | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
-| Type | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 16 |
-| Display | `d08` | `d09` | `d10` | `d11` | `d12` | `d13` | `d14` | `d16` |
+| Type | 8 | 9 | 10 | 11 | 12 | 13 | 16 | 15 |
+| Display | `d08` | `d09` | `d10` | `d11` | `d12` | `d13` | `d16` | `d15` |
 
-Type 15 is not on a pad: it is the same program and setup as 16, in the other variant.
+Type 15 is the same program and setup as 16, in the other variant. Type 14 has no pad in this map
+(second version, 2026-12-06); the first version had pad 7 = 14 and pad 8 = 16, and type 15 on no
+pad. The hardware test below used the first version.
 
 ```sh
 python3 -I tools/tr8patch.py TR8_UPD.BIN TR8_UPD_efx_probe.BIN --patch efx-probe
@@ -138,7 +140,13 @@ be the low-pass version [hyp].
 **Type 16 filters the whole mix**: with the delay send off for all instruments but one, all
 instruments were still filtered [unit, by ear, 2026-12-06]. So the delay block of type 16 is on
 the main output, not only on the send: this is the DJ-style filter of issue #8. Still to check:
-what DELAY LEVEL does with type 16, and whether type 13 (distortion) also takes the whole mix.
+whether type 13 (distortion) also takes the whole mix. With type 16, DELAY LEVEL is a dry/wet
+mix [unit, by ear].
+
+**Owner's choices (2026-12-06).** Type 12 is of no interest. The feature should unlock the step
+pads 9-16 in the DELAY type selection for the new effects (pads 1-8 stay the stock types). Eight
+pads fit the eight other hidden types: 8, 9, 10, 11, 13, 14, 15 and 16 [plan; type 15 not heard
+yet].
 
 ## Next steps
 

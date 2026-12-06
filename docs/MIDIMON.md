@@ -370,6 +370,11 @@ To do: a `motion-midimon` build (version 2 with the motion payload) on the unit.
   thunks. `eng` without `all` hides a call that repeats the last value of its key.
 - A pass of `watch` reads the ranges one after the other: a value that changes and changes back
   between two reads of its address is not seen.
+- The owner noticed that pattern playback is not smooth while the unit is connected over USB
+  (2026-12-06, builds 30-31, with or without a trace running: not noted) [unit]. The cause is
+  not known: the USB connection itself, the monitor's hooks, or the host polling. To check:
+  the same pattern with the stock firmware on USB, and a monitor build with no host program
+  open.
 - The monitor uses the same SysEx path as the stock handlers. A message the monitor answers is
   not seen by them; every other message is.
 
