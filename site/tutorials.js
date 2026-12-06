@@ -359,7 +359,7 @@ export const TUTORIALS = {
         "The type is saved with the kit, like a stock type.",
         "After a stock reflash, a kit with one of these types plays type 1 (pad 1).",
         "Not yet combined with motion and polyrhythm.",
-        "Beta: checked in emulation. Back up your patterns and kits (USB backup) first.",
+        "Beta: tested on one TR-8. Back up your patterns and kits (USB backup) first.",
       ],
     },
     fr: {
@@ -378,7 +378,7 @@ export const TUTORIALS = {
         "Le type est sauvegardé avec le kit, comme un type d'origine.",
         "Après un retour au firmware d'origine, un kit réglé sur l'un de ces types joue le type 1 (pad 1).",
         "Pas encore combiné avec motion et le polyrythme.",
-        "Bêta : vérifié en émulation. Sauvegardez d'abord vos patterns et kits (sauvegarde USB).",
+        "Bêta : testé sur une TR-8. Sauvegardez d'abord vos patterns et kits (sauvegarde USB).",
       ],
     },
   },

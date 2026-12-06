@@ -5,7 +5,7 @@ knob for cuts, drops and transitions. Idea and request by
 [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt) in
 [issue #8](https://github.com/yo1frenchtoast/tr8-re/issues/8).
 
-Status: **beta, emulation only**. The feature `efx` (section "The feature") puts eight hidden
+Status: **beta, works on the owner's unit** (2026-12-06). The feature `efx` (section "The feature") puts eight hidden
 delay types on the step pads 9-16 of the DELAY type selection. Type 16 (pad 16) is a resonant
 high-pass filter on the whole mix (TIME = cutoff, FEEDBACK = resonance, LEVEL = dry/wet), heard
 with the hardware probe `efx-probe` on 2026-12-06 [unit, by ear].
@@ -129,9 +129,12 @@ the 16 pads in the three type selections (only the delay one takes pads 9-16), t
 of the store, and the callback map; on the stock image, pads 9-16 do nothing in the delay
 selection (the check that fails without the patch).
 
-**Hardware test (to do).** Flash `efx`: pads 9-16 select the types in the table, the pad LED
-follows, a kit saved with a hidden type keeps it after a power cycle, pads 1-8 are as stock, and
-the reverb and side chain selections still ignore pads 9-16.
+**Hardware test** (2026-12-06, owner's unit, builds 34 `efx` / 35 `efx-midimon`): the owner
+reports that it works on this list: pads 9-16 select the types in the table, the pad
+LED follows, a kit saved with a hidden type keeps it after a power cycle, pads 1-8 are as stock,
+and the reverb selection still ignores pads 9-16 [unit]. Not checked yet: a stock reflash with a
+kit that holds a hidden type (the code says it plays type 0, [code]), and the side chain
+selection.
 
 ## The probe (`efx-probe`)
 
@@ -235,7 +238,7 @@ range check). The type the pad gives is the key itself: pad n selects type n - 1
 
 ## Next steps
 
-1. Hardware test of `efx` (above), by the owner, then a beta flasher for h7g8yf7n6t-alt.
+1. A beta flasher for h7g8yf7n6t-alt (push `beta/efx`, reply on issue #8): needs the owner's go.
 2. Combine with `motion` and `poly`: move the 20 bytes out of the developer-dump cave.
 3. If a reverb filter is wanted later: a reverb record cannot go above 800 Hz with the stock table (index 17 is the
    last high-pass entry, FINDINGS section 10); a higher cutoff needs new coefficients, and it

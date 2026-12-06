@@ -42,7 +42,7 @@ Idea and request by [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt)
   11, 13, 14, 15 and 16, which the firmware has but the stock pads do not reach. Pad 16 is a
   resonant high-pass filter on the whole mix (TIME = cutoff, FEEDBACK = resonance, LEVEL =
   dry/wet). The type is saved with the kit like a stock type; after a stock reflash a kit with
-  one of these types plays type 1 (pad 1). Emulation only so far.
+  one of these types plays type 1 (pad 1). Unit: 2026-12-06.
 
 ### MIDI monitor ([docs/MIDIMON.md](docs/MIDIMON.md))
 
