@@ -1653,5 +1653,8 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
     clock, and also with an external MIDI clock (section 7) [unit]. Its meaning is still open.
 14. ~~Does the TR-8 echo the CCs too?~~ Yes: everything received on DIN, on every channel
     (section 10, "Echo") [unit]. Still open: whether a setting turns the echo off.
-15. What do the hidden delay types 8-16 sound like ([EFX.md](EFX.md))? Is there a DSP block that
-    filters the dry mix (side chain, scatter)?
+15. ~~What do the hidden delay types 8-16 sound like?~~ Heard on the unit (2026-12-06,
+    [EFX.md](EFX.md), "Hardware test") [unit, by ear]: 8 delay with a high-pass filter, 9 flanger,
+    10 and 11 phasers, 12 not clear (tremolo or low-pass?), 13 distortion, 14 LFO filter, 16
+    resonant high-pass filter (TIME = cutoff, FEEDBACK = resonance). Still open: whether they
+    filter only the delay send or the whole mix, and what type 15 is.

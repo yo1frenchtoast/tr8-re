@@ -5,8 +5,9 @@ knob for cuts, drops and transitions. Idea and request by
 [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt) in
 [issue #8](https://github.com/yo1frenchtoast/tr8-re/issues/8).
 
-Status: **research**. There is no feature yet, only a hardware probe (`efx-probe`). The probe is
-checked in emulation only (`tests/emu_efx.py`); no one has flashed it yet.
+Status: **research**. There is no feature yet, only a hardware probe (`efx-probe`). The owner
+flashed it on 2026-12-06: the hidden delay type 16 is a resonant high-pass filter (TIME = cutoff,
+FEEDBACK = resonance) [unit, by ear].
 
 ## What the stock TR-8 already has
 
@@ -116,19 +117,24 @@ or another patch, the DELAY pads give the stock types again.
 DELAY LEVEL low: a program can be loud or noisy. If the TR-8 stops responding, switch it off and
 flash the stock file in update mode ([UPDATE.md](UPDATE.md)).
 
-### Hardware test (not done)
+### Hardware test (2026-12-06, build 31 = `efx-probe-midimon`)
 
-Play a pattern with the DELAY send on for some instruments. Press DELAY, then for each pad:
+The owner flashed the probe and listened to each pad with a pattern playing [unit, by ear]:
 
-| Check | Pad 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
-|---|---|---|---|---|---|---|---|---|
-| The display shows `dNN` | | | | | | | | |
-| What you hear (delay, filter, chorus, nothing...) | | | | | | | | |
-| What DELAY LEVEL, TIME and FEEDBACK do | | | | | | | | |
-| Does the sound change with the tempo? | | | | | | | | |
-| The unit still responds | | | | | | | | |
+| Pad | Type | What the owner heard | DELAY LEVEL, TIME, FEEDBACK |
+|---|---|---|---|
+| 1 | 8 | A delay with a high-pass filter | LEVEL acts as a wet/dry mix: 0 = only the delay, max = the delay and the source, with a low-pass filter |
+| 2 | 9 | A flanger (the other variant of the stock flanger, type 6) | As a standard flanger |
+| 3 | 10 | A phaser | As a standard phaser |
+| 4 | 11 | A phaser too, with a stronger resonance than type 10 | As type 10 |
+| 5 | 12 | Not clear: something like a tremolo and/or a low-pass filter | Not clear |
+| 6 | 13 | A distortion with a low output level | TIME = gain, FEEDBACK = a high-pass filter |
+| 7 | 14 | A filter moved by an LFO | TIME = LFO rate, FEEDBACK = cutoff |
+| 8 | 16 | **A high-pass filter with resonance** | TIME = cutoff, FEEDBACK = resonance |
 
-Write the results here with `[unit]`, and in FINDINGS.md, "Effects".
+The unit kept working through all eight. Type 15 (the other variant of 16) was not heard: it may
+be the low-pass version [hyp]. Still to check: whether types 16 and 13 filter only the
+instruments sent to the delay, or the whole mix; what LEVEL does with them.
 
 ## Next steps
 
