@@ -86,7 +86,20 @@ audio capture:
 - Raw capture: with the card profile off, `arecord -D hw:4,0 -c 14` gives the mix on channels 1-2
   and BD on channel 3 [unit]; the stream drops hits for some seconds after it opens.
 
-Still to do (by ear or with the monitor build 38):
+Then with `efx-fxcc-midimon` (build 38) and `midimon.py trace prm`, the CCs sent on "TR-8 MIDI 1":
+
+- [unit] CC 103 = 3, 9, 12, 15, 0 write area 2 id `0x8A` with that value; CC 102 writes `0x89`,
+  CC 104 writes `0x8B`. All writes come from the payload (`from 0x600111e8`).
+- [unit] Each send CC writes only its own id, 0 for value 0 and 1 for 127: CC 105 `0xB8`, 110
+  `0xBD`, 115 `0xC2`, 116 `0xAD`, 119 `0xB0`, 72 `0xB1`, 73 `0xB2`, 78 `0xB7`.
+- [unit] The same value twice writes once.
+- [unit] Out of range is refused: after CC 103 = 127 or 16, CC 103 = 0 wrote nothing (the stored
+  value was still 0); the same for CC 102 = 127. The trace shows the refused call, because it is
+  taken before the range check. CC 103 = 15 is taken (with `efx`).
+- [unit] A stock CC (16, delay level) is still written by the stock code (`from 0x6000482e`).
+
+Still to do (by ear):
+
 
 
 1. CC 103 with values 0-7 (and 8-15 with `efx`): the delay type changes, the pad LED follows in
