@@ -98,7 +98,7 @@ Open requests:
    - the ACCENT knob reading that moves by itself (hardware noise, or a worn knob?).
    The effects (`beta/efx`) are set aside (owner, 2026-12-05): the work now is to check FINDINGS
    on the unit with `tools/unitcheck.py` and to open new research with the monitor (journal
-   6.13). Next candidates: listen to notes 14-24 (FINDINGS section 10, "Notes"); the mute ids
+   6.13). Next candidates: notes 14/16 heard (they give the reverb/delay to MIDI notes, FINDINGS section 6, "Effects in the USB capture"); the effects can now be measured from the USB capture; why the reverb needs GATE >= 120 and a type change with the sequencer stopped; the mute ids
    while the owner mutes an instrument; the 0..127 id that CC 120/123 clear (one per instrument), the meaning of
    +0x28, the step trigger and player object while playing, area 4/6 pattern data against a
    pattern written with known steps. When a payload changes, rebuild `motion` first, then
@@ -412,6 +412,17 @@ is the cross-cutting summary, with what each failure teaches.
   model switches of BD, SD and HC read `0x6009106C + 4 x instrument` (the unit: 1 1 1 2 2 1 1 0
   1 1 1). Correction: `0x010081DB` takes (engine, 0); the `0x40101000` in the trace was a
   leftover r2 (the DSP memory that the code before wrote), not an argument.
+
+### 6.16 Effects measured from the USB capture (2026-12-06)
+
+- The owner asked to go on exploring the firmware with the unit. The agent drove the TR-8 alone:
+  MIDI notes and CCs on USB port 1, `pw-record` from the TR-8's stereo node, numpy analysis.
+- The capture has the effects; they were missing at first because MIDI notes get the reverb or
+  delay only while note 14 or 16 is held (effect step rows). The reverb also needs GATE >= 120 and,
+  after a GATE change, a reverb type change (FINDINGS section 6).
+- `pw-record` sometimes starts too late and misses the hit: check that the direct peak is there.
+- A waiter `while pgrep -f "<name>"` finds itself when the name is in its own command line: use
+  `pgrep -f` on a pattern the waiter does not contain, or wait on the PID.
 
 ## 7. External sources
 

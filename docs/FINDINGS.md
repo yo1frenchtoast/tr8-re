@@ -542,10 +542,35 @@ light KIT, press START/STOP to save; Roland Australia, "The Ultimate Guide to th
 tip 10). That the KIT button writes System id `0x16` is [hyp].
 
 **Sends per instrument.** Kit ids `<inst>_GR` (`0xAD`-`0xB7`) and `<inst>_SE` (`0xB8`-`0xC2`) have
-the range 0..1, default 1 [code]. They are the reverb and delay send of each instrument [hyp:
-from the names (`GRLV` = reverb level, `SELV` = delay level, section 8) and the manual: KIT + hold
-the STEP button of REVERB or DELAY, then the 11 instrument buttons; all are on by default]. They
-are kit data, so they change with the kit, not with the pattern.
+the range 0..1, default 1 [code]. They are the reverb and delay send of each instrument [unit,
+2026-12-06: written with the `fxcc` patch (beta), `_GR` = 0 removes the reverb of RS and BD,
+`_SE` = 0 removes the delay of RS, in the USB capture; the manual: KIT + hold the STEP button of
+REVERB or DELAY, then the 11 instrument buttons]. They are kit data, so they change with the kit,
+not with the pattern.
+
+**Effects in the USB capture** [unit, 2026-12-06, MIDI notes on USB port 1, sequencer stopped,
+capture with PipeWire's stereo node of the TR-8]:
+
+- The stereo capture (USB channels 1-2, the mix) has the reverb and the delay.
+- A note played by MIDI gets no delay and no reverb, whatever the levels and sends. Hold note 16
+  (delay row on every step, section 10, "Notes") and the delay is there; hold note 14 (reverb
+  row) and the reverb is there. So the effects follow the effect step rows also for MIDI notes,
+  and with the sequencer stopped the rows are empty [hyp: the rows of the current pattern].
+- Notes 0-34 held one at a time, RS played: only note 16 changes the sound (reverb not ready
+  in that run, see the gate below). Notes 12, 17, 19, 21, 23, 24 make no difference to one RS
+  hit at velocity 127.
+- Reverb GATE (CC 90, id `0x81`): one engine call, `0x01006F70` with parameter `0x56`
+  (CC 100 -> 1.58557e-05, CC 127 -> 0; `prm`/`eng` trace). With the sequencer stopped, the reverb
+  sounds only with the GATE at 120 or more. CC 90 = 127 sent after another GATE value gives no
+  reverb until the next reverb type change; a type change sends `0x56` then `0x51` = 1. Why is
+  not known [hyp: the gate opens on sequencer steps].
+- Delay types 0-5, TIME 64, FEEDBACK 64, RS: echo every 370 ms (type 0), taps at 180/365/550 ms
+  left/right/left (1), 375 ms (2), 190 ms alternating left/right (3), 325 ms (4), 325/490 ms
+  alternating (5). This agrees with the type names (One Head Tape, Three Head Tape, Digital
+  Single/Pan, Reverse Single/Pan). Types 6 and 7 leave no tail and change the direct sound
+  (flanger, bit crusher).
+- With the card profile off, `arecord -D hw:4,0 -c 14` reads the 14 channels: the mix on 1-2,
+  BD on 3. PipeWire's `pro-audio` profile gave 14 silent channels.
 
 **The 8 types of each effect** come from Roland's "TR-8 EFX Type List" (2014/3/11, Ver. 1.02).
 The original URL (`roland.co.jp/.../63080412/TR-8_EfxParameter.pdf`) is gone; copies are in
@@ -1071,8 +1096,8 @@ this thunk. [unit, 2026-12-05, `dsp` trace]: r1 is 0 in every record seen and r2
 the image (`0x6006xxxx`, a parameter descriptor [hyp]). Note 12 writes 3.99994 (`0xFFFF` x 2^-14)
 to `0x600617BC` from `FUN_60026B48`, then 0 at Note Off; note 19 writes 0 there. Note 14 writes
 3.99994 to `0x60061774` (from `0x60051EF4`) and 1.0 to `0x600617A4` (from `0x6000E018`), then 0
-to both at Note Off. So notes 14-24 reach the sound engine [unit]; their sound is still to be
-heard. With the unit idle, no write goes through the thunk in 8 s.
+to both at Note Off. So notes 14-24 reach the sound engine [unit]. Note 16 held gives the delay to MIDI notes and
+note 14 the reverb, in the USB capture [unit, 2026-12-06, section 6, "Effects in the USB capture"]. With the unit idle, no write goes through the thunk in 8 s.
 
 **Sound-engine parameters while a pattern plays.** [unit, 2026-12-05, `dsp` trace, Start and 144
 MIDI clocks on USB port 1 = 24 steps, 677 writes, none lost]:
