@@ -31,6 +31,8 @@ printf '%-14s ' "  + motion";  $PY tests/emu_motion.py work/patched_motion_midim
 printf '%-14s ' "  tool";      $PY -I tests/check_midimon_tool.py | tail -1
 printf '%-14s ' "  unitcheck"; $PY -I tests/check_unitcheck.py | tail -1
 run efx-probe patched_efx_probe emu_efx.py
+run efx-probe-midimon patched_efx_probe_midimon emu_midimon.py
+printf '%-14s ' "  + efx";     $PY tests/emu_efx.py work/patched_efx_probe_midimon/appA.bin | tail -1
 run motion-poly patched_combo emu_combo.py
 printf '%-14s ' "  + motion";  $PY tests/emu_motion.py work/patched_combo/appA.bin --payload patches/combo/payload.json | tail -1
 printf '%-14s ' "  + poly";    $PY tests/emu_poly.py   work/patched_combo/appA.bin --payload patches/combo/payload.json | tail -1

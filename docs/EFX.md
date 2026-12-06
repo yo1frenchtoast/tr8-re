@@ -96,6 +96,10 @@ Type 15 is not on a pad: it is the same program and setup as 16, in the other va
 python3 -I tools/tr8patch.py TR8_UPD.BIN TR8_UPD_efx_probe.BIN --patch efx-probe
 ```
 
+`efx-probe-midimon` is the same probe with the MIDI monitor ([MIDIMON.md](MIDIMON.md)): with it,
+`tools/midimon.py trace eng,prm` shows what each hidden type writes to the sound engine while it
+plays. Tests: `tests/emu_efx.py` and `tests/emu_midimon.py` run on both builds (`run_all.sh`).
+
 The probe is not in the web flasher. Flash it as described in [UPDATE.md](UPDATE.md). To go back,
 flash the stock file or any other build.
 
@@ -132,6 +136,8 @@ Write the results here with `[unit]`, and in FINDINGS.md, "Effects".
 2. If a hidden type is a usable filter or effect: decide with the requester how to select it (a
    pad that replaces a stock type, or a gesture), then make a feature `efx` on `beta/efx`, with
    its credit everywhere (CLAUDE.md, "Permanent rule: credits").
-3. If none is: try a reverb record with a higher filter frequency (word 2 of `0x60068BC0`).
+3. If none is: a reverb record cannot go above 800 Hz with the stock table (index 17 is the
+   last high-pass entry, FINDINGS section 10); a higher cutoff needs new coefficients, and it
+   still filters only the reverb sound [hyp].
 4. A filter on the whole mix needs a DSP block on the dry path. None is known; the side chain
    (External In) and the scatter are the next places to read.

@@ -286,7 +286,20 @@ for _base in [n for n in list(PATCHES) if not n.startswith("kit") and not n.ends
             "sites": _merge_sites(PATCHES[_base]["sites"], _sites),
         }
 
-<<<<<<< HEAD
+# Effects probe for issue #8 (patches/efx/probe.c, docs/EFX.md): pads 1..8 of DELAY play the
+# delay types 8..16 that the pads do not reach, and the display shows the type. The parameter-
+# change table word of the delay type callback (0x6007F260, FUN_600216E2) points to the payload
+# instead ("ptr:" replacement). Code in the developer-dump cave; nothing is stored.
+PATCHES["efx-probe"] = {
+    "doc": "Effects probe: DELAY pads 1..8 play the hidden delay types 8..16 (docs/EFX.md)",
+    "payload": "patches/efx/payload_probe.json",
+    "allowed": PATCHES["motion"]["allowed"],
+    "keep": PATCHES["motion"]["keep"],
+    "sites": PATCHES["motion"]["sites"][:2] + [
+        (0x6007F260, struct.pack("<I", 0x600216E3), "ptr:efx_delay_type"),  # delay type callback
+    ],
+}
+
 # MIDI monitor, a research tool (patches/midimon/midimon.c, docs/MIDIMON.md): SysEx requests
 # F0 7D 54 38 ... read the unit's memory and its trace. The stock SysEx dispatcher's first call
 # (to FUN_60007F62) goes to the payload, which passes every other message on. Three trace hooks:
@@ -349,21 +362,6 @@ def load_payload(spec):
                 sys.exit(f"symbol {k} differs between payloads ({path})")
         pay["ram"] += [r for r in p.get("ram", []) if r not in pay["ram"]]
     return pay
-=======
-# Effects probe for issue #8 (patches/efx/probe.c, docs/EFX.md): pads 1..8 of DELAY play the
-# delay types 8..16 that the pads do not reach, and the display shows the type. The parameter-
-# change table word of the delay type callback (0x6007F260, FUN_600216E2) points to the payload
-# instead ("ptr:" replacement). Code in the developer-dump cave; nothing is stored.
-PATCHES["efx-probe"] = {
-    "doc": "Effects probe: DELAY pads 1..8 play the hidden delay types 8..16 (docs/EFX.md)",
-    "payload": "patches/efx/payload_probe.json",
-    "allowed": PATCHES["motion"]["allowed"],
-    "keep": PATCHES["motion"]["keep"],
-    "sites": PATCHES["motion"]["sites"][:2] + [
-        (0x6007F260, struct.pack("<I", 0x600216E3), "ptr:efx_delay_type"),  # delay type callback
-    ],
-}
->>>>>>> 3d53414 (WIP efx: delay type probe, emulation test and notes (set aside))
 
 def load_app(img):
     m = tr8fw.parse(img, dict(tr8fw.MODULES)["appA"])
@@ -411,12 +409,9 @@ def apply(app, spec):
         else:
             sym, top = repl.split(":")[-1], repl.startswith("movt")
             app[o:o + 4] = NOP_W if repl == "nop" else \
-<<<<<<< HEAD
                 thumb_mov16(int(repl[4:repl.index(":")]), (syms[sym] >> 16) if top
                             else syms[sym] & 0xFFFF, top) if repl.startswith(("movw", "movt")) else \
-=======
                 struct.pack("<I", syms[repl[4:]] | 1) if repl.startswith("ptr:") else \
->>>>>>> 3d53414 (WIP efx: delay type probe, emulation test and notes (set aside))
                 thumb_bl(addr, syms[repl[2:]] & ~1, link=False) if repl.startswith("b:") else \
                 thumb_bl(addr, syms[repl] & ~1)
     for r in pay["regions"]:
