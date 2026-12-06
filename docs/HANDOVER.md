@@ -297,6 +297,9 @@ is the cross-cutting summary, with what each failure teaches.
   `main` there is no pattern memory payload). A test of another payload must pass `--payload`:
   `emu_kitlink.py` without it failed on 2026-12-02 (`KeyError: 'kitlink_pad'`), and `run_all.sh`
   stopped there.
+- A rebase commit kept conflict markers in `tools/tr8patch.py` (2026-12-06, `beta/efx`): the
+  conflict list was cut by `head`. After a rebase, run
+  `git grep -n -e '^<<<<<<< ' -e '^>>>>>>> '` before `git rebase --continue`.
 
 ### 6.9 Effects research, issue #8 (2026-12-03)
 - The delay type callback `FUN_600216E2` bounds the type at 16, not 7: that led to the two
