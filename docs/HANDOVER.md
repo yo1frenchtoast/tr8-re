@@ -98,7 +98,7 @@ Open requests:
    - the ACCENT knob reading that moves by itself (hardware noise, or a worn knob?).
    The effects (`beta/efx`) are set aside (owner, 2026-12-05): the work now is to check FINDINGS
    on the unit with `tools/unitcheck.py` and to open new research with the monitor (journal
-   6.13). Next candidates: notes 14/16 heard (they give the reverb/delay to MIDI notes, FINDINGS section 6, "Effects in the USB capture"); the effects can now be measured from the USB capture; why the reverb needs GATE >= 120 and a type change with the sequencer stopped; the mute ids
+   6.13). Next candidates: notes 14/16 heard (they give the reverb/delay to MIDI notes, FINDINGS section 6, "Effects in the USB capture"); the effects can now be measured from the USB capture; the reverb with the sequencer stopped (FINDINGS section 6: works while playing; stopped, it depends on a state not found yet; next: `dsp` trace of a working and a failing state, maybe after a power cycle); the mute ids
    while the owner mutes an instrument; the 0..127 id that CC 120/123 clear (one per instrument), the meaning of
    +0x28, the step trigger and player object while playing, area 4/6 pattern data against a
    pattern written with known steps. When a payload changes, rebuild `motion` first, then
@@ -421,6 +421,9 @@ is the cross-cutting summary, with what each failure teaches.
   delay only while note 14 or 16 is held (effect step rows). The reverb also needs GATE >= 120 and,
   after a GATE change, a reverb type change (FINDINGS section 6).
 - `pw-record` sometimes starts too late and misses the hit: check that the direct peak is there.
+- Gate and sequencer (same day): `seq.py`-style driving works by writing Start, clock (24 per
+  beat) and Stop to `/dev/snd/midiC4D0`. During play the reverb and its gate behave; with the
+  sequencer stopped the reverb for MIDI notes comes and goes with a state not identified.
 - A waiter `while pgrep -f "<name>"` finds itself when the name is in its own command line: use
   `pgrep -f` on a pattern the waiter does not contain, or wait on the PID.
 

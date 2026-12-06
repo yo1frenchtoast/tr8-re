@@ -554,16 +554,30 @@ capture with PipeWire's stereo node of the TR-8]:
 - The stereo capture (USB channels 1-2, the mix) has the reverb and the delay.
 - A note played by MIDI gets no delay and no reverb, whatever the levels and sends. Hold note 16
   (delay row on every step, section 10, "Notes") and the delay is there; hold note 14 (reverb
-  row) and the reverb is there. So the effects follow the effect step rows also for MIDI notes,
+  row) and the reverb can be there (with the conditions under GATE below). So the effects follow the effect step rows also for MIDI notes,
   and with the sequencer stopped the rows are empty [hyp: the rows of the current pattern].
 - Notes 0-34 held one at a time, RS played: only note 16 changes the sound (reverb not ready
   in that run, see the gate below). Notes 12, 17, 19, 21, 23, 24 make no difference to one RS
   hit at velocity 127.
-- Reverb GATE (CC 90, id `0x81`): one engine call, `0x01006F70` with parameter `0x56`
-  (CC 100 -> 1.58557e-05, CC 127 -> 0; `prm`/`eng` trace). With the sequencer stopped, the reverb
-  sounds only with the GATE at 120 or more. CC 90 = 127 sent after another GATE value gives no
-  reverb until the next reverb type change; a type change sends `0x56` then `0x51` = 1. Why is
-  not known [hyp: the gate opens on sequencer steps].
+- Reverb knobs to the engine [code]: the parameter-change table entries before the effect types
+  (`0x6007F1E4` + 12 per id) give id `0x80` (TIME, CC 89) -> `0x60021142` (value x 100 / 255 to
+  `FUN_6002C0C2`), id `0x81` (GATE, CC 90) -> `0x600211A8`, id `0x82` (LEVEL, CC 91) ->
+  `0x60021122`. The GATE callback switches on a byte at `0x600215A8` (15 cases, the reverb type
+  [hyp]): most cases call `FUN_6002C75A(obj, ?, gate)`, which takes a float from the table at
+  `0x6002C884` indexed by 255 - gate, scales it, and sends it as engine parameter `0x56`; 255 - gate
+  = 0 sends 0. Case 2 sends `0x56` = 0 and gives the GATE (x 100 / 255) to `FUN_6002C7CA` instead;
+  case 4 sends `0x56` and `FUN_6002C7CA` = 80. The LEVEL callback sends parameter `0x51` from a
+  table at `0x6002C87C` (and calls `FUN_600232B4` with 255, or 0 when the level is 0). A reverb type
+  change re-sends TIME, GATE, LEVEL, so `0x56` then `0x51`.
+- GATE on the unit [unit, `eng` trace and capture]: CC 90 = 100 sends `0x56` = 1.58557e-05,
+  127 sends 0. While the sequencer plays (MIDI Start and clock, note 14 held or not), the reverb is
+  there at any GATE: after Stop its tail falls 18 dB in 1.5 s at GATE 127 and is gone in 0.4 s at
+  GATE 64, so `0x56` is a gate (release) time. With the sequencer stopped, a MIDI note (note 14
+  held) got the reverb only with GATE >= 120, and only in some states: CC 90 = 127 after
+  another GATE value gave none until a reverb type change, and after the sequencer had run, a
+  type change no longer brought it back. The state that decides it is not known [hyp: a gate
+  envelope that `0x56` = 0 freezes, opened by the DSP program reload of a type change]. For
+  measurements, play the effects with the sequencer running.
 - Delay types 0-5, TIME 64, FEEDBACK 64, RS: echo every 370 ms (type 0), taps at 180/365/550 ms
   left/right/left (1), 375 ms (2), 190 ms alternating left/right (3), 325 ms (4), 325/490 ms
   alternating (5). This agrees with the type names (One Head Tape, Three Head Tape, Digital
