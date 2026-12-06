@@ -427,6 +427,11 @@ is the cross-cutting summary, with what each failure teaches.
 - `pw-record` sometimes writes a file of zeros (not a TR-8 fault): retry when no hit is found.
   To measure during play, set the pattern's instruments to level 0 by CC (find them from the
   `dsp` trace, `0x600618AC` + `0x30` x i) and play an instrument the pattern does not use.
+- Full measurement (74 takes): reverb and delay types measured during play (FINDINGS section 6,
+  EFX.md on `beta/efx`). Pitfalls met: the owner's faders came back between runs (check silence
+  before each hit, set the levels again before each take, put the owner's values back at the end);
+  TIME 127 keeps the reverb's tail (flush with TIME 0 before each take). The scripts were in the
+  scratchpad; making them a tool (`tools/fxmeasure.py`) is still to do.
 - A waiter `while pgrep -f "<name>"` finds itself when the name is in its own command line: use
   `pgrep -f` on a pattern the waiter does not contain, or wait on the PID.
 

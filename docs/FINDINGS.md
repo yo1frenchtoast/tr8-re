@@ -593,6 +593,30 @@ capture with PipeWire's stereo node of the TR-8]:
   changes the reverb of a MIDI note. With the hidden delay type 12 stored and the delay LEVEL at
   187, the direct SD peak is 0.34 instead of 0.99 (delay LEVEL 0): that type acts on the dry
   sound.
+- **Reverb types measured** [unit, 2026-12-06, 74 takes]: sequencer running at 120 BPM, the
+  pattern's instruments at level 0 (checked: digital silence before each hit), one SD hit by
+  MIDI, reverb LEVEL 127, GATE 127, delay LEVEL 0; the reverb is flushed (TIME 0 for 3 s) before
+  each take. Decay = last time above -20 / -40 dB of the peak; the take is 3.5 s long.
+
+  | Type | TIME 0 | TIME 64 | TIME 127 | Tail |
+  |---|---|---|---|---|
+  | 0 | as dry (-40 dB at 0.3 s) | -20 dB at 1.5 s, -40 dB at 3.1 s | holds past 3.5 s | dark (-26 dB at 1-2 kHz), wide (L/R corr. 0.1) |
+  | 1 | the same as type 0, to 0.1 dB | (take lost) | the same as type 0 | |
+  | 2 | as dry, L/R corr. -0.04 | -20 dB at 1.4 s | holds | as type 0 |
+  | 3 | as dry | -20 dB at 0.6 s, -40 dB at 1.1 s | flat, holds (freeze) | as type 0 |
+  | 4 | the same as type 3 | the same as type 3 | the same as type 3 | |
+  | 5 | -20 dB at 0.24 s, bright to 1 kHz | -20 dB at 0.6 s, -60 dB at 1.8 s | -60 dB at 3.4 s (the only finite one) | darker above 2 kHz |
+  | 6 | as dry | -20 dB at 1.7 s | holds | the loudest (+3 dB), narrower (corr. 0.36) |
+  | 7 | as dry | quiet tail (-24 to -36 dB) | quiet, holds | the brightest (-9 dB at 0.5-1 kHz) |
+
+  So TIME 0 is no reverb and TIME 127 a (near) endless reverb that keeps what it holds (a tail at
+  TIME 127 is still there seconds later; turning TIME down clears it). Types 0 and 1, and 3 and 4,
+  are the same at GATE 127; the GATE is what tells them apart [hyp: for 3 and 4 the EFX Type List
+  says GATE = cutoff / sweep]. The type names are in section 6, "The 8 types of each effect" (type
+  = pad - 1).
+- The capture: of the USB audio sources, only `alsa_input.usb-Roland_TR-8-01.analog-stereo`
+  (ALSA card 4, USB `0582:017c`, `front:4`) gets the notes sent to the TR-8 [unit]. With a second
+  capture stream open at the same time (another USB card), the TR-8 stream gave only zeros.
 - At Start the firmware sends three pattern rows to the engine before the steps:
   `0x60061774` and `0x6006175C` (3.99994 = `0xFFFF` x 2^-14 for the pattern used) and `0x600617D4`
   (0), from `0x6000E178`-`0x6000E19C`; then per step `0x60061714` (step) and `0x6006172C` (0, 1),
