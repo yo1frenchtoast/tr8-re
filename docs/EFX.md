@@ -99,6 +99,34 @@ types leaves an echo after 250 ms. The numbers agree with the ear:
 |---|---|---|---|---|---|---|---|---|
 | Measured | -9 to -23 dB from 200 Hz to 8 kHz, short | almost no change | +15 dB, wide | +4 to +15 dB, low boost | +21 dB at 2-8 kHz | +10 to +14 dB at 0.5-4 kHz | +6 to +8 dB, wide | -13 dB below 1 kHz, +14 dB at 2-4 kHz |
 
+**Measured during play** [unit, 2026-12-06, build 38; sequencer running at 120 BPM, the
+pattern's instruments at level 0, one SD hit, note 16 held, delay LEVEL 100; type set by CC 103,
+so CC value 12-15 = type 13-16]. Direct sound: level change of the first 50 ms against types 0-5
+(which leave it as it is), bands < 200 Hz, 200-500, 0.5-1k, 1-2k, 2-4k, 4-8k, 8-16k, > 16 kHz.
+
+| Type | TIME 64, FEEDBACK 64 | TIME 0 / 127 | FEEDBACK 0 / 127 |
+|---|---|---|---|
+| 0 | one echo every 370 ms, -9 dB each | | |
+| 1 | taps at 210 L, 370 R, 550 L ms, then centre | | |
+| 2 | one echo every 375 ms, -5 dB each | | |
+| 3 | every 190 ms, left and right in turn | | |
+| 4 | reverse, every 325 ms | | |
+| 5 | reverse, every 160-170 ms, left and right in turn | | |
+| 6 | no echo; direct +3 to +16 dB, most above 1 kHz | | |
+| 7 | no echo; direct +11 to +22 dB above 1 kHz | | |
+| 8 | no echo; direct -10 to -28 dB, mostly above 500 Hz | TIME 127: the cut moves up (+6 dB at 0.5-4 kHz, -22 dB at 8-16 kHz) | FEEDBACK 127: less cut above 2 kHz (resonance?) |
+| 9 | (take lost); with other knobs about +6 dB on all bands | little change | FEEDBACK 127: +3 to +17 dB more, wider (L/R corr. 0.83) |
+| 10 | +6 to +18 dB, most at 0.5-2 kHz | little change | FEEDBACK 127: up to +23 dB |
+| 11 | +2 to +15 dB, most at 0.5-2 kHz | little change | FEEDBACK 127: up to +14 dB |
+| 13 | -14 dB below 500 Hz, +11 dB at 2-8 kHz | TIME 0: highs down again | FEEDBACK 0: brighter |
+| 14 | -3 dB low, +14 to +17 dB at 0.5-4 kHz | small | small |
+| 15 | -7 dB low, +6 to +8 dB above 1 kHz | small | FEEDBACK 0: louder |
+| 16 | -13 dB below 1 kHz, +12 dB at 2-4 kHz | TIME 127: dip at 1-4 kHz instead | (take lost) |
+
+Echo times are for 120 BPM (types 0-5 follow the tempo; 375 ms = a dotted eighth). This agrees
+with the ear table above: 8 = a filter that cuts (TIME = cutoff [hyp]), 9 = flanger, 10 and 11 =
+phasers, 13 = distortion, 14 = band filter, 16 = resonant high-pass.
+
 The analysis script is not in the repository yet (FINDINGS section 6, "Effects in the USB
 capture", gives the method).
 
