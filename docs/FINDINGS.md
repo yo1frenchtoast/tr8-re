@@ -1657,5 +1657,6 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
     [EFX.md](EFX.md), "Hardware test") [unit, by ear]: 8 delay with a high-pass filter, 9 flanger,
     10 and 11 phasers, 12 not clear (tremolo or low-pass?), 13 distortion, 14 LFO filter, 16
     resonant high-pass filter (TIME = cutoff, FEEDBACK = resonance). Type 16 filters all the
-    instruments, also those not sent to the delay: it is on the whole mix [unit, by ear]. Still
-    open: what type 15 is, and where the delay block sits in the DSP chain.
+    instruments, also those not sent to the delay: it is on the whole mix [unit, by ear]. Type 15
+    sounds like a distortion or a bit crusher [unit, by ear]. Still open: where the delay block
+    sits in the DSP chain.

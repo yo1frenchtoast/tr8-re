@@ -134,8 +134,9 @@ The owner flashed the probe and listened to each pad with a pattern playing [uni
 | 7 | 14 | A filter moved by an LFO | TIME = LFO rate, FEEDBACK = cutoff |
 | 8 | 16 | **A high-pass filter with resonance** | TIME = cutoff, FEEDBACK = resonance |
 
-The unit kept working through all eight. Type 15 (the other variant of 16) was not heard: it may
-be the low-pass version [hyp].
+The unit kept working through all eight. Type 15 (the other variant of 16), heard with the second
+probe (build 32, pad 8): a distortion or a bit crusher, not clear; the owner finds it of little
+interest [unit, by ear]. It is not the low-pass version of 16.
 
 **Type 16 filters the whole mix**: with the delay send off for all instruments but one, all
 instruments were still filtered [unit, by ear, 2026-12-06]. So the delay block of type 16 is on
@@ -145,8 +146,8 @@ mix [unit, by ear].
 
 **Owner's choices (2026-12-06).** Type 12 is of no interest. The feature should unlock the step
 pads 9-16 in the DELAY type selection for the new effects (pads 1-8 stay the stock types). Eight
-pads fit the eight other hidden types: 8, 9, 10, 11, 13, 14, 15 and 16 [plan; type 15 not heard
-yet].
+pads fit the eight other hidden types: 8, 9, 10, 11, 13, 14, 15 and 16 [plan; type 15, heard
+later, is of little interest].
 
 For that feature [code]: the range record of Efx ids `0x89`-`0x8B` (reverb, delay and the third
 effect type) is {-1, 7} (table `0x6005D3EC`, 16 bytes per id, read by `FUN_6000F694`): a stored
