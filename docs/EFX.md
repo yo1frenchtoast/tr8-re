@@ -152,12 +152,32 @@ later, is of little interest].
 For that feature [code]: the range record of Efx ids `0x89`-`0x8B` (reverb, delay and the third
 effect type) is {-1, 7} (table `0x6005D3EC`, 16 bytes per id, read by `FUN_6000F694`): a stored
 delay type 8..16 would fail the range check. The panel reaches the Efx setter (`0x6001BD66`)
-through a virtual table (`0x6007B370`), so the step pad handler of the type selection is not
-found yet. On the unit, step pads 9-16 in the delay type selection write no parameter, no
+through a virtual table (`0x6007B370`). On the unit, step pads 9-16 in the delay type selection write no parameter, no
 engine value and no debug text (stock handling, build 32, `prm,txt,eng` trace, 2026-12-06)
 [unit]: the firmware ignores them there. The owner chose to put all eight remaining types on
 them, type 15 included: pad 9 = 8, 10 = 9, 11 = 10, 12 = 11, 13 = 13, 14 = 14, 15 = 15,
 16 = 16 [plan].
+
+**The step pad handler** (found with the monitor kind `stk`, build 33, 2026-12-06). With the
+delay type selection open, pad 3 and then pad 1 gave the chain `0x6001BD8C` < `0x60018742` <
+`0x6004DED8` < `0x6001424C` < `0x60014A26` < `0x6001326A` [unit]. Read in the code [code]:
+
+- `FUN_6004DDF0(this, key)` handles a key of the panel in the effect mode: `key < 0x2C`, keys
+  0-15 are the step pads 1-16 and go to one case (`0x6004DE44`).
+- That case returns at once when `FUN_60013168(0x1A)` returns 1, then reads the edit mode with
+  `FUN_6001B12E(0x60149F38, 7, 0)`. Modes 1, 2 and 3 are the type selections of index 0, 1 and
+  2 of the Efx object `0x6007ED28`; mode 4 and up go to another object (`0x6007ED14`).
+- `FUN_6001BD0A` maps index 0, 1, 2 to Efx id `0x89`, `0x8A`, `0x8B`. The delay type is
+  id `0x8A` (pad 3 wrote `area 2 id 0x08a value 2`), so the delay type selection is mode 2.
+- For modes 1-3 the case gets the range of the id (`FUN_6001BDA4`, the record above), and does
+  nothing when `key > max` (`0x6004DEAE`, `bgt`): this is why pads 9-16 do nothing. Else it
+  calls `FUN_600186FA(obj, index, key, 0)`.
+- `FUN_600186FA` clamps the value to the same range, and writes it only when it differs from
+  the current value; the write then goes through `FUN_6001BD66` and `FUN_6000F920`, whose range
+  check `FUN_6000F694` reads the same record.
+
+So one range record gates the pad (the handler), the setter (the clamp) and the store (the
+range check). The type the pad gives is the key itself: pad n selects type n - 1.
 
 ## Next steps
 

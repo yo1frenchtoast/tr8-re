@@ -367,9 +367,9 @@ Monitor version 2, 2026-12-05, owner's unit, stock firmware + monitor, over USB 
 15. Build 30: starts. At rest, no record. Each instrument's tune, decay, level (and BD and SD
    attack and comp) and eight effect CCs moved by 2 steps and back: the table in FINDINGS. 45
    moves, no record lost.
-16. Build 33 (`efx-probe-midimon`, kind `stk`): not flashed yet. Check that it starts, that
-   `trace prm,stk` gives a chain after each parameter write, and that pattern playback is as
-   before.
+16. Build 33 (`efx-probe-midimon`, kind `stk`), 2026-12-06: starts. `trace prm,stk`: each
+   parameter write is followed by its chain (6 addresses); pads 3 and 1 in the delay type
+   selection gave the panel handler `FUN_6004DDF0` (EFX.md).
 
 To do: a `motion-midimon` build (version 2 with the motion payload) on the unit.
 
