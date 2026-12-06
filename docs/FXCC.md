@@ -4,7 +4,8 @@ Set the effect types and the per-instrument effect sends from a sequencer or a s
 CC. The stock TR-8 receives the effect knobs by CC (DELAY 16-18, REVERB 89-91, ...), but the
 effect types and the sends can only be set on the panel.
 
-Status: **beta, emulation only**. On `beta/efx-midi`, with the hidden delay types
+Status: **beta**. Every CC writes the right parameter on the unit (monitor trace); the sound of
+the effects is not checked yet. On `beta/efx`, one beta with the hidden delay types
 ([EFX.md](EFX.md)): the builds `fxcc` and `efx-fxcc`.
 
 ## Use
@@ -99,8 +100,6 @@ Then with `efx-fxcc-midimon` (build 38) and `midimon.py trace prm`, the CCs sent
 - [unit] A stock CC (16, delay level) is still written by the stock code (`from 0x6000482e`).
 
 Still to do (by ear):
-
-
 
 1. CC 103 with values 0-7 (and 8-15 with `efx`): the delay type changes, the pad LED follows in
    the delay type selection.
