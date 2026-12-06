@@ -1,1 +1,1 @@
-{"title": {"en": "Hidden delay types (high-pass filter)", "fr": "Types de delay cachés (filtre passe-haut)"}, "issue": 8, "features": ["efx"]}
+{"title": {"en": "Hidden delay types + effects by MIDI CC", "fr": "Types de delay cachés + effets en MIDI CC"}, "issue": 8, "features": ["efx", "fxcc"]}

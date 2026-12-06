@@ -1,0 +1,83 @@
+# Effect types and sends by MIDI CC (`fxcc`)
+
+Set the effect types and the per-instrument effect sends from a sequencer or a script, by MIDI
+CC. The stock TR-8 receives the effect knobs by CC (DELAY 16-18, REVERB 89-91, ...), but the
+effect types and the sends can only be set on the panel.
+
+Status: **beta, emulation only**. On `beta/efx-midi`, with the hidden delay types
+([EFX.md](EFX.md)): the builds `fxcc` and `efx-fxcc`.
+
+## Use
+
+On the TR-8's MIDI channel (USB or DIN), like the stock CCs:
+
+| CC | Sets | Value |
+|---|---|---|
+| 102 | reverb type | 0-7 = pad 1-8 |
+| 103 | delay type | 0-7 = pad 1-8; with `efx`, 8-15 = pad 9-16 |
+| 104 | side chain type | 0-7 = pad 1-8 |
+| 105-115 | delay send of BD, SD, LT, MT, HT, RS, HC, CH, OH, CC, RC | 0-63 = off, 64-127 = on |
+| 116-119 | reverb send of BD, SD, LT, MT | 0-63 = off, 64-127 = on |
+| 72-78 | reverb send of HT, RS, HC, CH, OH, CC, RC | 0-63 = off, 64-127 = on |
+
+A type value out of range (8 and up, or 16 and up for the delay with `efx`) does nothing. A
+value that is already set does nothing either, so a sequencer that sends the same CC again does
+not reload the effect. The TR-8 does not send these CCs when the panel changes a type or a send.
+
+The stock firmware does nothing with these CC numbers [code: they reach the default case of the
+CC receive `FUN_60004966`, which returns].
+
+## How it works [code]
+
+The MIDI receive dispatcher calls the CC receive `FUN_60004966(msg)` once per Control Change,
+after it has checked the channel (`bl` at `0x600050CA`; `msg[2]` = CC number, `msg[3]` =
+value). That call goes to `fxcc_receive` (`patches/fxcc/fxcc.c`, 168 bytes in the
+developer-dump cave). It handles the CCs above and passes every other message to
+`FUN_60004966` unchanged.
+
+A value is written the way the stock CC receive writes a knob: `FUN_6000F9E0(ctx, area, 0)`,
+`FUN_6000FA2C(ctx, id, value)` (range check `FUN_6000F694`; out of range: nothing written),
+`FUN_6000FA20(ctx)` (commit). `FUN_6000F920` notifies the change (`FUN_60010166(dispatcher,
+id)`), which calls the parameter-change callbacks (the effect type callback loads the DSP
+program) and marks the kit for the stock store. Before it, the hook reads the current value
+(getter context `FUN_6000F80E`) and writes nothing when it is the same, as the panel setter
+`FUN_600186FA` does.
+
+- Types: Efx area 2, ids `0x89` (reverb), `0x8A` (delay), `0x8B` (side chain).
+- Sends: kit area 3, `<inst>_SE` `0xB8`-`0xC2` and `<inst>_GR` `0xAD`-`0xB7`, range 0..1.
+  That `_SE` is the delay send and `_GR` the reverb send comes from their names and the manual
+  [hyp] ([FINDINGS.md](FINDINGS.md), "Sends per instrument"); the hardware test checks it.
+
+## Tasks
+
+The MIDI receive task, the same as the stock CC receive and Program Change. The parameter
+write and its callbacks run there, as for a knob CC. No flash access. The hook has no variable
+of its own; it writes only parameters, through the firmware's own functions.
+
+## Stored data
+
+Nothing new. The types and the sends are the stock values of the kit, saved by the stock store
+like a panel change. A power cut, a stock reflash, another patch or a firmware update treat
+them as stock values (with `efx`, a delay type 8..15 after a stock reflash: [EFX.md](EFX.md)).
+
+## Tests
+
+`tests/emu_fxcc.py` calls the hook with CC messages; the firmware's own getter, write context
+and write (with its range check) run, and the values are read back from the parameter areas.
+Stubs record the notification, the commit and the stock CC receive. Checks: the `bl` at
+`0x600050CA`; CC 102-104 write ids `0x89`-`0x8B` only, with one notification and one commit;
+the same value again writes nothing; a type out of range is refused (delay 15: refused on the
+stock range, taken with `efx`); each send CC turns off (63) and on (64) only its own
+instrument's send; every other CC (103 of them) goes to `FUN_60004966` with the message
+unchanged. Run on `fxcc` and `efx-fxcc`.
+
+## Hardware test (to do)
+
+1. CC 103 with values 0-7 (and 8-15 with `efx`): the delay type changes, the pad LED follows in
+   the delay type selection.
+2. CC 102 and 104: the reverb and side chain types.
+3. CC 105 (BD delay send) 0, then 127, with BD playing and the delay up: the echo stops and
+   comes back; CC 116 (BD reverb send) the same for the reverb. This checks the `_SE` / `_GR`
+   meaning.
+4. The stock CCs (knobs, scatter, program change) as before.
+5. A type set by CC is saved with the kit (power cycle).

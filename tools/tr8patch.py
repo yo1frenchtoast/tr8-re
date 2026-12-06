@@ -302,6 +302,26 @@ PATCHES["efx"] = {
     ],
 }
 
+# Effect types and sends by MIDI CC (patches/fxcc/fxcc.c, docs/FXCC.md): the only call of the
+# MIDI CC receive FUN_60004966 (0x600050CA, after the channel check) goes to the payload, which
+# handles CC 102-119 and 72-78 and passes every other CC on. In the developer-dump cave. With
+# "efx", one payload holds both (patches/fxcc/payload_efx_fxcc.json).
+_fxcc_site = (0x600050CA, thumb_bl(0x600050CA, 0x60004966), "fxcc_receive")
+PATCHES["fxcc"] = {
+    "doc": "Effect types and per-instrument effect sends by MIDI CC 102-119, 72-78 (docs/FXCC.md)",
+    "payload": "patches/fxcc/payload.json",
+    "allowed": PATCHES["motion"]["allowed"],
+    "keep": PATCHES["motion"]["keep"],
+    "sites": PATCHES["motion"]["sites"][:2] + [_fxcc_site],
+}
+PATCHES["efx-fxcc"] = {
+    "doc": "Hidden delay types + effects by MIDI CC (docs/EFX.md, docs/FXCC.md)",
+    "payload": "patches/fxcc/payload_efx_fxcc.json",
+    "allowed": PATCHES["efx"]["allowed"],
+    "keep": PATCHES["efx"]["keep"],
+    "sites": PATCHES["efx"]["sites"] + [_fxcc_site],
+}
+
 # Effects probe for issue #8 (patches/efx/probe.c, docs/EFX.md): pads 1..8 of DELAY play the
 # delay types 8..13, 16, 15 that the pads do not reach, and the display shows the type. The parameter-
 # change table word of the delay type callback (0x6007F260, FUN_600216E2) points to the payload

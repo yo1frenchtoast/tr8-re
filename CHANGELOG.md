@@ -33,6 +33,12 @@ Idea and request by [Guntheriscariot](https://github.com/Guntheriscariot) in
   (2026-12-11, with the v1.4 motion), including a reflash of another build and back: the links
   come back, the snapshots are empty.
 
+### Effects by MIDI CC ([docs/FXCC.md](docs/FXCC.md))
+
+- **New (beta):** CC 102, 103, 104 set the reverb, delay and side chain type (0-7 = pad 1-8;
+  the delay takes 8-15 with the hidden delay types). CC 105-115 set the delay send and CC
+  116-119 and 72-78 the reverb send of the 11 instruments (64 and up = on). Emulation only.
+
 ### Hidden delay types ([docs/EFX.md](docs/EFX.md))
 
 Idea and request by [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt)

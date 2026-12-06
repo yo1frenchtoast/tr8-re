@@ -175,6 +175,23 @@ SHOWN["efx"] = dict(group="cave", provides=["efx"], status="experimental", doc="
                                 "filtre passe-haut résonant sur tout le mix (pad 16). Les pads 1 à 8 ne "
                                 "changent pas. Sauvegardé avec le kit."})
 
+# Effect types and sends by MIDI CC (docs/FXCC.md), alone and with the hidden delay types. Also
+# in the developer-dump cave (group "cave").
+_FXCC_TEXT = {
+    "en": "Set the effect types and the per-instrument effect sends by MIDI CC: CC 102-104 = reverb, "
+          "delay, side chain type (0-7 = pad 1-8); CC 105-115 = delay send, CC 116-119 and 72-78 = "
+          "reverb send of the 11 instruments (64 and up = on).",
+    "fr": "Réglez les types d'effet et les départs d'effet par instrument en MIDI CC : CC 102-104 = type "
+          "de reverb, de delay, de side chain (0-7 = pad 1-8) ; CC 105-115 = départ delay, CC 116-119 et "
+          "72-78 = départ reverb des 11 instruments (64 et plus = actif).",
+}
+SHOWN["fxcc"] = dict(group="cave", provides=["fxcc"], status="experimental", doc="docs/FXCC.md",
+                     title={"en": "Effects by MIDI CC", "fr": "Effets en MIDI CC"}, text=_FXCC_TEXT)
+SHOWN["efx-fxcc"] = dict(group="cave", provides=["efx", "fxcc"], status="experimental", doc="docs/FXCC.md",
+                         title={"en": "Hidden delay types + effects by MIDI CC",
+                                "fr": "Types de delay cachés + effets en MIDI CC"},
+                         text={k: SHOWN["efx"]["text"][k] + " " + _FXCC_TEXT[k] for k in _FXCC_TEXT})
+
 def main():
     out = {"app_sha256": tr8patch.APPA_SHA256, "app_name": "TR-8:Appli      18-0926_11:19:43",
            "version": "1.61", "release": tr8patch.RELEASE, "patches": {}}

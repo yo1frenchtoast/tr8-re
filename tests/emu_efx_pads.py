@@ -2,6 +2,7 @@
 """Emulate the hidden delay types feature (patches/efx/efx.c, docs/EFX.md) in the patched image.
 
   python3 tests/emu_efx_pads.py work/patched_efx/appA.bin [work/patched_stock/appA.bin]
+      [--payload patches/fxcc/payload_efx_fxcc.json]
 
 Runs the firmware's own step pad handler FUN_6004DDF0 for the 16 pads, with two stubs: the edit
 mode (FUN_6001B12E returns the mode) and the setter FUN_600186FA (records index and value). The
@@ -15,7 +16,10 @@ from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_AR
     UC_ARM_REG_LR, UC_ARM_REG_PC
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FN = json.load(open(os.path.join(ROOT, "patches/efx/payload.json")))["symbols"]["efx_delay_type"]
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+PAYLOAD = sys.argv[sys.argv.index("--payload") + 1] if "--payload" in sys.argv else "patches/efx/payload.json"
+ARGS = [a for a in ARGS if a != PAYLOAD]
+FN = json.load(open(os.path.join(ROOT, PAYLOAD)))["symbols"]["efx_delay_type"]
 HANDLER, HELD, MODE, SETTER = 0x6004DDF0, 0x60013168, 0x6001B12E, 0x6001BDA4
 SET, RANGE_CHECK, SLOT, STOCK_CB = 0x600186FA, 0x6000F694, 0x6007F260, 0x600216E2
 THIS = 0x70008000
@@ -54,7 +58,7 @@ def expect(name, got, want):
     global fails; ok = got == want; fails += not ok
     print(f"{'PASS' if ok else 'FAIL'} {name}: {got}" + ("" if ok else f"  (want {want})"))
 
-img, st, run = machine(sys.argv[1])
+img, st, run = machine(ARGS[0])
 rec = lambda i: struct.unpack_from("<4i", img, 0x5D3EC + 16 * i)[:3]
 expect("range of id 0x8A (delay type): -1..15, default 0", rec(0x8A), (-1, 15, 0))
 expect("ids 0x89 (reverb) and 0x8B (side chain) keep -1..7", (rec(0x89), rec(0x8B)), ((-1, 7, 0),) * 2)
@@ -85,8 +89,8 @@ expect("callback, mode 1: mapped too", run(FN, 1, 14)[1], [("type", 1, 15)])
 expect("callback: -1 and 16 go on unchanged", (run(FN, 0, 0xFFFFFFFF)[1], run(FN, 0, 16)[1]),
        ([("type", 0, 0xFFFFFFFF)], [("type", 0, 16)]))
 
-if len(sys.argv) > 2:          # the stock image: the reason for the patch
-    _, st0, run0 = machine(sys.argv[2])
+if len(ARGS) > 1:          # the stock image: the reason for the patch
+    _, st0, run0 = machine(ARGS[1])
     st0["mode"] = 2
     got = [run0(HANDLER, THIS, key)[1] for key in range(16)]
     expect("stock image, delay mode: pads 9-16 do nothing", got,

@@ -424,6 +424,26 @@ typedef void (*tr8_efx_type_fn)(int mode, unsigned type);
 #define TR8_DELAY_TYPE_SLOT 0x6007F260                          /* [code] table word -> it      */
 #define TR8_DELAY_TYPES   17                                    /* [code] bound 0x10 in it      */
 
+/* Writing a parameter the way the firmware's own MIDI CC receive does (FUN_60004966, docs/
+ * FXCC.md): FUN_6000F9E0(ctx, area, slot) prepares a write context (the CC path gives it
+ * 0x148 bytes of stack), FUN_6000FA2C(ctx, id, value) writes through the range check
+ * FUN_6000F694 (returns 0 and writes nothing when the value is out of range), and
+ * FUN_6000FA20(ctx) commits: change groups, notification, parameter-change callbacks. */
+typedef void (*tr8_pw_init_fn)(void *ctx, int area, int slot);
+typedef int  (*tr8_pw_write_fn)(void *ctx, int id, int value);
+typedef void (*tr8_pw_commit_fn)(void *ctx);
+#define TR8_FN_PW_INIT   ((tr8_pw_init_fn)0x6000F9E1)            /* [code] FUN_6000F9E0          */
+#define TR8_FN_PW_WRITE  ((tr8_pw_write_fn)0x6000FA2D)           /* [code] FUN_6000FA2C          */
+#define TR8_FN_PW_COMMIT ((tr8_pw_commit_fn)0x6000FA21)          /* [code] FUN_6000FA20          */
+#define TR8_PW_CTX_BYTES 0x148                                   /* [code] the CC path's frame   */
+/* MIDI CC receive: FUN_60004966(msg) with msg[2] = CC number, msg[3] = value; its only caller,
+ * the MIDI receive dispatcher, has already checked the channel (bl at 0x600050CA). */
+typedef void (*tr8_cc_rx_fn)(const uint8_t *msg);
+#define TR8_FN_CC_RECEIVE ((tr8_cc_rx_fn)0x60004967)                /* [code] FUN_60004966          */
+#define TR8_CC_RECEIVE_SITE 0x600050CA                           /* [code] its bl                */
+#define TR8_AREA_EFX     2      /* Efx: ids 0x89 reverb, 0x8A delay, 0x8B side chain type   */
+#define TR8_AREA_KIT     3      /* Kit (Patch): ids 0x8C-0xC2; _GR 0xAD-0xB7, _SE 0xB8-0xC2 */
+
 /* ---------------------------------------------------------------- control ids */
 
 enum {

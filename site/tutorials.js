@@ -396,4 +396,49 @@ export const TUTORIALS = {
       ],
     },
   },
+  fxcc: {
+    doc: "docs/FXCC.md",
+    en: {
+      tab: "Effects by MIDI CC",
+      intro: "Change the effect types and the effect sends from your sequencer, on the TR-8's MIDI channel.",
+      steps: [
+        "Send CC 103 with the value 2: the delay becomes Digital Single Delay (pad 3).",
+        "Send CC 105 with the value 0: BD has no more delay. Value 127 turns it on again.",
+        "Automate CC 103 in your sequencer to change the delay type at a given bar.",
+      ],
+      gestures: [
+        ["CC 102 / 103 / 104", "Reverb / delay / side chain type: 0-7 = pad 1-8 (delay with the hidden types: 8-15 = pad 9-16)"],
+        ["CC 105-115", "Delay send of BD, SD, LT, MT, HT, RS, HC, CH, OH, CC, RC: 0-63 off, 64-127 on"],
+        ["CC 116-119", "Reverb send of BD, SD, LT, MT: 0-63 off, 64-127 on"],
+        ["CC 72-78", "Reverb send of HT, RS, HC, CH, OH, CC, RC: 0-63 off, 64-127 on"],
+      ],
+      notes: [
+        "A type out of range, or the value already set, does nothing.",
+        "Saved with the kit, like a change on the panel. The TR-8 does not send these CCs.",
+        "Not yet combined with motion and polyrhythm.",
+        "Beta: checked in emulation. Back up your patterns and kits (USB backup) first.",
+      ],
+    },
+    fr: {
+      tab: "Effets en MIDI CC",
+      intro: "Changez les types d'effet et les départs d'effet depuis votre séquenceur, sur le canal MIDI de la TR-8.",
+      steps: [
+        "Envoyez le CC 103 avec la valeur 2 : le delay devient Digital Single Delay (pad 3).",
+        "Envoyez le CC 105 avec la valeur 0 : BD n'a plus de delay. La valeur 127 le remet.",
+        "Automatisez le CC 103 dans votre séquenceur pour changer de type de delay à une mesure donnée.",
+      ],
+      gestures: [
+        ["CC 102 / 103 / 104", "Type de reverb / delay / side chain : 0-7 = pad 1-8 (delay avec les types cachés : 8-15 = pad 9-16)"],
+        ["CC 105-115", "Départ delay de BD, SD, LT, MT, HT, RS, HC, CH, OH, CC, RC : 0-63 coupé, 64-127 actif"],
+        ["CC 116-119", "Départ reverb de BD, SD, LT, MT : 0-63 coupé, 64-127 actif"],
+        ["CC 72-78", "Départ reverb de HT, RS, HC, CH, OH, CC, RC : 0-63 coupé, 64-127 actif"],
+      ],
+      notes: [
+        "Un type hors plage, ou la valeur déjà réglée, ne fait rien.",
+        "Sauvegardé avec le kit, comme un changement au panneau. La TR-8 n'envoie pas ces CC.",
+        "Pas encore combiné avec motion et le polyrythme.",
+        "Bêta : vérifié en émulation. Sauvegardez d'abord vos patterns et kits (sauvegarde USB).",
+      ],
+    },
+  },
 };
