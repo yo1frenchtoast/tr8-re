@@ -41,7 +41,7 @@ Last update: 2026-12-05. Update it at the end of each piece of work (section 9).
 | MIDI monitor (`midimon`, `<build>-midimon`), a research tool | `main` (merged 2026-12-04) | Released (v1.4). Not in the web flasher (tools only) | Passed on the owner's TR-8 (MIDIMON.md, builds 17-19) | The owner (not credited) |
 | Monitor over USB; `tools/midimon.py` on alsa-lib, reads in flight, `snap`/`diff`/`watch`; `tools/unitcheck.py` | `research/unitcheck` (local, on `tools/midimon-snap` on `docs/midimon-usb`; not pushed) | Waits for the owner's go to merge | Tool checked on the owner's TR-8 over USB and DIN, 2026-12-05 (MIDIMON.md, hardware tests 5-6); `tests/check_midimon_tool.py` | The owner (not credited) |
 | Monitor version 2: fast read (203 bytes a request) and trace (debug text, parameter writes, sound-engine writes, eight other engine calls with a change filter); region 8 KB | `research/midimon-trace` (local, on `research/unitcheck`; not pushed) | Waits for the owner's go to merge | Passed on the owner's TR-8 (MIDIMON.md, hardware tests 7-15, builds 20-30; build 20 did not boot, fixed) | The owner (not credited) |
-| Effects by MIDI CC (`fxcc`, `efx-fxcc`) | `beta/efx-midi` (local, from `beta/efx`) | CC 102-104 = effect types, CC 105-115 = delay sends, CC 116-119 + 72-78 = reverb sends; hook on the CC receive call `0x600050CA`, stock parameter write; 168 bytes in the cave (docs/FXCC.md). Owner's idea (2026-12-06): full effect control by MIDI, also to measure the effects with the audio capture | Emulation (`tests/emu_fxcc.py`); not flashed | (owner) |
+| Effects by MIDI CC (`fxcc`, `efx-fxcc`) | `beta/efx-midi` (local, from `beta/efx`) | CC 102-104 = effect types, CC 105-115 = delay sends, CC 116-119 + 72-78 = reverb sends; hook on the CC receive call `0x600050CA`, stock parameter write; 168 bytes in the cave (docs/FXCC.md). Owner's idea (2026-12-06): full effect control by MIDI, also to measure the effects with the audio capture | Emulation (`tests/emu_fxcc.py`); build 37 runs on the unit, stock CCs pass [unit]; effect CCs not checked yet (the USB capture has no effects) | (owner) |
 | Hidden delay types (`efx`) and the effects probe (`efx-probe`), issue #8 | `beta/efx` (pushed 2026-12-06; beta flasher `beta/efx/`; reply posted on issue #8, waiting for the tester) | Feature `efx` (2026-12-06): DELAY step pads 9-16 select the types 8-11, 13-16 (range max of id `0x8A` 7 -> 15, callback map 12..15 -> 13..16, 20 bytes in the cave, does not combine with motion/poly yet); flasher card `efx` (experimental). The probe stays for research | Emulation (`tests/emu_efx_pads.py`, `tests/emu_efx.py`, `tests/emu_midimon.py`); `efx` works on the owner's unit (2026-12-06, builds 34/35; stock reflash with a hidden type not checked). Probe flashed by the owner 2026-12-06 (builds 31, 32): all 9 hidden types heard, type 16 = resonant high-pass filter on the whole mix (EFX.md, hardware test). Build 33 adds the monitor kind `stk` (call chain of a parameter write); on the unit it found the type pad handler `FUN_6004DDF0`: pads above the range max (7) are ignored (EFX.md) | h7g8yf7n6t-alt (issue #8) |
 | Euclidean fill (poly) | `poly-euclid` (local) | WIP, set aside by the owner (2026-12-02) | None | - |
 
@@ -434,27 +434,15 @@ is the cross-cutting summary, with what each failure teaches.
   1 1 1). Correction: `0x010081DB` takes (engine, 0); the `0x40101000` in the trace was a
   leftover r2 (the DSP memory that the code before wrote), not an argument.
 
-### 6.16 Effects measured from the USB capture (2026-12-06)
+### 6.15 fxcc on the unit, and the USB capture (2026-12-06)
 
-- The owner asked to go on exploring the firmware with the unit. The agent drove the TR-8 alone:
-  MIDI notes and CCs on USB port 1, `pw-record` from the TR-8's stereo node, numpy analysis.
-- The capture has the effects; they were missing at first because MIDI notes get the reverb or
-  delay only while note 14 or 16 is held (effect step rows). The reverb also needs GATE >= 120 and,
-  after a GATE change, a reverb type change (FINDINGS section 6).
-- `pw-record` sometimes starts too late and misses the hit: check that the direct peak is there.
-- Gate and sequencer (same day): `seq.py`-style driving works by writing Start, clock (24 per
-  beat) and Stop to `/dev/snd/midiC4D0`. During play the reverb and its gate behave; with the
-  sequencer stopped the reverb for MIDI notes comes and goes with a state not identified.
-- `pw-record` sometimes writes a file of zeros (not a TR-8 fault): retry when no hit is found.
-  To measure during play, set the pattern's instruments to level 0 by CC (find them from the
-  `dsp` trace, `0x600618AC` + `0x30` x i) and play an instrument the pattern does not use.
-- Full measurement (74 takes): reverb and delay types measured during play (FINDINGS section 6,
-  EFX.md on `beta/efx`). Pitfalls met: the owner's faders came back between runs (check silence
-  before each hit, set the levels again before each take, put the owner's values back at the end);
-  TIME 127 keeps the reverb's tail (flush with TIME 0 before each take). The scripts were in the
-  scratchpad; making them a tool (`tools/fxmeasure.py`) is still to do.
-- A waiter `while pgrep -f "<name>"` finds itself when the name is in its own command line: use
-  `pgrep -f` on a pattern the waiter does not contain, or wait on the PID.
+- Build 37 (`efx-fxcc`) runs. MIDI notes play; CC 56/57 (RS decay, level) still change the sound
+  through the hook [unit].
+- The agent tried to check the effect CCs with the USB capture. It failed: the captured mix has no
+  reverb or delay tail, even at level 127 with the sends on. Use the ear or the monitor (build 38,
+  trace `prm`) for the effect CCs.
+- The PipeWire `pro-audio` profile gave 14 silent channels. `arecord -D hw:4,0 -c 14` with the
+  card profile off works (mix on 1-2, BD on 3) but drops the first seconds.
 
 ## 7. External sources
 

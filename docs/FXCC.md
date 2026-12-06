@@ -71,7 +71,23 @@ stock range, taken with `efx`); each send CC turns off (63) and on (64) only its
 instrument's send; every other CC (103 of them) goes to `FUN_60004966` with the message
 unchanged. Run on `fxcc` and `efx-fxcc`.
 
-## Hardware test (to do)
+## Hardware test
+
+Done on 2026-12-06 with `efx-fxcc` (build 37), by an agent, with MIDI in on USB and the USB
+audio capture:
+
+- [unit] The unit runs the build; the instruments play from MIDI notes.
+- [unit] Stock CCs still pass through the hook: CC 57 (RS level) and CC 56 (RS decay) change the
+  captured RS.
+- [unit] The USB capture shows no reverb or delay at all: with reverb level 127 or delay level 100,
+  and the sends set on by CC, the RS and BD tails end in digital silence after 0.5-1.2 s. So the
+  capture cannot check the effect CCs. Whether the USB mix is taken before the effects, or the
+  effects did not run, is not known [hyp].
+- Raw capture: with the card profile off, `arecord -D hw:4,0 -c 14` gives the mix on channels 1-2
+  and BD on channel 3 [unit]; the stream drops hits for some seconds after it opens.
+
+Still to do (by ear or with the monitor build 38):
+
 
 1. CC 103 with values 0-7 (and 8-15 with `efx`): the delay type changes, the pad LED follows in
    the delay type selection.
