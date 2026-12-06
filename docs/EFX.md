@@ -18,7 +18,7 @@ From Roland's EFX Type List ([FINDINGS.md](FINDINGS.md), "Effects"):
 - DELAY pad 8, "Bit Crusher": FEEDBACK sets a filter cutoff.
 
 All three filter the effect sound only. None filters the whole mix (the dry sound), which is what
-a DJ-style high-pass sweep does.
+a DJ-style high-pass sweep does. (The hidden delay type 16 does: see "Hardware test".)
 
 ## Why a new effect is not simple
 
@@ -133,8 +133,12 @@ The owner flashed the probe and listened to each pad with a pattern playing [uni
 | 8 | 16 | **A high-pass filter with resonance** | TIME = cutoff, FEEDBACK = resonance |
 
 The unit kept working through all eight. Type 15 (the other variant of 16) was not heard: it may
-be the low-pass version [hyp]. Still to check: whether types 16 and 13 filter only the
-instruments sent to the delay, or the whole mix; what LEVEL does with them.
+be the low-pass version [hyp].
+
+**Type 16 filters the whole mix**: with the delay send off for all instruments but one, all
+instruments were still filtered [unit, by ear, 2026-12-06]. So the delay block of type 16 is on
+the main output, not only on the send: this is the DJ-style filter of issue #8. Still to check:
+what DELAY LEVEL does with type 16, and whether type 13 (distortion) also takes the whole mix.
 
 ## Next steps
 
