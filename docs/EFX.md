@@ -153,7 +153,11 @@ For that feature [code]: the range record of Efx ids `0x89`-`0x8B` (reverb, dela
 effect type) is {-1, 7} (table `0x6005D3EC`, 16 bytes per id, read by `FUN_6000F694`): a stored
 delay type 8..16 would fail the range check. The panel reaches the Efx setter (`0x6001BD66`)
 through a virtual table (`0x6007B370`), so the step pad handler of the type selection is not
-found yet.
+found yet. On the unit, step pads 9-16 in the delay type selection write no parameter, no
+engine value and no debug text (stock handling, build 32, `prm,txt,eng` trace, 2026-12-06)
+[unit]: the firmware ignores them there. The owner chose to put all eight remaining types on
+them, type 15 included: pad 9 = 8, 10 = 9, 11 = 10, 12 = 11, 13 = 13, 14 = 14, 15 = 15,
+16 = 16 [plan].
 
 ## Next steps
 
