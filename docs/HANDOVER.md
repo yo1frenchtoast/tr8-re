@@ -87,7 +87,8 @@ Open requests:
      (`0x89` reverb, `0x8A` delay), a reverb type change rewrites 19 DSP delay lengths [hyp];
      reverb presets: table `0x60068BC0`, 8 words per type; word 2 = low cut (first-order
      high-pass, 17 Roland "Low Cut" frequencies 20-800 Hz, pad 8 = 800 Hz), word 3 = high cut
-     (biquad low-pass); checked on the unit 2026-12-06 (FINDINGS section 10);
+     (biquad low-pass); checked on the unit 2026-12-06 (FINDINGS section 10); a probe that sweeps this
+     low cut was dropped (owner, 2026-12-06: no use for the feature, little research value);
      the scatter on the unit (ids `0x33`-`0x36` as in the Setup table; ON = engine
      coefficient `0x60062460`; the depth makes no engine call); the scatter writes its step tables
      straight into the DSP memory `0x40101000` (depth = loop length 16..1 steps, then 1/2..1/16
