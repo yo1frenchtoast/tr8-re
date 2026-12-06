@@ -1389,7 +1389,9 @@ type change wrote exactly these values. Pad 8 wrote 0.946027, -0.946027 and 0.89
 pads 1 and 2 wrote 0.996451 (index 5); pad 6 wrote 0.992926 (index 8) and the high-cut biquad of
 index 12 (0.06831, 0.13662, 0.06831, 1.13680, -0.41004). With pad 8 active, REVERB TIME (1 to
 255) wrote only the feedback coefficients (`0x60062370`-`0x600623C8`) and REVERB GATE (2 to 255)
-only parameter `0x56`: no knob moves the filter.
+only parameter `0x56`: no knob moves the filter. By ear, pad 8 is still a reverb that TIME and
+GATE change as usual; only its frequency response sounds high-passed [unit, the owner,
+2026-12-06].
 
 So "High Pass" (pad 8) is the reverb of pads 1-3 (word 0 = 1) with an 800 Hz first-order low cut on the reverb
 sound. The filter is part of the reverb engine object [code], so it filters the reverb sound,
