@@ -148,6 +148,12 @@ pads 9-16 in the DELAY type selection for the new effects (pads 1-8 stay the sto
 pads fit the eight other hidden types: 8, 9, 10, 11, 13, 14, 15 and 16 [plan; type 15 not heard
 yet].
 
+For that feature [code]: the range record of Efx ids `0x89`-`0x8B` (reverb, delay and the third
+effect type) is {-1, 7} (table `0x6005D3EC`, 16 bytes per id, read by `FUN_6000F694`): a stored
+delay type 8..16 would fail the range check. The panel reaches the Efx setter (`0x6001BD66`)
+through a virtual table (`0x6007B370`), so the step pad handler of the type selection is not
+found yet.
+
 ## Next steps
 
 1. Flash the probe (the owner first, then h7g8yf7n6t-alt) and fill the table above.
