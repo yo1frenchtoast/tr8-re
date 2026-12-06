@@ -1,2 +1,4 @@
 # Only needed for the emulation tests (tests/). The patcher itself needs Python 3 only.
 unicorn>=2.0
+# tools/fxmeasure.py and tests/check_fxmeasure.py (effect measurements from the USB capture).
+numpy>=1.24

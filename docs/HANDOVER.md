@@ -447,6 +447,15 @@ is the cross-cutting summary, with what each failure teaches.
   trace record is taken before the range check: to see a refusal, send a valid value next and
   see that nothing is written.
 
+- `tools/fxmeasure.py` (docs/FXCC.md, "Measuring the effects") turns the scratch measurement
+  scripts into a tool, with `tests/check_fxmeasure.py` in `run_all.sh` (needs numpy, now in
+  `requirements-dev.txt`). Its first unit run stopped when the TR-8's USB audio went silent (all
+  channels zero, MIDI still fine): power cycle the unit and run it again.
+- The owner asked for a form to describe the effects found: a private claude.ai page, "TR-8
+  effect sheets" (https://claude.ai/artifact/XEoN8YPtQuizF2Km3kPd9T), one sheet per type with the
+  known facts and fields (name, sound, each knob, usefulness, similar to, notes), answers kept per
+  person. The owner decides whether to share it (for example with the issue #8 tester).
+
 ## 7. External sources
 
 - Roland TR-8 Owner's Manual (e02) and MIDI Implementation Chart v1.11 (Roland support site).

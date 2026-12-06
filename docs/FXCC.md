@@ -113,3 +113,35 @@ Still to do (on the panel):
 2. The side chain type (CC 104) by ear.
 3. The stock scatter and program change as before.
 4. A type set by CC is saved with the kit (power cycle).
+
+## Measuring the effects (`tools/fxmeasure.py`)
+
+`tools/fxmeasure.py` measures the reverb and delay types from the TR-8's USB audio capture. It
+needs a build with `fxcc` (it sets the types with CC 102 and 103), numpy, PipeWire's `pw-record`
+and alsa-lib. It:
+
+- plays the sequencer by MIDI clock (120 BPM by default): with the sequencer stopped, MIDI notes
+  get the effects only in some states (FINDINGS section 6, "Effects in the USB capture");
+- sets every instrument level to 0 except the probe instrument (`--probe`, SD by default) and
+  hits the probe 0.5 s after Start; a take with sound before the hit is taken again after 6 s
+  (a reverb tail), then given up (the pattern plays the probe: pick another one);
+- flushes the reverb (TIME 0 for 3 s) before each reverb take: TIME 127 keeps its tail;
+- writes one WAV per take and one JSON line per take (`metrics.jsonl`: peak, decay to -20, -40,
+  -60 dB, echoes with time, level and side, L/R correlation, band levels of the direct sound and
+  of the tail);
+- with `--monitor` (a monitor build), reads the knob values and types before the run and sends
+  them back at the end.
+
+```sh
+python3 -I tools/fxmeasure.py --midi hw:4,0,0 --monitor hw:4,0,1 --out fx all
+```
+
+The capture node is `alsa_input.usb-Roland_TR-8-01.analog-stereo` (`--source`); do not record
+another audio interface at the same time (the TR-8 stream then gave only zeros). The tool opens
+the MIDI output only.
+
+Status: `tests/check_fxmeasure.py` (synthetic takes, plans, settings read through a fake
+monitor) passes. On the unit (2026-12-06, build 38) the first run gave 5 good takes of 17, then
+the TR-8's USB audio went silent (all 14 raw channels zero with `arecord`, while MIDI and the
+monitor still answered; the SD trigger value in the `dsp` trace was 0). The results in EFX.md and
+FINDINGS come from the scratch scripts this tool was made from. Run it again after a power cycle.
