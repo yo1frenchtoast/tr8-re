@@ -30,7 +30,7 @@ H = [0xF0, 0x7D, 0x54, 0x38]
 ERRORS = {1: "bad message", 2: "address not allowed", 3: "unknown command"}
 MAXREAD = 32           # request 02 (every monitor version)
 MAXFAST = 203          # request 03 (version 2 and later)
-TRACE_KINDS = {"dsp": 1, "prm": 2, "txt": 3, "eng": 4, "all": 8}   # all: eng without its filter
+TRACE_KINDS = {"dsp": 1, "prm": 2, "txt": 3, "eng": 4, "stk": 5, "all": 8}   # all: eng without its filter
 TRACE_DEFAULT = 1 << 3                         # the mask at boot: debug text only
 REGIONS = {                                   # docs/FINDINGS.md section 4
     "iram": (0x01010000, 0x01015274),
@@ -361,6 +361,9 @@ class Trace:
             return (f"{seq:7} eng  {0x01000000 | (ipsr >> 16) & ~1:#010x}  r1 {w0:#010x}"
                     f"  r2 {w1:#06x}  r3 {w2:#010x} ({f:.6g})  sp0 {w3:#x}"
                     f"  from {r[6] & ~1:#010x}{where}")
+        if kind == 5:                 # call chain of the parameter write before it
+            chain = " < ".join(f"{a & ~1:#010x}" for a in (w0, w1, w2, w3, r[6], ipsr) if a)
+            return f"{seq:7} stk  {chain or '(none)'}"
         return f"{seq:7} kind {kind}: {w0:#x} {w1:#x} {w2:#x} {w3:#x}"
 
 

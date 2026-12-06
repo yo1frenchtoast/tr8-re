@@ -39,9 +39,12 @@
  *   4  other sound-engine calls (MM_ENGINE below): r1, r2, r3, the first stack argument; the
  *      caller in the SysTick word; the routine called (its low 16 bits, 0x0100xxxx) in the high
  *      half of the IPSR word. Only calls whose r3 changed, unless mask bit 8 is set (mm_eng).
+ *   5  call chain of a parameter write: written just after its kind-2 record, up to 6 return
+ *      addresses found on the stack above FUN_6000F920's frame, nearest first (mm_stk).
  * Each hook hands on r0-r3, sp and lr as it got them: the code after it reads its arguments.
  * Record (8 words): seq + 1 (written last; 0 = empty), kind, w0, w1, w2, w3, SysTick value
  * (kind 4: the caller), IPSR (0 = a task, other = an exception number; kind 4: | target << 16).
+ * Kind 5 uses the last two words for its addresses 5 and 6.
  * The record of seq s is at index s % nrec.
  *
  * Tasks: the requests run in the MIDI assign task (the dispatcher's caller at 0x60005048). The
@@ -60,10 +63,12 @@
 #define MM_MAXREAD 32          /* 02: reply 12 + 2 * 32 = 76 bytes = 26 packets */
 #define MM_MAXFAST 203         /* 03: reply 12 + 29 + 203 + 1 = 245 bytes = 82 packets; limit 0x56 */
 #define MM_NREC    160         /* trace records of 32 bytes: 5 KB */
-#define MM_KINDS   0x11E       /* kinds 1..4, and bit 8: kind 4 without the filter */
+#define MM_KINDS   0x13E       /* kinds 1..5, and bit 8: kind 4 without the filter */
 #define MM_ALL     (1u << 8)
 #define MM_NSEEN   64          /* kind 4 filter: last r3 per (routine, r1, r2) */
 #define MM_PROBE   4           /* slots searched for a key */
+#define MM_NSTK    6           /* kind 5: return addresses kept */
+#define MM_STKWORDS 128        /* kind 5: stack words searched (512 bytes) */
 #define MM_STR_(x) #x
 #define MM_STR(x)  MM_STR_(x)
 
@@ -109,6 +114,9 @@ void mm_log(uint32_t kind, const uint32_t *w)
     if (kind == 4) {                                /* w[4] = caller, w[5] = target */
         r[6] = w[4];
         r[7] = w[5] << 16 | ipsr;
+    } else if (kind == 5) {                         /* addresses 5 and 6 */
+        r[6] = w[4];
+        r[7] = w[5];
     } else {
         r[6] = *(volatile uint32_t *)0xE000E018;   /* SysTick value (counts down) */
         r[7] = ipsr;
@@ -138,10 +146,36 @@ __attribute__((naked)) void mm_tr_dsp(void)
         ".ltorg\n\t");
 }
 
+/* Kind 5: the return addresses on the stack from sp up, at most MM_STKWORDS words and never past
+ * the end of the allowed range that holds sp (a read outside can fault). A word is kept when it
+ * is odd, points into the image code (0x60000004-0x6005FFFF) or the fast code
+ * (0x01000304-0x0100A673), and follows a call: a 32-bit BL or BLX, or a 16-bit BLX rm. Old
+ * values left on the stack can pass this test too: the chain is a list of candidates. */
+void mm_stk(const uint32_t *sp)
+{
+    if (!(mm_trace.mask & (1u << 5)))
+        return;
+    uint32_t w[MM_NSTK], a = (uint32_t)sp, end = 0;
+    w[0] = w[1] = w[2] = w[3] = w[4] = w[5] = 0;      /* no memset: the payload has no library */
+    unsigned n = 0;
+    for (unsigned i = 0; i < sizeof mm_ranges / sizeof mm_ranges[0]; i++)
+        if (a >= mm_ranges[i][0] && a < mm_ranges[i][1])
+            end = mm_ranges[i][1] - a < 4 * MM_STKWORDS ? mm_ranges[i][1] : a + 4 * MM_STKWORDS;
+    for (a &= ~3u; a + 4 <= end && n < MM_NSTK; a += 4) {
+        uint32_t v = *(const volatile uint32_t *)a, pc = v - 1;
+        if (!(v & 1) || !((pc >= 0x60000004 && pc < 0x60060000) || (pc >= 0x01000304 && pc < 0x0100A674)))
+            continue;
+        uint16_t h1 = *(const uint16_t *)(pc - 4), h2 = *(const uint16_t *)(pc - 2);
+        if (((h1 & 0xF800) == 0xF000 && (h2 & 0xC000) == 0xC000) || (h2 & 0xFF87) == 0x4780)
+            w[n++] = v;
+    }
+    mm_log(5, w);
+}
+
 /* Kind 2: replaces "bl FUN_6000F694" at 0x6000F930 in FUN_6000F920(ctx, id, value), which has
  * r4 = ctx, r5 = value, r6 = id and its caller's lr at sp + 28. FUN_6000F694(ctx, id, value) is
  * the range check: it reads r0, r1 and r2, so they go on unchanged (a first version restored only
- * r0, and the unit did not boot). */
+ * r0, and the unit did not boot). Then kind 5 (mm_stk) from FUN_6000F920's sp. */
 __attribute__((naked)) void mm_tr_prm(void)
 {
     __asm volatile(
@@ -156,6 +190,8 @@ __attribute__((naked)) void mm_tr_prm(void)
         "movs r0, #2\n\t"
         "mov r1, sp\n\t"
         "bl mm_log\n\t"
+        "add r0, sp, #40\n\t"              /* FUN_6000F920's sp: 16 + 24 */
+        "bl mm_stk\n\t"
         "add sp, #16\n\t"
         "pop {r0, r1, r2, r3, r4, lr}\n\t"
         "ldr r12, =" MM_STR(TR8_FN_PRM_CHECK) "\n\t"   /* returns to FUN_6000F920 */

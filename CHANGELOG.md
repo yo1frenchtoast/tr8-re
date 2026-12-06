@@ -49,7 +49,8 @@ Idea and request by [Guntheriscariot](https://github.com/Guntheriscariot) in
 - **New:** monitor version 2: a fast read (203 bytes a request instead of 32) and a trace of
   what the firmware does: Roland's debug text, the parameter writes, the writes to the sound
   engine and eight other sound-engine calls, recorded when their value changes
-  (`midimon.py trace txt,prm,dsp,eng`). Its region is 8 KB. Unit: 2026-12-05 (79 KB/s over
+  (`midimon.py trace txt,prm,dsp,eng`), and the call chain of each parameter write
+  (`stk`: the return addresses on the stack). Its region is 8 KB. Unit: 2026-12-05 (79 KB/s over
   USB; a first build did not boot because of a hook, fixed before release).
 - **Fixed:** `tools/midimon.py` hung when it opened USB port 1 or DIN, which receive the TR-8's
   clock all the time.

@@ -58,10 +58,10 @@ def ring(msg):
     words += [0xDEAD00F7] * 8                      # stale packets after the message
     return struct.pack("<II", len(words), 0) + b"".join(struct.pack("<I", w) for w in words)
 
-def run(fn, *args, count=200000):
+def run(fn, *args, count=200000, sp=0x7000E000):
     for reg, v in zip((UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3), args):
         uc.reg_write(reg, v)
-    uc.reg_write(UC_ARM_REG_SP, 0x7000E000); uc.reg_write(UC_ARM_REG_LR, RET | 1)
+    uc.reg_write(UC_ARM_REG_SP, sp); uc.reg_write(UC_ARM_REG_LR, RET | 1)
     uc.emu_start(fn | 1, RET, count=count)
     return uc.reg_read(UC_ARM_REG_R0)
 
@@ -185,8 +185,8 @@ expect("fast read, short: error 1", one(H + b"\x03\x06\x00\x00\x00\x00\x08\xF7")
 expect("trace address", one(H + b"\x04\xF7"), H + b"\x44" + addr7(TRACE) + b"\xF7")
 def mask(m): return one(H + b"\x05" + addr7(m) + b"\xF7")
 word = lambda a: struct.unpack("<I", uc.mem_read(a, 4))[0]
-expect("mask 0xFFFFFFFF keeps the kinds 1-4 and bit 8", (mask(0xFFFFFFFF), word(TRACE + 20)),
-       (H + b"\x45" + addr7(0x11E) + b"\xF7", 0x11E))
+expect("mask 0xFFFFFFFF keeps the kinds 1-5 and bit 8", (mask(0xFFFFFFFF), word(TRACE + 20)),
+       (H + b"\x45" + addr7(0x13E) + b"\xF7", 0x13E))
 expect("mask, short: error 1", one(H + b"\x05\x00\xF7"), err(5, 1))
 
 def record(seq):
@@ -230,6 +230,35 @@ expect("kind 2: FUN_6000F694 gets (ctx, id, value) and the stock stack",
        (reached[-1][0], reached[-1][1][:3], reached[-1][1][4]), (0x6000F694, [CTX, 0x82, 200], 0x7000E000 - 32))
 rec = last()
 expect("kind 2: the record (ctx + 4, id, value, caller)", rec[1:6], (2, 0x2501, 0x82, 200, RET | 1))
+
+# Kind 5: the return addresses on the stack above FUN_6000F920's frame (mask bit 5)
+A1 = 0x6001BD8C | 1     # after "bl 0x6000FA2C" at 0x6001BD88: kept
+A2 = 0x6001BD8E | 1     # after a 16-bit cbz: not a call
+A3 = 0x6001BD8C         # even: not a return address
+A4 = 0x6000F934 | 1     # after the hooked "bl" at 0x6000F930: kept
+SP0 = 0x01020000        # internal RAM (an allowed range), as a task stack
+def chain_run(sp, words, m):
+    uc.mem_write(sp - 32, bytes(min(32 + 4 * 140, 0x01028000 - (sp - 32))))
+    uc.mem_write(sp, b"".join(struct.pack("<I", w) for w in words))
+    mask(m)
+    seq = word(TRACE + 16)
+    run(0x6000F920, CTX, 0x82, 200, sp=sp)
+    return [record(q) for q in range(seq + 1, word(TRACE + 16) + 1)]
+recs = chain_run(SP0, [A1, A2, A3, 0x7000F001, A4], 0x24)
+expect("kind 5: a kind-2 record, then the chain: calls only, nearest first",
+       [r[1:8] for r in recs], [(2, 0x2501, 0x82, 200, RET | 1, 0x1234, 0), (5, A1, A4, 0, 0, 0, 0)])
+recs = chain_run(SP0, [A1] * 8, 0x24)
+expect("kind 5: at most 6 addresses", recs[-1][1:8], (5, A1, A1, A1, A1, A1, A1))
+recs = chain_run(SP0, [A1, A4], 0x04)
+expect("kind 5 off (mask 0x04): only the kind-2 record", [r[1] for r in recs], [2])
+# sp near the end of internal RAM: the search stops at 0x01028000 (the emulator maps nothing
+# above, so a read past it would stop the run with an error)
+END = 0x01028000
+recs = chain_run(END - 16, [A4, A1], 0x24)
+expect("kind 5: never reads past the end of the allowed range", recs[-1][1:4], (5, A4, A1))
+uc.mem_write(0x01020000 - 32, IRAM_PATTERN[0x20000 - 32:0x20000 + 4 * 140])
+uc.mem_write(END - 48, IRAM_PATTERN[0x28000 - 48:])
+mask(0x0E)                                 # back to the kinds the next tests expect
 
 # Kind 3: Roland's printf logs its format and first arguments, then prints
 VPRINT = 0x6004AC2C

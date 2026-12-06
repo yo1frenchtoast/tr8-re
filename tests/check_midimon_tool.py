@@ -209,6 +209,10 @@ seq[0] -= 1; put(TR + 32 + 32 * (seq[0] % NREC), seq[0] + 1, 4, 0x2B0, 5, 0x3F80
 d = tr.describe(tr.poll()[-1])
 expect("trace: engine call", "eng  0x01006f70  r1 0x000002b0  r2 0x0005  r3 0x3f800000 (1)  sp0 0x5555"
        "  from 0x6001f56a [irq 15]" in d, d)
+put(TR + 32 + 32 * (seq[0] % NREC), seq[0] + 1, 5, 0x6001BD8D, 0x6000F935, 0, 0, 0, 0); seq[0] += 1
+put(TR + 16, seq[0])
+d = tr.describe(tr.poll()[-1])
+expect("trace: call chain (kind 5), nearest first", d.endswith("stk  0x6001bd8c < 0x6000f934"), d)
 expect("trace: nothing new", tr.poll() == [])
 expect("trace mask", M.trace_mask(fake, 0xFF) == 0x0E and fake.mask == 0x0E)
 expect("cformat", M.cformat("%5d|%-3u|%02X|%c|%%|%s", [-1 & 0xFFFFFFFF, 7, 10, 65]) ==

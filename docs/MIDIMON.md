@@ -51,6 +51,14 @@ then it sets the trace back to `txt` only, as at boot. The kinds:
 | `prm` | the parameter write `FUN_6000F920` (knobs, MIDI CC, Setup, kit, effects) | area, id, value, and the caller |
 | `dsp` | the thunk to the sound engine's routine `0x01007752` (77 callers, see FINDINGS section 10, "Notes") | its arguments r1, r2, r3 (r3 also as a float) and the caller |
 | `eng` | eight other thunks into the sound engine's fast code (table below) | the routine, r1, r2, r3 (also as a float), the first stack word and the caller; only when r3 changed |
+| `stk` | the parameter write, with `prm` | the call chain of each parameter write: up to 6 return addresses found on the stack, nearest first |
+
+`trace prm,stk` shows, after each parameter write, the functions that led to it, for example
+the panel code that handles a pad. A stack word is taken when it is odd, points into the image
+code (`0x60000004`-`0x6005FFFF`) or the fast code (`0x01000304`-`0x0100A673`), and follows a
+call (`bl`, `blx`); the search covers 128 words from the frame of `FUN_6000F920` and stops at
+the end of the allowed range. An old value left on the stack can pass this test, so the chain
+is a list of candidates: read the code at each address.
 
 `eng` sees the thunks that the sound engine's driver (`0x6001F000`-`0x6002DFFF`) calls most:
 
@@ -156,7 +164,7 @@ command byte.
 - Fast read (03): `n = n1 << 7 | n0`. The bytes go in groups of 7: first a byte with their bit 7
   (bit k = byte k of the group), then the 7 bytes with bit 7 cleared; the last group can be
   shorter. The longest reply is 245 bytes, 82 USB-MIDI packets (the limit is 0x56 = 86).
-- Mask (05): bit k turns trace kind k on (1 = `dsp`, 2 = `prm`, 3 = `txt`, 4 = `eng`); bit 8
+- Mask (05): bit k turns trace kind k on (1 = `dsp`, 2 = `prm`, 3 = `txt`, 4 = `eng`, 5 = `stk`); bit 8
   turns the `eng` filter off; other bits are cleared. At boot the mask is `0x08` (`txt` only).
 - Errors: 1 = bad message (length, `nn`, `a4`), 2 = address not allowed, 3 = unknown command.
   A version 1 monitor answers 03, 04 and 05 with error 3.
@@ -181,9 +189,11 @@ means that the record was written again while it was read. The words per kind:
 | 2 `prm` | the word at ctx + 4 (byte 0 = area) | id | value | the caller of `FUN_6000F920` |
 | 3 `txt` | the format string (an address in the image) | argument 1 | argument 2 | argument 3 |
 | 4 `eng` | r1 | r2 | r3 | the first stack word |
+| 5 `stk` | address 1 | address 2 | address 3 | address 4 |
 
 For kind 4 the SysTick word holds the caller, and the exception word holds the low 16 bits of
-the routine (`0x0100xxxx`) in its high half.
+the routine (`0x0100xxxx`) in its high half. For kind 5 they hold addresses 5 and 6 (0 = none);
+a kind-5 record follows the kind-2 record of the same write.
 
 Only these ranges can be read; a read elsewhere is refused with error 2, because it can fault
 (MPU, unmapped addresses) or change a peripheral (reading a FIFO register removes a byte):
@@ -241,7 +251,7 @@ ring of 4-byte USB-MIDI packets and calls the dispatcher `FUN_60007FE6`, whose f
     routine to `mm_eng` (the filter, then `mm_log`), restores r0-r3 and lr and jumps to the
     routine with the stack as the thunk got it. The routines take two words on the stack.
   The hooks use more stack than the code they hook: 40 bytes in `mm_tr_dsp` and `mm_tr_prm`, 32 in
-  `mm_tr_txt` when their kind is off, 20 more when it is on; 48 in `mm_tr_e*` when `eng` is off,
+  `mm_tr_txt` when their kind is off, 20 more when it is on (`mm_tr_prm` with `stk` on: about 50 more, the frame of `mm_stk`); 48 in `mm_tr_e*` when `eng` is off,
   about 70 when it is on. A stack that was nearly full can
   overflow; this is a reason for the hardware test below.
 - **Tasks:** the requests run in the MIDI assign task (the dispatcher's caller at
@@ -249,8 +259,8 @@ ring of 4-byte USB-MIDI packets and calls the dispatcher `FUN_60007FE6`, whose f
   hook; a record is written with interrupts off, so writers in two tasks do not mix. No flash
   access. The monitor writes only its own memory: the trace (written by the hooks and by
   request 05, the mask) and the reply buffer (written by the MIDI assign task only).
-- **Space:** 1424 bytes of code and 6421 bytes of data (the trace, 5152 bytes, the `eng`
-  filter table, 1024 bytes, and the reply buffer) at `0x60290988`, in its own 8 KB (`0x60290988`-`0x60292987`) above the 64 KB that the
+- **Space:** 1652 bytes of code and 6421 bytes of data (the trace, 5152 bytes, the `eng`
+  filter table, 1024 bytes, and the reply buffer) at `0x60290988`, in its own 8 KB (`0x60290988`-`0x60292987`; 119 bytes are left) above the 64 KB that the
   other patches share ([FINDINGS.md](FINDINGS.md) section 12). The patcher grows the image to
   cover it, and the RTOS pool start moves to `0x60292988` (the `motion-poly` move plus 8 KB). No
   literal in the image points into the new 8 KB [code]. The data is part of the image, so the
@@ -270,7 +280,7 @@ build (the update range ends at block `0x3B9`).
 `tests/emu_midimon.py` runs the firmware's own SysEx dispatcher `FUN_60007FE6` on a message put
 in the receive ring, with the payload in place; the send function is a stub that records the
 reply. It runs on an emulated Cortex-M3 (the hooks use `mrs primask`, `cpsid` and `ipsr`).
-107 checks: the sites and the pool literal; the trace header in the image; the Identity
+111 checks: the sites and the pool literal; the trace header in the image; the Identity
 Request still answered on the same port; other SysEx (another maker's id, `7D` without "T8")
 passed on with no reply; ping; reads in the three ranges, at their ends; refused addresses
 (flash window, a MIDI register, the ROM table, the system control space, ranges that cross an
@@ -279,7 +289,9 @@ every byte value, refused and bad fast reads; the trace address and mask. The ho
 through the firmware's own code: the thunk at `0x6004BCBE` (kind off: no record; on: the same
 registers and stack reach `0x01007752`), the accent setter `FUN_60026B48` (one record from
 inside it), `FUN_6000F920` (it still calls `FUN_6000F694` with ctx, id and value and the stock
-stack: this check fails on the first version) and Roland's printf (it
+stack: this check fails on the first version), its call chain (kind 5: only return addresses
+that follow a call, nearest first, at most 6, nothing when bit 5 is off, and no read past the
+end of internal RAM when sp is near it) and Roland's printf (it
 still prints with the same arguments); each `eng` thunk (kind off: no record; on: one record
 with r1, r2, r3, the stack word, the caller and the routine, and the routine gets the same
 registers and stack); the filter (the same value again is not recorded, a new value or another
@@ -355,6 +367,9 @@ Monitor version 2, 2026-12-05, owner's unit, stock firmware + monitor, over USB 
 15. Build 30: starts. At rest, no record. Each instrument's tune, decay, level (and BD and SD
    attack and comp) and eight effect CCs moved by 2 steps and back: the table in FINDINGS. 45
    moves, no record lost.
+16. Build 33 (`efx-probe-midimon`, kind `stk`): not flashed yet. Check that it starts, that
+   `trace prm,stk` gives a chain after each parameter write, and that pattern playback is as
+   before.
 
 To do: a `motion-midimon` build (version 2 with the motion payload) on the unit.
 
