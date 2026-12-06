@@ -49,6 +49,9 @@ const FR = {
   "foot.docs": "Documentation et source",
   "foot.version": "Version",
   "foot.changes": "Nouveautés",
+  "pick.title": "Types de delay cachés : choisissez le type de chaque pad",
+  "pick.hint": "Les pads 9 à 16 de la sélection du type de DELAY prennent les types choisis ici ; les pads 1 à 8 gardent les types d'origine. Un même type peut aller sur plusieurs pads.",
+  "pick.reset": "Revenir au choix par défaut",
   "beta.banner": "Version bêta, pas encore intégrée.",
   "beta.banner2": "Sauvegardez vos patterns et kits (sauvegarde USB) et dites sur l'issue ce que vous constatez.",
   "beta.back": "Retour au flasher stable",
@@ -73,6 +76,31 @@ const MSG = {
 };
 const REPO = "https://github.com/yo1frenchtoast/tr8-re/blob/main/";
 
+// The delay types 0-16 for the pad picker of the hidden delay types (table "efx-pick" of the
+// efx patch, docs/EFX.md). 0-7: Roland's names; 8-16: what was heard on a unit.
+const DELAY_TYPES = [
+  ["One Head Tape", "One Head Tape"], ["Three Head Tape", "Three Head Tape"],
+  ["Digital Single Delay", "Digital Single Delay"], ["Digital Pan Delay", "Digital Pan Delay"],
+  ["Reverse Single Delay", "Reverse Single Delay"], ["Reverse Pan Delay", "Reverse Pan Delay"],
+  ["Stereo Flanger", "Stereo Flanger"], ["Bit Crusher", "Bit Crusher"],
+  ["High-pass delay", "Delay passe-haut"], ["Flanger (second variant)", "Flanger (deuxième variante)"],
+  ["Phaser", "Phaser"], ["Phaser, more resonance", "Phaser, plus de résonance"],
+  ["Unclear: tremolo or low-pass?", "Pas clair : trémolo ou passe-bas ?"], ["Distortion", "Distorsion"],
+  ["LFO filter", "Filtre à LFO"], ["Distortion or bit crusher", "Distorsion ou bit crusher"],
+  ["Resonant high-pass on the whole mix", "Passe-haut résonant sur tout le mix"],
+];
+const KNOBS = {   // what TIME and FEEDBACK do, where it was heard (docs/EFX.md, "Hardware test")
+  8: ["LEVEL = dry/wet", "LEVEL = sec/mouillé"], 13: ["TIME = gain, FEEDBACK = high-pass", "TIME = gain, FEEDBACK = passe-haut"],
+  14: ["TIME = LFO rate, FEEDBACK = cutoff", "TIME = vitesse du LFO, FEEDBACK = coupure"],
+  16: ["TIME = cutoff, FEEDBACK = resonance", "TIME = coupure, FEEDBACK = résonance"],
+};
+const PICK_DEFAULT = [8, 9, 10, 11, 13, 14, 15, 16];
+let pick = PICK_DEFAULT.slice();
+try {
+  const saved = JSON.parse(localStorage.getItem("efx-pick"));
+  if (Array.isArray(saved) && saved.length === 8 && saved.every((v) => Number.isInteger(v) && v >= 0 && v <= 16)) pick = saved;
+} catch { /* storage blocked or bad value */ }
+
 // tr8patch.js reports in English (it is shared with tests/site_check.mjs). Its messages are
 // translated here; the technical lines (sections, addresses, sites) stay as they are.
 const FR_MSG = [
@@ -91,6 +119,8 @@ const FR_MSG = [
   [/^internal error: compressor round trip failed$/, "erreur interne : la recompression a échoué"],
   [/^patched application too big$/, "application modifiée trop grande"],
   [/^unknown patch (.+)$/, "patch inconnu $1"],
+  [/^(.+): give (\d+) values from (\d+) to (\d+)$/, "$1 : il faut $2 valeurs de $3 à $4"],
+  [/^(.+): the table is not in the payload$/, "$1 : la table n'est pas dans le payload"],
   [/^these patches use the same free memory and cannot be combined$/, "ces patches utilisent la même mémoire libre et ne peuvent pas être combinés"],
   [/^zip file not readable$/, "fichier zip illisible"],
   [/^zip compression method not supported$/, "méthode de compression du zip non prise en charge"],
@@ -125,6 +155,7 @@ function setLang(l) {
   });
   document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
   renderMods();
+  renderPick();
   renderBeta();
   renderGuide();
   showDrop();
@@ -187,6 +218,38 @@ function renderMods() {
     doc.textContent = `${MSG[lang].doc} →`;
     box.append(card);
   }
+}
+
+// The pad picker is shown when the build has the "efx-pick" table (the hidden delay types).
+function renderPick() {
+  const name = manifest && pickPatch();
+  const show = Boolean(name && manifest.patches[name].tables?.["efx-pick"]);
+  $("pick").hidden = !show;
+  if (!show) return;
+  const i = lang === "fr" ? 1 : 0;
+  $("pick-pads").replaceChildren(...pick.map((t, k) => {
+    const sel = el("select");
+    sel.id = `pick-${k + 9}`;
+    DELAY_TYPES.forEach((names, v) => {
+      const o = el("option", null, `${v} · ${names[i]}`);
+      o.value = String(v);
+      o.selected = v === t;
+      sel.append(o);
+    });
+    const note = el("small", null, KNOBS[t]?.[i] ?? "");
+    sel.addEventListener("change", () => {
+      pick[k] = Number(sel.value);
+      note.textContent = KNOBS[pick[k]]?.[i] ?? "";
+      savePick();
+      refresh();
+    });
+    const lab = el("label", "pick-pad", el("span", null, `PAD ${k + 9}`), sel, note);
+    return lab;
+  }));
+}
+
+function savePick() {
+  try { localStorage.setItem("efx-pick", JSON.stringify(pick)); } catch { /* ignore */ }
 }
 
 function issueLink(n) {
@@ -357,6 +420,7 @@ function renderLog() {
 
 function refresh() {
   renderGuide();
+  if ($("pick").hidden !== !(manifest && pickPatch() && manifest.patches[pickPatch()].tables?.["efx-pick"])) renderPick();
   output = null;
   $("download").hidden = true;
   const name = manifest && pickPatch();
@@ -392,7 +456,9 @@ async function run() {
   log(() => `${MSG[lang].building} ${what}`);
   try {
     await new Promise((r) => setTimeout(r, 30));            // let the page repaint first
+    const tables = manifest.patches[name].tables?.["efx-pick"] ? { "efx-pick": pick.slice() } : {};
     output = await build(input, manifest, [name], {
+      tables,
       log: (t) => log(t),
       progress: (f) => ($("meter-bar").style.width = `${Math.round(f * 100)}%`),
     });
@@ -420,6 +486,7 @@ const drop = $("drop");
 ["dragleave", "drop"].forEach((t) => drop.addEventListener(t, () => drop.classList.remove("over")));
 drop.addEventListener("drop", (e) => { e.preventDefault(); e.dataTransfer.files[0] && takeFile(e.dataTransfer.files[0]); });
 $("accept").addEventListener("change", refresh);
+$("pick-reset").addEventListener("click", () => { pick = PICK_DEFAULT.slice(); savePick(); renderPick(); refresh(); });
 $("build").addEventListener("click", run);
 $("download").addEventListener("click", download);
 document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));

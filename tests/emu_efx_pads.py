@@ -2,13 +2,14 @@
 """Emulate the hidden delay types feature (patches/efx/efx.c, docs/EFX.md) in the patched image.
 
   python3 tests/emu_efx_pads.py work/patched_efx/appA.bin [work/patched_stock/appA.bin]
-      [--payload patches/fxcc/payload_efx_fxcc.json]
+      [--payload patches/fxcc/payload_efx_fxcc.json] [--pick 16,13,14,8,9,10,11,12]
 
 Runs the firmware's own step pad handler FUN_6004DDF0 for the 16 pads, with two stubs: the edit
 mode (FUN_6001B12E returns the mode) and the setter FUN_600186FA (records index and value). The
 range comes from the patched parameter table, read by the firmware's own code. Then the range
 check FUN_6000F694 and the delay type callback in the payload. With a stock image as second
-argument, the handler is run on it too: pads 9-16 must do nothing there.
+argument, the handler is run on it too: pads 9-16 must do nothing there. --pick: the image was
+built with --efx-pick, and pads 9-16 must give these types (default 8-11, 13-16).
 """
 import json, os, struct, sys
 from unicorn import Uc, UC_ARCH_ARM, UC_MODE_THUMB, UC_HOOK_CODE
@@ -18,8 +19,11 @@ from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_AR
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
 PAYLOAD = sys.argv[sys.argv.index("--payload") + 1] if "--payload" in sys.argv else "patches/efx/payload.json"
-ARGS = [a for a in ARGS if a != PAYLOAD]
-FN = json.load(open(os.path.join(ROOT, PAYLOAD)))["symbols"]["efx_delay_type"]
+PICK = sys.argv[sys.argv.index("--pick") + 1] if "--pick" in sys.argv else "8,9,10,11,13,14,15,16"
+ARGS = [a for a in ARGS if a not in (PAYLOAD, PICK)]
+PICK = [int(v) for v in PICK.split(",")]
+SYMS = json.load(open(os.path.join(ROOT, PAYLOAD)))["symbols"]
+FN = SYMS["efx_delay_type"]
 HANDLER, HELD, MODE, SETTER = 0x6004DDF0, 0x60013168, 0x6001B12E, 0x6001BDA4
 SET, RANGE_CHECK, SLOT, STOCK_CB = 0x600186FA, 0x6000F694, 0x6007F260, 0x600216E2
 THIS = 0x70008000
@@ -63,6 +67,7 @@ rec = lambda i: struct.unpack_from("<4i", img, 0x5D3EC + 16 * i)[:3]
 expect("range of id 0x8A (delay type): -1..15, default 0", rec(0x8A), (-1, 15, 0))
 expect("ids 0x89 (reverb) and 0x8B (side chain) keep -1..7", (rec(0x89), rec(0x8B)), ((-1, 7, 0),) * 2)
 expect("table word points to the payload", struct.unpack_from("<I", img, SLOT - 0x60000000)[0], FN | 1)
+expect("pad table efx_pick in the image", list(img[SYMS["efx_pick"] - 0x60000000:][:8]), PICK)
 
 # Pads in the delay type selection (edit mode 2 = Efx index 1 = id 0x8A)
 st["mode"] = 2
@@ -83,9 +88,9 @@ expect("range check, reverb type: 8 still out", (check(0x89, 7), check(0x89, 8))
 
 # The callback: value -> type
 types = [run(FN, 0, v)[1] for v in range(16)]
-expect("callback: values 0..11 -> types 0..11, 12..15 -> 13..16", types,
-       [[("type", 0, t)] for t in list(range(12)) + [13, 14, 15, 16]])
-expect("callback, mode 1: mapped too", run(FN, 1, 14)[1], [("type", 1, 15)])
+expect(f"callback: values 0..7 -> types 0..7, 8..15 -> {PICK}", types,
+       [[("type", 0, t)] for t in list(range(8)) + PICK])
+expect("callback, mode 1: mapped too", run(FN, 1, 14)[1], [("type", 1, PICK[6])])
 expect("callback: -1 and 16 go on unchanged", (run(FN, 0, 0xFFFFFFFF)[1], run(FN, 0, 16)[1]),
        ([("type", 0, 0xFFFFFFFF)], [("type", 0, 16)]))
 

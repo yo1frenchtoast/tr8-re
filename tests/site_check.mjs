@@ -3,6 +3,8 @@
 //   node tests/site_check.mjs TR8_UPD.BIN-or-tr8_sys_v161.zip work/TR8_UPD_<name>.BIN...
 //
 // Each reference file name gives the patch: work/TR8_UPD_poly.BIN -> poly.
+// A reference may name a table after a colon, as tr8patch.py --efx-pick built it:
+// work/TR8_UPD_efx_pick.BIN:efx=efx-pick=16,13,14,8,9,10,11,12 (patch efx, table efx-pick).
 import { readFileSync } from "node:fs";
 import { build, extractUpdate, PatchError } from "../site/tr8patch.js";
 
@@ -14,12 +16,18 @@ const expect = (name, ok, detail = "") => {
   fails += !ok;
   console.log(`${ok ? "PASS" : "FAIL"} ${name}${ok ? "" : "  " + detail}`);
 };
-for (const ref of refs) {
-  const name = ref.match(/TR8_UPD_(.+)\.BIN$/)[1].replace(/_/g, "-");
+for (const arg of refs) {
+  const [ref, opt] = arg.split(":");
+  let name = ref.match(/TR8_UPD_(.+)\.BIN$/)[1].replace(/_/g, "-"), tables = {};
+  if (opt) {
+    const [patch, table, values] = opt.split("=");
+    name = patch;
+    tables = { [table]: values.split(",").map(Number) };
+  }
   const want = new Uint8Array(readFileSync(ref));
-  const got = await build(img, manifest, [name]);
+  const got = await build(img, manifest, [name], { tables });
   const diff = got.findIndex((v, k) => v !== want[k]);
-  expect(`${name}: same file as tr8patch.py`, got.length === want.length && diff < 0, `first difference at 0x${diff.toString(16)}`);
+  expect(`${name}${opt ? ` (${opt.split("=").slice(1).join(" ")})` : ""}: same file as tr8patch.py`, got.length === want.length && diff < 0, `first difference at 0x${diff.toString(16)}`);
 }
 const rejects = async (label, fn) => {
   try { await fn(); expect(label, false, "no error"); }
@@ -29,6 +37,10 @@ await rejects("patched file is refused as input", async () => {
   const patched = await build(img, manifest, [Object.keys(manifest.patches)[0]]);
   await build(patched, manifest, ["poly"]);
 });
+await rejects("a pad table out of range is refused",
+  () => build(img, manifest, ["efx"], { tables: { "efx-pick": [8, 9, 10, 11, 13, 14, 15, 17] } }));
+await rejects("a pad table of the wrong size is refused",
+  () => build(img, manifest, ["efx"], { tables: { "efx-pick": [8, 9] } }));
 await rejects("motion + poly cannot be combined", () => build(img, manifest, ["motion", "poly"]));
 await rejects("truncated file is refused", () => build(img.subarray(0, 0x200000), manifest, ["poly"]));
 const bad = Uint8Array.from(img); bad[0x30100] ^= 1;

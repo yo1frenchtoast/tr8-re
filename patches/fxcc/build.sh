@@ -17,6 +17,6 @@ $CC -c ../efx/efx.c -o efx.o
 $LD -T ../efx/efx.ld --gc-sections -e fxcc_receive fxcc.o -o fxcc.elf
 python3 -I ../../tools/elf2payload.py fxcc.elf fxcc_receive > payload.json
 $LD -T ../efx/efx.ld --gc-sections -e fxcc_receive -u efx_delay_type fxcc.o efx.o -o efx_fxcc.elf
-python3 -I ../../tools/elf2payload.py efx_fxcc.elf fxcc_receive efx_delay_type > payload_efx_fxcc.json
+python3 -I ../../tools/elf2payload.py efx_fxcc.elf fxcc_receive efx_delay_type efx_pick > payload_efx_fxcc.json
 rm -f fxcc.o efx.o fxcc.elf efx_fxcc.elf
 echo "payload.json and payload_efx_fxcc.json updated"

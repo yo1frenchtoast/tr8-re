@@ -161,19 +161,21 @@ SHOWN["kitlock"] = dict(group="image", provides=["kitlock"], status="tested", do
                         title=_LOCK_TITLE, text=_LOCK_TEXT)
 
 
-# Hidden delay types (docs/EFX.md, issue #8). Its 20 bytes are in the developer-dump cave, so it
+# Hidden delay types (docs/EFX.md, issue #8). Its 32 bytes are in the developer-dump cave, so it
 # does not combine with motion and poly yet (group "cave").
 SHOWN["efx"] = dict(group="cave", provides=["efx"], status="experimental", doc="docs/EFX.md",
                     title={"en": "Hidden delay types", "fr": "Types de delay cachés"},
                     text={"en": "In the DELAY type selection, step pads 9-16 select eight delay types "
                                 "that the TR-8 has but does not offer: a high-pass delay, a flanger, two "
                                 "phasers, a distortion, an LFO filter, a bit crusher and a resonant high-pass "
-                                "filter on the whole mix (pad 16). Pads 1-8 are unchanged. Saved with the kit.",
+                                "filter on the whole mix (pad 16). Pads 1-8 are unchanged. Saved with the kit. The "
+                                "type of each pad 9-16 can be chosen before you build.",
                           "fr": "Dans la sélection du type de DELAY, les pads 9 à 16 choisissent huit types "
                                 "de delay que la TR-8 contient sans les proposer : un delay passe-haut, un "
                                 "flanger, deux phasers, une distorsion, un filtre à LFO, un bit crusher et un "
                                 "filtre passe-haut résonant sur tout le mix (pad 16). Les pads 1 à 8 ne "
-                                "changent pas. Sauvegardé avec le kit."})
+                                "changent pas. Sauvegardé avec le kit. Le type de chaque pad 9 à 16 peut être "
+                                "choisi avant de construire."})
 
 # Effect types and sends by MIDI CC (docs/FXCC.md), alone and with the hidden delay types. Also
 # in the developer-dump cave (group "cave").
@@ -205,6 +207,8 @@ def main():
                    for a, o, r in spec["sites"]],
             allowed=spec["allowed"], keep=spec["keep"],
             regions=pay["regions"], symbols=pay["symbols"], ram=pay.get("ram", []))
+        if spec.get("tables"):
+            out["patches"][name]["tables"] = spec["tables"]
     path = os.path.join(ROOT, "site", "patches.json")
     with open(path, "w") as f:
         json.dump(out, f, indent=1)

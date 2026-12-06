@@ -3,10 +3,11 @@
   {
    "section": ".text",
    "addr": 1610682704,
-   "data": "21f003020c2a024a08bf0131104700bfe3160260"
+   "data": "a1f10802072a01d80149895c014a104768110160e316026008090a0b0d0e0f10"
   }
  ],
  "symbols": {
-  "efx_delay_type": 1610682705
+  "efx_delay_type": 1610682705,
+  "efx_pick": 1610682728
  }
 }

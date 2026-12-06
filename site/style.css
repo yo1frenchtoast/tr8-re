@@ -103,6 +103,20 @@ h2 { margin: 0 0 6px; display: flex; align-items: center; gap: 12px; font: 600 2
 .tag { flex: none; font: 600 12px "Barlow Condensed", sans-serif; letter-spacing: .12em; text-transform: uppercase; padding: 2px 7px; border-radius: 2px; color: #0b0d07; background: var(--green); }
 .tag.exp { background: var(--orange); }
 
+/* pad picker of the hidden delay types (efx-pick) */
+.pick { margin-top: 16px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: #101213; }
+.pick[hidden] { display: none; }
+.pick-title { margin: 0 0 6px; font: 600 20px/1.15 "Barlow Condensed", sans-serif; letter-spacing: .03em; }
+.pick-pads { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 10px; }
+.pick-pad { display: grid; gap: 4px; }
+.pick-pad span { font: 600 14px "Barlow Condensed", sans-serif; letter-spacing: .08em; color: var(--yellow); }
+.pick-pad select { width: 100%; font: inherit; font-size: 16px; min-height: 44px; padding: 6px 8px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+.pick-pad select:focus-visible, .pick-reset:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.pick-pad small { min-height: 1.4em; color: var(--muted); font-size: 14px; }
+.pick-actions { margin: 12px 0 0; }
+.pick-reset { min-height: 44px; padding: 0 14px; font: inherit; color: var(--text); background: none; border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; }
+.pick-reset:hover { border-color: var(--green); }
+
 /* file drop */
 .drop { display: grid; gap: 6px; place-items: center; text-align: center; padding: 30px 16px; border: 1px dashed #3a4044; border-radius: var(--radius); background: #0e1011; cursor: pointer; transition: border-color .15s, background .15s; }
 .drop:hover, .drop.over { border-color: var(--green); background: rgba(166, 242, 15, .04); }

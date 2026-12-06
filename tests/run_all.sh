@@ -33,6 +33,11 @@ printf '%-14s ' "  tool";      $PY -I tests/check_midimon_tool.py | tail -1
 printf '%-14s ' "  unitcheck"; $PY -I tests/check_unitcheck.py | tail -1
 printf '%-14s ' "  fxmeasure"; $PY -I tests/check_fxmeasure.py | tail -1
 run efx      patched_efx   emu_efx_pads.py work/patched_stock/appA.bin
+# The pad table chosen at build time (--efx-pick, and the web flasher's picker).
+PICK=16,13,14,8,9,10,11,12
+$PY -I tools/tr8patch.py "$IN" work/TR8_UPD_efx_pick.BIN --patch efx --efx-pick $PICK > /dev/null
+$PY -I tools/tr8fw.py extract work/TR8_UPD_efx_pick.BIN work/patched_efx_pick > /dev/null
+printf '%-14s ' "  + pick";    $PY tests/emu_efx_pads.py work/patched_efx_pick/appA.bin --pick $PICK | tail -1
 run fxcc     patched_fxcc  emu_fxcc.py
 run efx-fxcc patched_efx_fxcc emu_fxcc.py --efx
 printf '%-14s ' "  + efx";     $PY tests/emu_efx_pads.py work/patched_efx_fxcc/appA.bin work/patched_stock/appA.bin --payload patches/fxcc/payload_efx_fxcc.json | tail -1
@@ -116,5 +121,6 @@ if command -v node > /dev/null; then
         work/TR8_UPD_motion_poly.BIN work/TR8_UPD_chain.BIN work/TR8_UPD_motion_chain.BIN \
         work/TR8_UPD_poly_chain.BIN work/TR8_UPD_motion_poly_chain.BIN \
         work/TR8_UPD_cond.BIN work/TR8_UPD_*_cond.BIN \
-        work/TR8_UPD_kitlock.BIN work/TR8_UPD_*_kitlock.BIN work/TR8_UPD_efx.BIN work/TR8_UPD_fxcc.BIN work/TR8_UPD_efx_fxcc.BIN | tail -1
+        work/TR8_UPD_kitlock.BIN work/TR8_UPD_*_kitlock.BIN work/TR8_UPD_efx.BIN work/TR8_UPD_fxcc.BIN work/TR8_UPD_efx_fxcc.BIN \
+        "work/TR8_UPD_efx_pick.BIN:efx=efx-pick=$PICK" | tail -1
 fi

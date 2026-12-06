@@ -21,6 +21,6 @@ clang --target=thumbv7m-none-eabi -mcpu=cortex-m3 -mthumb -Oz -ffreestanding -fn
       -fno-common -ffunction-sections -fdata-sections -nostdlib -Wall -Wextra -I../include \
       -c efx.c -o efx.o
 $LD -T efx.ld --gc-sections -e efx_delay_type efx.o -o efx.elf
-python3 -I ../../tools/elf2payload.py efx.elf efx_delay_type > payload.json
+python3 -I ../../tools/elf2payload.py efx.elf efx_delay_type efx_pick > payload.json
 rm -f efx.o efx.elf
 echo "payload.json and payload_probe.json updated"

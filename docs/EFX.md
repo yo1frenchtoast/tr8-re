@@ -140,9 +140,27 @@ Type 12 is left out: the owner heard nothing of use in it.
    The LED code (`FUN_60016386`, delay case `0x60016866`) lights the pad whose index is the
    value, dims the pads up to the max and turns the others off, so pads 9-16 light as available
    [code]. The records of `0x89` (reverb) and `0x8B` (side chain) do not change.
-2. The parameter-change table word at `0x6007F260` points to `efx_delay_type` (20 bytes in the
-   developer-dump cave), which gives the stock callback `FUN_600216E2` the type of each value:
-   12..15 become 13..16, every other value goes on unchanged.
+2. The parameter-change table word at `0x6007F260` points to `efx_delay_type` (32 bytes in the
+   developer-dump cave: the code and the 8-byte table `efx_pick`), which gives the stock
+   callback `FUN_600216E2` the type of each value: the values 8..15 (pads 9-16) become
+   `efx_pick[0..7]`, by default 8, 9, 10, 11, 13, 14, 15, 16; every other value goes on
+   unchanged.
+
+**Choosing the type of each pad (`efx-pick`).** The table `efx_pick` is in the image, so the
+type of each pad 9-16 is chosen when the firmware is built, not on the unit. The owner's idea
+(2026-12-06): let each user pick the types they want, with the descriptions of the effect sheets.
+
+- Web flasher: when the build has the hidden delay types, a block under the mod cards shows one
+  list per pad 9-16 with the delay types 0-16 (Roland's names for 0-7, what was heard for 8-16).
+  The choice is kept in the browser. "Back to the default choice" gives the table above.
+- Patcher: `tools/tr8patch.py IN OUT --patch efx --efx-pick 16,13,14,8,9,10,11,12` (eight types,
+  pads 9 to 16). The same option works with `efx-fxcc` and the `-midimon` builds.
+- Both check each value (0..16, any delay type, the same type on several pads is allowed) and
+  that the 8 bytes are inside the payload, then write them over the default. The table is
+  `tables` in the patch spec and in `site/patches.json` (symbol, size, min, max), so a later patch
+  can offer a table the same way.
+- Type 12 can be chosen: it is a valid type of the stock callback (its own DSP program, heard on
+  the unit, of no interest to the owner) [unit, by ear].
 
 **Tasks.** The callback runs where the stock one runs (the panel task for a pad, the MIDI task
 for a Program Change that loads a kit). It calls only the stock callback; no flash access, no
@@ -153,8 +171,12 @@ shared buffer.
 
 - Power cut: the same as for a stock type change (the stock store's journal).
 - Failed write: the stock code; the patch does not change RAM state of its own.
-- Values used as an index: the stock callback takes 0..16 (above 16: 0); the map gives at most
-  16, and the range check keeps stored values in -1..15.
+- Values used as an index: the stock callback takes 0..16 (above 16: 0); the table gives at
+  most 16 (the patcher and the flasher refuse more), and the range check keeps stored values in
+  -1..15, so `efx_pick` is read at index 0..7 only.
+- A kit stores the pad (the value 8..15), not the type. A kit saved with pad 12 plays the type
+  that the flashed firmware puts on pad 12: a firmware built with another choice changes the
+  sound of that kit.
 - Stock reflash: the stock getter (`FUN_6000F844` -> `FUN_6000F7DE`) checks every read against
   the range, -1..7 there, and gives the default 0 for a value 8..15 [code]. So a kit with a
   hidden type plays type 0 (pad 1); the value stays in the kit and comes back with this patch.
@@ -165,8 +187,11 @@ shared buffer.
 
 **Tests.** `tests/emu_efx_pads.py` runs the firmware's own pad handler on the patched image for
 the 16 pads in the three type selections (only the delay one takes pads 9-16), the range check
-of the store, and the callback map; on the stock image, pads 9-16 do nothing in the delay
-selection (the check that fails without the patch).
+of the store, and the callback map read from the table in the image; on the stock image, pads
+9-16 do nothing in the delay selection (the check that fails without the patch). With `--pick`
+it checks an image built with `--efx-pick` (run_all: `16,13,14,8,9,10,11,12`).
+`tests/site_check.mjs` checks that the web flasher builds the same file as the patcher for that
+choice, and that it refuses a table out of range or of the wrong size.
 
 **Hardware test** (2026-12-06, owner's unit, builds 34 `efx` / 35 `efx-midimon`): the owner
 reports that it works on this list: pads 9-16 select the types in the table, the pad
@@ -278,7 +303,7 @@ range check). The type the pad gives is the key itself: pad n selects type n - 1
 ## Next steps
 
 1. A beta flasher for h7g8yf7n6t-alt (push `beta/efx`, reply on issue #8): needs the owner's go.
-2. Combine with `motion` and `poly`: move the 20 bytes out of the developer-dump cave.
+2. Combine with `motion` and `poly`: move the 32 bytes out of the developer-dump cave.
 3. If a reverb filter is wanted later: a reverb record cannot go above 800 Hz with the stock table (index 17 is the
    last high-pass entry, FINDINGS section 10); a higher cutoff needs new coefficients, and it
    still filters only the reverb sound [hyp].

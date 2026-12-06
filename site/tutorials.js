@@ -363,6 +363,7 @@ export const TUTORIALS = {
         ["Pad [[16]] (type 16)", "Resonant high-pass filter on the whole mix: [[TIME]] = cutoff, [[FEEDBACK]] = resonance, [[LEVEL]] = dry/wet"],
       ],
       notes: [
+        "The table gives the default choice. Under the mod cards, the flasher lets you put any delay type (0-16) on each of the pads 9-16 before you build.",
         "The pad of the current type lights like a stock one. The type is saved with the kit, like a stock type.",
         "After a stock reflash, a kit with one of these types plays type 1 (pad 1).",
         "Not yet combined with motion and polyrhythm.",
@@ -389,6 +390,7 @@ export const TUTORIALS = {
         ["Pad [[16]] (type 16)", "Filtre passe-haut résonant sur tout le mix : [[TIME]] = fréquence de coupure, [[FEEDBACK]] = résonance, [[LEVEL]] = dry/wet"],
       ],
       notes: [
+        "Le tableau donne le choix par défaut. Sous les cartes des mods, le flasher permet de mettre n'importe quel type de delay (0 à 16) sur chacun des pads 9 à 16 avant de construire.",
         "Le pad du type en cours s'allume comme un pad d'origine. Le type est sauvegardé avec le kit, comme un type d'origine.",
         "Après un retour au firmware d'origine, un kit réglé sur l'un de ces types joue le type 1 (pad 1).",
         "Pas encore combiné avec motion et le polyrythme.",

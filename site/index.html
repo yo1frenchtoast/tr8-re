@@ -44,6 +44,12 @@
       <h2><span class="num">1</span><span data-i18n="mod.title">Choose your mods</span></h2>
       <p class="hint" data-i18n="mod.hint">Tick one or more mods: the flasher builds one firmware that contains exactly those.</p>
       <div class="mods" id="mods" role="group"></div>
+      <div class="pick" id="pick" hidden>
+        <h3 class="pick-title" id="pick-title" data-i18n="pick.title">Hidden delay types: choose the type of each pad</h3>
+        <p class="hint" data-i18n="pick.hint">Pads 9 to 16 of the DELAY type selection get the types chosen here; pads 1 to 8 stay the stock types. The same type may go on several pads.</p>
+        <div class="pick-pads" id="pick-pads" role="group" aria-labelledby="pick-title"></div>
+        <p class="pick-actions"><button type="button" class="pick-reset" id="pick-reset" data-i18n="pick.reset">Back to the default choice</button></p>
+      </div>
       <div class="guide-wrap" id="guide-wrap" hidden>
         <h3 class="guide-title" id="guide-title" data-i18n="guide.title">How to use them</h3>
         <p class="hint" data-i18n="guide.hint">Each mod works the same way when several are built together.</p>

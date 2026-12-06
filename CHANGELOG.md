@@ -49,6 +49,9 @@ Idea and request by [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt)
   resonant high-pass filter on the whole mix (TIME = cutoff, FEEDBACK = resonance, LEVEL =
   dry/wet). The type is saved with the kit like a stock type; after a stock reflash a kit with
   one of these types plays type 1 (pad 1). Unit: 2026-12-06.
+- **New (beta):** choose the type of each pad 9-16 before you build: a list per pad in the web
+  flasher, `--efx-pick` in `tools/tr8patch.py`. Any delay type 0-16, type 12 included. A kit
+  keeps the pad, so it plays the type that the flashed firmware puts on that pad. Emulation only.
 
 ### MIDI monitor ([docs/MIDIMON.md](docs/MIDIMON.md))
 

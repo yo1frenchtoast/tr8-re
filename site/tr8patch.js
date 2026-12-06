@@ -138,7 +138,20 @@ export async function loadApp(img, manifest) {
   return Uint8Array.from(out);
 }
 
-export function applyPatch(app, spec, log) {
+// A patch table (spec.tables, e.g. "efx-pick"): bytes of the payload that the user may choose,
+// each checked, written over the payload's default (tools/tr8patch.py set_table).
+function setTable(app, spec, name, values, log) {
+  const t = spec.tables[name];
+  if (!Array.isArray(values) || values.length !== t.size || values.some((v) => !Number.isInteger(v) || v < t.min || v > t.max))
+    throw new PatchError(`${name}: give ${t.size} values from ${t.min} to ${t.max}`);
+  const a = spec.symbols[t.symbol];
+  if (!spec.regions.some((r) => r.addr <= a && a + t.size <= r.addr + r.data.length / 2))
+    throw new PatchError(`${name}: the table is not in the payload`);
+  app.set(values, a - BASE);
+  log?.(`  table  ${name} = ${values.join(",")}`);
+}
+
+export function applyPatch(app, spec, log, tables = {}) {
   const syms = spec.symbols;
   for (const s of spec.sites) {
     const o = s.addr - BASE, orig = unhex(s.orig);
@@ -164,6 +177,8 @@ export function applyPatch(app, spec, log) {
     app.set(data, a - BASE);
     log?.(`  ${r.section.padEnd(6)} 0x${a.toString(16)}  ${data.length} bytes`);
   }
+  for (const [name, values] of Object.entries(tables))
+    if (spec.tables?.[name]) setTable(app, spec, name, values, log);
   for (const r of spec.ram || []) log?.(`  ${r.section.padEnd(6)} 0x${r.addr.toString(16)}  ${r.size} bytes (patch RAM)`);
   for (const s of spec.sites) log?.(`  site   0x${s.addr.toString(16)} -> ${s.repl.bytes ? "0x" + s.repl.bytes : s.repl}`);
   return app;
@@ -193,7 +208,7 @@ export function pack(img, newApp, onProgress) {
 }
 
 // Full build: check the input, patch, recompress, re-check the output.
-export async function build(img, manifest, names, { log, progress } = {}) {
+export async function build(img, manifest, names, { log, progress, tables } = {}) {
   checkContainer(img);
   let app = await loadApp(img, manifest);
   log?.("input: TR-8 v1.61 TR8_UPD.BIN, all checks OK");
@@ -204,7 +219,7 @@ export async function build(img, manifest, names, { log, progress } = {}) {
     if (groups.has(spec.group)) throw new PatchError("these patches use the same free memory and cannot be combined");
     groups.add(spec.group);
     log?.(`patch ${name}`);
-    app = applyPatch(app, spec, log);
+    app = applyPatch(app, spec, log, tables);
   }
   log?.("compressing the application...");
   const out = pack(img, app, progress);

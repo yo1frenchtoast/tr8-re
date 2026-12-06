@@ -289,7 +289,8 @@ for _base in [n for n in list(PATCHES) if not n.startswith("kit") and not n.ends
 # Hidden delay types on step pads 9-16 for issue #8 (patches/efx/efx.c, docs/EFX.md). The range
 # max of Efx id 0x8A (delay type) in the parameter table goes from 7 to 15, so the panel handler
 # FUN_6004DDF0 takes pads 9-16 (values 8..15); the delay type callback (table word 0x6007F260)
-# maps 12..15 to the types 13..16. 20 bytes in the developer-dump cave; nothing new is stored.
+# maps 8..15 (pads 9-16) through the table efx_pick (default 8-11, 13-16; --efx-pick changes it).
+# 32 bytes in the developer-dump cave; nothing new is stored.
 EFX_RANGE_MAX = 0x6005D3EC + 16 * 0x8A + 4        # max word of the id's 16-byte record
 PATCHES["efx"] = {
     "doc": "DELAY step pads 9-16 select the hidden delay types 8-11, 13-16 (docs/EFX.md)",
@@ -300,6 +301,9 @@ PATCHES["efx"] = {
         (EFX_RANGE_MAX, struct.pack("<i", 7), struct.pack("<i", 15)),       # delay type range max
         (0x6007F260, struct.pack("<I", 0x600216E3), "ptr:efx_delay_type"),  # delay type callback
     ],
+    # The types of pads 9-16 (efx_pick in efx.c): 8 bytes of the payload that --efx-pick and the
+    # web flasher may change, each a delay type 0..16.
+    "tables": {"efx-pick": {"symbol": "efx_pick", "size": 8, "min": 0, "max": 16}},
 }
 
 # Effect types and sends by MIDI CC (patches/fxcc/fxcc.c, docs/FXCC.md): the only call of the
@@ -320,6 +324,7 @@ PATCHES["efx-fxcc"] = {
     "allowed": PATCHES["efx"]["allowed"],
     "keep": PATCHES["efx"]["keep"],
     "sites": PATCHES["efx"]["sites"] + [_fxcc_site],
+    "tables": PATCHES["efx"]["tables"],
 }
 
 # Effects probe for issue #8 (patches/efx/probe.c, docs/EFX.md): pads 1..8 of DELAY play the
@@ -377,6 +382,7 @@ for _base in [n for n in list(PATCHES) if n != "midimon"]:
         "keep": PATCHES[_base]["keep"],
         # the monitor's pool move (+68 KB) replaces the build's own (+64 KB), if it has one
         "sites": [s for s in PATCHES[_base]["sites"] if s[0] != _POOL_SITE] + _midimon_sites,
+        "tables": PATCHES[_base].get("tables", {}),
     }
 
 def load_payload(spec):
@@ -433,7 +439,18 @@ def check_container(img, last_block=0x3DF):
         if not tr8fw.parse(img, base)["sum_ok"]:
             sys.exit(f"module {key} byte-sum is wrong: corrupted input file")
 
-def apply(app, spec):
+def set_table(app, spec, syms, regions, name, values):
+    """Write a patch table (spec["tables"]) into the image: each value checked, inside the payload."""
+    t = spec["tables"][name]
+    if len(values) != t["size"] or any(not t["min"] <= v <= t["max"] for v in values):
+        sys.exit(f"{name}: give {t['size']} values from {t['min']} to {t['max']}")
+    a = syms[t["symbol"]]
+    if not any(r["addr"] <= a and a + t["size"] <= r["addr"] + len(r["data"]) // 2 for r in regions):
+        sys.exit(f"{name}: the table is not in the payload")
+    app[a - BASE:a - BASE + t["size"]] = bytes(values)
+    print(f"  table    {name} = {','.join(map(str, values))}")
+
+def apply(app, spec, tables=None):
     pay = load_payload(spec)
     syms = pay["symbols"]
     for addr, orig, repl in spec["sites"]:
@@ -462,6 +479,9 @@ def apply(app, spec):
             app.extend(b"\0" * (end - len(app)))
         app[a - BASE:end] = data
         print(f"  {r['section']:8s} 0x{a:08x} {len(data)} bytes")
+    for name, values in (tables or {}).items():
+        if name in spec.get("tables", {}):
+            set_table(app, spec, syms, pay["regions"], name, values)
     for r in pay.get("ram", []):
         print(f"  {r['section']:8s} 0x{r['addr']:08x} {r['size']} bytes (patch RAM, not in the image)")
     for addr, _, repl in spec["sites"]:
@@ -473,6 +493,8 @@ def main():
     ap.add_argument("input", nargs="?"); ap.add_argument("output", nargs="?")
     ap.add_argument("--patch", action="append", choices=sorted(PATCHES), help="default: motion")
     ap.add_argument("--check", action="store_true", help="only verify the input file")
+    ap.add_argument("--efx-pick", metavar="T9,...,T16",
+                    help="efx: the delay types (0-16) of DELAY pads 9-16, default 8,9,10,11,13,14,15,16")
     ap.add_argument("--list", action="store_true", help="list the available patches")
     ap.add_argument("--version", action="version", version=f"tr8-re {RELEASE} (TR-8 system v1.61)")
     a = ap.parse_args()
@@ -487,9 +509,17 @@ def main():
     print("input: TR-8 v1.61 TR8_UPD.BIN, all checks OK")
     if a.check: return
     if not a.output: ap.error("output path required")
+    tables = {}
+    if a.efx_pick:
+        try:
+            tables["efx-pick"] = [int(v) for v in a.efx_pick.split(",")]
+        except ValueError:
+            ap.error("--efx-pick: comma-separated numbers")
+        if not any("efx-pick" in PATCHES[n].get("tables", {}) for n in a.patch or ["motion"]):
+            ap.error("--efx-pick needs a patch with the hidden delay types (efx)")
     for name in a.patch or ["motion"]:
         print(f"patch {name}: {PATCHES[name]['doc']}")
-        app = apply(app, PATCHES[name])
+        app = apply(app, PATCHES[name], tables)
     tr8fw.pack(img, "appA", bytes(app), a.output)
     out = bytearray(open(a.output, "rb").read())
     keep_log(out)

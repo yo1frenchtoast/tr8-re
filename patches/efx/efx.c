@@ -10,11 +10,13 @@
  *
  *    pad     1-8    9  10  11  12  13  14  15  16
  *    value   0-7    8   9  10  11  12  13  14  15
- *    type    0-7    8   9  10  11  13  14  15  16
+ *    type    0-7   efx_pick[0..7], by default 8  9  10  11  13  14  15  16
  *
- * Type 12 is left out (the owner heard nothing of use in it). Any other value (-1, or above 15
- * from a value written elsewhere) goes on unchanged.
- *
+ * efx_pick is the table of the types of pads 9-16. The default leaves type 12 out (the owner
+ * heard nothing of use in it). The patcher (--efx-pick) and the web flasher write another
+ * choice into these 8 bytes of the image; each byte is a delay type 0..16, checked there.
+ * Any other value (-1, or above 15 from a value written elsewhere) goes on unchanged.
+
  * Stored data: the value is the stock Efx word of the kit, so nothing new is stored. A stock
  * reflash reads a value 8..15 as out of range, and the stock getter then gives the default, 0
  * (pad 1). The value stays in the kit and comes back with this patch.
@@ -23,9 +25,12 @@
  */
 #include "tr8_v161.h"
 
+/* The types of pads 9-16. Written by the patcher: keep it const, 8 bytes, in the image. */
+__attribute__((used)) const uint8_t efx_pick[8] = { 8, 9, 10, 11, 13, 14, 15, 16 };
+
 void efx_delay_type(int mode, unsigned type)
 {
-    if (type - 12 < 4)
-        type++;
+    if (type - 8 < 8)
+        type = efx_pick[type - 8];
     TR8_FN_DELAY_TYPE(mode, type);
 }
