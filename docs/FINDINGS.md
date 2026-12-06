@@ -1355,6 +1355,47 @@ DELAY TIME (CC 17, id `0x83`)]:
   192 000 at 255, 31 998 at 108 (a length in samples [hyp]).
 - REVERB GATE (CC 90, id `0x81`) moved by 2 steps: `0x01006F71` parameter `0x56`.
 
+**Reverb types are presets of one algorithm; type 8 adds a fixed 800 Hz low cut.** The reverb
+type callback (`0x600210C8`) calls `0x60021040`, which reads a record of 8 words for the type in
+the table `0x60068BC0` and gives the words to setters of the reverb object (`0x20000A2C`) [code]:
+
+| Pad | Word 0 | Word 1 | Word 2: low cut | Word 3: high cut | Word 4 | Word 5 | Word 6 | Word 7 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | 20 | 5 (50 Hz) | 14 (off) | 9 | 0 | 0 | 1 |
+| 2 | 1 | 20 | 5 (50 Hz) | 14 (off) | 9 | 0 | 0 | 0 |
+| 3 | 1 | 75 | 8 (100 Hz) | 14 (off) | 10 | 0 | 0 | 0 |
+| 4 | 7 | 20 | 5 (50 Hz) | 14 (off) | 9 | 0 | 1 | 0 |
+| 5 | 7 | 20 | 5 (50 Hz) | 14 (off) | 9 | 0 | 1 | 0 |
+| 6 | 8 | 20 | 8 (100 Hz) | 12 (about 4.4 kHz) | 6 | 40 | 0 | 0 |
+| 7 | 0 | 20 | 8 (100 Hz) | 14 (off) | 6 | 0 | 0 | 1 |
+| 8 | 1 | 20 | **17 (800 Hz)** | 14 (off) | 10 | 0 | 0 | 0 |
+
+- **Word 2, low cut** (setter `0x6002C57C`): an index into a table of 3 floats per entry at
+  `0x6006A6AC`, written to the engine coefficients `0x600623F0`, `0x600623E0` and `0x600623E8`.
+  Index 0 is {1, 0, 0}: no filter. Indexes 1-17 are {g, -g, 2g - 1}: a first-order high-pass
+  filter, y = g (x[n] - x[n-1]) + p y[n-1] with p = 2g - 1 [code]. Their cutoffs, computed at
+  44.1 kHz, are 20, 25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630 and
+  800 Hz, the usual Roland "Low Cut" list; so the effects run at 44.1 kHz [hyp, from that match].
+- **Word 3, high cut** (setter `0x6002C608`): an index into a table of 5 floats per entry at
+  `0x6007107C` (a biquad: b0, b1, b2, a1, a2), written to `0x60062400`-`0x60062420`. Indexes
+  0-13 are second-order low-pass filters, -3 dB from about 290 Hz to 5.5 kHz in steps of a third
+  of an octave; index 14 is {1, 0, 0, 0, 0}: no filter [code].
+- Word 1 (setter `0x6002C554`) gives n x 96 - 2 to the engine: a delay length (pre-delay? [hyp]).
+  Word 4 is an index into floats 0.125-0.5 (`0x60070EBC`), word 5 into 0.00-0.47 in steps of
+  0.01 (`0x6006A318`); their meaning is not known.
+
+On the unit [unit, 2026-12-06, `eng,prm` trace while the owner selected pads 8, 2, 6 and 1]: each
+type change wrote exactly these values. Pad 8 wrote 0.946027, -0.946027 and 0.892054 (index 17);
+pads 1 and 2 wrote 0.996451 (index 5); pad 6 wrote 0.992926 (index 8) and the high-cut biquad of
+index 12 (0.06831, 0.13662, 0.06831, 1.13680, -0.41004). With pad 8 active, REVERB TIME (1 to
+255) wrote only the feedback coefficients (`0x60062370`-`0x600623C8`) and REVERB GATE (2 to 255)
+only parameter `0x56`: no knob moves the filter.
+
+So "High Pass" (pad 8) is the reverb of pads 1-3 (word 0 = 1) with an 800 Hz first-order low cut on the reverb
+sound. The filter is part of the reverb engine object [code], so it filters the reverb sound,
+not the dry mix [hyp]. A patch could move its cutoff continuously by writing g and p through the
+same setter path (`0x6004BBB0`) from a knob [hyp, not tried].
+
 At rest, `0x01006F71` is called about 5500 times a second [unit]: r2 = `0x3B`-`0x45`, r3 = 1.0,
 11 calls 500 times a second (one per instrument [hyp]). The callers (`0x600273BA` and the next
 ten functions) send 1.0 when their argument is 1, else 0.0, to the parameter number in the
