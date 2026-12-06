@@ -4,8 +4,8 @@ Set the effect types and the per-instrument effect sends from a sequencer or a s
 CC. The stock TR-8 receives the effect knobs by CC (DELAY 16-18, REVERB 89-91, ...), but the
 effect types and the sends can only be set on the panel.
 
-Status: **beta**. Every CC writes the right parameter on the unit (monitor trace); the sound of
-the effects is not checked yet. On `beta/efx`, one beta with the hidden delay types
+Status: **beta**. Every CC writes the right parameter on the unit (monitor trace), and the
+sends and types are heard in the USB capture. On `beta/efx`, one beta with the hidden delay types
 ([EFX.md](EFX.md)): the builds `fxcc` and `efx-fxcc`.
 
 ## Use
@@ -99,13 +99,17 @@ Then with `efx-fxcc-midimon` (build 38) and `midimon.py trace prm`, the CCs sent
   taken before the range check. CC 103 = 15 is taken (with `efx`).
 - [unit] A stock CC (16, delay level) is still written by the stock code (`from 0x6000482e`).
 
-Still to do (by ear):
+Then from the USB capture (FINDINGS section 6, "Effects in the USB capture"; note 14 or 16 held,
+because MIDI notes get the effects only on the effect step rows):
 
-1. CC 103 with values 0-7 (and 8-15 with `efx`): the delay type changes, the pad LED follows in
-   the delay type selection.
-2. CC 102 and 104: the reverb and side chain types.
-3. CC 105 (BD delay send) 0, then 127, with BD playing and the delay up: the echo stops and
-   comes back; CC 116 (BD reverb send) the same for the reverb. This checks the `_SE` / `_GR`
-   meaning.
-4. The stock CCs (knobs, scatter, program change) as before.
-5. A type set by CC is saved with the kit (power cycle).
+- [unit] CC 73 (RS reverb send) and CC 116 (BD reverb send) 0 remove the reverb, 127 brings it
+  back; CC 110 (RS delay send) the same for the delay. So `_GR` = reverb send, `_SE` = delay send.
+- [unit] CC 103 = 0-15 gives 16 different sounds; types 0-5 give the echo times of their names;
+  CC 102 = 1-7 give 7 different reverb tails.
+
+Still to do (on the panel):
+
+1. The pad LED follows a type set by CC (delay type selection).
+2. The side chain type (CC 104) by ear.
+3. The stock scatter and program change as before.
+4. A type set by CC is saved with the kit (power cycle).

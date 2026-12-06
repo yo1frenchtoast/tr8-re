@@ -91,6 +91,17 @@ lights like a stock one:
 | Type | 8 | 9 | 10 | 11 | 13 | 14 | 15 | 16 |
 | Sound [unit, by ear] | high-pass delay | flanger | phaser | phaser, more resonance | distortion | LFO filter | distortion or bit crusher | resonant high-pass on the whole mix |
 
+**Measured** [unit, 2026-12-06, build 38 `efx-fxcc-midimon`, type set by CC 103, note 16 held, one
+RS hit, USB capture; level change of the first 250 ms against type 0, by band]. None of these
+types leaves an echo after 250 ms. The numbers agree with the ear:
+
+| Type | 8 | 9 | 10 | 11 | 13 | 14 | 15 | 16 |
+|---|---|---|---|---|---|---|---|---|
+| Measured | -9 to -23 dB from 200 Hz to 8 kHz, short | almost no change | +15 dB, wide | +4 to +15 dB, low boost | +21 dB at 2-8 kHz | +10 to +14 dB at 0.5-4 kHz | +6 to +8 dB, wide | -13 dB below 1 kHz, +14 dB at 2-4 kHz |
+
+The analysis script is not in the repository yet (FINDINGS section 6, "Effects in the USB
+capture", gives the method).
+
 Type 12 is left out: the owner heard nothing of use in it.
 
 **How** (`patches/efx/efx.c`, `tools/tr8patch.py` `PATCHES["efx"]`). Two changes:
