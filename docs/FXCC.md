@@ -122,6 +122,12 @@ USB (MIDI channel 10, notes with a 20 ms gate, SD hit 0.5 s after Start, `fxmeas
   none. CC 102 = 5 shortens it to -20 dB at 0.6 s (type 5 is the only finite tail, FINDINGS
   section 6).
 
+Build 42 (2026-12-11), every mod + `efx-fxcc-midimon`, with fxcc in the add-on region:
+
+- [unit] The owner's checks pass (pattern, kit, motion, the hidden delay types and the other
+  features). `midimon.py trace prm`: CC 103 = 3 then the old value write area 2 id `0x8A` from
+  `0x60290A20`, the payload at its new address.
+
 Not checked on a unit: the side chain type (CC 104) by ear (its write is in the build 38 trace),
 the pad LED after a type set by CC, and a kit with a hidden type after a stock reflash.
 

@@ -342,7 +342,8 @@ range check). The type the pad gives is the key itself: pad n selects type n - 1
 
 ## Next steps
 
-1. Combine with `motion` and `poly`: done after v1.6 (the add-on region); to check on the unit.
+1. Combine with `motion` and `poly`: done after v1.6 (the add-on region); build 42 with every
+   mod passed on the owner's unit (2026-12-11).
 2. If a reverb filter is wanted later: a reverb record cannot go above 800 Hz with the stock table (index 17 is the
    last high-pass entry, FINDINGS section 10); a higher cutoff needs new coefficients, and it
    still filters only the reverb sound [hyp].

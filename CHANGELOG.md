@@ -18,12 +18,12 @@ Idea and request by [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt) in
 - **Changed:** the hidden delay types and the effects by MIDI CC combine with every other mod
   (motion, poly, chain, cond, pattern memory, lock): their code moved from the space that motion
   and poly use to a new region of its own (the "add-on region", FINDINGS section 12). In the web
-  flasher, tick them with any other mods. Emulation only.
+  flasher, tick them with any other mods. Unit: 2026-12-11, with every other mod at once.
 
 ### MIDI monitor ([docs/MIDIMON.md](docs/MIDIMON.md))
 
-- **Changed:** the monitor moved 64 KB up (`0x602A0988`), above the add-on region. Emulation
-  only.
+- **Changed:** the monitor moved 64 KB up (`0x602A0988`), above the add-on region. Unit:
+  2026-12-11.
 
 ## v1.6 (2026-12-11)
 

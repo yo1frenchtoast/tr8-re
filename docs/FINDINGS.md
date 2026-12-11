@@ -1622,13 +1622,15 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
   "Code space"); when two patches of a build move the pool start, the higher one is kept. No
   literal in the image points into `0x60290000`-`0x602A2FFF`: of the 17 aligned words with a
   value in that range, none is read by a PC-relative load (16-bit `ldr rt, [pc]` or `ldr.w`)
-  [code]. Not yet run on a unit at this layout.
+  [code]. [unit, build 42 `motion-poly-chain-cond-kitlink-kitlock` + `efx-fxcc-midimon`, 2026-12-11: boots
+  and every feature works (owner); the monitor reads the pool start `0x602A2988` and each code
+  region equal to its payload; CC 103 is written from `0x60290A20`].
 - **MIDI monitor region (`midimon`, [MIDIMON.md](MIDIMON.md)).** `0x602A0988`-`0x602A2987`
   (8 KB) above the add-on region, with the RTOS pool start moved to `0x602A2988` (literal at
   `0x600104A8`). Until v1.6 it was at `0x60290988`-`0x60292987` with the pool start at
   `0x60292988`: **[unit]** builds 18 and 19 (4 KB, pool start `0x60291988`), then builds 26-39
-  (8 KB, version 2 with the trace) booted and ran there. The new address is not yet run on a
-  unit.
+  (8 KB, version 2 with the trace) booted and ran there. The new address runs too (build 42,
+  2026-12-11, above).
 - **Other dead code:** not searched systematically. Candidates: developer and test functions
   reachable only from the boot modes above 3.
 

@@ -125,8 +125,9 @@ Open requests:
      (FINDINGS section 12). `efx`, `fxcc`, `efx-fxcc` moved there (group `"addon"`) and combine
      with every build: `--patch <build> --patch efx-fxcc`, ticked together in the flasher. The
      pool start takes the higher move (`POOL_SITE` in both patchers, `tests/check_addon.py`). The
-     monitor moved up to `0x602A0988`. Next: a unit build `motion-poly-chain-cond-kitlink-kitlock`
-     + `efx-fxcc-midimon`: boot, each feature, ping and read `0x60290988` with the monitor.
+     monitor moved up to `0x602A0988`. Build 42 (every mod + `efx-fxcc-midimon`) passed on the
+     owner's unit 2026-12-11: features by the owner, code regions and pool start read back and
+     equal, CC 103 traced from the add-on region.
    - Then: watch a step pad press and release in TR-REC with the monitor (the stock toggles the
      step on press?), decide where motion's code and tables go (the add-on region has 63.7 KB
      left), and the flash log per pattern (below block `0x3BA`: lower `KEEP_FROM`; a build
@@ -197,6 +198,9 @@ owner's instructions during the work:
   to the background, give the owner the command to follow it (`tail -f <log>`) at once. Say what
   the run covers before it starts, show the log at useful points, and at the end list the groups
   and each failure with its detail, not only a count.
+- **Put back what a test changes on the unit.** Read a value before a test changes it, and do not
+  read it while `midimon.py trace` holds the port (2026-12-11: a read failed there, and the
+  delay type was set to 0 instead of 10 until fixed by hand).
 - **Do not edit a script while it runs.** Bash reads a script as it runs: change
   `tests/run_all.sh` in a copy and put it in place after the run ends.
 
