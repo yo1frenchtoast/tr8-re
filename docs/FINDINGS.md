@@ -553,17 +553,101 @@ light KIT, press START/STOP to save; Roland Australia, "The Ultimate Guide to th
 tip 10). That the KIT button writes System id `0x16` is [hyp].
 
 **Sends per instrument.** Kit ids `<inst>_GR` (`0xAD`-`0xB7`) and `<inst>_SE` (`0xB8`-`0xC2`) have
-the range 0..1, default 1 [code]. They are the reverb and delay send of each instrument [hyp:
-from the names (`GRLV` = reverb level, `SELV` = delay level, section 8) and the manual: KIT + hold
-the STEP button of REVERB or DELAY, then the 11 instrument buttons; all are on by default]. They
-are kit data, so they change with the kit, not with the pattern. The `fxcc` patch sets them by
-MIDI CC through the stock parameter write (docs/FXCC.md).
+the range 0..1, default 1 [code]. They are the reverb and delay send of each instrument [unit,
+2026-12-06: written with the `fxcc` patch (beta), `_GR` = 0 removes the reverb of RS and BD,
+`_SE` = 0 removes the delay of RS, in the USB capture; the manual: KIT + hold the STEP button of
+REVERB or DELAY, then the 11 instrument buttons]. They are kit data, so they change with the kit,
+not with the pattern. The `fxcc` patch sets them by MIDI CC through the stock parameter write
+(docs/FXCC.md).
 
 **CC numbers the stock firmware ignores** [code]. The CC receive `FUN_60004966` (called once per
 Control Change at `0x600050CA`, after the channel check) sends CC 0-8, 64-67, 72-79 and
 92-119 to its default case, which returns (the jump tables were not decoded for the other
 numbers below 58). A parameter write `FUN_6000F920` posts an 8-byte message (`FUN_6000066E`)
 and, when the value of slot 0 changes, notifies `FUN_60010166(dispatcher, id)`.
+
+**Effects in the USB capture** [unit, 2026-12-06, MIDI notes on USB port 1, sequencer stopped,
+capture with PipeWire's stereo node of the TR-8]:
+
+- The stereo capture (USB channels 1-2, the mix) has the reverb and the delay.
+- A note played by MIDI gets no delay and no reverb, whatever the levels and sends. Hold note 16
+  (delay row on every step, section 10, "Notes") and the delay is there; hold note 14 (reverb
+  row) and the reverb can be there (with the conditions under GATE below). So the effects follow the effect step rows also for MIDI notes,
+  and with the sequencer stopped the rows are empty [hyp: the rows of the current pattern].
+- Notes 0-34 held one at a time, RS played: only note 16 changes the sound (reverb not ready
+  in that run, see the gate below). Notes 12, 17, 19, 21, 23, 24 make no difference to one RS
+  hit at velocity 127.
+- Reverb knobs to the engine [code]: the parameter-change table entries before the effect types
+  (`0x6007F1E4` + 12 per id) give id `0x80` (TIME, CC 89) -> `0x60021142` (value x 100 / 255 to
+  `FUN_6002C0C2`), id `0x81` (GATE, CC 90) -> `0x600211A8`, id `0x82` (LEVEL, CC 91) ->
+  `0x60021122`. The GATE callback switches on a byte at `0x600215A8` (15 cases, the reverb type
+  [hyp]): most cases call `FUN_6002C75A(obj, ?, gate)`, which takes a float from the table at
+  `0x6002C884` indexed by 255 - gate, scales it, and sends it as engine parameter `0x56`; 255 - gate
+  = 0 sends 0. Case 2 sends `0x56` = 0 and gives the GATE (x 100 / 255) to `FUN_6002C7CA` instead;
+  case 4 sends `0x56` and `FUN_6002C7CA` = 80. The LEVEL callback sends parameter `0x51` from a
+  table at `0x6002C87C` (and calls `FUN_600232B4` with 255, or 0 when the level is 0). A reverb type
+  change re-sends TIME, GATE, LEVEL, so `0x56` then `0x51`.
+- GATE on the unit [unit, `eng` trace and capture]: CC 90 = 100 sends `0x56` = 1.58557e-05,
+  127 sends 0. While the sequencer plays (MIDI Start and clock, note 14 held or not), the reverb is
+  there at any GATE: after Stop its tail falls 18 dB in 1.5 s at GATE 127 and is gone in 0.4 s at
+  GATE 64, so `0x56` is a gate (release) time. With the sequencer stopped, a MIDI note (note 14
+  held) got the reverb only with GATE >= 120, and only in some states: CC 90 = 127 after
+  another GATE value gave none until a reverb type change, and after the sequencer had run, a
+  type change no longer brought it back. The state that decides it is not known [hyp: a gate
+  envelope that `0x56` = 0 freezes, opened by the DSP program reload of a type change]. For
+  measurements, play the effects with the sequencer running.
+- After a power cycle [unit, 2026-12-06]: the capture at rest is digital zero on both channels
+  (nothing from EXT IN), and one RS hit is the same every time. Knobs read at boot (area 1):
+  reverb TIME 41, GATE 41, LEVEL 175. No reverb on a MIDI note (note 14 held) at boot, nor after
+  CC 90 = 127; after a reverb type change (7 -> 6) the reverb is there (-31 dB at 0.15-0.45 s,
+  -57 dB at 0.8-1.1 s, the same on each hit). One bar of the sequencer (Start, 96 clocks, Stop)
+  removes it again. A diff of iram, tcm and the main bss between the two states (two snapshots of
+  each as noise) shows only stacks and counters: the state is not in that RAM [hyp: in the sound
+  processor].
+- During play [unit, 2026-12-06]: with the pattern's instruments at level 0 by CC (the pattern
+  stays silent) and SD (not in the pattern) played by MIDI 0.5 s after Start, the SD has the reverb
+  (gone with reverb LEVEL 0), and its tail is the same at GATE 0, 32, 64, 100 and 127, with note 14
+  or note 21 held, or none. So while the sequencer runs, neither the GATE nor the reverb row
+  changes the reverb of a MIDI note. With the hidden delay type 12 stored and the delay LEVEL at
+  187, the direct SD peak is 0.34 instead of 0.99 (delay LEVEL 0): that type acts on the dry
+  sound.
+- **Reverb types measured** [unit, 2026-12-06, 74 takes]: sequencer running at 120 BPM, the
+  pattern's instruments at level 0 (checked: digital silence before each hit), one SD hit by
+  MIDI, reverb LEVEL 127, GATE 127, delay LEVEL 0; the reverb is flushed (TIME 0 for 3 s) before
+  each take. Decay = last time above -20 / -40 dB of the peak; the take is 3.5 s long.
+
+  | Type | TIME 0 | TIME 64 | TIME 127 | Tail |
+  |---|---|---|---|---|
+  | 0 | as dry (-40 dB at 0.3 s) | -20 dB at 1.5 s, -40 dB at 3.1 s | holds past 3.5 s | dark (-26 dB at 1-2 kHz), wide (L/R corr. 0.1) |
+  | 1 | the same as type 0, to 0.1 dB | (take lost) | the same as type 0 | |
+  | 2 | as dry, L/R corr. -0.04 | -20 dB at 1.4 s | holds | as type 0 |
+  | 3 | as dry | -20 dB at 0.6 s, -40 dB at 1.1 s | flat, holds (freeze) | as type 0 |
+  | 4 | the same as type 3 | the same as type 3 | the same as type 3 | |
+  | 5 | -20 dB at 0.24 s, bright to 1 kHz | -20 dB at 0.6 s, -60 dB at 1.8 s | -60 dB at 3.4 s (the only finite one) | darker above 2 kHz |
+  | 6 | as dry | -20 dB at 1.7 s | holds | the loudest (+3 dB), narrower (corr. 0.36) |
+  | 7 | as dry | quiet tail (-24 to -36 dB) | quiet, holds | the brightest (-9 dB at 0.5-1 kHz) |
+
+  So TIME 0 is no reverb and TIME 127 a (near) endless reverb that keeps what it holds (a tail at
+  TIME 127 is still there seconds later; turning TIME down clears it). Types 0 and 1, and 3 and 4,
+  are the same at GATE 127; the GATE is what tells them apart [hyp: for 3 and 4 the EFX Type List
+  says GATE = cutoff / sweep]. The type names are in section 6, "The 8 types of each effect" (type
+  = pad - 1).
+- The capture: of the USB audio sources, only `alsa_input.usb-Roland_TR-8-01.analog-stereo`
+  (ALSA card 4, USB `0582:017c`, `front:4`) gets the notes sent to the TR-8 [unit]. With a second
+  capture stream open at the same time (another USB card), the TR-8 stream gave only zeros.
+- At Start the firmware sends three pattern rows to the engine before the steps:
+  `0x60061774` and `0x6006175C` (3.99994 = `0xFFFF` x 2^-14 for the pattern used) and `0x600617D4`
+  (0), from `0x6000E178`-`0x6000E19C`; then per step `0x60061714` (step) and `0x6006172C` (0, 1),
+  and at Stop `0x60061744` = 0 and `0x60061714` = 15 [unit, `dsp` trace]. The descriptors at
+  `0x60061714` + `0x18` x n hold {1 or 3, 0, global index `0x15` + n, n, 1, pointer}; the pointer is
+  to 16 bytes {`0x000C0200`, 0, two small numbers}, maybe addresses in the sound program [hyp].
+- Delay types 0-5, TIME 64, FEEDBACK 64, RS: echo every 370 ms (type 0), taps at 180/365/550 ms
+  left/right/left (1), 375 ms (2), 190 ms alternating left/right (3), 325 ms (4), 325/490 ms
+  alternating (5). This agrees with the type names (One Head Tape, Three Head Tape, Digital
+  Single/Pan, Reverse Single/Pan). Types 6 and 7 leave no tail and change the direct sound
+  (flanger, bit crusher).
+- With the card profile off, `arecord -D hw:4,0 -c 14` reads the 14 channels: the mix on 1-2,
+  BD on 3. PipeWire's `pro-audio` profile gave 14 silent channels.
 
 **The 8 types of each effect** come from Roland's "TR-8 EFX Type List" (2014/3/11, Ver. 1.02).
 The original URL (`roland.co.jp/.../63080412/TR-8_EfxParameter.pdf`) is gone; copies are in

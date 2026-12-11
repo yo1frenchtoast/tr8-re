@@ -11,6 +11,8 @@ CREDITS = [
      "role": {"en": "Designed and written by", "fr": "Conçu et écrit par"}},
     {"feature": "cond", "doc": "docs/COND.md", "name": "jkanizzle", "login": "jkanizzle",
      "role": {"en": "Idea and request by", "fr": "Idée et demande de"}},
+    {"feature": "kitlink", "doc": "docs/KITLINK.md", "name": "Guntheriscariot", "login": "Guntheriscariot",
+     "role": {"en": "Idea and request by", "fr": "Idée et demande de"}},
     {"feature": "efx", "doc": "docs/EFX.md", "name": "h7g8yf7n6t-alt", "login": "h7g8yf7n6t-alt",
      "role": {"en": "Idea and request by", "fr": "Idée et demande de"}},
 ]

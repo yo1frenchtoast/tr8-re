@@ -120,7 +120,7 @@ if command -v node > /dev/null; then
     printf '%-14s ' "site"; node tests/site_check.mjs "$IN" work/TR8_UPD_motion.BIN work/TR8_UPD_poly.BIN \
         work/TR8_UPD_motion_poly.BIN work/TR8_UPD_chain.BIN work/TR8_UPD_motion_chain.BIN \
         work/TR8_UPD_poly_chain.BIN work/TR8_UPD_motion_poly_chain.BIN \
-        work/TR8_UPD_cond.BIN work/TR8_UPD_*_cond.BIN \
+        work/TR8_UPD_cond.BIN work/TR8_UPD_*_cond.BIN work/TR8_UPD_kitlink.BIN work/TR8_UPD_*_kitlink.BIN \
         work/TR8_UPD_kitlock.BIN work/TR8_UPD_*_kitlock.BIN work/TR8_UPD_efx.BIN work/TR8_UPD_fxcc.BIN work/TR8_UPD_efx_fxcc.BIN \
         "work/TR8_UPD_efx_pick.BIN:efx=efx-pick=$PICK" | tail -1
 fi

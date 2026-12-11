@@ -8,6 +8,33 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 "Unit" means checked on a real TR-8; everything is also checked in emulation
 (`tests/run_all.sh`).
 
+## Unreleased
+
+### Effects by MIDI CC ([docs/FXCC.md](docs/FXCC.md))
+
+- **New (beta):** CC 102, 103, 104 set the reverb, delay and side chain type (0-7 = pad 1-8;
+  the delay takes 8-15 with the hidden delay types). CC 105-115 set the delay send and CC
+  116-119 and 72-78 the reverb send of the 11 instruments (64 and up = on). Emulation only.
+
+### Hidden delay types ([docs/EFX.md](docs/EFX.md))
+
+Idea and request by [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt)
+([issue #8](https://github.com/yo1frenchtoast/tr8-re/issues/8)).
+
+- **New (beta):** in the DELAY type selection, step pads 9-16 select the delay types 8, 9, 10,
+  11, 13, 14, 15 and 16, which the firmware has but the stock pads do not reach. Pad 16 is a
+  resonant high-pass filter on the whole mix (TIME = cutoff, FEEDBACK = resonance, LEVEL =
+  dry/wet). The type is saved with the kit like a stock type; after a stock reflash a kit with
+  one of these types plays type 1 (pad 1). Unit: 2026-12-06.
+- **New (beta):** choose the type of each pad 9-16 before you build: a list per pad in the web
+  flasher, `--efx-pick` in `tools/tr8patch.py`. Any delay type 0-16, type 12 included. A kit
+  keeps the pad, so it plays the type that the flashed firmware puts on that pad. Emulation only.
+
+### MIDI monitor ([docs/MIDIMON.md](docs/MIDIMON.md))
+
+- **New:** trace kind `stk`: the call chain of each parameter write (the return addresses on
+  the stack). It found the pad handler of the effect type selection on the unit (EFX.md).
+
 ## v1.5 (2026-12-11)
 
 ### Pattern memory, "kitlink" ([docs/KITLINK.md](docs/KITLINK.md))
@@ -33,26 +60,6 @@ Idea and request by [Guntheriscariot](https://github.com/Guntheriscariot) in
   (2026-12-11, with the v1.4 motion), including a reflash of another build and back: the links
   come back, the snapshots are empty.
 
-### Effects by MIDI CC ([docs/FXCC.md](docs/FXCC.md))
-
-- **New (beta):** CC 102, 103, 104 set the reverb, delay and side chain type (0-7 = pad 1-8;
-  the delay takes 8-15 with the hidden delay types). CC 105-115 set the delay send and CC
-  116-119 and 72-78 the reverb send of the 11 instruments (64 and up = on). Emulation only.
-
-### Hidden delay types ([docs/EFX.md](docs/EFX.md))
-
-Idea and request by [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt)
-([issue #8](https://github.com/yo1frenchtoast/tr8-re/issues/8)).
-
-- **New (beta):** in the DELAY type selection, step pads 9-16 select the delay types 8, 9, 10,
-  11, 13, 14, 15 and 16, which the firmware has but the stock pads do not reach. Pad 16 is a
-  resonant high-pass filter on the whole mix (TIME = cutoff, FEEDBACK = resonance, LEVEL =
-  dry/wet). The type is saved with the kit like a stock type; after a stock reflash a kit with
-  one of these types plays type 1 (pad 1). Unit: 2026-12-06.
-- **New (beta):** choose the type of each pad 9-16 before you build: a list per pad in the web
-  flasher, `--efx-pick` in `tools/tr8patch.py`. Any delay type 0-16, type 12 included. A kit
-  keeps the pad, so it plays the type that the flashed firmware puts on that pad. Emulation only.
-
 ### MIDI monitor ([docs/MIDIMON.md](docs/MIDIMON.md))
 
 - **New:** the monitor works over the TR-8's USB port: no MIDI interface is needed. Use the
@@ -69,8 +76,7 @@ Idea and request by [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt)
 - **New:** monitor version 2: a fast read (203 bytes a request instead of 32) and a trace of
   what the firmware does: Roland's debug text, the parameter writes, the writes to the sound
   engine and eight other sound-engine calls, recorded when their value changes
-  (`midimon.py trace txt,prm,dsp,eng`), and the call chain of each parameter write
-  (`stk`: the return addresses on the stack). Its region is 8 KB. Unit: 2026-12-05 (79 KB/s over
+  (`midimon.py trace txt,prm,dsp,eng`). Its region is 8 KB. Unit: 2026-12-05 (79 KB/s over
   USB; a first build did not boot because of a hook, fixed before release).
 - **Fixed:** `tools/midimon.py` hung when it opened USB port 1 or DIN, which receive the TR-8's
   clock all the time.
