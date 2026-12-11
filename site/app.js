@@ -77,21 +77,25 @@ const MSG = {
 const REPO = "https://github.com/yo1frenchtoast/tr8-re/blob/main/";
 
 // The delay types 0-16 for the pad picker of the hidden delay types (table "efx-pick" of the
-// efx patch, docs/EFX.md). 0-7: Roland's names; 8-16: what was heard on a unit.
+// efx patch, docs/EFX.md). 0-7: Roland's names; 8-16: heard on a unit, then measured from its
+// USB audio with TIME and FEEDBACK swept (docs/EFX.md, "Measured with the knobs").
 const DELAY_TYPES = [
   ["One Head Tape", "One Head Tape"], ["Three Head Tape", "Three Head Tape"],
   ["Digital Single Delay", "Digital Single Delay"], ["Digital Pan Delay", "Digital Pan Delay"],
   ["Reverse Single Delay", "Reverse Single Delay"], ["Reverse Pan Delay", "Reverse Pan Delay"],
   ["Stereo Flanger", "Stereo Flanger"], ["Bit Crusher", "Bit Crusher"],
-  ["High-pass delay", "Delay passe-haut"], ["Flanger (second variant)", "Flanger (deuxième variante)"],
-  ["Phaser", "Phaser"], ["Phaser, more resonance", "Phaser, plus de résonance"],
+  ["Band-reject filter", "Filtre coupe-bande"], ["Flanger (second variant)", "Flanger (deuxième variante)"],
+  ["Short delay: comb to echo", "Delay court : du peigne à l'écho"], ["Phaser, fixed", "Phaser, fixe"],
   ["Unclear: tremolo or low-pass?", "Pas clair : trémolo ou passe-bas ?"], ["Distortion", "Distorsion"],
-  ["LFO filter", "Filtre à LFO"], ["Distortion or bit crusher", "Distorsion ou bit crusher"],
+  ["LFO filter", "Filtre à LFO"], ["Low-pass filter with gain", "Filtre passe-bas avec gain"],
   ["Resonant high-pass on the whole mix", "Passe-haut résonant sur tout le mix"],
 ];
-const KNOBS = {   // what TIME and FEEDBACK do, where it was heard (docs/EFX.md, "Hardware test")
-  8: ["LEVEL = dry/wet", "LEVEL = sec/mouillé"], 13: ["TIME = gain, FEEDBACK = high-pass", "TIME = gain, FEEDBACK = passe-haut"],
+const KNOBS = {   // what TIME and FEEDBACK do, heard or measured (docs/EFX.md)
+  8: ["TIME moves the cut band, LEVEL = dry/wet", "TIME déplace la bande coupée, LEVEL = sec/mouillé"],
+  10: ["TIME = delay length, FEEDBACK = repeats", "TIME = longueur du delay, FEEDBACK = répétitions"],
+  11: ["TIME and FEEDBACK change little", "TIME et FEEDBACK changent peu"], 13: ["TIME = gain, FEEDBACK = high-pass", "TIME = gain, FEEDBACK = passe-haut"],
   14: ["TIME = LFO rate, FEEDBACK = cutoff", "TIME = vitesse du LFO, FEEDBACK = coupure"],
+  15: ["TIME = cutoff, FEEDBACK = gain", "TIME = coupure, FEEDBACK = gain"],
   16: ["TIME = cutoff, FEEDBACK = resonance", "TIME = coupure, FEEDBACK = résonance"],
 };
 const PICK_DEFAULT = [8, 9, 10, 11, 13, 14, 15, 16];

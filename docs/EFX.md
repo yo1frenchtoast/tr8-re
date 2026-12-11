@@ -174,7 +174,7 @@ type of each pad 9-16 is chosen when the firmware is built, not on the unit. The
 (2026-12-06): let each user pick the types they want, with the descriptions of the effect sheets.
 
 - Web flasher: when the build has the hidden delay types, a block under the mod cards shows one
-  list per pad 9-16 with the delay types 0-16 (Roland's names for 0-7, what was heard for 8-16).
+  list per pad 9-16 with the delay types 0-16 (Roland's names for 0-7; for 8-16, what was heard and measured: "Measured with the knobs").
   The choice is kept in the browser. "Back to the default choice" gives the table above.
 - Patcher: `tools/tr8patch.py IN OUT --patch efx --efx-pick 16,13,14,8,9,10,11,12` (eight types,
   pads 9 to 16). The same option works with `efx-fxcc` and the `-midimon` builds.

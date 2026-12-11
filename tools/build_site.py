@@ -166,13 +166,13 @@ SHOWN["kitlock"] = dict(group="image", provides=["kitlock"], status="tested", do
 SHOWN["efx"] = dict(group="cave", provides=["efx"], status="experimental", doc="docs/EFX.md",
                     title={"en": "Hidden delay types", "fr": "Types de delay cachés"},
                     text={"en": "In the DELAY type selection, step pads 9-16 select eight delay types "
-                                "that the TR-8 has but does not offer: a high-pass delay, a flanger, two "
-                                "phasers, a distortion, an LFO filter, a bit crusher and a resonant high-pass "
+                                "that the TR-8 has but does not offer: a band-reject filter, a flanger, a short "
+                                "comb delay, a phaser, a distortion, an LFO filter, a low-pass filter and a resonant high-pass "
                                 "filter on the whole mix (pad 16). Pads 1-8 are unchanged. Saved with the kit. The "
                                 "type of each pad 9-16 can be chosen before you build.",
                           "fr": "Dans la sélection du type de DELAY, les pads 9 à 16 choisissent huit types "
-                                "de delay que la TR-8 contient sans les proposer : un delay passe-haut, un "
-                                "flanger, deux phasers, une distorsion, un filtre à LFO, un bit crusher et un "
+                                "de delay que la TR-8 contient sans les proposer : un filtre coupe-bande, un "
+                                "flanger, un delay court en peigne, un phaser, une distorsion, un filtre à LFO, un filtre passe-bas et un "
                                 "filtre passe-haut résonant sur tout le mix (pad 16). Les pads 1 à 8 ne "
                                 "changent pas. Sauvegardé avec le kit. Le type de chaque pad 9 à 16 peut être "
                                 "choisi avant de construire."})
