@@ -1616,13 +1616,19 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
   is not zeroed at boot; `patches/combo/ram.c` zeroes it before calling the pool setup. Do not
   move the pool end instead: a table at `0x6007638E` lists SDRAM blocks up to `0x62000000`. The
   chain only uses the pool move to keep the pool off its image region; it needs no patch RAM.
-- **MIDI monitor region (`midimon`, [MIDIMON.md](MIDIMON.md)).** `0x60290988`-`0x60292987`
-  (8 KB) above the 64 KB, with the RTOS pool start moved to `0x60292988` (literal at
-  `0x600104A8`). No literal in the image points into it: the 11 words of the image with a value
-  in `0x60290000`-`0x60292FFF` are instruction bytes [code]. **[unit]** for the first 4 KB
-  only: builds 18 and 19 (`motion-midimon`, monitor version 1) boot and run with the pool start
-  at `0x60291988`, and the code read back over MIDI is the payload. The 8 KB layout (version 2,
-  with the trace) is not yet tried on a unit.
+- **Add-on region (`efx`, `fxcc`; after v1.6).** `0x60290988`-`0x602A0987` (64 KB) above the
+  64 KB, with the RTOS pool start moved to `0x602A0988`. Its patches have their own hook sites
+  and are applied after any other build (`ADDON_IMAGE` in `tools/tr8patch.py`; DEVELOPING.md,
+  "Code space"); when two patches of a build move the pool start, the higher one is kept. No
+  literal in the image points into `0x60290000`-`0x602A2FFF`: of the 17 aligned words with a
+  value in that range, none is read by a PC-relative load (16-bit `ldr rt, [pc]` or `ldr.w`)
+  [code]. Not yet run on a unit at this layout.
+- **MIDI monitor region (`midimon`, [MIDIMON.md](MIDIMON.md)).** `0x602A0988`-`0x602A2987`
+  (8 KB) above the add-on region, with the RTOS pool start moved to `0x602A2988` (literal at
+  `0x600104A8`). Until v1.6 it was at `0x60290988`-`0x60292987` with the pool start at
+  `0x60292988`: **[unit]** builds 18 and 19 (4 KB, pool start `0x60291988`), then builds 26-39
+  (8 KB, version 2 with the trace) booted and ran there. The new address is not yet run on a
+  unit.
 - **Other dead code:** not searched systematically. Candidates: developer and test functions
   reachable only from the boot modes above 3.
 

@@ -165,7 +165,7 @@ Type 12 is left out: the owner heard nothing of use in it.
    value, dims the pads up to the max and turns the others off, so pads 9-16 light as available
    [code]. The records of `0x89` (reverb) and `0x8B` (side chain) do not change.
 2. The parameter-change table word at `0x6007F260` points to `efx_delay_type` (32 bytes in the
-   developer-dump cave: the code and the 8-byte table `efx_pick`), which gives the stock
+   add-on region, FINDINGS section 12: the code and the 8-byte table `efx_pick`), which gives the stock
    callback `FUN_600216E2` the type of each value: the values 8..15 (pads 9-16) become
    `efx_pick[0..7]`, by default 8, 9, 10, 11, 13, 14, 15, 16; every other value goes on
    unchanged.
@@ -204,8 +204,10 @@ shared buffer.
 - Stock reflash: the stock getter (`FUN_6000F844` -> `FUN_6000F7DE`) checks every read against
   the range, -1..7 there, and gives the default 0 for a value 8..15 [code]. So a kit with a
   hidden type plays type 0 (pad 1); the value stays in the kit and comes back with this patch.
-- Another patch: no other patch uses the record or the table word. The code is in the
-  developer-dump cave, so this build does not combine with `motion` and `poly` yet.
+- Another patch: no other patch uses the record or the table word. The code is in the add-on
+  region (`0x60290988`, FINDINGS section 12), which no other patch uses, so `efx` combines with
+  every build: `--patch <build> --patch efx`, or tick it with the other mods in the web flasher.
+  Until v1.6 it was in the developer-dump cave and did not combine with `motion` and `poly`.
 - Firmware update: only v1.61 is supported, as for every patch.
 - USB backup: the value is written as it is; a stock firmware that restores it gives the default.
 
@@ -227,7 +229,7 @@ selection.
 **Hardware test of a chosen table** (2026-12-11, owner's unit, build 39 = `efx-fxcc-midimon
 --efx-pick 16,9,10,11,13,14,15,8`, pads 9 and 16 swapped):
 
-- The monitor reads `10 09 0a 0b 0d 0e 0f 08` at `efx_pick` (`0x60011210` in this build): the
+- The monitor reads `10 09 0a 0b 0d 0e 0f 08` at `efx_pick` (`0x60011210` in this build, which had `efx` in the cave): the
   flashed image holds the chosen table [unit].
 - The owner pressed pads 9, 16 and 10 in the delay type selection; `midimon.py trace prm` shows
   area 2 id `0x8A` = 8, 15, 9: the pad value is stored, not the type, as the code says [unit].
@@ -340,7 +342,7 @@ range check). The type the pad gives is the key itself: pad n selects type n - 1
 
 ## Next steps
 
-1. Combine with `motion` and `poly`: move the 32 bytes out of the developer-dump cave.
+1. Combine with `motion` and `poly`: done after v1.6 (the add-on region); to check on the unit.
 2. If a reverb filter is wanted later: a reverb record cannot go above 800 Hz with the stock table (index 17 is the
    last high-pass entry, FINDINGS section 10); a higher cutoff needs new coefficients, and it
    still filters only the reverb sound [hyp].

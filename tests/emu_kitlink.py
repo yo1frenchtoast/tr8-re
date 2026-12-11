@@ -30,7 +30,7 @@ expect("0x60019F56: bl kitlink_tick", bl_target(0x60019F56), (S["kitlink_tick"] 
 expect("0x600138A0: bl kitlink_ctl", bl_target(0x600138A0), (S["kitlink_ctl"] & ~1, True))
 expect("0x6004CE08: bl kitlink_pad", bl_target(0x6004CE08), (S["kitlink_pad"] & ~1, True))
 expect("0x60016554: bl kitlink_led", bl_target(0x60016554), (S["kitlink_led"] & ~1, True))
-expect("RTOS pool start moved", r32(0x600104A8), 0x60290988)
+expect("RTOS pool start moved (to 0x60290988, or higher with an add-on)", r32(0x600104A8) >= 0x60290988, True)
 
 # ---------------------------------------------------------------- boot
 # Panel numbers are 1-based, the firmware's 0-based: "kit 2" on the panel is kit index 1. Below,

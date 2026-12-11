@@ -8,6 +8,23 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 "Unit" means checked on a real TR-8; everything is also checked in emulation
 (`tests/run_all.sh`).
 
+## Unreleased
+
+### Hidden delay types ([docs/EFX.md](docs/EFX.md))
+
+Idea and request by [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt) in
+[issue #8](https://github.com/yo1frenchtoast/tr8-re/issues/8).
+
+- **Changed:** the hidden delay types and the effects by MIDI CC combine with every other mod
+  (motion, poly, chain, cond, pattern memory, lock): their code moved from the space that motion
+  and poly use to a new region of its own (the "add-on region", FINDINGS section 12). In the web
+  flasher, tick them with any other mods. Emulation only.
+
+### MIDI monitor ([docs/MIDIMON.md](docs/MIDIMON.md))
+
+- **Changed:** the monitor moved 64 KB up (`0x602A0988`), above the add-on region. Emulation
+  only.
+
 ## v1.6 (2026-12-11)
 
 ### Hidden delay types ([docs/EFX.md](docs/EFX.md))

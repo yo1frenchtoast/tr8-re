@@ -117,10 +117,22 @@ Open requests:
    pattern written with known steps. When a payload changes, rebuild `motion` first, then
    `combo`, `chain`, `cond`, `kitlink` (their build scripts merge `motion/payload.json`; a wrong
    order made `run_all.sh` fail on 2026-12-04).
-1. **efx and fxcc**: released in v1.6 (2026-12-11) without the tester's answer, at the owner's
-   decision; release build 41 passed on the owner's unit (FXCC.md, "Hardware test"). Issue #8
-   answered and closed. Next: combine them with `motion` and `poly` (move the 200 bytes out of
-   the developer-dump cave); check CC 104 by ear and a hidden-type kit after a stock reflash.
+1. **Step automation (`beta/step-lock`, the owner's idea, 2026-12-11).** In TR-REC, hold a step
+   pad and turn a control: the value is set for that step only (motion's per-step slots, written
+   without playing). The owner chose (2026-12-11): first a region of its own, then the data per
+   pattern and kept in flash (option "B", not motion's single RAM buffer).
+   - Done (emulation, `run_all.sh`): the **add-on region** `0x60290988`-`0x602A0988`
+     (FINDINGS section 12). `efx`, `fxcc`, `efx-fxcc` moved there (group `"addon"`) and combine
+     with every build: `--patch <build> --patch efx-fxcc`, ticked together in the flasher. The
+     pool start takes the higher move (`POOL_SITE` in both patchers, `tests/check_addon.py`). The
+     monitor moved up to `0x602A0988`. Next: a unit build `motion-poly-chain-cond-kitlink-kitlock`
+     + `efx-fxcc-midimon`: boot, each feature, ping and read `0x60290988` with the monitor.
+   - Then: watch a step pad press and release in TR-REC with the monitor (the stock toggles the
+     step on press?), decide where motion's code and tables go (the add-on region has 63.7 KB
+     left), and the flash log per pattern (below block `0x3BA`: lower `KEEP_FROM`; a build
+     older than this one wipes it on reflash). About 1.8 KB per pattern (49 controls x 32 slots
+     + masks), 16 patterns.
+   efx and fxcc (v1.6): check CC 104 by ear and a hidden-type kit after a stock reflash.
    Rebase method used for v1.6 (33 commits, 5 files in conflict): merge `main` into the old tip
    in a scratch worktree, resolve by hand, then rebase with `-X theirs` and replace the tree by
    the resolved one (`git read-tree -u --reset <tree>`) in one commit; nothing of `main` is lost.
@@ -180,6 +192,13 @@ owner's instructions during the work:
   also on a narrow (mobile) width.
 - **Do not change a beta under its tester.** While a requester tests a beta, do not push to it
   unless they asked for the change.
+- **Show the tests as they run** (asked 2026-12-11). Run `tests/run_all.sh -v` (every check;
+  `-vv` warnings, `-vvv` info, `-vvvv` debug) with its output in a log file. When a test run goes
+  to the background, give the owner the command to follow it (`tail -f <log>`) at once. Say what
+  the run covers before it starts, show the log at useful points, and at the end list the groups
+  and each failure with its detail, not only a count.
+- **Do not edit a script while it runs.** Bash reads a script as it runs: change
+  `tests/run_all.sh` in a copy and put it in place after the run ends.
 
 ## 6. Journal: what worked, what failed, and why
 

@@ -145,6 +145,14 @@ sites (`tools/tr8patch.py` `_merge_sites`; identical duplicates such as the pool
 allowed, conflicting ones are an error). Rebuild the parts first: the merged file is generated
 from their payload JSONs.
 
+**Add-on region.** `0x60290988`-`0x602A0988` (`ADDON_IMAGE` in `tools/tr8patch.py`), above the
+64 KB that the other patches share, is for features with their own hook sites that combine with
+every build without a merged payload: the patcher and the flasher apply the build, then the
+add-on (`--patch <build> --patch efx-fxcc`; group `"addon"` in `site/patches.json`). Each add-on
+moves the pool start to `0x602A0988`; when two patches of one build move it, `apply()` keeps the
+higher start (`POOL_SITE`), in either order (`tests/check_addon.py`). `efx` and `fxcc` use its
+first 256 bytes (`EFX_IMAGE`); the rest is for the step automation.
+
 Data that must survive power off can go in unused pattern parameters, as the poly patch does
 ([POLY.md](POLY.md) "Storage"). A feature that needs neither method can use a new free region
 (find dead code, replace its call sites with `nop.w`, keep its literal pools). Patches that use
@@ -239,7 +247,11 @@ Two kinds of tests are needed:
    the path you think. The first motion prototype passed all unit scenarios and did nothing on
    the unit, because its hook was on a path normal play does not use.
 
-`tests/run_all.sh TR8_UPD.BIN` builds every patch variant and runs all tests.
+`tests/run_all.sh TR8_UPD.BIN` builds every patch variant and runs all tests. It prints one line per
+test group (the result, and the FAIL lines). `-v` prints every check; `-vv` adds the warnings
+(build notes, Python warnings); `-vvv` adds each build command with its output and the time
+after each group; `-vvvv` adds every shell command (`set -x`). To follow a long run from another
+terminal: `tests/run_all.sh -v TR8_UPD.BIN > run.log 2>&1 &` then `tail -f run.log`.
 
 ### Peripheral models
 

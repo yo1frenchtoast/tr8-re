@@ -42,6 +42,12 @@ def thumb_mov16(rd, imm16, top=False):
     return struct.pack("<HH", (0xF2C0 if top else 0xF240) | (i << 10) | imm4,
                        (imm3 << 12) | (rd << 8) | imm8)
 
+# The RTOS pool start (literal at 0x600104A8 in FUN_60010430, stock 0x60280988): the patches that
+# use the image above the firmware bss move it up (FINDINGS section 12). When two patches of one
+# build move it, apply() keeps the higher start.
+POOL_SITE, POOL_STOCK = 0x600104A8, struct.pack("<I", 0x60280988)
+POOL_STOCK_START, POOL_END = 0x60280988, 0x62000000
+
 PATCHES = {
     "motion": {
         "doc": "Motion recording: hold TR-REC to record, hold CLEAR to erase (docs/MOTION.md)",
@@ -286,20 +292,29 @@ for _base in [n for n in list(PATCHES) if not n.startswith("kit") and not n.ends
             "sites": _merge_sites(PATCHES[_base]["sites"], _sites),
         }
 
+# Add-on region (FINDINGS section 12): 64 KB of the image above the 64 KB that the other patches
+# share, with the RTOS pool start moved to its end. Its patches (group "addon" in the web
+# flasher) have their own hook sites, so they combine with every other build: the patcher and
+# the flasher apply the build, then the add-on (--patch BUILD --patch efx-fxcc).
+ADDON_IMAGE = (0x60290988, 0x602A0988)
+EFX_IMAGE = (ADDON_IMAGE[0], ADDON_IMAGE[0] + 0x100)     # efx and fxcc: their first 256 bytes
+_addon_pool = (POOL_SITE, POOL_STOCK, struct.pack("<I", ADDON_IMAGE[1]))   # RTOS pool +128 KB
+
 # Hidden delay types on step pads 9-16 for issue #8 (patches/efx/efx.c, docs/EFX.md). The range
 # max of Efx id 0x8A (delay type) in the parameter table goes from 7 to 15, so the panel handler
 # FUN_6004DDF0 takes pads 9-16 (values 8..15); the delay type callback (table word 0x6007F260)
 # maps 8..15 (pads 9-16) through the table efx_pick (default 8-11, 13-16; --efx-pick changes it).
-# 32 bytes in the developer-dump cave; nothing new is stored.
+# 32 bytes in the add-on region; nothing new is stored.
 EFX_RANGE_MAX = 0x6005D3EC + 16 * 0x8A + 4        # max word of the id's 16-byte record
 PATCHES["efx"] = {
     "doc": "DELAY step pads 9-16 select the hidden delay types 8-11, 13-16 (docs/EFX.md)",
     "payload": "patches/efx/payload.json",
-    "allowed": PATCHES["motion"]["allowed"],
-    "keep": PATCHES["motion"]["keep"],
-    "sites": PATCHES["motion"]["sites"][:2] + [
+    "allowed": [EFX_IMAGE],
+    "keep": [],
+    "sites": [
         (EFX_RANGE_MAX, struct.pack("<i", 7), struct.pack("<i", 15)),       # delay type range max
         (0x6007F260, struct.pack("<I", 0x600216E3), "ptr:efx_delay_type"),  # delay type callback
+        _addon_pool,
     ],
     # The types of pads 9-16 (efx_pick in efx.c): 8 bytes of the payload that --efx-pick and the
     # web flasher may change, each a delay type 0..16.
@@ -308,24 +323,25 @@ PATCHES["efx"] = {
 
 # Effect types and sends by MIDI CC (patches/fxcc/fxcc.c, docs/FXCC.md): the only call of the
 # MIDI CC receive FUN_60004966 (0x600050CA, after the channel check) goes to the payload, which
-# handles CC 102-119 and 72-78 and passes every other CC on. In the developer-dump cave. With
-# "efx", one payload holds both (patches/fxcc/payload_efx_fxcc.json).
+# handles CC 102-119 and 72-78 and passes every other CC on. In the add-on region. With "efx",
+# one payload holds both (patches/fxcc/payload_efx_fxcc.json).
 _fxcc_site = (0x600050CA, thumb_bl(0x600050CA, 0x60004966), "fxcc_receive")
 PATCHES["fxcc"] = {
     "doc": "Effect types and per-instrument effect sends by MIDI CC 102-119, 72-78 (docs/FXCC.md)",
     "payload": "patches/fxcc/payload.json",
-    "allowed": PATCHES["motion"]["allowed"],
-    "keep": PATCHES["motion"]["keep"],
-    "sites": PATCHES["motion"]["sites"][:2] + [_fxcc_site],
+    "allowed": [EFX_IMAGE],
+    "keep": [],
+    "sites": [_fxcc_site, _addon_pool],
 }
 PATCHES["efx-fxcc"] = {
     "doc": "Hidden delay types + effects by MIDI CC (docs/EFX.md, docs/FXCC.md)",
     "payload": "patches/fxcc/payload_efx_fxcc.json",
-    "allowed": PATCHES["efx"]["allowed"],
-    "keep": PATCHES["efx"]["keep"],
-    "sites": PATCHES["efx"]["sites"] + [_fxcc_site],
+    "allowed": [EFX_IMAGE],
+    "keep": [],
+    "sites": PATCHES["efx"]["sites"][:2] + [_fxcc_site, _addon_pool],
     "tables": PATCHES["efx"]["tables"],
 }
+ADDONS = ("efx", "fxcc", "efx-fxcc")
 
 # Effects probe for issue #8 (patches/efx/probe.c, docs/EFX.md): pads 1..8 of DELAY play the
 # delay types 8..13, 16, 15 that the pads do not reach, and the display shows the type. The parameter-
@@ -345,15 +361,15 @@ PATCHES["efx-probe"] = {
 # F0 7D 54 38 ... read the unit's memory and its trace. The stock SysEx dispatcher's first call
 # (to FUN_60007F62) goes to the payload, which passes every other message on. Three trace hooks:
 # the sound-engine thunk (its movw/movt target), the parameter write and Roland's printf. The
-# payload has its own 8 KB above the 64 KB that the other patches share, and the RTOS pool start
-# moves 8 KB further (0x60292988), so "<build>-midimon" exists for every build. Nothing is stored.
-MIDIMON_IMAGE = (0x60290988, 0x60292988)
+# payload has its own 8 KB above the add-on region, and the RTOS pool start moves to its end
+# (0x602A2988), so "<build>-midimon" exists for every build. Nothing is stored.
+MIDIMON_IMAGE = (ADDON_IMAGE[1], ADDON_IMAGE[1] + 0x2000)
 # Trace kind 4: thunks into the sound engine's fast code (thunk, target), in the order of the
 # entries mm_tr_e0..e7 in midimon.c.
 MIDIMON_ENGINE = [(0x6004BB88, 0x01006F71), (0x6004BBB0, 0x0100746F), (0x6004B962, 0x010081DB),
                   (0x6004BB9C, 0x01008189), (0x6004BB92, 0x01006FC3), (0x6004BCDC, 0x01008107),
                   (0x6004BCD2, 0x01007F31), (0x6004BCC8, 0x0100771B)]
-_POOL_SITE, _POOL_STOCK = 0x600104A8, struct.pack("<I", 0x60280988)
+_POOL_SITE, _POOL_STOCK = POOL_SITE, POOL_STOCK
 _midimon_sites = [
     (0x60007FF8, thumb_bl(0x60007FF8, 0x60007F62), "midimon_sysex"),  # SysEx dispatcher
     (0x6004BCBE, thumb_mov16(12, 0x7753), "movw12:mm_tr_dsp"),        # sound-engine thunk
@@ -365,7 +381,7 @@ _midimon_sites = [
         (thunk, thumb_mov16(12, target & 0xFFFF), f"movw12:mm_tr_e{n}"),
         (thunk + 4, thumb_mov16(12, target >> 16, True), f"movt12:mm_tr_e{n}"))
 ] + [
-    (_POOL_SITE, _POOL_STOCK, struct.pack("<I", MIDIMON_IMAGE[1])),   # RTOS pool +72 KB
+    (_POOL_SITE, _POOL_STOCK, struct.pack("<I", MIDIMON_IMAGE[1])),   # RTOS pool +136 KB
 ]
 PATCHES["midimon"] = {
     "doc": "MIDI monitor: read the unit's memory with SysEx, for research (docs/MIDIMON.md)",
@@ -380,7 +396,7 @@ for _base in [n for n in list(PATCHES) if n != "midimon"]:
         "payload": [PATCHES[_base]["payload"], "patches/midimon/payload.json"],
         "allowed": PATCHES[_base]["allowed"] + [MIDIMON_IMAGE],
         "keep": PATCHES[_base]["keep"],
-        # the monitor's pool move (+68 KB) replaces the build's own (+64 KB), if it has one
+        # the monitor's pool move (+136 KB) replaces the build's own, if it has one
         "sites": [s for s in PATCHES[_base]["sites"] if s[0] != _POOL_SITE] + _midimon_sites,
         "tables": PATCHES[_base].get("tables", {}),
     }
@@ -455,6 +471,12 @@ def apply(app, spec, tables=None):
     syms = pay["symbols"]
     for addr, orig, repl in spec["sites"]:
         o = addr - BASE
+        if addr == POOL_SITE and isinstance(repl, bytes):   # the pool start: the higher of the moves
+            cur, want = struct.unpack_from("<I", app, o)[0], struct.unpack("<I", repl)[0]
+            if orig != POOL_STOCK or not POOL_STOCK_START <= cur < POOL_END or want < POOL_STOCK_START:
+                sys.exit(f"unexpected bytes at the RTOS pool start 0x{addr:08x}")
+            struct.pack_into("<I", app, o, max(cur, want))
+            continue
         if app[o:o + 4] != orig:
             sys.exit(f"unexpected bytes at 0x{addr:08x}: {app[o:o+4].hex()} (expected {orig.hex()})")
         if isinstance(repl, bytes):                     # raw replacement (a literal)

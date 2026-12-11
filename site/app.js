@@ -172,7 +172,9 @@ function showDrop() {
 }
 
 // One card per feature (patches that give a single feature). The build uses the
-// patch whose features are exactly the checked ones (motion + poly -> motion-poly).
+// patch whose features are exactly the checked ones (motion + poly -> motion-poly), plus the
+// add-on (group "addon": efx, fxcc) whose features are the checked add-on ones: an add-on has its
+// own region and combines with every patch.
 function features() {
   return Object.entries(manifest.patches).filter(([, p]) => p.provides.length === 1);
 }
@@ -181,11 +183,25 @@ function checked() {
   return [...$("mods").querySelectorAll("input:checked")].map((i) => i.value);
 }
 
-function pickPatch() {
-  const want = checked().sort().join("+");
-  if (!want) return null;
-  const hit = Object.entries(manifest.patches).find(([, p]) => [...p.provides].sort().join("+") === want);
-  return hit ? hit[0] : null;
+function pickPatches() {
+  const sel = checked();
+  if (!sel.length) return null;
+  const addonFeat = new Set(Object.values(manifest.patches).filter((p) => p.group === "addon").flatMap((p) => p.provides));
+  const find = (fs, addon) => {
+    const want = [...fs].sort().join("+");
+    const hit = Object.entries(manifest.patches)
+      .find(([, p]) => (p.group === "addon") === addon && [...p.provides].sort().join("+") === want);
+    return hit ? hit[0] : null;
+  };
+  const base = sel.filter((f) => !addonFeat.has(f)), extra = sel.filter((f) => addonFeat.has(f));
+  const names = [base.length && find(base, false), extra.length && find(extra, true)];
+  if ((base.length && !names[0]) || (extra.length && !names[1])) return null;
+  return names.filter(Boolean);
+}
+
+// The efx-pick table of the build, if one of its patches has it.
+function hasPick(names) {
+  return Boolean(names && names.some((n) => manifest.patches[n].tables?.["efx-pick"]));
 }
 
 function renderMods() {
@@ -226,8 +242,7 @@ function renderMods() {
 
 // The pad picker is shown when the build has the "efx-pick" table (the hidden delay types).
 function renderPick() {
-  const name = manifest && pickPatch();
-  const show = Boolean(name && manifest.patches[name].tables?.["efx-pick"]);
+  const show = Boolean(manifest && hasPick(pickPatches()));
   $("pick").hidden = !show;
   if (!show) return;
   const i = lang === "fr" ? 1 : 0;
@@ -424,11 +439,11 @@ function renderLog() {
 
 function refresh() {
   renderGuide();
-  if ($("pick").hidden !== !(manifest && pickPatch() && manifest.patches[pickPatch()].tables?.["efx-pick"])) renderPick();
+  if ($("pick").hidden !== !(manifest && hasPick(pickPatches()))) renderPick();
   output = null;
   $("download").hidden = true;
-  const name = manifest && pickPatch();
-  $("build").disabled = !(name && input && $("accept").checked);
+  const names = manifest && pickPatches();
+  $("build").disabled = !(names && input && $("accept").checked);
 }
 
 async function takeFile(file) {
@@ -451,17 +466,17 @@ async function takeFile(file) {
 }
 
 async function run() {
-  const name = pickPatch();
+  const names = pickPatches();
   $("build").disabled = true;
   logLines.length = 0;
   $("meter").hidden = false;
   $("meter-bar").style.width = "0";
-  const what = manifest.patches[name].provides.join(" + ");
+  const what = names.flatMap((n) => manifest.patches[n].provides).join(" + ");
   log(() => `${MSG[lang].building} ${what}`);
   try {
     await new Promise((r) => setTimeout(r, 30));            // let the page repaint first
-    const tables = manifest.patches[name].tables?.["efx-pick"] ? { "efx-pick": pick.slice() } : {};
-    output = await build(input, manifest, [name], {
+    const tables = hasPick(names) ? { "efx-pick": pick.slice() } : {};
+    output = await build(input, manifest, names, {
       tables,
       log: (t) => log(t),
       progress: (f) => ($("meter-bar").style.width = `${Math.round(f * 100)}%`),

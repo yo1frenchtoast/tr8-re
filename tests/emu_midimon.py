@@ -92,11 +92,11 @@ def one(msg, ports=4):
 sys.path.insert(0, os.path.join(ROOT, "tools")); from tr8patch import thumb_bl
 expect("site 0x60007FF8 calls the payload", img[SITE - 0x60000000:SITE - 0x60000000 + 4],
        thumb_bl(SITE, FN & ~1))
-expect("RTOS pool start moved to 0x60292988 (above the monitor)",
-       hex(struct.unpack_from("<I", img, 0x600104A8 - 0x60000000)[0]), "0x60292988")
+expect("RTOS pool start moved to 0x602A2988 (above the monitor)",
+       hex(struct.unpack_from("<I", img, 0x600104A8 - 0x60000000)[0]), "0x602a2988")
 end = max(r["addr"] + len(r["data"]) // 2 for r in pay["regions"])
 expect("payload inside the image (grown), below the pool", (len(img) >= end - 0x60000000,
-       end <= 0x60292988), (True, True))
+       end <= 0x602A2988), (True, True))
 SYM = pay["symbols"]
 TRACE = SYM["mm_trace"]
 NREC = 160

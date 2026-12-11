@@ -161,9 +161,9 @@ SHOWN["kitlock"] = dict(group="image", provides=["kitlock"], status="tested", do
                         title=_LOCK_TITLE, text=_LOCK_TEXT)
 
 
-# Hidden delay types (docs/EFX.md, issue #8). Its 32 bytes are in the developer-dump cave, so it
-# does not combine with motion and poly yet (group "cave").
-SHOWN["efx"] = dict(group="cave", provides=["efx"], status="tested", doc="docs/EFX.md",
+# Hidden delay types (docs/EFX.md, issue #8). Its 32 bytes are in the add-on region (group
+# "addon"): the flasher builds the ticked patch, then the add-on, so it combines with every mod.
+SHOWN["efx"] = dict(group="addon", provides=["efx"], status="tested", doc="docs/EFX.md",
                     title={"en": "Hidden delay types", "fr": "Types de delay cachés"},
                     text={"en": "In the DELAY type selection, step pads 9-16 select eight delay types "
                                 "that the TR-8 has but does not offer: a band-reject filter, a flanger, a short "
@@ -178,7 +178,7 @@ SHOWN["efx"] = dict(group="cave", provides=["efx"], status="tested", doc="docs/E
                                 "choisi avant de construire."})
 
 # Effect types and sends by MIDI CC (docs/FXCC.md), alone and with the hidden delay types. Also
-# in the developer-dump cave (group "cave").
+# in the add-on region (group "addon").
 _FXCC_TEXT = {
     "en": "Set the effect types and the per-instrument effect sends by MIDI CC: CC 102-104 = reverb, "
           "delay, side chain type (0-7 = pad 1-8); CC 105-115 = delay send, CC 116-119 and 72-78 = "
@@ -187,9 +187,9 @@ _FXCC_TEXT = {
           "de reverb, de delay, de side chain (0-7 = pad 1-8) ; CC 105-115 = départ delay, CC 116-119 et "
           "72-78 = départ reverb des 11 instruments (64 et plus = actif).",
 }
-SHOWN["fxcc"] = dict(group="cave", provides=["fxcc"], status="tested", doc="docs/FXCC.md",
+SHOWN["fxcc"] = dict(group="addon", provides=["fxcc"], status="tested", doc="docs/FXCC.md",
                      title={"en": "Effects by MIDI CC", "fr": "Effets en MIDI CC"}, text=_FXCC_TEXT)
-SHOWN["efx-fxcc"] = dict(group="cave", provides=["efx", "fxcc"], status="tested", doc="docs/FXCC.md",
+SHOWN["efx-fxcc"] = dict(group="addon", provides=["efx", "fxcc"], status="tested", doc="docs/FXCC.md",
                          title={"en": "Hidden delay types + effects by MIDI CC",
                                 "fr": "Types de delay cachés + effets en MIDI CC"},
                          text={k: SHOWN["efx"]["text"][k] + " " + _FXCC_TEXT[k] for k in _FXCC_TEXT})

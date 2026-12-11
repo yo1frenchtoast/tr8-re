@@ -32,8 +32,9 @@ CC receive `FUN_60004966`, which returns].
 
 The MIDI receive dispatcher calls the CC receive `FUN_60004966(msg)` once per Control Change,
 after it has checked the channel (`bl` at `0x600050CA`; `msg[2]` = CC number, `msg[3]` =
-value). That call goes to `fxcc_receive` (`patches/fxcc/fxcc.c`, 168 bytes in the
-developer-dump cave). It handles the CCs above and passes every other message to
+value). That call goes to `fxcc_receive` (`patches/fxcc/fxcc.c`, 168 bytes in the add-on
+region at `0x60290988`, [FINDINGS.md](FINDINGS.md) section 12; in the developer-dump cave until
+v1.6). It handles the CCs above and passes every other message to
 `FUN_60004966` unchanged.
 
 A value is written the way the stock CC receive writes a knob: `FUN_6000F9E0(ctx, area, 0)`,

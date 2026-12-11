@@ -52,9 +52,9 @@
  * interrupts off (a few stores), so writers from several tasks do not mix. No flash access. The
  * monitor writes only its own memory (the trace and the reply buffer); nothing is stored.
  *
- * Space: its own 8 KB at 0x60290988 (midimon.ld), above the 64 KB that the other patches share;
- * the RTOS pool start moves to 0x60292988. So "<build>-midimon" exists for every build. Its data
- * is in the image, so every boot starts with an empty trace.
+ * Space: its own 8 KB at 0x602A0988 (midimon.ld), above the 64 KB that the other patches share and
+ * the add-on region; the RTOS pool start moves to 0x602A2988. So "<build>-midimon" exists for
+ * every build. Its data is in the image, so every boot starts with an empty trace.
  */
 #include "tr8_v161.h"
 
