@@ -106,7 +106,11 @@ Open requests:
    pattern written with known steps. When a payload changes, rebuild `motion` first, then
    `combo`, `chain`, `cond`, `kitlink` (their build scripts merge `motion/payload.json`; a wrong
    order made `run_all.sh` fail on 2026-12-04).
-1. **Merge the pattern memory.** `beta/kitlink` is `main` + the pattern memory (`link.c`,
+1. **Merge the pattern memory.** (2026-12-11: the owner decided to merge it without the testers'
+   answer, release it, then do the same for efx. `beta/kitlink` rebased on `main` after v1.4:
+   the CHANGELOG conflict resolved by hand, FINDINGS taken from `main` (`-X theirs` had dropped a
+   `main` sentence: compare with `git merge-tree` after such a rebase), the motion-based kitlink
+   payloads rebuilt; `run_all.sh` passes. Next: build 40 on the owner's unit, then merge.) `beta/kitlink` is `main` + the pattern memory (`link.c`,
    `payload.json`, `payload_both*.json`, `tests/emu_kitlink.py`, `docs/KITLINK.md`, its cards,
    tutorial, scene and credit). Its history is the kitlink commits replayed on `main` (history
    only, they may not build) and one tip commit with the tested tree. When `main` moves, rebase

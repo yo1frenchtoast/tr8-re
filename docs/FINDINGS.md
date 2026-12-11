@@ -672,7 +672,10 @@ in use, slot *n*+1 is kit *n*. Setup[1] is the current kit; System `0xE` is writ
 
 Callers: the KIT screen's pad handler (`0x6004CABC`-`0x6004CB2A`, panel task). It saves only when
 its dirty flag (screen object +0x28) is 1 and loads only when *new* differs from *old*. MIDI
-Program Change `FUN_60005148` (MIDI task) always saves. The lock and recall does the same steps
+Program Change `FUN_60005148` (MIDI task) always saves. [unit, `tools/unitcheck.py`, 2026-12-05]: with kit 4 in use, PC 5 sets
+Setup[1] and System `0xE` to 5, area 3 slot 0 becomes equal to slot 6 and slot 5 equal to the
+former slot 0; PC 4 brings back kit 4. (The MIDI chart says the TR-8 receives Program Change; it
+selects the kit, not the pattern.) The lock and recall does the same steps
 from the panel's screen tick ([KITLOCK.md](KITLOCK.md)).
 
 **Pattern select** [code]. `FUN_60018A10(_, n)` is the panel's pattern select. When stopped

@@ -33,11 +33,66 @@ Idea and request by [Guntheriscariot](https://github.com/Guntheriscariot) in
   made before, on the single-file version). Beta web flasher:
   <https://yo1frenchtoast.github.io/tr8-re/beta/kitlink/>.
 
+### MIDI monitor ([docs/MIDIMON.md](docs/MIDIMON.md))
+
+- **New:** the monitor works over the TR-8's USB port: no MIDI interface is needed. Use the
+  port "TR-8 MIDI 2". Unit: 2026-12-05.
+- **New:** `tools/midimon.py` reads about 25 KB/s over USB (5 times faster): it talks to ALSA
+  directly and keeps several reads in flight. It needs alsa-lib instead of `amidi`, and takes
+  `--port` for one USB port (`--in` and `--out` stay, for DIN).
+- **New:** `snap`, `diff` and `watch`, to find where the firmware keeps a value: change it on
+  the unit and see which bytes change. Unit: 2026-12-05.
+- **New:** `tools/unitcheck.py` checks firmware facts on a unit: every knob CC, shuffle, scatter,
+  kit select by Program Change, Start and external clock, MIDI echo, and the hidden notes 12/19.
+  65 results pass on the
+  owner's unit; FINDINGS.md has the new `[unit]` facts.
+- **New:** monitor version 2: a fast read (203 bytes a request instead of 32) and a trace of
+  what the firmware does: Roland's debug text, the parameter writes, the writes to the sound
+  engine and eight other sound-engine calls, recorded when their value changes
+  (`midimon.py trace txt,prm,dsp,eng`). Its region is 8 KB. Unit: 2026-12-05 (79 KB/s over
+  USB; a first build did not boot because of a hook, fixed before release).
+- **Fixed:** `tools/midimon.py` hung when it opened USB port 1 or DIN, which receive the TR-8's
+  clock all the time.
+
+## v1.4 (2026-12-04)
+
+### Motion recording ([docs/MOTION.md](docs/MOTION.md))
+
+- **Fixed:** a 16-step pattern had only 8 motion positions per variation: the code took the
+  sequencer counter for half steps, so two neighbouring steps shared one value. Each step now has
+  its own value, in A and in B. This applies to every build with motion (`motion`,
+  `motion-poly`, and every combination with the chain, conditional trigs and the lock). Unit:
+  `motion` (with the MIDI monitor, which reads the motion table), 2026-12-04.
+- **Fixed:** a value recorded at the end of a pattern could go to the other variation. The value
+  now goes to the step and the variation that the sequencer plays. Checked in emulation; seen once
+  on the unit before the fix.
+
 ### Lock and recall, "kitlock" ([docs/KITLOCK.md](docs/KITLOCK.md))
 
 - **Changed:** the web flasher shows it as tested on a TR-8, and ticks it by default, at the
   owner's validation (2026-12-02). Unit: `kitlock` alone and with every mod (with the pattern
   memory); the other combinations are checked in emulation.
+
+### MIDI monitor, a developer tool ([docs/MIDIMON.md](docs/MIDIMON.md))
+
+- **New:** `--patch midimon` (stock + monitor) or `--patch <build>-midimon` (any build + monitor)
+  adds a small SysEx handler that reads the TR-8's RAM over MIDI while it plays, with
+  `tools/midimon.py` on a computer with a MIDI interface. Read only; it stores nothing. It is a
+  research tool: the web flasher does not offer it. Unit (DIN MIDI).
+
+### Documentation
+
+- **Fixed:** FINDINGS section 7: the sequencer counter counts steps, not half steps, in all four
+  SCALE settings; SCALE sets the ticks per step; the word +0x28 is not the scale. Measured on the
+  unit with the MIDI monitor.
+- **New:** FINDINGS section 10, "SysEx": the firmware answers the Universal Identity Request and
+  has Roland RQ1/DT1 and "00 20 7F" handlers, which the MIDI chart does not list. The TR-8 echoes
+  every received message to its MIDI OUT.
+
+### Updating from v1.3
+
+- Bars, lengths, conditions, locks, patterns and kits are kept. The motion is in RAM only, as
+  before.
 
 ## v1.3 (2026-12-02)
 
