@@ -5,7 +5,8 @@ knob for cuts, drops and transitions. Idea and request by
 [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt) in
 [issue #8](https://github.com/yo1frenchtoast/tr8-re/issues/8).
 
-Status: **beta, works on the owner's unit** (2026-12-06). The feature `efx` (section "The feature") puts eight hidden
+Status: **released in v1.6**, works on a real TR-8 (the owner's, 2026-12-06 and 2026-12-11; the
+requester has not answered). The feature `efx` (section "The feature") puts eight hidden
 delay types on the step pads 9-16 of the DELAY type selection. Type 16 (pad 16) is a resonant
 high-pass filter on the whole mix (TIME = cutoff, FEEDBACK = resonance, LEVEL = dry/wet), heard
 with the hardware probe `efx-probe` on 2026-12-06 [unit, by ear].
@@ -339,10 +340,9 @@ range check). The type the pad gives is the key itself: pad n selects type n - 1
 
 ## Next steps
 
-1. A beta flasher for h7g8yf7n6t-alt (push `beta/efx`, reply on issue #8): needs the owner's go.
-2. Combine with `motion` and `poly`: move the 32 bytes out of the developer-dump cave.
-3. If a reverb filter is wanted later: a reverb record cannot go above 800 Hz with the stock table (index 17 is the
+1. Combine with `motion` and `poly`: move the 32 bytes out of the developer-dump cave.
+2. If a reverb filter is wanted later: a reverb record cannot go above 800 Hz with the stock table (index 17 is the
    last high-pass entry, FINDINGS section 10); a higher cutoff needs new coefficients, and it
    still filters only the reverb sound [hyp].
-4. A filter on the whole mix needs a DSP block on the dry path. None is known; the side chain
+3. A filter on the whole mix needs a DSP block on the dry path. None is known; the side chain
    (External In) and the scatter are the next places to read.

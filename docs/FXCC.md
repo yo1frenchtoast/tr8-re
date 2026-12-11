@@ -4,9 +4,9 @@ Set the effect types and the per-instrument effect sends from a sequencer or a s
 CC. The stock TR-8 receives the effect knobs by CC (DELAY 16-18, REVERB 89-91, ...), but the
 effect types and the sends can only be set on the panel.
 
-Status: **beta**. Every CC writes the right parameter on the unit (monitor trace), and the
-sends and types are heard in the USB capture. On `beta/efx`, one beta with the hidden delay types
-([EFX.md](EFX.md)): the builds `fxcc` and `efx-fxcc`.
+Status: **released in v1.6**. Every CC writes the right parameter on the unit (monitor trace), and
+the sends and types are heard in the USB capture (builds 37-39 and the release build 41, which has
+no monitor). Builds: `fxcc` alone and `efx-fxcc` with the hidden delay types ([EFX.md](EFX.md)).
 
 ## Use
 
@@ -107,12 +107,22 @@ because MIDI notes get the effects only on the effect step rows):
 - [unit] CC 103 = 0-15 gives 16 different sounds; types 0-5 give the echo times of their names;
   CC 102 = 1-7 give 7 different reverb tails.
 
-Still to do (on the panel):
+Release build 41 (`efx-fxcc` of v1.6, no monitor), 2026-12-11, owner at the panel and agent on
+USB (MIDI channel 10, notes with a 20 ms gate, SD hit 0.5 s after Start, `fxmeasure.py` rig):
 
-1. The pad LED follows a type set by CC (delay type selection).
-2. The side chain type (CC 104) by ear.
-3. The stock scatter and program change as before.
-4. A type set by CC is saved with the kit (power cycle).
+- [unit] The unit plays patterns and changes pattern and kit; DELAY pads 1-8 give the stock
+  types, pads 9-16 eight other sounds with their LED, pad 16 the high-pass filter (TIME = cutoff,
+  FEEDBACK = resonance); pad 16 stays selected after a kit save and a power cycle; REVERB pads
+  9-16 are ignored (owner).
+- [unit] CC 106 (SD delay send): 127 gives echoes at 370, 740, 1100, 1470 ms (type 0, TIME 64),
+  0 gives none, the same as delay LEVEL 0. CC 103 = 15 (pad 16) with the send on changes the
+  direct sound (peak 0.42 -> 0.12, low bands -13 dB, a band at 2-4 kHz up).
+- [unit] CC 117 (SD reverb send): 127 gives a tail (-20 dB at 1.5 s, type 0, TIME 64), 0 gives
+  none. CC 102 = 5 shortens it to -20 dB at 0.6 s (type 5 is the only finite tail, FINDINGS
+  section 6).
+
+Not checked on a unit: the side chain type (CC 104) by ear (its write is in the build 38 trace),
+the pad LED after a type set by CC, and a kit with a hidden type after a stock reflash.
 
 ## Measuring the effects (`tools/fxmeasure.py`)
 

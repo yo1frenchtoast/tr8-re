@@ -8,32 +8,44 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 "Unit" means checked on a real TR-8; everything is also checked in emulation
 (`tests/run_all.sh`).
 
-## Unreleased
-
-### Effects by MIDI CC ([docs/FXCC.md](docs/FXCC.md))
-
-- **New (beta):** CC 102, 103, 104 set the reverb, delay and side chain type (0-7 = pad 1-8;
-  the delay takes 8-15 with the hidden delay types). CC 105-115 set the delay send and CC
-  116-119 and 72-78 the reverb send of the 11 instruments (64 and up = on). Emulation only.
+## v1.6 (2026-12-11)
 
 ### Hidden delay types ([docs/EFX.md](docs/EFX.md))
 
-Idea and request by [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt)
-([issue #8](https://github.com/yo1frenchtoast/tr8-re/issues/8)).
+Idea and request by [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt) in
+[issue #8](https://github.com/yo1frenchtoast/tr8-re/issues/8). Thank you!
 
-- **New (beta):** in the DELAY type selection, step pads 9-16 select the delay types 8, 9, 10,
-  11, 13, 14, 15 and 16, which the firmware has but the stock pads do not reach. Pad 16 is a
-  resonant high-pass filter on the whole mix (TIME = cutoff, FEEDBACK = resonance, LEVEL =
-  dry/wet). The type is saved with the kit like a stock type; after a stock reflash a kit with
-  one of these types plays type 1 (pad 1). Unit: 2026-12-06.
-- **New (beta):** choose the type of each pad 9-16 before you build: a list per pad in the web
-  flasher, `--efx-pick` in `tools/tr8patch.py`. Any delay type 0-16, type 12 included. A kit
-  keeps the pad, so it plays the type that the flashed firmware puts on that pad. Emulation only.
+- **New:** in the DELAY type selection, step pads 9-16 select the delay types 8, 9, 10, 11, 13,
+  14, 15 and 16, which the firmware has but the stock pads do not reach. Pad 16 is a resonant
+  high-pass filter on the whole mix (TIME = cutoff, FEEDBACK = resonance, LEVEL = dry/wet). The
+  type is saved with the kit like a stock type. Unit (one TR-8).
+- **New:** choose the type of each pad 9-16 before you build: a list per pad in the web flasher,
+  `--efx-pick` in `tools/tr8patch.py`. Any delay type 0-16, type 12 included. A kit keeps the
+  pad, so it plays the type that the flashed firmware puts on that pad. Unit (one TR-8, pads 9 and
+  16 swapped).
+- The flasher describes each hidden type from measurements of the TR-8's USB audio (EFX.md,
+  "Measured with the knobs"); only type 16 is sure, the others are best guesses.
+- Does not combine with `motion` and `poly` yet (both use the same free space in the firmware).
+
+### Effects by MIDI CC ([docs/FXCC.md](docs/FXCC.md))
+
+- **New:** CC 102, 103, 104 set the reverb, delay and side chain type (0-7 = pad 1-8; the delay
+  takes 8-15 with the hidden delay types). CC 105-115 set the delay send and CC 116-119 and 72-78
+  the reverb send of the 11 instruments (64 and up = on). Unit (one TR-8): every CC writes its
+  parameter (monitor trace); the types and sends are heard in the USB audio. The side chain type
+  was checked by trace only.
+- `tools/fxmeasure.py` measures the reverb and delay of the TR-8 from its USB audio, for
+  developers (FXCC.md, "Measuring the effects").
 
 ### MIDI monitor ([docs/MIDIMON.md](docs/MIDIMON.md))
 
 - **New:** trace kind `stk`: the call chain of each parameter write (the return addresses on
   the stack). It found the pad handler of the effect type selection on the unit (EFX.md).
+
+### Updating from v1.5
+
+Nothing is lost. A kit saved with a hidden delay type (pads 9-16) plays delay type 1 (pad 1)
+after a flash without `efx` [code: the stock range check; not tried on a unit].
 
 ## v1.5 (2026-12-11)
 

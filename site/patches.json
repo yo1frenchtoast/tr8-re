@@ -2,7 +2,7 @@
  "app_sha256": "3685edab8bbeaef8752df9ef08a73a9fd2a2e69ba8210016132f6d141f6b452e",
  "app_name": "TR-8:Appli      18-0926_11:19:43",
  "version": "1.61",
- "release": "1.5",
+ "release": "1.6",
  "patches": {
   "motion": {
    "group": "cave",
@@ -15050,7 +15050,7 @@
    "provides": [
     "efx"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/EFX.md",
    "title": {
     "en": "Hidden delay types",
@@ -15138,7 +15138,7 @@
    "provides": [
     "fxcc"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/FXCC.md",
    "title": {
     "en": "Effects by MIDI CC",
@@ -15200,7 +15200,7 @@
     "efx",
     "fxcc"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/FXCC.md",
    "title": {
     "en": "Hidden delay types + effects by MIDI CC",

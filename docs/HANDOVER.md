@@ -21,7 +21,7 @@ Last update: 2026-12-05. Update it at the end of each piece of work (section 9).
 | `work/` (extracted modules, built images), `analysis/` (Ghidra output) | git-ignored, rebuilt by the commands in DEVELOPING.md section 1 | Rebuild |
 | MIDI links on the owner's machine | TR-8 USB: `hw:4,0,1` = "TR-8 MIDI 2", the monitor's best port (2026-12-05). ESI MIDIMATE eX (DIN): `hw:2,0,0` = from the TR-8's MIDI OUT, `hw:2,0,1` = to its MIDI IN. The numbers can change (`amidi -l`). TR-8 on MIDI channel 12 | - |
 | Test firmwares given to the owner | `~/Téléchargements/tr8-tests/` on the owner's machine (`0_stock_TR8_UPD.BIN` is the stock file; `N_<label>_<patch>_TR8_UPD.BIN` are builds for hardware tests) | No: rebuild with `tools/tr8patch.py` |
-| Branches on GitHub | `main` and `beta/efx` (2026-12-11: `beta/kitlink` merged for v1.5 and deleted, `beta/efx-pick` merged into `beta/efx` and deleted; 2026-12-04: local `beta/motion-fix` and `beta/midimon` merged into `main` for v1.4, then deleted; cleaned 2026-12-02: `beta/kitlock` merged then deleted, `archive/kitlock-on-kitlink` deleted, local `animated-tutorials` deleted, it was merged). The branch rules for everyone are in the README, "Branches" | Yes |
+| Branches on GitHub | `main` only (2026-12-11: `beta/efx` merged for v1.6 and deleted; `beta/kitlink` merged for v1.5 and deleted, `beta/efx-pick` merged into `beta/efx` and deleted; 2026-12-04: local `beta/motion-fix` and `beta/midimon` merged into `main` for v1.4, then deleted; cleaned 2026-12-02: `beta/kitlock` merged then deleted, `archive/kitlock-on-kitlink` deleted, local `animated-tutorials` deleted, it was merged). The branch rules for everyone are in the README, "Branches" | Yes |
 | GitHub "About" box (description, website, topics) | Repository settings, set with `gh repo edit --description ... --homepage ... --add-topic ...`. Update the description when a feature is released | Yes |
 | Branch `poly-euclid` (WIP euclidean fill, commit `829767a`, 2026-11-19) | Local only, never pushed; set aside by the owner (2026-12-02), maybe resumed later | **No** |
 | PDF manuals (Owner's Manual e02, MIDI chart v1.11, cheatsheet, EFX list) | Owner's downloads; sources in section 7 | Download again |
@@ -41,9 +41,9 @@ Last update: 2026-12-05. Update it at the end of each piece of work (section 9).
 | MIDI monitor (`midimon`, `<build>-midimon`), a research tool | `main` (merged 2026-12-04) | Released (v1.4). Not in the web flasher (tools only) | Passed on the owner's TR-8 (MIDIMON.md, builds 17-19) | The owner (not credited) |
 | Monitor over USB; `tools/midimon.py` on alsa-lib, reads in flight, `snap`/`diff`/`watch`; `tools/unitcheck.py` | `research/unitcheck` (local, on `tools/midimon-snap` on `docs/midimon-usb`; not pushed) | Waits for the owner's go to merge | Tool checked on the owner's TR-8 over USB and DIN, 2026-12-05 (MIDIMON.md, hardware tests 5-6); `tests/check_midimon_tool.py` | The owner (not credited) |
 | Monitor version 2: fast read (203 bytes a request) and trace (debug text, parameter writes, sound-engine writes, eight other engine calls with a change filter); region 8 KB | `research/midimon-trace` (local, on `research/unitcheck`; not pushed) | Waits for the owner's go to merge | Passed on the owner's TR-8 (MIDIMON.md, hardware tests 7-15, builds 20-30; build 20 did not boot, fixed) | The owner (not credited) |
-| Effects by MIDI CC (`fxcc`, `efx-fxcc`) | `beta/efx` (with the hidden delay types, one beta) | CC 102-104 = effect types, CC 105-115 = delay sends, CC 116-119 + 72-78 = reverb sends; hook on the CC receive call `0x600050CA`, stock parameter write; 168 bytes in the cave (docs/FXCC.md). Owner's idea (2026-12-06): full effect control by MIDI, also to measure the effects with the audio capture | Emulation (`tests/emu_fxcc.py`); builds 37/38 run on the unit; every CC writes the right parameter, out of range refused, stock CCs pass [unit] (monitor trace); sends and types heard in the USB capture [unit]; LED, side chain by ear and kit save not checked yet | (owner) |
-| Hidden delay types (`efx`) and the effects probe (`efx-probe`), issue #8 | `beta/efx` (pushed 2026-12-06; beta flasher `beta/efx/`; reply posted on issue #8, waiting for the tester) | Feature `efx` (2026-12-06): DELAY step pads 9-16 select the types 8-11, 13-16 (range max of id `0x8A` 7 -> 15, callback map 12..15 -> 13..16, 20 bytes in the cave, does not combine with motion/poly yet); flasher card `efx` (experimental). The probe stays for research | Emulation (`tests/emu_efx_pads.py`, `tests/emu_efx.py`, `tests/emu_midimon.py`); `efx` works on the owner's unit (2026-12-06, builds 34/35; stock reflash with a hidden type not checked). Probe flashed by the owner 2026-12-06 (builds 31, 32): all 9 hidden types heard, type 16 = resonant high-pass filter on the whole mix (EFX.md, hardware test). Build 33 adds the monitor kind `stk` (call chain of a parameter write); on the unit it found the type pad handler `FUN_6004DDF0`: pads above the range max (7) are ignored (EFX.md) | h7g8yf7n6t-alt (issue #8) |
-| Pads of your choice for the hidden delay types (`efx-pick` table) | `beta/efx` (made on `beta/efx-pick`, pushed 2026-12-06; fast-forwarded into `beta/efx` 2026-12-11 at the owner's request, so the issue #8 beta has it) | Owner's idea (2026-12-06): the type of each DELAY pad 9-16 is chosen at build time. `efx_pick` = 8 bytes in the efx payload (32 bytes now, 200 with fxcc); `tables` in the patch spec and in `site/patches.json`; `--efx-pick` in the patcher; a list per pad under the cards in the flasher (EN/FR, kept in the browser). Effect sheets page (claude.ai, private) to collect the descriptions | Emulation (`emu_efx_pads.py --pick`, `site_check.mjs` with a table and two refusals); flasher seen in headless Firefox. Build 39 = `efx-fxcc-midimon --efx-pick 16,9,10,11,13,14,15,8` (pads 9 and 16 swapped) passed on the owner's unit 2026-12-11: table read by the monitor, pad values traced, pad 9 = type 16 and pad 16 = type 8 measured in the USB capture (EFX.md) | (owner) |
+| Effects by MIDI CC (`fxcc`, `efx-fxcc`) | `main` (v1.6, 2026-12-11) | CC 102-104 = effect types, CC 105-115 = delay sends, CC 116-119 + 72-78 = reverb sends; hook on the CC receive call `0x600050CA`, stock parameter write; 168 bytes in the cave (docs/FXCC.md). Owner's idea (2026-12-06): full effect control by MIDI, also to measure the effects with the audio capture | Emulation (`tests/emu_fxcc.py`); builds 37/38 run on the unit; every CC writes the right parameter, out of range refused, stock CCs pass [unit] (monitor trace); sends and types heard in the USB capture [unit]; release build 41 passed 2026-12-11 (sends, types in the USB capture; owner: pads, LED, kit save); CC 104 by ear not checked | (owner) |
+| Hidden delay types (`efx`) and the effects probe (`efx-probe`), issue #8 | `main` (v1.6, 2026-12-11; issue #8 closed without the tester's answer) | Feature `efx` (2026-12-06): DELAY step pads 9-16 select the types 8-11, 13-16 (range max of id `0x8A` 7 -> 15, callback map 12..15 -> 13..16, 20 bytes in the cave, does not combine with motion/poly yet); flasher card `efx` (tested). The probe stays for research | Emulation (`tests/emu_efx_pads.py`, `tests/emu_efx.py`, `tests/emu_midimon.py`); `efx` works on the owner's unit (2026-12-06, builds 34/35; stock reflash with a hidden type not checked). Probe flashed by the owner 2026-12-06 (builds 31, 32): all 9 hidden types heard, type 16 = resonant high-pass filter on the whole mix (EFX.md, hardware test). Build 33 adds the monitor kind `stk` (call chain of a parameter write); on the unit it found the type pad handler `FUN_6004DDF0`: pads above the range max (7) are ignored (EFX.md) | h7g8yf7n6t-alt (issue #8) |
+| Pads of your choice for the hidden delay types (`efx-pick` table) | `main` (v1.6; made on `beta/efx-pick`, then `beta/efx`) | Owner's idea (2026-12-06): the type of each DELAY pad 9-16 is chosen at build time. `efx_pick` = 8 bytes in the efx payload (32 bytes now, 200 with fxcc); `tables` in the patch spec and in `site/patches.json`; `--efx-pick` in the patcher; a list per pad under the cards in the flasher (EN/FR, kept in the browser). Effect sheets page (claude.ai, private) to collect the descriptions | Emulation (`emu_efx_pads.py --pick`, `site_check.mjs` with a table and two refusals); flasher seen in headless Firefox. Build 39 = `efx-fxcc-midimon --efx-pick 16,9,10,11,13,14,15,8` (pads 9 and 16 swapped) passed on the owner's unit 2026-12-11: table read by the monitor, pad values traced, pad 9 = type 16 and pad 16 = type 8 measured in the USB capture (EFX.md) | (owner) |
 | Euclidean fill (poly) | `poly-euclid` (local) | WIP, set aside by the owner (2026-12-02) | None | - |
 
 Open requests:
@@ -64,9 +64,9 @@ Open requests:
 - **#8 (new effects, high-pass filter).** Asked by h7g8yf7n6t-alt (has a TR-8, can test). The
   stock already has filters on the effect sound (reverb 8 "High Pass", Plate and Filter, the Bit
   Crusher cutoff), not on the dry mix. The code has 17 delay types and the pads reach 8
-  ([EFX.md](EFX.md)). Probe build on `beta/efx`; no reply posted on the issue yet (draft given to
-  the owner on 2026-12-03). Not in `tools/credits.py` yet: `check_credits.py` needs a flasher card,
-  so the entry comes with the feature; the credit is in the introduction of EFX.md.
+  ([EFX.md](EFX.md)). Released in v1.6 (2026-12-11): pads 9-16 give the hidden types, pad 16 is
+  a resonant high-pass on the whole mix; credited everywhere; issue closed without the tester's
+  answer.
 
 ## 3. Next steps, in order
 
@@ -117,12 +117,13 @@ Open requests:
    pattern written with known steps. When a payload changes, rebuild `motion` first, then
    `combo`, `chain`, `cond`, `kitlink` (their build scripts merge `motion/payload.json`; a wrong
    order made `run_all.sh` fail on 2026-12-04).
-1. **Release efx (issue #8), as v1.6** (the owner's plan, 2026-12-11; no answer from the
-   tester). Rebase `beta/efx` on `main` (v1.5): after a `-X theirs` rebase, compare with
-   `git merge-tree --write-tree main <old tip>` (on 2026-12-11 the kitlink rebase dropped a `main`
-   sentence in FINDINGS this way), rebuild the payloads that changed, run `tests/run_all.sh`,
-   build `efx-fxcc` for the owner's unit, then merge (delete `site/beta.json`), CHANGELOG entry
-   with h7g8yf7n6t-alt's credit first, `RELEASE`, tag, reply on issue #8 and close it.
+1. **efx and fxcc**: released in v1.6 (2026-12-11) without the tester's answer, at the owner's
+   decision; release build 41 passed on the owner's unit (FXCC.md, "Hardware test"). Issue #8
+   answered and closed. Next: combine them with `motion` and `poly` (move the 200 bytes out of
+   the developer-dump cave); check CC 104 by ear and a hidden-type kit after a stock reflash.
+   Rebase method used for v1.6 (33 commits, 5 files in conflict): merge `main` into the old tip
+   in a scratch worktree, resolve by hand, then rebase with `-X theirs` and replace the tree by
+   the resolved one (`git read-tree -u --reset <tree>`) in one commit; nothing of `main` is lost.
 2. **Pattern memory (kitlink)**: merged and released in v1.5 (2026-12-11) without the
    requester's answer, at the owner's decision; build 40 passed on the owner's unit (tests 1-3, 9,
    10, 13-19, the lock). Issue #5 answered and closed. Apply any later request from Guntheriscariot
@@ -499,6 +500,19 @@ is the cross-cutting summary, with what each failure teaches.
   [hyp]. Notes need a 20 ms gate (FINDINGS section 10); `fxmeasure.py` now sends one.
 - USB audio to the TR-8 (2026-12-11): a burst played to its USB output made the capture go
   silent until a power cycle (FXCC.md). Test signals must come from the TR-8's own sounds.
+
+### 6.18 Releases v1.5 and v1.6 (2026-12-11)
+
+- The owner closed issues #5 and #8 without the testers' answers: each feature merged after a
+  unit test of its release candidate (build 40 kitlink, build 41 efx-fxcc), one release each.
+- The kitlink rebase with `-X theirs` dropped a `main` sentence in FINDINGS (seen with
+  `git merge-tree`). For efx (33 commits) the tree came from a real three-way merge instead
+  (section 3, step 1). The merge put efx CHANGELOG lines inside the v1.5 entry: read the
+  CHANGELOG diff against `main` after such a merge.
+- A script that resolves conflict markers must anchor them at line start: HANDOVER quotes
+  `<<<<<<< ` in its text.
+- Unused branches deleted on GitHub at the owner's request: `docs/midimon-usb`,
+  `research/midimon-trace`, `research/unitcheck`, `tools/midimon-snap` (all in `main`).
 
 ## 7. External sources
 
