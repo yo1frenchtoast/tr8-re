@@ -472,6 +472,9 @@ is the cross-cutting summary, with what each failure teaches.
   presses: the trace shows the pad value (8..15), not the type, because the table acts in the
   callback; the type is seen with `fxmeasure.py delay`, since CC 103 goes through the same
   callback. fxmeasure needs numpy: a venv with numpy (system Python has none).
+- Hidden types with the knobs (2026-12-11, EFX.md "Measured with the knobs"): 47 of 50 takes;
+  type 16 = resonant high-pass (TIME = cutoff, FEEDBACK = resonance) is solid; the others are
+  [hyp]. Notes need a 20 ms gate (FINDINGS section 10); `fxmeasure.py` now sends one.
 - USB audio to the TR-8 (2026-12-11): a burst played to its USB output made the capture go
   silent until a power cycle (FXCC.md). Test signals must come from the TR-8's own sounds.
 

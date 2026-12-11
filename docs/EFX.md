@@ -130,6 +130,29 @@ phasers, 13 = distortion, 14 = band filter, 16 = resonant high-pass.
 The analysis script is not in the repository yet (FINDINGS section 6, "Effects in the USB
 capture", gives the method).
 
+**Measured with the knobs** [unit, 2026-12-11, build 39 after a factory reset; empty pattern,
+sequencer at 120 BPM, delay LEVEL 100, note 16 held, MIDI channel 10; probes CC and BD, decay
+127, hit with a 20 ms gate; one take per setting; 1/3-octave levels of the first 300 ms against
+the same probe with delay LEVEL 0]. TIME and FEEDBACK at 64 unless named. Above the effect's
+band, several types sit at -13 dB: the dry sound is about 13 dB lower with these types at LEVEL
+100 [hyp]. BD takes of types 10 and 11 clipped; CC takes did not.
+
+| Type | TIME 64, FEEDBACK 64 | TIME (0 / 127) | FEEDBACK (0 / 127) | Reading |
+|---|---|---|---|---|
+| 8 | -11 dB low, -25 dB at 0.8-6 kHz, about 0 above 12 kHz (BD) | 0: too quiet to detect; 127: +6 dB at 0.5-3 kHz, -27 dB above 8 kHz | 0: too quiet; 127: -25 dB at 1 kHz, +4 dB above 5 kHz | band-reject filter whose band moves up with TIME [hyp] |
+| 9 | +2 to +5 dB, flat | 0: little; 127: +14 to +27 dB below 400 Hz, wider stereo (corr. 0.97) | 0: flat +2 dB; 127: +14 dB at 0.8-1.6 kHz | mild comb or flanger, FEEDBACK = resonance [hyp] |
+| 10 | +10 to +15 dB, flat | 0: notches near 1 kHz and 4-5 kHz (comb); 127: echoes at 270, 450, 640 ms | 0: flat +10 dB; 127: +22 dB at 250-400 Hz, more echoes | a delay whose TIME goes from a comb (very short) to about 190 ms echoes [hyp] |
+| 11 | +12 dB low, fixed notches near 1 kHz, 2-3 kHz and 6 kHz | no change | 0: same; 127: deeper notches, +26 dB at 20 kHz | phaser-like notches; the knobs do almost nothing [hyp] |
+| 13 | -16 dB at 50 Hz, +7 to +14 dB at 80-250 Hz, -12 dB above 6 kHz | 0: -3 to -15 dB everywhere; 127: as 64 | 0: +15 to +22 dB at 80-300 Hz; 127: +15 dB at 1-3 kHz | band-pass whose band moves up with FEEDBACK; BD: +20 dB at 2-4 kHz [hyp: drive] |
+| 14 | peaks near 315 Hz and 1 kHz (+11, +15 dB), dip at 1.6 kHz | 0: peak at 400-800 Hz; 127: peak at 1 kHz | 0: peak at 1 kHz; 127: notch at 1 kHz, peaks at 300 Hz and 3-4 kHz | peak filter, TIME = frequency; FEEDBACK 127 turns it into a notch [hyp] |
+| 15 | +15 to +22 dB below 1.5 kHz, -13 dB above 4 kHz | 0: cutoff near 800 Hz; 127: cutoff near 3 kHz, gentler | 0: 0 dB below 1.6 kHz, cut above 2 kHz; 127: +12 to +20 dB below 1.6 kHz | low-pass, TIME = cutoff, FEEDBACK = gain of the pass band [hyp] |
+| 16 | -13 dB below 1 kHz, peak +12 dB at 2-2.5 kHz | 0: peak at 630 Hz; 127: peak at 8 kHz | 0: no peak; 127: +26 dB at 2 kHz | **resonant high-pass: TIME = cutoff, FEEDBACK = resonance** (CC and BD agree) |
+
+The 2026-12-06 table above used SD hits and a 50 ms window; where the two disagree (15: a boost
+above 1 kHz there, a low-pass here), this one has knob sweeps and a dry take from the same run.
+The type 16 result is solid. The others are one take per setting and read [hyp]. The LFO rates
+could not be measured: the method locked onto the pattern's step rate.
+
 Type 12 is left out: the owner heard nothing of use in it.
 
 **How** (`patches/efx/efx.c`, `tools/tr8patch.py` `PATCHES["efx"]`). Two changes:
