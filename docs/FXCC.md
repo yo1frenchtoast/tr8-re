@@ -126,6 +126,10 @@ and alsa-lib. It:
   hits the probe 0.5 s after Start; a take with sound before the hit is taken again after 6 s
   (a reverb tail), then given up (the pattern plays the probe: pick another one);
 - flushes the reverb (TIME 0 for 3 s) before each reverb take: TIME 127 keeps its tail;
+- sends the hit with a gate of 20 ms (`GATE`): a Note Off in the same message as the Note On, or
+  1 ms later, often gives no sound (FINDINGS section 10, "A MIDI note needs a gate"); the runs of
+  2026-12-06 and 2026-12-11 lost takes this way;
+- uses MIDI channel 10, the TR-8's default (`--channel`);
 - writes one WAV per take and one JSON line per take (`metrics.jsonl`: peak, decay to -20, -40,
   -60 dB, echoes with time, level and side, L/R correlation, band levels of the direct sound and
   of the tail);

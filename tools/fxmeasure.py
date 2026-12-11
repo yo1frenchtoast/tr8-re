@@ -24,7 +24,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import midimon as M  # noqa: E402
 
 RATE = 96000
-CH = 0x0B                         # MIDI channel 12 (status low nibble); see --channel
+HIT_AT = 0.5                      # the probe hit, seconds after Start
+GATE = 0.02                       # Note On to Note Off of the hit: under ~10 ms the TR-8 may
+                                  # miss the note (FINDINGS section 10, "A MIDI note needs a gate")
 INSTRUMENTS = {                   # name: (note, level CC, level id in area 1)
     "BD": (36, 24, 0x49), "SD": (38, 29, 0x50), "LT": (43, 48, 0x55), "MT": (47, 51, 0x5A),
     "HT": (50, 54, 0x5F), "RS": (37, 57, 0x64), "HC": (39, 60, 0x69), "CH": (42, 63, 0x6E),
@@ -89,6 +91,11 @@ def metrics(a):
                 corr=round(float(np.corrcoef(tail[:, 0], tail[:, 1])[0, 1]), 3) if live else None,
                 direct_bands=[round(x, 1) for x in band_levels(a[:int(0.05 * RATE)])],
                 tail_bands=[round(x, 1) for x in band_levels(tail)] if live else None)
+
+
+def hit_events(ch, note, gate=GATE, at=HIT_AT):
+    """The probe hit: (seconds after Start, MIDI message). Note Off comes `gate` after Note On."""
+    return [(at, [0x90 | ch, note, 127]), (at + gate, [0x80 | ch, note, 0])]
 
 
 def to_cc(v):
@@ -171,11 +178,10 @@ class Rig:
         for n in hold:
             self.midi.send([0x90 | self.ch, n, 100])
         self.midi.send([0xFA])
-        t0, k, hit = time.perf_counter(), 0, False
+        t0, k, events = time.perf_counter(), 0, hit_events(self.ch, note)
         while (now := time.perf_counter() - t0) < secs:
-            if not hit and now >= 0.5:
-                self.midi.send([0x90 | self.ch, note, 127, 0x80 | self.ch, note, 0])
-                hit = True
+            while events and now >= events[0][0]:
+                self.midi.send(events.pop(0)[1])
             if now >= k * tick:
                 self.midi.send([0xF8])
                 k += 1
@@ -234,7 +240,7 @@ def main():
                    help="PipeWire capture node of the TR-8 (pactl list sources short)")
     p.add_argument("--probe", default="SD", choices=list(INSTRUMENTS),
                    help="instrument hit by MIDI; pick one the current pattern does not play")
-    p.add_argument("--channel", type=int, default=12, help="the TR-8's MIDI channel")
+    p.add_argument("--channel", type=int, default=10, help="the TR-8's MIDI channel (Setup)")
     p.add_argument("--bpm", type=float, default=120)
     p.add_argument("--out", default="fxmeasure")
     args = p.parse_args()

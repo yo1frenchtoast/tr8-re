@@ -95,6 +95,14 @@ except SystemExit:
     expect("unknown plan refused", True)
 
 
+# The probe hit has a gate: Note Off in its own message, 10 ms or more after Note On (on the unit,
+# Note Off in the same message as Note On, or 1 ms later, gave no sound: FINDINGS section 10).
+ev = F.hit_events(11, 38)
+on = [t for t, m in ev if m[0] == 0x9B and len(m) == 3]
+off = [t for t, m in ev if m[0] == 0x8B and len(m) == 3]
+expect("hit: Note On and Note Off in separate messages", len(on) == 1 and len(off) == 1, ev)
+expect("hit: gate of 10 ms or more", on and off and off[0] - on[0] >= 0.010, ev)
+
 # Settings read through a fake monitor.
 class FakeLink:
     def __init__(self, mem):
