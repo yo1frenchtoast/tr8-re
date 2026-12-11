@@ -472,6 +472,8 @@ is the cross-cutting summary, with what each failure teaches.
   presses: the trace shows the pad value (8..15), not the type, because the table acts in the
   callback; the type is seen with `fxmeasure.py delay`, since CC 103 goes through the same
   callback. fxmeasure needs numpy: a venv with numpy (system Python has none).
+- USB audio to the TR-8 (2026-12-11): a burst played to its USB output made the capture go
+  silent until a power cycle (FXCC.md). Test signals must come from the TR-8's own sounds.
 
 ## 7. External sources
 

@@ -145,3 +145,11 @@ monitor) passes. On the unit (2026-12-06, build 38) the first run gave 5 good ta
 the TR-8's USB audio went silent (all 14 raw channels zero with `arecord`, while MIDI and the
 monitor still answered; the SD trigger value in the `dsp` trace was 0). The results in EFX.md and
 FINDINGS come from the scratch scripts this tool was made from. Run it again after a power cycle.
+
+Do not play audio to the TR-8 over USB during a measurement [unit, 2026-12-11, build 39]. A
+30 ms noise burst sent to `alsa_output.usb-Roland_TR-8-01.analog-stereo` with `pw-play`, while
+the sequencer ran and the capture recorded: the capture gave zeros from the moment the burst
+arrived (1.93 s into the take) and stayed silent after, until a power cycle. The burst itself
+was not heard in the capture before it stopped. So the USB audio input cannot carry test
+signals (sweeps, noise) to the effects; where that input goes on the unit (the owner thinks:
+the side chain only [hyp]) is not known.
