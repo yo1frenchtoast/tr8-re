@@ -7,8 +7,8 @@ you turn it past the recalled value ("catch").
 
 The code is a core shared with the pattern memory ("kitlink", each pattern follows its kit and
 controls automatically), an idea of [Guntheriscariot](https://github.com/Guntheriscariot) in
-[issue #5](https://github.com/yo1frenchtoast/tr8-re/issues/5). The pattern memory is in beta on
-branch `beta/kitlink`, on this same core, with its own document there.
+[issue #5](https://github.com/yo1frenchtoast/tr8-re/issues/5). The pattern memory is on this same core
+(released in v1.5), with its own document, [KITLINK.md](KITLINK.md).
 
 Status:
 - Hardware tests 21-26 below passed on the repository owner's TR-8 (2026-12-02), with the
@@ -68,7 +68,7 @@ parameter does not change the controls' value table [hyp], so it is not part of 
 
 `patches/kitlink/`: `core.c` (the hooks, the pattern change, the snapshot, the recall, the catch
 and the kit load), `lock.c` (the gestures) and `store.c` (the flash log). The core is built with
-`KL_LOCK` (and `KL_LINK` for the pattern memory's `link.c`, in beta on `beta/kitlink`). `build.sh`
+`KL_LOCK` (and `KL_LINK` for the pattern memory's `link.c`). `build.sh`
 compiles them with link-time optimization (`-flto`). Three hooks, all in the panel task
 (DEVELOPING.md section 3):
 
@@ -173,7 +173,7 @@ posts control events. They take the path that motion playback takes, which works
   changed. The firmware's own pattern save then stores it with the pattern (area 6).
 - A RAM mirror (16 bytes) is filled from area 6 slots 1..16 at the first tick. A value outside
   1..16 is not a link. Only the links of locked patterns are kept: a link left by a pattern memory
-  build (`beta/kitlink`) on a pattern that is not locked is ignored, so that pattern stays stock.
+  build on a pattern that is not locked is ignored, so that pattern stays stock.
 
 **Snapshots and locks.** `patches/kitlink/store.c`, the log of the conditional trigs (COND.md
 "Storage") with its own place and keys. It follows the rules of DEVELOPING.md section 7.
@@ -256,7 +256,7 @@ another one), another kit saved as usual, effect types, unlock (link removed), `
 no valid kit), 70 records across reclaims with the lock kept, one block kept erased, power cycle,
 a pattern memory link on a pattern that is not locked is ignored, flash writes inside the log only.
 
-The same test also runs on the builds with the pattern memory (branch `beta/kitlink`).
+The same test also runs on the builds with the pattern memory.
 
 Not covered by emulation: the timing against the playing pattern, the sound engine and the
 observers (stubs), the screens that may take a control event, the storage manager's write.
@@ -275,7 +275,7 @@ Passed on the owner's TR-8 (2026-12-02), with `kitlock`, `kitlink-kitlock` and
 | 25 | Power off and on, TAP + KIT on 1 | Still locked, recall works |
 | 26 | CLEAR + KIT on 1 | `UNLK`; TAP + KIT shows `----` |
 
-(Tests 1-20 are the pattern memory's, on `beta/kitlink`.)
+(Tests 1-20 are the pattern memory's, in [KITLINK.md](KITLINK.md).)
 
 ## History
 
@@ -283,3 +283,5 @@ Passed on the owner's TR-8 (2026-12-02), with `kitlock`, `kitlink-kitlock` and
   `beta/kitlink` with no behaviour change). The region of the core starts at `0x6028F750` (was
   `0x6028F800`). The hardware tests 21-26 passed on the owner's TR-8. Merged into `main` alone;
   the pattern memory stays in beta until its requester's feedback.
+- 2026-12-11: the pattern memory merged into `main` (v1.5); build 40 with both passed the lock
+  again on the owner's TR-8.

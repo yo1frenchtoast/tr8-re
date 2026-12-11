@@ -11,24 +11,22 @@ The pattern memory is built on the core of **lock and recall** ("kitlock",
 TAP + KIT brings them back. KITLOCK.md also describes the shared core; this document describes it
 from the pattern memory's side. The two features work together ([below](#with-lock-and-recall)).
 
-Status: **beta.**
+Status: **released in v1.5, works on a real TR-8** (the owner's; the requester has not answered yet).
 - The first step, kit linked to the pattern, passed the hardware test below on the repository
   owner's TR-8 (2026-11-30), with the `motion-poly-chain-cond-kitlink` build.
 - The controls (snapshot, recall, catch, flash log) passed hardware tests 9-15 on the owner's
-  TR-8 (2026-11-30). Test 16 (an older build, then this one again) is not done.
+  TR-8 (2026-11-30). Test 16 (an older build, then this one again) passed on 2026-12-11.
 - The double press and the pad colour passed hardware tests 17-20 on the owner's TR-8
   (2026-11-30).
-- On 2026-12-02 this beta was rebuilt on top of `main` and the shared core, with no behaviour
-  change (the 94 checks of `emu_kitlink.py` pass unchanged). On the unit, the core with the
-  pattern memory was flashed only together with the lock (`kitlink-kitlock`, hardware tests 21-26
-  of KITLOCK.md); tests 9-20 are to be repeated on the `kitlink` build of the core.
+- On 2026-12-02 the code was rebuilt on the shared core of lock and recall, with no behaviour
+  change (the 94 checks of `emu_kitlink.py` pass unchanged). On 2026-12-11 it was rebased on v1.4
+  (the motion fix) and build 40 (`motion-poly-chain-cond-kitlink-kitlock`) passed the hardware
+  tests again on the owner's TR-8, with test 16. Released in v1.5.
 - Every build is checked in emulation (`tests/run_all.sh`).
-- The beta web flasher is at <https://yo1frenchtoast.github.io/tr8-re/beta/kitlink/>
-  (DEVELOPING.md, "Beta builds").
 
 ## Use
 
-With the beta web flasher, tick "Pattern memory" and any other mod. Or:
+With the web flasher, tick "Pattern memory" and any other mod. Or:
 
 ```sh
 python3 -I tools/tr8patch.py TR8_UPD.BIN TR8_UPD_kitlink.BIN --patch kitlink
@@ -356,7 +354,9 @@ Kit link, passed on the owner's TR-8 (`motion-poly-chain-cond-kitlink`, 2026-11-
 | 7 | PTN SELECT held + KIT on pattern 2 | ` OFF`; switching to 2 no longer changes the kit |
 | 8 | KIT alone, KIT + pad, MIDI Program Change | Stock behaviour |
 
-Controls, tests 9-15 and 17-20 passed on the owner's TR-8 (2026-11-30); test 16 to do:
+Controls, tests 9-15 and 17-20 passed on the owner's TR-8 (2026-11-30). On 2026-12-11, build 40
+(`motion-poly-chain-cond-kitlink-kitlock`, on the shared core and the v1.4 motion) passed tests
+1-3, 9, 10, 13-15, 16 and 17-19, and the lock, on the owner's TR-8:
 
 | # | Do | Expect |
 |---|---|---|
@@ -395,3 +395,6 @@ Lock and recall: hardware tests 21-26 in [KITLOCK.md](KITLOCK.md).
 - 2026-12-02: lock and recall merged to `main` with the core, without the pattern memory, and
   released in v1.3. At the owner's request, `beta/kitlink` was rebuilt on top of `main` (one commit
   on the core), so that its beta page offers the lock too.
+- 2026-12-11: no answer from the requester yet; the owner decided to merge. Rebased on v1.4, the
+  motion-based payloads rebuilt, build 40 passed on the owner's TR-8 (with test 16), merged to
+  `main` and released in v1.5.

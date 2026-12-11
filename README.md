@@ -27,7 +27,7 @@ accepts.
 - **Conditional trigs** ([docs/COND.md](docs/COND.md)): idea and request by
   [jkanizzle](https://github.com/jkanizzle): Elektron-style A:B and probability per step, quick to
   set while playing ([issue #4](https://github.com/yo1frenchtoast/tr8-re/issues/4)).
-- **Pattern memory** ([docs/KITLINK.md](docs/KITLINK.md), beta): idea and request by
+- **Pattern memory** ([docs/KITLINK.md](docs/KITLINK.md)): idea and request by
   [Guntheriscariot](https://github.com/Guntheriscariot): each pattern remembers its kit and the
   values of its knobs and faders, as on an Electribe, with PTN SELECT + KIT to switch it on or off
   ([issue #5](https://github.com/yo1frenchtoast/tr8-re/issues/5)).
@@ -54,7 +54,7 @@ features are credited.
 | **Bar chain + motion, + poly, or both** | One firmware, one payload and one set of hook sites; the chain no longer takes the developer-dump region ([docs/CHAIN.md](docs/CHAIN.md), [docs/COMBO.md](docs/COMBO.md)) |
 | **Conditional trigs** | **Works on a real TR-8**, alone and with all the other mods: in TR-REC, hold TAP, turn SCATTER to choose A:B or a probability, press a pad; while TAP is held the pads show the conditions. Saved in flash. Combines with the other mods (per bar with the chain, per loop with the per-instrument length) ([docs/COND.md](docs/COND.md)) |
 | **Lock and recall** | Hold CLEAR, press KIT: the pattern's kit and the values of its knobs and faders (all but the master volume) are locked. Play a drop or a build-up, then hold TAP and press KIT: the locked kit and values come back; a knob or fader acts again once it reaches the recalled value. Nothing is saved while locked; the lock is kept in flash. **Works on a real TR-8**, alone and with all the other mods ([docs/KITLOCK.md](docs/KITLOCK.md)) |
-| **Pattern memory** (beta) | Hold PTN SELECT, press KIT: the pattern keeps the kit in use (several patterns can share a kit) and the values of the knobs and faders (all but the master volume). Changing to it loads its kit and brings each control back; a knob or fader acts again once it reaches the recalled value. A double press on a pattern pad changes without the recall; in PTN SELECT the pads of the patterns with memory are green. Combines with every other mod, and with lock and recall. Tested on one TR-8 (unit); beta web flasher at <https://yo1frenchtoast.github.io/tr8-re/beta/kitlink/> ([docs/KITLINK.md](docs/KITLINK.md)) |
+| **Pattern memory** | Hold PTN SELECT, press KIT: the pattern keeps the kit in use (several patterns can share a kit) and the values of the knobs and faders (all but the master volume). Changing to it loads its kit and brings each control back; a knob or fader acts again once it reaches the recalled value. A double press on a pattern pad changes without the recall; in PTN SELECT the pads of the patterns with memory are green. Combines with every other mod, and with lock and recall. Tested on one TR-8 (unit) ([docs/KITLINK.md](docs/KITLINK.md)) |
 | Web flasher | Same output as `tr8patch.py`, byte for byte (`tests/site_check.mjs`) |
 | Per-pattern saved motion, more than two bars | Assessed; the bar chain is implemented ([docs/FEASIBILITY.md](docs/FEASIBILITY.md), [docs/CHAIN.md](docs/CHAIN.md)) |
 
@@ -86,9 +86,9 @@ instead:
 ## Branches
 
 - `main` is the stable version. The web flasher is built from it, and each release (`v1.0` to
-  `v1.3`) is a tag on it. Use it, and start your own work from it.
-- `beta/<name>` is one feature under test, for example `beta/kitlink` (pattern memory,
-  [issue #5](https://github.com/yo1frenchtoast/tr8-re/issues/5)). It is `main` with that feature
+  `v1.5`) is a tag on it. Use it, and start your own work from it.
+- `beta/<name>` is one feature under test, for example `beta/efx` (hidden delay types,
+  [issue #8](https://github.com/yo1frenchtoast/tr8-re/issues/8)). It is `main` with that feature
   on top, and it has its own web flasher at `https://yo1frenchtoast.github.io/tr8-re/beta/<name>/`,
   listed on the main page. Its history can be rewritten when `main` moves: do not start work from
   it. When the feature has passed its tests on a TR-8, it is merged into `main` and the branch is

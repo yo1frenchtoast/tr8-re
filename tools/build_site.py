@@ -106,8 +106,8 @@ for _base in [n for n in SHOWN if n != "cond"]:
 
 
 # Pattern memory, alone and with every build above (docs/KITLINK.md). Its hook sites and memory
-# are its own, so it combines with all of them. In beta: tested on the owner's unit (KITLINK.md),
-# not yet by its requester.
+# are its own, so it combines with all of them. Tested on the owner's unit (KITLINK.md, hardware
+# tests; build 40 = motion-poly-chain-cond-kitlink-kitlock, 2026-12-11); released in v1.5.
 _KIT_TEXT = {
     "en": "Hold PTN SELECT and press KIT: the pattern keeps the kit in use and the values of the "
           "knobs and faders (all but the master volume). Changing to it loads its kit and brings "
@@ -121,13 +121,13 @@ _KIT_TEXT = {
           "leurs pads sont verts ; un double appui sur un pad change de pattern sans rappeler son "
           "état.",
 }
-SHOWN["kitlink"] = dict(group="image", provides=["kitlink"], status="experimental", doc="docs/KITLINK.md",
+SHOWN["kitlink"] = dict(group="image", provides=["kitlink"], status="tested", doc="docs/KITLINK.md",
                         title={"en": "Pattern memory", "fr": "Mémoire du pattern"},
                         text=_KIT_TEXT)
 for _base in [n for n in SHOWN if n != "kitlink"]:
     _meta = SHOWN[_base]
     SHOWN[_base + "-kitlink"] = dict(
-        group="image", provides=_meta["provides"] + ["kitlink"], status="experimental",
+        group="image", provides=_meta["provides"] + ["kitlink"], status=_meta["status"],
         doc="docs/KITLINK.md",
         title={k: v + (" + pattern memory" if k == "en" else " + mémoire du pattern")
                for k, v in _meta["title"].items()},
@@ -147,12 +147,12 @@ _LOCK_TEXT = {
           "agit à nouveau quand il atteint la valeur rappelée. CLEAR + KIT à nouveau déverrouille.",
 }
 _LOCK_TITLE = {"en": "Lock and recall", "fr": "Verrou et rappel"}
-# A build with the pattern memory keeps its "experimental" status.
+# A build keeps the status of its base.
 for _base in [n for n in SHOWN if not n.endswith("kitlink")] + [n for n in SHOWN if n.endswith("kitlink")]:
     _meta = SHOWN[_base]
     SHOWN[_base + "-kitlock"] = dict(
         group="image", provides=_meta["provides"] + ["kitlock"],
-        status="experimental" if "kitlink" in _meta["provides"] else "tested",
+        status=_meta["status"],
         doc="docs/KITLOCK.md",
         title={k: v + (" + lock and recall" if k == "en" else " + verrou et rappel")
                for k, v in _meta["title"].items()},

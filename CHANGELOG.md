@@ -8,7 +8,7 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 "Unit" means checked on a real TR-8; everything is also checked in emulation
 (`tests/run_all.sh`).
 
-## Unreleased
+## v1.5 (2026-12-11)
 
 ### Pattern memory, "kitlink" ([docs/KITLINK.md](docs/KITLINK.md))
 
@@ -28,10 +28,10 @@ Idea and request by [Guntheriscariot](https://github.com/Guntheriscariot) in
   its state back (stock change); its snapshot is kept unless a control is moved on it. In PTN
   SELECT the pads of the patterns with memory are green. Unit (one TR-8).
 - **New:** combines with every other mod (`--patch motion-poly-chain-cond-kitlink` and the 14
-  others) and with lock and recall (`kitlink-kitlock` and its 15 combinations). Built on the
-  shared core of lock and recall since 2026-12-02 (no behaviour change; the unit tests above were
-  made before, on the single-file version). Beta web flasher:
-  <https://yo1frenchtoast.github.io/tr8-re/beta/kitlink/>.
+  others) and with lock and recall (`kitlink-kitlock` and its 15 combinations), on the shared
+  core of lock and recall. Unit: the full build `motion-poly-chain-cond-kitlink-kitlock`
+  (2026-12-11, with the v1.4 motion), including a reflash of another build and back: the links
+  come back, the snapshots are empty.
 
 ### MIDI monitor ([docs/MIDIMON.md](docs/MIDIMON.md))
 
@@ -53,6 +53,11 @@ Idea and request by [Guntheriscariot](https://github.com/Guntheriscariot) in
   USB; a first build did not boot because of a hook, fixed before release).
 - **Fixed:** `tools/midimon.py` hung when it opened USB port 1 or DIN, which receive the TR-8's
   clock all the time.
+
+### Updating from v1.4
+
+- Patterns, kits, bars, lengths, conditions and locks are kept. The pattern memory starts empty:
+  hold PTN SELECT and press KIT on a pattern to switch it on.
 
 ## v1.4 (2026-12-04)
 

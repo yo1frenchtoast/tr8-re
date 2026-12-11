@@ -21,7 +21,7 @@ Last update: 2026-12-05. Update it at the end of each piece of work (section 9).
 | `work/` (extracted modules, built images), `analysis/` (Ghidra output) | git-ignored, rebuilt by the commands in DEVELOPING.md section 1 | Rebuild |
 | MIDI links on the owner's machine | TR-8 USB: `hw:4,0,1` = "TR-8 MIDI 2", the monitor's best port (2026-12-05). ESI MIDIMATE eX (DIN): `hw:2,0,0` = from the TR-8's MIDI OUT, `hw:2,0,1` = to its MIDI IN. The numbers can change (`amidi -l`). TR-8 on MIDI channel 12 | - |
 | Test firmwares given to the owner | `~/Téléchargements/tr8-tests/` on the owner's machine (`0_stock_TR8_UPD.BIN` is the stock file; `N_<label>_<patch>_TR8_UPD.BIN` are builds for hardware tests) | No: rebuild with `tools/tr8patch.py` |
-| Branches on GitHub | `main` and `beta/kitlink` only (2026-12-04: local `beta/motion-fix` and `beta/midimon` merged into `main` for v1.4, then deleted; cleaned 2026-12-02: `beta/kitlock` merged then deleted, `archive/kitlock-on-kitlink` deleted, local `animated-tutorials` deleted, it was merged). The branch rules for everyone are in the README, "Branches" | Yes |
+| Branches on GitHub | `main` and `beta/efx` (2026-12-11: `beta/kitlink` merged for v1.5 and deleted, `beta/efx-pick` merged into `beta/efx` and deleted; 2026-12-04: local `beta/motion-fix` and `beta/midimon` merged into `main` for v1.4, then deleted; cleaned 2026-12-02: `beta/kitlock` merged then deleted, `archive/kitlock-on-kitlink` deleted, local `animated-tutorials` deleted, it was merged). The branch rules for everyone are in the README, "Branches" | Yes |
 | GitHub "About" box (description, website, topics) | Repository settings, set with `gh repo edit --description ... --homepage ... --add-topic ...`. Update the description when a feature is released | Yes |
 | Branch `poly-euclid` (WIP euclidean fill, commit `829767a`, 2026-11-19) | Local only, never pushed; set aside by the owner (2026-12-02), maybe resumed later | **No** |
 | PDF manuals (Owner's Manual e02, MIDI chart v1.11, cheatsheet, EFX list) | Owner's downloads; sources in section 7 | Download again |
@@ -36,7 +36,7 @@ Last update: 2026-12-05. Update it at the end of each piece of work (section 9).
 | Bar chain (`chain`), expand, copy A to B | `main` | Released | Passed (CHAIN.md) | andrdobr666 (author, PR #1) |
 | Conditional trigs (`cond`) | `main` | Released (v1.2) | `cond` and `motion-poly-chain-cond` reported working as a whole, no result per check; the other combinations emulation only | jkanizzle (issue #4) |
 | Lock and recall (`kitlock`) | `main` (merged 2026-12-02) | Released (v1.3); validated by the owner, shown as tested in the flasher (after v1.3) | Tests 21-26 passed on the owner's TR-8 | The owner (not credited, at their request) |
-| Pattern memory (`kitlink`) | `beta/kitlink` (rebuilt on `main` and the shared core, 2026-12-02; rebased on `main` again for the README) | Beta, waiting for the requester's feedback; the beta page also offers the lock, alone and with the memory | Tests 1-15, 17-20 passed; test 16 (flash an older build, then back) not done | Guntheriscariot (issue #5) |
+| Pattern memory (`kitlink`) | `main` (merged 2026-12-11) | Released (v1.5), with all combinations and the lock | Tests 1-20 passed on the owner's unit (build 40 on v1.4's motion, 2026-12-11, with test 16) | Guntheriscariot (issue #5) |
 | Motion fix: 16 positions per variation (`motion` and every build with it) | `main` (merged 2026-12-04) | Released (v1.4) | Passed on the owner's TR-8 (MOTION.md, History 7, build 19 = `motion-midimon`) | The owner (not credited) |
 | MIDI monitor (`midimon`, `<build>-midimon`), a research tool | `main` (merged 2026-12-04) | Released (v1.4). Not in the web flasher (tools only) | Passed on the owner's TR-8 (MIDIMON.md, builds 17-19) | The owner (not credited) |
 | Monitor over USB; `tools/midimon.py` on alsa-lib, reads in flight, `snap`/`diff`/`watch`; `tools/unitcheck.py` | `research/unitcheck` (local, on `tools/midimon-snap` on `docs/midimon-usb`; not pushed) | Waits for the owner's go to merge | Tool checked on the owner's TR-8 over USB and DIN, 2026-12-05 (MIDIMON.md, hardware tests 5-6); `tests/check_midimon_tool.py` | The owner (not credited) |
@@ -60,10 +60,7 @@ Open requests:
 
 ## 3. Next steps, in order
 
-0. **After v1.4.** `beta/kitlink` is based on v1.3: its beta page still builds the old motion
-   (8 positions). Rebase it on `main` (routine in step 1) only when its tester allows it (do not
-   change a beta under its tester). When `beta/efx` goes on, rebase it on `main` too: it changes
-   `tools/tr8patch.py` near the lines that v1.4 changed.
+0. **Research.**
    Use the MIDI monitor for every unit question: it reads RAM over USB MIDI at about 25 KB/s
    (MIDIMON.md); `watch` shows which bytes change when the owner turns a knob or presses a button.
    The monitor version 2 works on the unit (build 26, stock + monitor). Still to do: a
@@ -106,25 +103,16 @@ Open requests:
    pattern written with known steps. When a payload changes, rebuild `motion` first, then
    `combo`, `chain`, `cond`, `kitlink` (their build scripts merge `motion/payload.json`; a wrong
    order made `run_all.sh` fail on 2026-12-04).
-1. **Merge the pattern memory.** (2026-12-11: the owner decided to merge it without the testers'
-   answer, release it, then do the same for efx. `beta/kitlink` rebased on `main` after v1.4:
-   the CHANGELOG conflict resolved by hand, FINDINGS taken from `main` (`-X theirs` had dropped a
-   `main` sentence: compare with `git merge-tree` after such a rebase), the motion-based kitlink
-   payloads rebuilt; `run_all.sh` passes. Next: build 40 on the owner's unit, then merge.) `beta/kitlink` is `main` + the pattern memory (`link.c`,
-   `payload.json`, `payload_both*.json`, `tests/emu_kitlink.py`, `docs/KITLINK.md`, its cards,
-   tutorial, scene and credit). Its history is the kitlink commits replayed on `main` (history
-   only, they may not build) and one tip commit with the tested tree. When `main` moves, rebase
-   it: `git rebase -X theirs main`, then check that `git diff <old tip> HEAD` only shows what
-   `main` changed (if code changed: `patches/kitlink/build.sh`, `tools/build_site.py`,
-   `tests/run_all.sh`), and push with `--force-with-lease` after the owner's go. Last rebase:
-   2026-12-02, for the README "Branches" section (only README and HANDOVER differed from the
-   tested tree). When Guntheriscariot answers:
-   - apply any change they ask for, run `tests/run_all.sh`, and ask the owner for a unit retest of
-     `kitlink` on the shared core (tests 9-20, and test 16) before the merge; the kitlink build of
-     the core itself was never flashed alone (the owner flashed `kitlink-kitlock` and
-     `motion-poly-chain-cond-kitlink-kitlock`, tests 21-26 only);
-   - at the merge: delete `site/beta.json`, then the branch `beta/kitlink`.
-2. **Hardware test 16 of kitlink** (an older build, then this one again): never done.
+1. **Release efx (issue #8), as v1.6** (the owner's plan, 2026-12-11; no answer from the
+   tester). Rebase `beta/efx` on `main` (v1.5): after a `-X theirs` rebase, compare with
+   `git merge-tree --write-tree main <old tip>` (on 2026-12-11 the kitlink rebase dropped a `main`
+   sentence in FINDINGS this way), rebuild the payloads that changed, run `tests/run_all.sh`,
+   build `efx-fxcc` for the owner's unit, then merge (delete `site/beta.json`), CHANGELOG entry
+   with h7g8yf7n6t-alt's credit first, `RELEASE`, tag, reply on issue #8 and close it.
+2. **Pattern memory (kitlink)**: merged and released in v1.5 (2026-12-11) without the
+   requester's answer, at the owner's decision; build 40 passed on the owner's unit (tests 1-3, 9,
+   10, 13-19, the lock). Issue #5 answered and closed. Apply any later request from Guntheriscariot
+   on `main`.
 3. **cond**: per-check results on the unit were never written down; the six other combinations
    are emulation only.
 

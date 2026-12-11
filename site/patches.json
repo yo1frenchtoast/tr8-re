@@ -2,7 +2,7 @@
  "app_sha256": "3685edab8bbeaef8752df9ef08a73a9fd2a2e69ba8210016132f6d141f6b452e",
  "app_name": "TR-8:Appli      18-0926_11:19:43",
  "version": "1.61",
- "release": "1.4",
+ "release": "1.5",
  "patches": {
   "motion": {
    "group": "cave",
@@ -3096,7 +3096,7 @@
    "provides": [
     "kitlink"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLINK.md",
    "title": {
     "en": "Pattern memory",
@@ -3191,7 +3191,7 @@
     "motion",
     "kitlink"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLINK.md",
    "title": {
     "en": "Motion recording + pattern memory",
@@ -3347,7 +3347,7 @@
     "poly",
     "kitlink"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLINK.md",
    "title": {
     "en": "Per-instrument length (polyrhythm) + pattern memory",
@@ -3543,7 +3543,7 @@
     "poly",
     "kitlink"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLINK.md",
    "title": {
     "en": "Motion + polyrhythm + pattern memory",
@@ -3768,7 +3768,7 @@
     "chain",
     "kitlink"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLINK.md",
    "title": {
     "en": "Bar chain + pattern memory",
@@ -3957,7 +3957,7 @@
     "chain",
     "kitlink"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLINK.md",
    "title": {
     "en": "Bar chain + motion + pattern memory",
@@ -4207,7 +4207,7 @@
     "chain",
     "kitlink"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLINK.md",
    "title": {
     "en": "Bar chain + polyrhythm + pattern memory",
@@ -4497,7 +4497,7 @@
     "chain",
     "kitlink"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLINK.md",
    "title": {
     "en": "Bar chain + motion + polyrhythm + pattern memory",
@@ -4815,7 +4815,7 @@
     "cond",
     "kitlink"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLINK.md",
    "title": {
     "en": "Conditional trigs + pattern memory",
@@ -5022,7 +5022,7 @@
     "cond",
     "kitlink"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLINK.md",
    "title": {
     "en": "Motion recording + conditional trigs + pattern memory",
@@ -5290,7 +5290,7 @@
     "cond",
     "kitlink"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLINK.md",
    "title": {
     "en": "Per-instrument length (polyrhythm) + conditional trigs + pattern memory",
@@ -5568,7 +5568,7 @@
     "cond",
     "kitlink"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLINK.md",
    "title": {
     "en": "Motion + polyrhythm + conditional trigs + pattern memory",
@@ -5874,7 +5874,7 @@
     "cond",
     "kitlink"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLINK.md",
    "title": {
     "en": "Bar chain + conditional trigs + pattern memory",
@@ -6147,7 +6147,7 @@
     "cond",
     "kitlink"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLINK.md",
    "title": {
     "en": "Bar chain + motion + conditional trigs + pattern memory",
@@ -6481,7 +6481,7 @@
     "cond",
     "kitlink"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLINK.md",
    "title": {
     "en": "Bar chain + polyrhythm + conditional trigs + pattern memory",
@@ -6825,7 +6825,7 @@
     "cond",
     "kitlink"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLINK.md",
    "title": {
     "en": "Bar chain + motion + polyrhythm + conditional trigs + pattern memory",
@@ -10866,7 +10866,7 @@
     "kitlink",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Pattern memory + lock and recall",
@@ -10962,7 +10962,7 @@
     "kitlink",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Motion recording + pattern memory + lock and recall",
@@ -11119,7 +11119,7 @@
     "kitlink",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Per-instrument length (polyrhythm) + pattern memory + lock and recall",
@@ -11316,7 +11316,7 @@
     "kitlink",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Motion + polyrhythm + pattern memory + lock and recall",
@@ -11542,7 +11542,7 @@
     "kitlink",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Bar chain + pattern memory + lock and recall",
@@ -11732,7 +11732,7 @@
     "kitlink",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Bar chain + motion + pattern memory + lock and recall",
@@ -11983,7 +11983,7 @@
     "kitlink",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Bar chain + polyrhythm + pattern memory + lock and recall",
@@ -12274,7 +12274,7 @@
     "kitlink",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Bar chain + motion + polyrhythm + pattern memory + lock and recall",
@@ -12593,7 +12593,7 @@
     "kitlink",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Conditional trigs + pattern memory + lock and recall",
@@ -12801,7 +12801,7 @@
     "kitlink",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Motion recording + conditional trigs + pattern memory + lock and recall",
@@ -13070,7 +13070,7 @@
     "kitlink",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Per-instrument length (polyrhythm) + conditional trigs + pattern memory + lock and recall",
@@ -13349,7 +13349,7 @@
     "kitlink",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Motion + polyrhythm + conditional trigs + pattern memory + lock and recall",
@@ -13656,7 +13656,7 @@
     "kitlink",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Bar chain + conditional trigs + pattern memory + lock and recall",
@@ -13930,7 +13930,7 @@
     "kitlink",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Bar chain + motion + conditional trigs + pattern memory + lock and recall",
@@ -14265,7 +14265,7 @@
     "kitlink",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Bar chain + polyrhythm + conditional trigs + pattern memory + lock and recall",
@@ -14610,7 +14610,7 @@
     "kitlink",
     "kitlock"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/KITLOCK.md",
    "title": {
     "en": "Bar chain + motion + polyrhythm + conditional trigs + pattern memory + lock and recall",
