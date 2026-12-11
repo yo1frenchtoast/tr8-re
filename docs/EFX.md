@@ -200,6 +200,20 @@ and the reverb selection still ignores pads 9-16 [unit]. Not checked yet: a stoc
 kit that holds a hidden type (the code says it plays type 0, [code]), and the side chain
 selection.
 
+**Hardware test of a chosen table** (2026-12-11, owner's unit, build 39 = `efx-fxcc-midimon
+--efx-pick 16,9,10,11,13,14,15,8`, pads 9 and 16 swapped):
+
+- The monitor reads `10 09 0a 0b 0d 0e 0f 08` at `efx_pick` (`0x60011210` in this build): the
+  flashed image holds the chosen table [unit].
+- The owner pressed pads 9, 16 and 10 in the delay type selection; `midimon.py trace prm` shows
+  area 2 id `0x8A` = 8, 15, 9: the pad value is stored, not the type, as the code says [unit].
+- `tools/fxmeasure.py delay` (CC 103 = 0..15, the same parameter write and the same callback as
+  a pad) measured the direct sound against type 0. Value 8 (pad 9): -13 dB below 1 kHz, +12 dB
+  at 2-4 kHz, the sound of type 16. Value 15 (pad 16): -10 to -27 dB, mostly above 500 Hz, the
+  sound of type 8. Value 7 (stock pad 8): +11 to +21 dB above 1 kHz, as in build 38 [unit].
+  So the table swaps pads 9 and 16 on the unit. The other values agree with the table less
+  clearly (no clean take for 9, 11, 14: the pattern plays SD), and are not needed for the swap.
+
 ## The probe (`efx-probe`)
 
 The probe makes the hidden delay types audible. It changes the table word at `0x6007F260` so
