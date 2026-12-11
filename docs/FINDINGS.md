@@ -1129,6 +1129,23 @@ step 16 MUTE, then the step buttons and the instrument selectors) writes `0x4A`,
 1 then 0, from `0x6001B18C`. Id `0x37` is the MUTE mode: 1 when step 16 turns it on, 0 when it
 ends, from the same place [unit, 2026-12-05, `prm` trace].
 
+The second id is the **pad hit** of INST PLAY [unit, 2026-12-11, `dsp,prm,eng` trace, build 39,
+sequencer stopped]: each OH pad press writes `0x75` = 80, then 0 at release, from `0x600071A2`;
+the press then writes 12.25 to `0x60061A44` (OH, `0x600618C4 + 0x30 * 8`) from `0x60027332`
+and calls `0x010081DA` (r2 `0x40101000`) with the same value. An OH MIDI note (velocity 127)
+writes no `0x75`, but makes the same two calls with 36.5. So the pad and the note reach the
+same engine call, with a different value.
+
+**A MIDI note needs a gate of a few milliseconds** [unit, 2026-12-11, stock v1.61 after a
+factory reset, OH on channel 10 over USB, 3 hits per gate]: a Note Off sent in the same USB
+packet as the Note On (gate 0) or 1 ms later gives no sound; 3-5 ms sounds most of the time; 10
+ms or more always sounds. The main processor writes the trigger value at Note On and 0 at Note
+Off (records above), so the engine misses a trigger that is cleared before it reads it [hyp:
+the engine reads it at a fixed rate]. The scripts of that day sent Note On and Note Off together,
+so the notes sounded at random, then not at all; this looked like a state of the unit, and the
+owner did a factory reset before the gate was found. Send MIDI notes with a gate of 20 ms or
+more.
+
 **Notes** (`FUN_60004BE8` for Note Off and velocity 0, its twin after `0x60004D8C` for Note On;
 the TR-8's channel only). Besides the instrument notes of the MIDI chart (35-51), the switch
 takes eight notes that the chart does not list [code]. While held, they force a row of the
