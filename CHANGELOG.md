@@ -19,7 +19,9 @@ Bug report by [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt) in
   the hidden delay types and the effects by MIDI CC do not combine with the other mods, so there
   was nothing to build. The page now opens with a choice that can be built.
 - **New:** when the build button is off, a line under it says why (mods that do not combine, no
-  mod, no file, box not ticked).
+  mod, no file, box not ticked). For mods that do not combine, it names the cause and offers two
+  buttons (keep only these mods, or remove them). The card of the mod in conflict gets a red frame
+  with the same buttons, and says what the mod combines with.
 
 ## v1.6 (2026-12-11)
 

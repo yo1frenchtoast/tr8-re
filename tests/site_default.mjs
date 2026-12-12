@@ -15,7 +15,7 @@ const make = new Function("manifest", "beta", "ticked", "page", `
   ${part("function features()", "function checked()")}
   const checked = () => ticked.slice();
   ${part("function patchFor(", "function renderWhy()")}
-  return { defaultMods, patchFor, whyNot };`);
+  return { defaultMods, patchFor, whyNot, culprits };`);
 const ready = { lang: "en", input: true, accept: true };
 let fails = 0;
 const check = (what, ok, got) => { fails += !ok; console.log(`${ok ? "PASS" : "FAIL"} ${what}: ${JSON.stringify(got)}`); };
@@ -35,6 +35,12 @@ for (const lang of ["en", "fr"]) {
     const w = make(manifest, null, sel, { ...ready, lang, ...page }).whyNot();
     check(`${lang}: ${what}: a reason is shown`, w !== "", w);
   }
+}
+// The message names the mod that does not combine, not the others (owner's report, 2026-12-12).
+for (const [sel, want] of [[[...def, "efx"], ["efx"]], [["efx", "motion"], ["efx"]], [[...def, "efx", "fxcc"], ["efx", "fxcc"]], [def, []]]) {
+  const m = make(manifest, null, sel, ready);
+  const c = m.culprits(), ok = m.patchFor(sel) ? c.length === 0 : c.join() === want.join();
+  check(`${sel.join(" + ")}: the cause`, ok, c);
 }
 console.log(fails ? "FAILED" : "ALL PASS");
 process.exit(fails ? 1 : 0);

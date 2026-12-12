@@ -525,6 +525,10 @@ is the cross-cutting summary, with what each failure teaches.
 - **Fix:** `defaultMods()` in `site/app.js` keeps only mods that build together, and a line under
   the button gives the reason when it is off. `tests/site_default.mjs` (in `run_all.sh`) checks
   both. Checked in headless Chromium with Roland's zip: first choice and `efx` + `fxcc` build.
+- The first message gave two lists of mods, and the owner could not see which one was the cause.
+  Now `culprits()` names the mod with few partners, its card gets a red frame with the mods it
+  conflicts with, and two buttons (on the card and under the build button) repair the choice. The
+  card also says what the mod combines with before it is ticked. All of it is computed from `patches.json`.
 - **Rule:** when a mod is added or its status changes, open the page as a new visitor and build
   without a change to the ticked mods.
 - `beta/step-lock` changes `pickPatch` into `pickPatches` (add-ons combine with every build): when

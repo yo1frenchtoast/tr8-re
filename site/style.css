@@ -133,6 +133,12 @@ h2 { margin: 0 0 6px; display: flex; align-items: center; gap: 12px; font: 600 2
 .check input { accent-color: var(--green); width: 18px; height: 18px; margin-top: 3px; flex: none; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 0; }
 .why { margin: 12px 0 0; }
+.ways { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 0; }
+.ways[hidden], .mod-limit[hidden], .mod-clash[hidden] { display: none; }
+.btn.small { font-size: 15px; letter-spacing: .04em; text-transform: none; padding: 7px 14px; }
+.mod-limit { color: var(--muted); font-size: 14px; }
+.mod.clash:has(input:checked) { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+.mod-clash { color: var(--danger); font-size: 15px; font-weight: 600; }
 .btn { font: 600 17px "Barlow Condensed", sans-serif; letter-spacing: .1em; text-transform: uppercase; padding: 11px 22px; border-radius: var(--radius); border: 1px solid var(--green-dim); background: transparent; color: var(--green); cursor: pointer; }
 .btn.primary { background: var(--green); color: #0b0d07; border-color: var(--green); box-shadow: var(--glow); }
 .btn:disabled { opacity: .35; cursor: not-allowed; box-shadow: none; }
