@@ -8,6 +8,19 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 "Unit" means checked on a real TR-8; everything is also checked in emulation
 (`tests/run_all.sh`).
 
+## Unreleased
+
+### Web flasher
+
+Bug report by [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt) in
+[issue #8](https://github.com/yo1frenchtoast/tr8-re/issues/8). Thank you!
+
+- **Fixed:** the build button stayed off. Since v1.6 the page opened with all the mods ticked, but
+  the hidden delay types and the effects by MIDI CC do not combine with the other mods, so there
+  was nothing to build. The page now opens with a choice that can be built.
+- **New:** when the build button is off, a line under it says why (mods that do not combine, no
+  mod, no file, box not ticked).
+
 ## v1.6 (2026-12-11)
 
 ### Hidden delay types ([docs/EFX.md](docs/EFX.md))

@@ -230,7 +230,7 @@ is the cross-cutting summary, with what each failure teaches.
   exists. On a phone it shows a short label (the long one was cut). A direct `#betas` link did
   not scroll because the list loads later: the page scrolls after the list is drawn.
 - A card's `status` in `tools/build_site.py` is `"tested"` (tag "Tested on a TR-8", ticked by
-  default) or `"experimental"` (tag "Experimental", not ticked). A feature goes to `"tested"`
+  default if it combines with the others, 6.19) or `"experimental"` (tag "Experimental", not ticked). A feature goes to `"tested"`
   when the owner validates it after the unit tests (kitlock: 2026-12-02, after v1.3).
 - The first tutorial step numbers (clipped hexagons) rendered badly: replaced by plain ones at
   the owner's request.
@@ -513,6 +513,22 @@ is the cross-cutting summary, with what each failure teaches.
   `<<<<<<< ` in its text.
 - Unused branches deleted on GitHub at the owner's request: `docs/midimon-usb`,
   `research/midimon-trace`, `research/unitcheck`, `tools/midimon-snap` (all in `main`).
+
+### 6.19 The flasher's build button stayed off after v1.6 (2026-12-12)
+
+- **Failure:** h7g8yf7n6t-alt reported on issue #8 that the web flasher built nothing. The page
+  ticked every mod with the status `tested`. v1.6 set `efx` and `fxcc` to `tested`, and they
+  combine with no other mod, so no patch matched the first choice: the button stayed off, without
+  a reason, for every visitor who did not untick mods.
+- **Why no test saw it:** `site_check.mjs` tests the builds, not the page. The efx page was only
+  seen with efx ticked by hand.
+- **Fix:** `defaultMods()` in `site/app.js` keeps only mods that build together, and a line under
+  the button gives the reason when it is off. `tests/site_default.mjs` (in `run_all.sh`) checks
+  both. Checked in headless Chromium with Roland's zip: first choice and `efx` + `fxcc` build.
+- **Rule:** when a mod is added or its status changes, open the page as a new visitor and build
+  without a change to the ticked mods.
+- `beta/step-lock` changes `pickPatch` into `pickPatches` (add-ons combine with every build): when
+  it takes this fix, `patchFor` must use the add-on rule too.
 
 ## 7. External sources
 

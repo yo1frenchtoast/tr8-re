@@ -132,6 +132,7 @@ h2 { margin: 0 0 6px; display: flex; align-items: center; gap: 12px; font: 600 2
 .check { display: flex; gap: 10px; align-items: flex-start; color: var(--text); cursor: pointer; }
 .check input { accent-color: var(--green); width: 18px; height: 18px; margin-top: 3px; flex: none; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 0; }
+.why { margin: 12px 0 0; }
 .btn { font: 600 17px "Barlow Condensed", sans-serif; letter-spacing: .1em; text-transform: uppercase; padding: 11px 22px; border-radius: var(--radius); border: 1px solid var(--green-dim); background: transparent; color: var(--green); cursor: pointer; }
 .btn.primary { background: var(--green); color: #0b0d07; border-color: var(--green); box-shadow: var(--glow); }
 .btn:disabled { opacity: .35; cursor: not-allowed; box-shadow: none; }
