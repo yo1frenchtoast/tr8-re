@@ -21,7 +21,7 @@ Last update: 2026-12-13. Update it at the end of each piece of work (section 9).
 | `work/` (extracted modules, built images), `analysis/` (Ghidra output) | git-ignored, rebuilt by the commands in DEVELOPING.md section 1 | Rebuild |
 | MIDI links on the owner's machine | TR-8 USB: `hw:4,0,1` = "TR-8 MIDI 2", the monitor's best port (2026-12-05). ESI MIDIMATE eX (DIN): `hw:2,0,0` = from the TR-8's MIDI OUT, `hw:2,0,1` = to its MIDI IN. The numbers can change (`amidi -l`). TR-8 on MIDI channel 12 | - |
 | Test firmwares given to the owner | `~/Téléchargements/tr8-tests/` on the owner's machine (`0_stock_TR8_UPD.BIN` is the stock file; `N_<label>_<patch>_TR8_UPD.BIN` are builds for hardware tests) | No: rebuild with `tools/tr8patch.py` |
-| Branches on GitHub | `main` only (2026-12-11: `beta/efx` merged for v1.6 and deleted; `beta/kitlink` merged for v1.5 and deleted, `beta/efx-pick` merged into `beta/efx` and deleted; 2026-12-04: local `beta/motion-fix` and `beta/midimon` merged into `main` for v1.4, then deleted; cleaned 2026-12-02: `beta/kitlock` merged then deleted, `archive/kitlock-on-kitlink` deleted, local `animated-tutorials` deleted, it was merged). The branch rules for everyone are in the README, "Branches" | Yes |
+| Branches on GitHub | `main` and `beta/efx-all` (2026-12-13, issue #8) (2026-12-11: `beta/efx` merged for v1.6 and deleted; `beta/kitlink` merged for v1.5 and deleted, `beta/efx-pick` merged into `beta/efx` and deleted; 2026-12-04: local `beta/motion-fix` and `beta/midimon` merged into `main` for v1.4, then deleted; cleaned 2026-12-02: `beta/kitlock` merged then deleted, `archive/kitlock-on-kitlink` deleted, local `animated-tutorials` deleted, it was merged). The branch rules for everyone are in the README, "Branches" | Yes |
 | GitHub "About" box (description, website, topics) | Repository settings, set with `gh repo edit --description ... --homepage ... --add-topic ...`. Update the description when a feature is released | Yes |
 | Branch `poly-euclid` (WIP euclidean fill, commit `829767a`, 2026-11-19) | Local only, never pushed; set aside by the owner (2026-12-02), maybe resumed later | **No** |
 | PDF manuals (Owner's Manual e02, MIDI chart v1.11, cheatsheet, EFX list) | Owner's downloads; sources in section 7 | Download again |
@@ -68,10 +68,12 @@ Open requests:
   a resonant high-pass on the whole mix; credited everywhere; issue closed without the tester's
   answer. **Reopened 2026-12-12**: they wait for the hidden types with poly and motion, and asked
   (2026-12-13) for hidden reverb types or the distortion on the reverb side. Branch `beta/efx-all`
-  (local, not pushed): the add-on region (build 42 passed) + `main` + reverb pads 9-15 (types 8-14,
+  (pushed 2026-12-13, <https://yo1frenchtoast.github.io/tr8-re/beta/efx-all/>): the add-on region (build 42 passed) + `main` + reverb pads 9-15 (types 8-14,
   measured on the unit 2026-12-13 with `fxmeasure.py hidden-reverb`, build 46: all seven work; the
   high-pass does not filter the reverb tail). The distortion cannot go to the reverb (EFX.md). The owner's checks of
-  build 46 all passed (EFX.md, checklist). Next: push the beta and reply, with the owner's go. Motion v2 is not in this
+  build 46 all passed (EFX.md, checklist). Reply posted 2026-12-13
+  (<https://github.com/yo1frenchtoast/tr8-re/issues/8#issuecomment-7679122711>). Next: wait for their test, then merge
+  (delete `site/beta.json`). Motion v2 is not in this
   branch: it stays uncommitted on `beta/step-lock`.
 
 ## 3. Next steps, in order
