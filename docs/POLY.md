@@ -173,6 +173,11 @@ Set up a pattern with 16 steps: BD on steps 1, 5, 9, 13; CH on step 1 only; RS o
 
 ## Hardware test 2 (panel gesture)
 
+Two traps for the tester (2026-12-13, owner's unit, seen in the monitor trace): when the instrument
+button is not held at the moment of the pad press, the stock gesture runs and the whole pattern gets
+that length; and a CH on every 2nd or 4th step sounds the same with 12 steps as with 16. Use one hit
+on step 1 and a length of 3 or 5.
+
 Same pattern as test 1 (BD 1, 5, 9, 13; CH on step 1; RS on 1 and 2). Play it.
 
 | # | Action | Expected |

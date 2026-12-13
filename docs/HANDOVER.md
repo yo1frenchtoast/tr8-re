@@ -70,8 +70,8 @@ Open requests:
   (2026-12-13) for hidden reverb types or the distortion on the reverb side. Branch `beta/efx-all`
   (local, not pushed): the add-on region (build 42 passed) + `main` + reverb pads 9-15 (types 8-14,
   measured on the unit 2026-12-13 with `fxmeasure.py hidden-reverb`, build 46: all seven work; the
-  high-pass does not filter the reverb tail). The distortion cannot go to the reverb (EFX.md). Next: the owner's checks
-  left in EFX.md (checklist: GATE, LEDs, kit save, motion and poly), then push the beta and reply, with the owner's go. Motion v2 is not in this
+  high-pass does not filter the reverb tail). The distortion cannot go to the reverb (EFX.md). The owner's checks of
+  build 46 all passed (EFX.md, checklist). Next: push the beta and reply, with the owner's go. Motion v2 is not in this
   branch: it stays uncommitted on `beta/step-lock`.
 
 ## 3. Next steps, in order

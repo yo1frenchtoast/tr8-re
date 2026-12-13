@@ -407,7 +407,9 @@ range check). The type the pad gives is the key itself: pad n selects type n - 1
 ### Hardware checklist of the hidden reverb types
 
 Build 46, 2026-12-13. Types, levels and CC 102 (item 6) and both effects together (item 4) are measured,
-see "Hidden reverb types". By ear, GATE, LEDs and items 3 and 5: to do by the owner. Start with the master volume and the REVERB LEVEL low.
+see "Hidden reverb types". The owner's checks passed the same day: GATE and LEDs on pads 9-15, pad 16 ignored, motion and the
+per-instrument length with both effects on [unit]. Item 3 passed too: after a power
+cycle the monitor reads reverb type 10 and delay value 15, live and in kit 1 [unit]. Start with the master volume and the REVERB LEVEL low.
 
 1. REVERB type selection: pads 9-15 each give a reverb; write down its sound, and what TIME and GATE do.
 2. The LED of the selected pad lights; pad 16 does nothing.

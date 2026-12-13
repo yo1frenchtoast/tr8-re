@@ -17,7 +17,7 @@ Idea and request by [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt) in
 
 - **New (beta):** in the REVERB type selection, step pads 9-15 select seven reverb presets that the
   firmware has but the stock pads do not reach. With the effects by MIDI CC, CC 102 takes 8-14 for
-  them. Measured on one TR-8 (2026-12-13).
+  them. Unit: 2026-12-13, with every other mod at once.
 - **Changed:** the hidden delay types and the effects by MIDI CC combine with every other mod
   (motion, poly, chain, cond, pattern memory, lock): their code moved from the space that motion
   and poly use to a new region of its own (the "add-on region", FINDINGS section 12). In the web
