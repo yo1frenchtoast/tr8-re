@@ -63,12 +63,24 @@ const FR = {
 const MSG = {
   en: { tested: "Tested on a TR-8", experimental: "Experimental", doc: "How it works", loaded: "loaded", building: "Building…",
         built: "Done. Download the file, then install it (step 4).", progress: "compressing",
+        needMod: "Tick at least one mod (step 1).", needFile: "Load the official update file (step 2).",
+        needAccept: "Tick the box above to build.",
+        conflict: (a) => `${a}: cannot be combined with the other ticked mods. Choose one:`,
+        clash: (a) => (a ? `Conflict with: ${a}` : "Conflict with the other ticked mods"),
+        keepOnly: (a) => `Keep only: ${a}`, drop: (a) => `Remove: ${a}`,
+        onlyWith: (a) => (a ? `Combines only with: ${a}` : "Does not combine with the other mods"),
         first: "First session", gestures: "Gestures", notes: "Good to know", fulldoc: "Full documentation",
         gesture: "Gesture", result: "Result", betaOf: "Test build of", issue: "Issue",
         player: { name: "Animated tutorial", play: "Play", pause: "Pause", prev: "Previous step",
                   next: "Next step", step: "Step", hold: "HOLD" } },
   fr: { tested: "Testé sur TR-8", experimental: "Expérimental", doc: "Fonctionnement", loaded: "chargé", building: "Construction…",
         built: "Terminé. Téléchargez le fichier, puis installez-le (étape 4).", progress: "compression",
+        needMod: "Cochez au moins un mod (étape 1).", needFile: "Chargez le fichier de mise à jour officiel (étape 2).",
+        needAccept: "Cochez la case ci-dessus pour construire.",
+        conflict: (a, n) => `${a} : ne se ${n > 1 ? "combinent" : "combine"} pas avec les autres mods cochés. Choisissez :`,
+        clash: (a) => (a ? `En conflit avec : ${a}` : "En conflit avec les autres mods cochés"),
+        keepOnly: (a) => `Garder seulement : ${a}`, drop: (a) => `Retirer : ${a}`,
+        onlyWith: (a) => (a ? `Se combine seulement avec : ${a}` : "Ne se combine pas avec les autres mods"),
         first: "Premier essai", gestures: "Gestes", notes: "Bon à savoir", fulldoc: "Documentation complète",
         gesture: "Geste", result: "Résultat", betaOf: "Version de test de", issue: "Issue",
         player: { name: "Tutoriel animé", play: "Lecture", pause: "Pause", prev: "Étape précédente",
@@ -164,6 +176,7 @@ function setLang(l) {
   renderGuide();
   showDrop();
   renderLog();
+  renderWhy();
 }
 
 function showDrop() {
@@ -183,9 +196,10 @@ function checked() {
   return [...$("mods").querySelectorAll("input:checked")].map((i) => i.value);
 }
 
-function pickPatches() {
-  const sel = checked();
-  if (!sel.length) return null;
+// The patches that build these features, as a list: one build for the mods, plus one add-on build
+// (group "addon": hidden types, effects by CC), which combines with every build. null = none.
+function patchesFor(feats) {
+  if (!feats.length) return null;
   const addonFeat = new Set(Object.values(manifest.patches).filter((p) => p.group === "addon").flatMap((p) => p.provides));
   const find = (fs, addon) => {
     const want = [...fs].sort().join("+");
@@ -193,10 +207,14 @@ function pickPatches() {
       .find(([, p]) => (p.group === "addon") === addon && [...p.provides].sort().join("+") === want);
     return hit ? hit[0] : null;
   };
-  const base = sel.filter((f) => !addonFeat.has(f)), extra = sel.filter((f) => addonFeat.has(f));
+  const base = feats.filter((f) => !addonFeat.has(f)), extra = feats.filter((f) => addonFeat.has(f));
   const names = [base.length && find(base, false), extra.length && find(extra, true)];
   if ((base.length && !names[0]) || (extra.length && !names[1])) return null;
   return names.filter(Boolean);
+}
+
+function pickPatches() {
+  return patchesFor(checked());
 }
 
 // The efx-pick table of the build, if one of its patches has it.
@@ -204,11 +222,89 @@ function hasPick(names) {
   return Boolean(names && names.some((n) => manifest.patches[n].tables?.["efx-pick"]));
 }
 
+// The features that can be built together, taken in order: each one is kept if a patch exists for
+// it with those kept before it.
+function buildable(feats) {
+  return feats.reduce((kept, f) => (patchesFor([...kept, f]) ? [...kept, f] : kept), []);
+}
+
+// The mods ticked when the page opens: the tested ones, and on a beta page the beta's own first.
+// Always a set that can be built (v1.6 ticked mods that do not combine: the build button stayed
+// off for every visitor, issue #8).
+function defaultMods() {
+  const isBeta = (f) => Boolean(beta?.features?.includes(f));
+  const feats = features().filter(([, p]) => p.status === "tested" || isBeta(p.provides[0])).map(([, p]) => p.provides[0]);
+  return buildable([...feats.filter(isBeta), ...feats.filter((f) => !isBeta(f))]);
+}
+
+function titles(feats) {
+  return features().filter(([, p]) => feats.includes(p.provides[0])).map(([, p]) => p.title[lang]).join(", ");
+}
+
+// The features that a mod can be built with, and whether they are less than half of the others:
+// the card of such a mod says so, and a conflict names it as the cause.
+function partners(f) {
+  return features().map(([, p]) => p.provides[0]).filter((g) => g !== f && patchesFor([f, g]));
+}
+function isLimited(f) {
+  return partners(f).length < (features().length - 1) / 2;
+}
+
+// The ticked mods that stop the build, [] when the ticked mods can be built.
+function culprits() {
+  const sel = checked();
+  if (!sel.length || patchesFor(sel)) return [];
+  const limited = sel.filter(isLimited);
+  if (limited.length && limited.length < sel.length) return limited;
+  const kept = buildable(sel);
+  return sel.filter((f) => !kept.includes(f));
+}
+
+// Why the build button is off, or "" when it is on.
+function whyNot() {
+  const m = MSG[lang], sel = checked();
+  if (!sel.length) return m.needMod;
+  const bad = culprits();
+  if (bad.length) return m.conflict(titles(bad), bad.length);
+  if (!input) return m.needFile;
+  return $("accept").checked ? "" : m.needAccept;
+}
+
+function renderWhy() {
+  if (!manifest) return;
+  const why = whyNot();
+  $("why").textContent = why;
+  $("why").hidden = !why;
+  // A conflict: one button per way out.
+  const bad = culprits(), m = MSG[lang];
+  const way = (text, keep) => {
+    const b = el("button", "btn small", text);
+    b.type = "button";
+    b.addEventListener("click", () => {
+      $("mods").querySelectorAll("input").forEach((i) => { i.checked = i.checked && keep(i.value); });
+      refresh();
+    });
+    return b;
+  };
+  const ways = () => (bad.length ? [way(m.keepOnly(titles(bad)), (f) => bad.includes(f)),
+    way(m.drop(titles(bad)), (f) => !bad.includes(f))] : []);
+  $("ways").hidden = !bad.length;
+  $("ways").replaceChildren(...ways());
+  // The same on the card itself: the user sees the conflict where they tick.
+  const sel = checked();
+  for (const i of $("mods").querySelectorAll("input")) {
+    const card = i.closest(".mod"), box = card.querySelector(".mod-clash"), on = bad.includes(i.value);
+    card.classList.toggle("clash", on);
+    box.hidden = !on;
+    box.replaceChildren(...(on ? [el("span", null, m.clash(titles(sel.filter((f) => f !== i.value && !patchesFor([f, i.value]))))),
+      el("span", "ways", ...ways())] : []));
+  }
+  $("build").disabled = Boolean(why);
+}
+
 function renderMods() {
   if (!manifest) return;
-  const box = $("mods"), sel = box.children.length ? checked()
-    : features().filter(([, p]) => p.status === "tested" || beta?.features?.includes(p.provides[0]))
-        .map(([, p]) => p.provides[0]);
+  const box = $("mods"), sel = box.children.length ? checked() : defaultMods();
   box.replaceChildren();
   for (const [, p] of features()) {
     const card = $("mod-card").content.firstElementChild.cloneNode(true);
@@ -224,6 +320,9 @@ function renderMods() {
     const tag = card.querySelector(".tag");
     tag.textContent = MSG[lang][p.status === "tested" ? "tested" : "experimental"];
     tag.classList.toggle("exp", p.status !== "tested");
+    const limit = card.querySelector(".mod-limit");
+    limit.hidden = !isLimited(cb.value);
+    limit.textContent = MSG[lang].onlyWith(titles(partners(cb.value)));
     const credit = card.querySelector(".mod-credit");
     for (const c of p.credits ?? []) {
       const who = el("a", null, c.name);
@@ -442,8 +541,7 @@ function refresh() {
   if ($("pick").hidden !== !(manifest && hasPick(pickPatches()))) renderPick();
   output = null;
   $("download").hidden = true;
-  const names = manifest && pickPatches();
-  $("build").disabled = !(names && input && $("accept").checked);
+  renderWhy();
 }
 
 async function takeFile(file) {

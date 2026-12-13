@@ -10,11 +10,14 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 
 ## Unreleased
 
-### Hidden delay types ([docs/EFX.md](docs/EFX.md))
+### Hidden delay and reverb types ([docs/EFX.md](docs/EFX.md))
 
 Idea and request by [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt) in
 [issue #8](https://github.com/yo1frenchtoast/tr8-re/issues/8).
 
+- **New (beta):** in the REVERB type selection, step pads 9-15 select seven reverb presets that the
+  firmware has but the stock pads do not reach. With the effects by MIDI CC, CC 102 takes 8-14 for
+  them. Measured on one TR-8 (2026-12-13).
 - **Changed:** the hidden delay types and the effects by MIDI CC combine with every other mod
   (motion, poly, chain, cond, pattern memory, lock): their code moved from the space that motion
   and poly use to a new region of its own (the "add-on region", FINDINGS section 12). In the web
@@ -24,6 +27,19 @@ Idea and request by [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt) in
 
 - **Changed:** the monitor moved 64 KB up (`0x602A0988`), above the add-on region. Unit:
   2026-12-11.
+
+### Web flasher
+
+Bug report by [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt) in
+[issue #8](https://github.com/yo1frenchtoast/tr8-re/issues/8). Thank you!
+
+- **Fixed:** the build button stayed off. Since v1.6 the page opened with all the mods ticked, but
+  the hidden delay types and the effects by MIDI CC do not combine with the other mods, so there
+  was nothing to build. The page now opens with a choice that can be built.
+- **New:** when the build button is off, a line under it says why (mods that do not combine, no
+  mod, no file, box not ticked). For mods that do not combine, it names the cause and offers two
+  buttons (keep only these mods, or remove them). The card of the mod in conflict gets a red frame
+  with the same buttons, and says what the mod combines with.
 
 ## v1.6 (2026-12-11)
 

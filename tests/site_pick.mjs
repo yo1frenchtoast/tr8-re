@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 
 const src = readFileSync(new URL("../site/app.js", import.meta.url), "utf8");
-const body = src.slice(src.indexOf("function pickPatches()"), src.indexOf("function renderMods()"));
+const body = src.slice(src.indexOf("function patchesFor("), src.indexOf("// The features that can be built together"));
 const manifest = JSON.parse(readFileSync(new URL("../site/patches.json", import.meta.url)));
 let sel = [];
 const { pickPatches, hasPick } = new Function("manifest", "checked", body + "; return { pickPatches, hasPick };")(

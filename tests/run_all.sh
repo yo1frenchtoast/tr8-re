@@ -172,6 +172,7 @@ if command -v node > /dev/null; then
     printf '%-14s ' "site pick";   node tests/site_pick.mjs | show
     quiet $PY -I tools/build_site.py
     git diff --quiet site/patches.json 2> /dev/null || echo "note: site/patches.json changed, commit it with the payloads"
+    printf '%-14s ' "site default"; node tests/site_default.mjs | tail -1
     printf '%-14s ' "site"; node tests/site_check.mjs "$IN" work/TR8_UPD_motion.BIN work/TR8_UPD_poly.BIN \
         work/TR8_UPD_motion_poly.BIN work/TR8_UPD_chain.BIN work/TR8_UPD_motion_chain.BIN \
         work/TR8_UPD_poly_chain.BIN work/TR8_UPD_motion_poly_chain.BIN \
