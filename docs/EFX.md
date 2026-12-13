@@ -1,15 +1,20 @@
-# Effects: hidden delay types and a high-pass filter (issue #8)
+# Effects: hidden delay and reverb types, and a high-pass filter (issue #8)
 
 Add new effects to the effects section, for example a high-pass filter on the REVERB or DELAY
 knob for cuts, drops and transitions. Idea and request by
 [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt) in
-[issue #8](https://github.com/yo1frenchtoast/tr8-re/issues/8).
+[issue #8](https://github.com/yo1frenchtoast/tr8-re/issues/8), who also asked for hidden types on the
+REVERB side.
 
 Status: **released in v1.6**, works on a real TR-8 (the owner's, 2026-12-06 and 2026-12-11; the
 requester has not answered). The feature `efx` (section "The feature") puts eight hidden
 delay types on the step pads 9-16 of the DELAY type selection. Type 16 (pad 16) is a resonant
 high-pass filter on the whole mix (TIME = cutoff, FEEDBACK = resonance, LEVEL = dry/wet), heard
 with the hardware probe `efx-probe` on 2026-12-06 [unit, by ear].
+
+**Hidden reverb types (beta, after v1.6): measured on the owner's TR-8 (2026-12-13, build 46).** Pads 9-15 of the REVERB
+type selection give seven reverb presets that the stock pads do not reach (section "Hidden reverb
+types").
 
 ## What the stock TR-8 already has
 
@@ -70,7 +75,7 @@ So the firmware has 7 more delay algorithms (types 8, 10-15) and 2 more variants
 pad selects. Their sound is not known. One of them can be a filter; it can also be an effect of
 another Roland product that shares this code (the main board is also the System-1 board).
 
-**Reverb: one algorithm, 8 presets.** The reverb callback (`0x600210C8`) calls `0x60021040`,
+**Reverb: one engine, 15 presets, the pads reach 8.** The reverb callback (`0x600210C8`) calls `0x60021040`,
 which reads a record of 8 words per type in the table `0x60068BC0` and sends 7 of them to the DSP
 object (`0x6002C1AC`, `0x6002C554`, `0x6002C57C`, `0x6002C608`, `0x6002C6D6`, `0x6002C72E`,
 `0x6002C794`). The record of "High Pass" (pad 8) differs from "Room" (pad 2) in word 2 (`0x11`
@@ -163,12 +168,67 @@ Type 12 is left out: the owner heard nothing of use in it.
    `FUN_600186FA` does not clamp them, and the range check `FUN_6000F694` lets them through.
    The LED code (`FUN_60016386`, delay case `0x60016866`) lights the pad whose index is the
    value, dims the pads up to the max and turns the others off, so pads 9-16 light as available
-   [code]. The records of `0x89` (reverb) and `0x8B` (side chain) do not change.
+   [code]. The record of `0x8B` (side chain) does not change.
 2. The parameter-change table word at `0x6007F260` points to `efx_delay_type` (32 bytes in the
    add-on region, FINDINGS section 12: the code and the 8-byte table `efx_pick`), which gives the stock
    callback `FUN_600216E2` the type of each value: the values 8..15 (pads 9-16) become
    `efx_pick[0..7]`, by default 8, 9, 10, 11, 13, 14, 15, 16; every other value goes on
    unchanged.
+
+### Hidden reverb types
+
+The preset table `0x60068BC0` has 15 records (0..14), the GATE handler `0x600211A8` has 15 cases, and
+the callback `0x600210C8` uses the value as the index without a clamp [code]. Only the range
+record stops pads 9-16. So the patch sets the max of the record of Efx id `0x89` (the word at
+`0x6005DC80`) to 14, and adds no code: pads 9-15 give the types 8..14, pad 16 does nothing. The LED
+code of the reverb (`0x60016826`) reads the same max [code]. After record 14 comes other data, so the
+max must not go higher.
+
+| Pad | Type | Word 0 (algorithm) | Other words | Read from the record [code] |
+|---|---|---|---|---|
+| 9 | 8 | 1, as Room | low cut 0, high cut 0, word 4 = 0 | no low cut, high cut near 290 Hz: a dark room [hyp] |
+| 10 | 9 | **9**, on no stock pad | word 1 = 8, high cut 12 | another algorithm, short word 1, highs cut near 4.4 kHz |
+| 11 | 10 | **2**, on no stock pad | as Room | another algorithm |
+| 12 | 11 | 0, as pad 7 | word 1 = 0, high cut 12, word 4 = 8 | algorithm of "Non Attack and Metal", highs cut |
+| 13 | 12 | 1, as Room | as Room, word 4 = 0 | Room with the lowest word 4 |
+| 14 | 13 | **4**, on no stock pad | as Room | another algorithm |
+| 15 | 14 | 7, as Plate and Filter | high cut 12 | the plate, word 6 = 0: without its filter [hyp] |
+
+TIME, GATE and LEVEL have the code of the plain reverbs (pads 1-3) for all seven [code]. The
+meaning of words 1, 4 and the algorithms is in FINDINGS section 10.
+
+**Measured** [unit, 2026-12-13, build 46 = every mod + `efx-fxcc-midimon`, `tools/fxmeasure.py
+hidden-reverb`: sequencer running at 120 BPM, one SD hit, reverb LEVEL and GATE 127, delay LEVEL 0,
+one take per setting]. Decay = last time above -20 / -40 dB of the peak, takes of 4 s at most:
+
+| Pad | Type | TIME 64 | TIME 127 | Tail, and the nearest stock type |
+|---|---|---|---|---|
+| 9 | 8 | 1.6 s / 3.3 s | 3.1 s / past the take | long and dark: as type 0 below 500 Hz, -13 dB at 1-2 kHz, -23 dB at 2-4 kHz |
+| 10 | 9 | 0.5 s / 1.1 s | 1.0 s / 2.0 s | short, dark, quiet; the shortest at TIME 127 |
+| 11 | 10 | 1.1 s / 2.6 s | 1.9 s / past the take | medium, first echo at 130 ms, very wide (L/R corr. -0.06) |
+| 12 | 11 | 1.8 s / 3.5 s | 3.4 s / past the take | the loudest (+7 dB on type 0), starts with the hit (direct sound +4 to +14 dB), as type 6 |
+| 13 | 12 | 1.5 s / 3.2 s | 2.9 s / past the take | within 1 dB of type 0 in every band |
+| 14 | 13 | 1.1 s / 2.6 s | holds past the take | as type 10 at TIME 0 and 64 but brighter (+8 dB at 4-8 kHz); holds at TIME 127 |
+| 15 | 14 | 0.6 s / 1.1 s | holds past the take | as type 3 (plate) within 2 dB |
+
+All seven give a working reverb, and none changes the direct sound but type 11. CC 102 = 14 is
+taken, 15 is refused [unit]. GATE could not be measured: it does not act on MIDI notes while the
+sequencer runs (FINDINGS section 6).
+
+**With the high-pass filter** [unit, same run, type 16 at TIME 64, FEEDBACK 64, LEVEL 100, with reverb
+type 9 at TIME 100]: both effects work together. The filter cuts the dry sound (-13 dB below 1 kHz), but
+**not the reverb**: the tail has the same low end with and without it (57 against 55 dB below 200 Hz).
+So "whole mix" is the dry mix of all the instruments, and the reverb goes around the filter. For a
+clean cut of the lows, turn the REVERB LEVEL down.
+
+**A delay effect on the reverb side (for example the distortion with the high-pass filter): not
+possible today.** The distortion (type 13) and the high-pass filter (type 16) are two programs of the
+same delay block, and the callback loads one program into it (`FUN_600226A0`, slot 0) [code]. The
+reverb callback loads no program: it only sets the parameters of a fixed engine [code]. No way is
+known to run a delay program there [hyp]. The high-pass filter and a reverb do run together
+(see above).
+
+### The rest of the feature
 
 **Choosing the type of each pad (`efx-pick`).** The table `efx_pick` is in the image, so the
 type of each pad 9-16 is chosen when the firmware is built, not on the unit. The owner's idea
@@ -195,15 +255,17 @@ shared buffer.
 
 - Power cut: the same as for a stock type change (the stock store's journal).
 - Failed write: the stock code; the patch does not change RAM state of its own.
-- Values used as an index: the stock callback takes 0..16 (above 16: 0); the table gives at
+- Reverb type: the stock callback has no clamp, so the range check (-1..14) is what keeps the index
+  inside the 15 records. A value -1 is possible on a stock TR-8 too.
+- Values used as an index: the stock delay callback takes 0..16 (above 16: 0); the table gives at
   most 16 (the patcher and the flasher refuse more), and the range check keeps stored values in
   -1..15, so `efx_pick` is read at index 0..7 only.
 - A kit stores the pad (the value 8..15), not the type. A kit saved with pad 12 plays the type
   that the flashed firmware puts on pad 12: a firmware built with another choice changes the
   sound of that kit.
 - Stock reflash: the stock getter (`FUN_6000F844` -> `FUN_6000F7DE`) checks every read against
-  the range, -1..7 there, and gives the default 0 for a value 8..15 [code]. So a kit with a
-  hidden type plays type 0 (pad 1); the value stays in the kit and comes back with this patch.
+  the range, -1..7 there, and gives the default 0 for a value above 7 [code]. So a kit with a
+  hidden delay or reverb type plays type 0 (pad 1); the value stays in the kit and comes back with this patch.
 - Another patch: no other patch uses the record or the table word. The code is in the add-on
   region (`0x60290988`, FINDINGS section 12), which no other patch uses, so `efx` combines with
   every build: `--patch <build> --patch efx`, or tick it with the other mods in the web flasher.
@@ -212,9 +274,11 @@ shared buffer.
 - USB backup: the value is written as it is; a stock firmware that restores it gives the default.
 
 **Tests.** `tests/emu_efx_pads.py` runs the firmware's own pad handler on the patched image for
-the 16 pads in the three type selections (only the delay one takes pads 9-16), the range check
-of the store, and the callback map read from the table in the image; on the stock image, pads
-9-16 do nothing in the delay selection (the check that fails without the patch). With `--pick`
+the 16 pads in the three type selections (delay: 16 pads, reverb: 15, side chain: 8), the range
+check of the store, and the callback map read from the table in the image. It runs the stock reverb
+callback for the types 0..14 (the words sent, each inside its setter's table) and the GATE handler.
+On the stock image, pads 9-16 do nothing in the delay and reverb selections (the check that fails
+without the patch). With `--pick`
 it checks an image built with `--efx-pick` (run_all: `16,13,14,8,9,10,11,12`).
 `tests/site_check.mjs` checks that the web flasher builds the same file as the patcher for that
 choice, and that it refuses a table out of range or of the wrong size.
@@ -222,7 +286,7 @@ choice, and that it refuses a table out of range or of the wrong size.
 **Hardware test** (2026-12-06, owner's unit, builds 34 `efx` / 35 `efx-midimon`): the owner
 reports that it works on this list: pads 9-16 select the types in the table, the pad
 LED follows, a kit saved with a hidden type keeps it after a power cycle, pads 1-8 are as stock,
-and the reverb selection still ignores pads 9-16 [unit]. Not checked yet: a stock reflash with a
+and the reverb selection still ignores pads 9-16 (as intended until v1.6) [unit]. Not checked yet: a stock reflash with a
 kit that holds a hidden type (the code says it plays type 0, [code]), and the side chain
 selection.
 
@@ -339,6 +403,18 @@ delay type selection open, pad 3 and then pad 1 gave the chain `0x6001BD8C` < `0
 
 So one range record gates the pad (the handler), the setter (the clamp) and the store (the
 range check). The type the pad gives is the key itself: pad n selects type n - 1.
+
+### Hardware checklist of the hidden reverb types
+
+Build 46, 2026-12-13. Types, levels and CC 102 (item 6) and both effects together (item 4) are measured,
+see "Hidden reverb types". By ear, GATE, LEDs and items 3 and 5: to do by the owner. Start with the master volume and the REVERB LEVEL low.
+
+1. REVERB type selection: pads 9-15 each give a reverb; write down its sound, and what TIME and GATE do.
+2. The LED of the selected pad lights; pad 16 does nothing.
+3. Save a kit with a hidden reverb, switch off and on: the type is kept.
+4. DELAY pad 16 (high-pass on the whole mix) with a hidden reverb: both are heard.
+5. Motion recording and per-instrument length still work with both effects on.
+6. CC 102 = 8 to 14 selects the same types; 15 does nothing.
 
 ## Next steps
 

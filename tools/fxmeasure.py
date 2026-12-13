@@ -9,7 +9,7 @@ take and one JSON line of measurements per take.
   python3 -I tools/fxmeasure.py --midi hw:4,0,0 --monitor hw:4,0,1 --out fx all
   python3 -I tools/fxmeasure.py --midi hw:4,0,0 reverb        # without the monitor build
 
-Plans: reverb (8 types x TIME 0/64/127), delay (CC 103 = 0-15), hidden (CC 103 = 8-15 with
+Plans: reverb (8 types x TIME 0/64/127), hidden-reverb (CC 102 = 8-14, the same), delay (CC 103 = 0-15), hidden (CC 103 = 8-15 with
 TIME and FEEDBACK at 0/127), all. With --monitor (a build with the MIDI monitor, "TR-8 MIDI 2"),
 the knob values and effect types are read before the run and sent back at the end; without it
 they stay as the tool left them until the knobs are moved.
@@ -112,6 +112,11 @@ def plan(name):
         for t in range(8):
             for tm in (0, 64, 127):
                 takes.append((f"rev{t}_time{tm}", {**base, 102: t, 89: tm}, (NOTE_REVERB_ROW,), True))
+    if name in ("hidden-reverb", "all"):           # needs efx; types 0, 3, 5, 6 to compare with
+        base = {16: 0, 90: 127, 91: 127}
+        for t, times in [(t, (64,)) for t in (0, 3, 5, 6)] + [(t, (0, 64, 127)) for t in range(8, 15)]:
+            for tm in times:
+                takes.append((f"hrev{t}_time{tm}", {**base, 102: t, 89: tm}, (NOTE_REVERB_ROW,), True))
     if name in ("delay", "all"):
         base = {91: 0, 16: 100, 17: 64, 18: 64}
         takes.append(("delay_dry", {**base, 16: 0}, (), True))
@@ -123,7 +128,7 @@ def plan(name):
                 takes.append((f"del{v}_t{tm}_f{fb}", {91: 0, 16: 100, 103: v, 17: tm, 18: fb},
                               (NOTE_DELAY_ROW,), False))
     if not takes:
-        raise SystemExit(f"unknown plan {name!r}: reverb, delay, hidden or all")
+        raise SystemExit(f"unknown plan {name!r}: reverb, hidden-reverb, delay, hidden or all")
     return takes
 
 
@@ -233,7 +238,7 @@ def read_state(args):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("plan", help="reverb, delay, hidden or all")
+    p.add_argument("plan", help="reverb, hidden-reverb, delay, hidden or all")
     p.add_argument("--midi", default="hw:4,0,0", help='"TR-8 MIDI 1" (amidi -l)')
     p.add_argument("--monitor", help='"TR-8 MIDI 2" of a monitor build: restore the settings')
     p.add_argument("--source", default="alsa_input.usb-Roland_TR-8-01.analog-stereo",

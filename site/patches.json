@@ -15053,12 +15053,12 @@
    "status": "tested",
    "doc": "docs/EFX.md",
    "title": {
-    "en": "Hidden delay types",
-    "fr": "Types de delay cach\u00e9s"
+    "en": "Hidden delay and reverb types",
+    "fr": "Types de delay et de reverb cach\u00e9s"
    },
    "text": {
-    "en": "In the DELAY type selection, step pads 9-16 select eight delay types that the TR-8 has but does not offer: a band-reject filter, a flanger, a short comb delay, a phaser, a distortion, an LFO filter, a low-pass filter and a resonant high-pass filter on the whole mix (pad 16). Pads 1-8 are unchanged. Saved with the kit. The type of each pad 9-16 can be chosen before you build.",
-    "fr": "Dans la s\u00e9lection du type de DELAY, les pads 9 \u00e0 16 choisissent huit types de delay que la TR-8 contient sans les proposer : un filtre coupe-bande, un flanger, un delay court en peigne, un phaser, une distorsion, un filtre \u00e0 LFO, un filtre passe-bas et un filtre passe-haut r\u00e9sonant sur tout le mix (pad 16). Les pads 1 \u00e0 8 ne changent pas. Sauvegard\u00e9 avec le kit. Le type de chaque pad 9 \u00e0 16 peut \u00eatre choisi avant de construire."
+    "en": "In the DELAY type selection, step pads 9-16 select eight delay types that the TR-8 has but does not offer: a band-reject filter, a flanger, a short comb delay, a phaser, a distortion, an LFO filter, a low-pass filter and a resonant high-pass filter on the whole mix (pad 16). Pads 1-8 are unchanged. Saved with the kit. The type of each DELAY pad 9-16 can be chosen before you build. In the REVERB type selection, pads 9-15 select seven hidden reverbs.",
+    "fr": "Dans la s\u00e9lection du type de DELAY, les pads 9 \u00e0 16 choisissent huit types de delay que la TR-8 contient sans les proposer : un filtre coupe-bande, un flanger, un delay court en peigne, un phaser, une distorsion, un filtre \u00e0 LFO, un filtre passe-bas et un filtre passe-haut r\u00e9sonant sur tout le mix (pad 16). Les pads 1 \u00e0 8 ne changent pas. Sauvegard\u00e9 avec le kit. Le type de chaque pad DELAY 9 \u00e0 16 peut \u00eatre choisi avant de construire. Dans la s\u00e9lection du type de REVERB, les pads 9 \u00e0 15 choisissent sept reverbs cach\u00e9es."
    },
    "credits": [
     {
@@ -15084,6 +15084,13 @@
      "addr": 1611133536,
      "orig": "e3160260",
      "repl": "ptr:efx_delay_type"
+    },
+    {
+     "addr": 1610996864,
+     "orig": "07000000",
+     "repl": {
+      "bytes": "0e000000"
+     }
     },
     {
      "addr": 1610679464,
@@ -15133,8 +15140,8 @@
     "fr": "Effets en MIDI CC"
    },
    "text": {
-    "en": "Set the effect types and the per-instrument effect sends by MIDI CC: CC 102-104 = reverb, delay, side chain type (0-7 = pad 1-8); CC 105-115 = delay send, CC 116-119 and 72-78 = reverb send of the 11 instruments (64 and up = on).",
-    "fr": "R\u00e9glez les types d'effet et les d\u00e9parts d'effet par instrument en MIDI CC : CC 102-104 = type de reverb, de delay, de side chain (0-7 = pad 1-8) ; CC 105-115 = d\u00e9part delay, CC 116-119 et 72-78 = d\u00e9part reverb des 11 instruments (64 et plus = actif)."
+    "en": "Set the effect types and the per-instrument effect sends by MIDI CC: CC 102-104 = reverb, delay, side chain type (0-7 = pad 1-8, hidden types from 8); CC 105-115 = delay send, CC 116-119 and 72-78 = reverb send of the 11 instruments (64 and up = on).",
+    "fr": "R\u00e9glez les types d'effet et les d\u00e9parts d'effet par instrument en MIDI CC : CC 102-104 = type de reverb, de delay, de side chain (0-7 = pad 1-8, types cach\u00e9s \u00e0 partir de 8) ; CC 105-115 = d\u00e9part delay, CC 116-119 et 72-78 = d\u00e9part reverb des 11 instruments (64 et plus = actif)."
    },
    "credits": [],
    "sites": [
@@ -15179,12 +15186,12 @@
    "status": "tested",
    "doc": "docs/FXCC.md",
    "title": {
-    "en": "Hidden delay types + effects by MIDI CC",
-    "fr": "Types de delay cach\u00e9s + effets en MIDI CC"
+    "en": "Hidden delay and reverb types + effects by MIDI CC",
+    "fr": "Types de delay et de reverb cach\u00e9s + effets en MIDI CC"
    },
    "text": {
-    "en": "In the DELAY type selection, step pads 9-16 select eight delay types that the TR-8 has but does not offer: a band-reject filter, a flanger, a short comb delay, a phaser, a distortion, an LFO filter, a low-pass filter and a resonant high-pass filter on the whole mix (pad 16). Pads 1-8 are unchanged. Saved with the kit. The type of each pad 9-16 can be chosen before you build. Set the effect types and the per-instrument effect sends by MIDI CC: CC 102-104 = reverb, delay, side chain type (0-7 = pad 1-8); CC 105-115 = delay send, CC 116-119 and 72-78 = reverb send of the 11 instruments (64 and up = on).",
-    "fr": "Dans la s\u00e9lection du type de DELAY, les pads 9 \u00e0 16 choisissent huit types de delay que la TR-8 contient sans les proposer : un filtre coupe-bande, un flanger, un delay court en peigne, un phaser, une distorsion, un filtre \u00e0 LFO, un filtre passe-bas et un filtre passe-haut r\u00e9sonant sur tout le mix (pad 16). Les pads 1 \u00e0 8 ne changent pas. Sauvegard\u00e9 avec le kit. Le type de chaque pad 9 \u00e0 16 peut \u00eatre choisi avant de construire. R\u00e9glez les types d'effet et les d\u00e9parts d'effet par instrument en MIDI CC : CC 102-104 = type de reverb, de delay, de side chain (0-7 = pad 1-8) ; CC 105-115 = d\u00e9part delay, CC 116-119 et 72-78 = d\u00e9part reverb des 11 instruments (64 et plus = actif)."
+    "en": "In the DELAY type selection, step pads 9-16 select eight delay types that the TR-8 has but does not offer: a band-reject filter, a flanger, a short comb delay, a phaser, a distortion, an LFO filter, a low-pass filter and a resonant high-pass filter on the whole mix (pad 16). Pads 1-8 are unchanged. Saved with the kit. The type of each DELAY pad 9-16 can be chosen before you build. In the REVERB type selection, pads 9-15 select seven hidden reverbs. Set the effect types and the per-instrument effect sends by MIDI CC: CC 102-104 = reverb, delay, side chain type (0-7 = pad 1-8, hidden types from 8); CC 105-115 = delay send, CC 116-119 and 72-78 = reverb send of the 11 instruments (64 and up = on).",
+    "fr": "Dans la s\u00e9lection du type de DELAY, les pads 9 \u00e0 16 choisissent huit types de delay que la TR-8 contient sans les proposer : un filtre coupe-bande, un flanger, un delay court en peigne, un phaser, une distorsion, un filtre \u00e0 LFO, un filtre passe-bas et un filtre passe-haut r\u00e9sonant sur tout le mix (pad 16). Les pads 1 \u00e0 8 ne changent pas. Sauvegard\u00e9 avec le kit. Le type de chaque pad DELAY 9 \u00e0 16 peut \u00eatre choisi avant de construire. Dans la s\u00e9lection du type de REVERB, les pads 9 \u00e0 15 choisissent sept reverbs cach\u00e9es. R\u00e9glez les types d'effet et les d\u00e9parts d'effet par instrument en MIDI CC : CC 102-104 = type de reverb, de delay, de side chain (0-7 = pad 1-8, types cach\u00e9s \u00e0 partir de 8) ; CC 105-115 = d\u00e9part delay, CC 116-119 et 72-78 = d\u00e9part reverb des 11 instruments (64 et plus = actif)."
    },
    "credits": [
     {
@@ -15210,6 +15217,13 @@
      "addr": 1611133536,
      "orig": "e3160260",
      "repl": "ptr:efx_delay_type"
+    },
+    {
+     "addr": 1610996864,
+     "orig": "07000000",
+     "repl": {
+      "bytes": "0e000000"
+     }
     },
     {
      "addr": 1610633418,

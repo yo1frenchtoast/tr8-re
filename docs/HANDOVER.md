@@ -6,7 +6,7 @@ working rules the owner gave, and the successes and failures with their causes. 
 repeat the firmware facts ([FINDINGS.md](FINDINGS.md)), the developer guide
 ([DEVELOPING.md](DEVELOPING.md)) or the feature documents; it points to them.
 
-Last update: 2026-12-05. Update it at the end of each piece of work (section 9).
+Last update: 2026-12-13. Update it at the end of each piece of work (section 9).
 
 ## 1. Where things are
 
@@ -66,7 +66,13 @@ Open requests:
   Crusher cutoff), not on the dry mix. The code has 17 delay types and the pads reach 8
   ([EFX.md](EFX.md)). Released in v1.6 (2026-12-11): pads 9-16 give the hidden types, pad 16 is
   a resonant high-pass on the whole mix; credited everywhere; issue closed without the tester's
-  answer.
+  answer. **Reopened 2026-12-12**: they wait for the hidden types with poly and motion, and asked
+  (2026-12-13) for hidden reverb types or the distortion on the reverb side. Branch `beta/efx-all`
+  (local, not pushed): the add-on region (build 42 passed) + `main` + reverb pads 9-15 (types 8-14,
+  measured on the unit 2026-12-13 with `fxmeasure.py hidden-reverb`, build 46: all seven work; the
+  high-pass does not filter the reverb tail). The distortion cannot go to the reverb (EFX.md). Next: the owner's checks
+  left in EFX.md (checklist: GATE, LEDs, kit save, motion and poly), then push the beta and reply, with the owner's go. Motion v2 is not in this
+  branch: it stays uncommitted on `beta/step-lock`.
 
 ## 3. Next steps, in order
 

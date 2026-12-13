@@ -164,34 +164,36 @@ SHOWN["kitlock"] = dict(group="image", provides=["kitlock"], status="tested", do
 # Hidden delay types (docs/EFX.md, issue #8). Its 32 bytes are in the add-on region (group
 # "addon"): the flasher builds the ticked patch, then the add-on, so it combines with every mod.
 SHOWN["efx"] = dict(group="addon", provides=["efx"], status="tested", doc="docs/EFX.md",
-                    title={"en": "Hidden delay types", "fr": "Types de delay cachés"},
+                    title={"en": "Hidden delay and reverb types", "fr": "Types de delay et de reverb cachés"},
                     text={"en": "In the DELAY type selection, step pads 9-16 select eight delay types "
                                 "that the TR-8 has but does not offer: a band-reject filter, a flanger, a short "
                                 "comb delay, a phaser, a distortion, an LFO filter, a low-pass filter and a resonant high-pass "
                                 "filter on the whole mix (pad 16). Pads 1-8 are unchanged. Saved with the kit. The "
-                                "type of each pad 9-16 can be chosen before you build.",
+                                "type of each DELAY pad 9-16 can be chosen before you build. In the REVERB type selection, pads 9-15 "
+                                "select seven hidden reverbs.",
                           "fr": "Dans la sélection du type de DELAY, les pads 9 à 16 choisissent huit types "
                                 "de delay que la TR-8 contient sans les proposer : un filtre coupe-bande, un "
                                 "flanger, un delay court en peigne, un phaser, une distorsion, un filtre à LFO, un filtre passe-bas et un "
                                 "filtre passe-haut résonant sur tout le mix (pad 16). Les pads 1 à 8 ne "
-                                "changent pas. Sauvegardé avec le kit. Le type de chaque pad 9 à 16 peut être "
-                                "choisi avant de construire."})
+                                "changent pas. Sauvegardé avec le kit. Le type de chaque pad DELAY 9 à 16 peut être "
+                                "choisi avant de construire. Dans la sélection du type de REVERB, les pads 9 à 15 choisissent "
+                                "sept reverbs cachées."})
 
 # Effect types and sends by MIDI CC (docs/FXCC.md), alone and with the hidden delay types. Also
 # in the add-on region (group "addon").
 _FXCC_TEXT = {
     "en": "Set the effect types and the per-instrument effect sends by MIDI CC: CC 102-104 = reverb, "
-          "delay, side chain type (0-7 = pad 1-8); CC 105-115 = delay send, CC 116-119 and 72-78 = "
+          "delay, side chain type (0-7 = pad 1-8, hidden types from 8); CC 105-115 = delay send, CC 116-119 and 72-78 = "
           "reverb send of the 11 instruments (64 and up = on).",
     "fr": "Réglez les types d'effet et les départs d'effet par instrument en MIDI CC : CC 102-104 = type "
-          "de reverb, de delay, de side chain (0-7 = pad 1-8) ; CC 105-115 = départ delay, CC 116-119 et "
+          "de reverb, de delay, de side chain (0-7 = pad 1-8, types cachés à partir de 8) ; CC 105-115 = départ delay, CC 116-119 et "
           "72-78 = départ reverb des 11 instruments (64 et plus = actif).",
 }
 SHOWN["fxcc"] = dict(group="addon", provides=["fxcc"], status="tested", doc="docs/FXCC.md",
                      title={"en": "Effects by MIDI CC", "fr": "Effets en MIDI CC"}, text=_FXCC_TEXT)
 SHOWN["efx-fxcc"] = dict(group="addon", provides=["efx", "fxcc"], status="tested", doc="docs/FXCC.md",
-                         title={"en": "Hidden delay types + effects by MIDI CC",
-                                "fr": "Types de delay cachés + effets en MIDI CC"},
+                         title={"en": "Hidden delay and reverb types + effects by MIDI CC",
+                                "fr": "Types de delay et de reverb cachés + effets en MIDI CC"},
                          text={k: SHOWN["efx"]["text"][k] + " " + _FXCC_TEXT[k] for k in _FXCC_TEXT})
 
 def main():

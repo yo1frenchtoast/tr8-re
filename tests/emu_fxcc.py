@@ -9,7 +9,7 @@ Stubs: the change notification FUN_60010166(dispatcher, id) of FUN_6000F920, the
 FUN_6000FA20 and the stock CC receive FUN_60004966 record their calls; FUN_6000066E, the
 message post of FUN_6000F920 (an RTOS call), returns at once; FUN_60050F70 (it builds the
 dispatcher object on its first call) returns that object, 0x601264C8. The values are read back from the parameter areas in RAM (area 2 =
-Efx, area 3 = kit, slot 0). --efx: the image also has the efx patch (delay type range -1..15).
+Efx, area 3 = kit, slot 0). --efx: the image also has the efx patch (delay type range -1..15, reverb -1..14).
 """
 import json, os, struct, sys
 from unicorn import Uc, UC_ARCH_ARM, UC_MODE_THUMB, UC_HOOK_CODE
@@ -78,7 +78,11 @@ for n, gid in ((102, 0x89), (103, 0x8A), (104, 0x8B)):
            (5, [("notify", gid), ("commit",)], [0, 0, 5]))
 setval(2, 0x8A, 3)
 expect("same value again: nothing written, no commit (no reload of the effect)", cc(103, 3), [])
-expect("CC 102 8: out of range (reverb -1..7), the value stays", (cc(102, 8), val(2, 0x89)), ([("commit",)], 0))
+top = 14 if EFX else 7
+cc(102, top)
+expect(f"CC 102 {top}: the last reverb type ({'efx range -1..14' if EFX else 'stock range -1..7'})", val(2, 0x89), top)
+setval(2, 0x89, 0)
+expect(f"CC 102 {top + 1}: out of range, the value stays", (cc(102, top + 1), val(2, 0x89)), ([("commit",)], 0))
 setval(2, 0x8A, 0)
 cc(103, 15)
 expect(f"CC 103 15: delay type {'15 (efx range -1..15)' if EFX else 'unchanged (stock range -1..7)'}",

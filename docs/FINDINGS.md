@@ -527,10 +527,12 @@ Setup[7] is 1, 2, 3, and lights the pad of the current type. [code]
   case per type). Types 8 and 10-15 are algorithms that no pad selects; 9 is the other variant of
   the flanger (6), 16 the other variant of 15. Their sound is not known. Table and probe:
   [EFX.md](EFX.md) (issue #8).
-- **The reverb is one algorithm with 8 presets** [code]. `0x60021040` reads a record of 8 words
+- **The reverb is one engine with 15 presets, the pads reach 8** [code]. `0x60021040` reads a record of 8 words
   per type at `0x60068BC0` and sends 7 of them to the DSP object (`0x6002C1AC`...`0x6002C794`).
   "High Pass" (record 7) differs from "Room" (record 1) in words 2 and 4; what each word sets is
-  not known [hyp: word 2 is a filter frequency].
+  in section 10, "Reverb types". Records 8-14 are valid presets that no stock pad selects; the GATE
+  handler `0x600211A8` also has 15 cases, and the callback `0x600210C8` does not clamp the type
+  [code]. The `efx` patch gives them on pads 9-15 ([EFX.md](EFX.md)); they work on the unit [unit, 2026-12-13].
 - Each value is the type 0..7, shown on pads 1..8 [hyp: consistent with the 8 types of each effect].
 
 **Effects per kit.** System id `0x16` (range 0..1, default 0) selects where the types are kept
@@ -1388,6 +1390,21 @@ the table `0x60068BC0` and gives the words to setters of the reverb object (`0x2
 | 7 | 0 | 20 | 8 (100 Hz) | 14 (off) | 6 | 0 | 0 | 1 |
 | 8 | 1 | 20 | **17 (800 Hz)** | 14 (off) | 10 | 0 | 0 | 0 |
 
+No stock pad gives the records 8-14 [code]. All seven sound [unit, 2026-12-13, USB capture]; the
+measurements are in [EFX.md](EFX.md), "Hidden reverb types":
+
+| Type | Word 0 | Word 1 | Word 2: low cut | Word 3: high cut | Word 4 | Word 5 | Word 6 | Word 7 |
+|---|---|---|---|---|---|---|---|---|
+| 8 | 1 | 20 | 0 (off) | 0 (about 290 Hz) | 0 | 0 | 0 | 0 |
+| 9 | 9 | 8 | 5 (50 Hz) | 12 (about 4.4 kHz) | 9 | 0 | 0 | 0 |
+| 10 | 2 | 20 | 5 (50 Hz) | 14 (off) | 9 | 0 | 0 | 0 |
+| 11 | 0 | 0 | 5 (50 Hz) | 12 (about 4.4 kHz) | 8 | 0 | 0 | 0 |
+| 12 | 1 | 20 | 5 (50 Hz) | 14 (off) | 0 | 0 | 0 | 0 |
+| 13 | 4 | 20 | 5 (50 Hz) | 14 (off) | 9 | 0 | 0 | 0 |
+| 14 | 7 | 20 | 5 (50 Hz) | 12 (about 4.4 kHz) | 9 | 0 | 0 | 0 |
+
+- **Word 0, algorithm** (setter `0x6002C1AC`): 0..9, one case each; it chooses one of
+  three sets of delay lengths, and gains. Stock pads use 0, 1, 7 and 8 [code].
 - **Word 2, low cut** (setter `0x6002C57C`): an index into a table of 3 floats per entry at
   `0x6006A6AC`, written to the engine coefficients `0x600623F0`, `0x600623E0` and `0x600623E8`.
   Index 0 is {1, 0, 0}: no filter. Indexes 1-17 are {g, -g, 2g - 1}: a first-order high-pass

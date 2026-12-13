@@ -10,7 +10,7 @@
  *    CC 116-119, 72-78  reverb send of BD SD LT MT, HT RS HC CH OH CC RC (value >= 64 = on)
  *
  * The value goes through the firmware's own parameter write, as for a knob CC: the range check
- * refuses a value out of range (a type above 7, or above 15 for the delay with the efx patch),
+ * refuses a value out of range (a type above 7, or above 14 for the reverb and 15 for the delay with the efx patch),
  * then the commit marks the kit as changed and calls the parameter-change callbacks (the
  * effect type callback loads the DSP program). A value equal to the current one writes
  * nothing, as with the panel (FUN_600186FA), so a sequencer that sends the same CC again does

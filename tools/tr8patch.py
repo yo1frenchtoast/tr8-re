@@ -304,16 +304,20 @@ _addon_pool = (POOL_SITE, POOL_STOCK, struct.pack("<I", ADDON_IMAGE[1]))   # RTO
 # max of Efx id 0x8A (delay type) in the parameter table goes from 7 to 15, so the panel handler
 # FUN_6004DDF0 takes pads 9-16 (values 8..15); the delay type callback (table word 0x6007F260)
 # maps 8..15 (pads 9-16) through the table efx_pick (default 8-11, 13-16; --efx-pick changes it).
-# 32 bytes in the add-on region; nothing new is stored.
+# 32 bytes in the add-on region; nothing new is stored. The range max of Efx id 0x89 (reverb type)
+# goes from 7 to 14: the firmware has 15 reverb presets (table 0x60068BC0), and the stock callback
+# 0x600210C8 takes the value as it is, so pads 9-15 give the presets 8..14 without any code.
 EFX_RANGE_MAX = 0x6005D3EC + 16 * 0x8A + 4        # max word of the id's 16-byte record
+REVERB_RANGE_MAX = 0x6005D3EC + 16 * 0x89 + 4
 PATCHES["efx"] = {
-    "doc": "DELAY step pads 9-16 select the hidden delay types 8-11, 13-16 (docs/EFX.md)",
+    "doc": "DELAY step pads 9-16 and REVERB step pads 9-15 select hidden effect types (docs/EFX.md)",
     "payload": "patches/efx/payload.json",
     "allowed": [EFX_IMAGE],
     "keep": [],
     "sites": [
         (EFX_RANGE_MAX, struct.pack("<i", 7), struct.pack("<i", 15)),       # delay type range max
         (0x6007F260, struct.pack("<I", 0x600216E3), "ptr:efx_delay_type"),  # delay type callback
+        (REVERB_RANGE_MAX, struct.pack("<i", 7), struct.pack("<i", 14)),    # reverb type range max
         _addon_pool,
     ],
     # The types of pads 9-16 (efx_pick in efx.c): 8 bytes of the payload that --efx-pick and the
@@ -334,11 +338,11 @@ PATCHES["fxcc"] = {
     "sites": [_fxcc_site, _addon_pool],
 }
 PATCHES["efx-fxcc"] = {
-    "doc": "Hidden delay types + effects by MIDI CC (docs/EFX.md, docs/FXCC.md)",
+    "doc": "Hidden delay and reverb types + effects by MIDI CC (docs/EFX.md, docs/FXCC.md)",
     "payload": "patches/fxcc/payload_efx_fxcc.json",
     "allowed": [EFX_IMAGE],
     "keep": [],
-    "sites": PATCHES["efx"]["sites"][:2] + [_fxcc_site, _addon_pool],
+    "sites": PATCHES["efx"]["sites"][:3] + [_fxcc_site, _addon_pool],
     "tables": PATCHES["efx"]["tables"],
 }
 ADDONS = ("efx", "fxcc", "efx-fxcc")
