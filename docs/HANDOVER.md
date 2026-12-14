@@ -540,14 +540,22 @@ is the cross-cutting summary, with what each failure teaches.
 - **Rule (owner):** this repository gets documentation only for this work. Code, tests and data go
   to the fork `github.com/yo1frenchtoast/tr8-samples`. It is andrdobr666's project: what to merge
   and what to test on a TR-8 are their decisions. The fork is public: nothing from Roland.
-- **Branches of the fork.** `resample-filter` is independent; the other two are stacked:
+- **Goal (owner):** help andrdobr666 import their own samples, with a tool that is as stable and as
+  easy to use as possible, and do not get in the way of their work.
+- **Branches of the fork.** `test-data` is stacked on `saved-tone-guard`; the others are
+  independent. All of them merge together without conflict:
 
   | Branch | Content | State |
   |---|---|---|
   | `saved-tone-guard` | Range checks on saved tone numbers, `rescue` build, HC at kit load | Pull request 1, open |
   | `resample-filter` | Band-limited resampling of WAV files | Pull request 2, open |
-  | `test-data` (on `saved-tone-guard`) | Compact chip 1 layout, samples on top of other patches (`--on-top`), wave servers run in emulation, free test sounds, address map, reference sums | No pull request yet: propose it as number 3 after number 1 is accepted, and ask andrdobr666 first |
+  | `clear-input-errors` | Float WAV files read correctly, clear messages for bad files and folders | Pull request 3, open |
+  | `test-data` (on `saved-tone-guard`) | Compact chip 1 layout, samples on top of other patches (`--on-top`), wave servers run in emulation, free test sounds, address map, reference sums | No pull request yet: propose it after number 1 is accepted, and ask andrdobr666 first |
 
+- **Wait for their answer** before any new pull request: three are open, with no reply as of
+  2026-12-14. Ideas to ask about then, not started: a small assembler in Python instead of
+  `clang` (easier to install, above all on Windows), then a web page that builds the file. The
+  list of checks for a unit is in `docs/VERIFIED.md` on `test-data`.
 - **What it changes for an integration here.** Their tool can now work on a file that
   `tr8patch.py` made: the mods first, then the samples. It keeps the update range, so the mods'
   logs stay. The local branch `beta/samples` (a changed copy of their code) is then no longer the
