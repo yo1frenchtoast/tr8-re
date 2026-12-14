@@ -10,6 +10,18 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 
 ## Unreleased
 
+### Firmware facts: sample tones and tone numbers ([docs/FINDINGS.md](docs/FINDINGS.md), section 10)
+
+Found by Andrei Dabrakou ([andrdobr666](https://github.com/andrdobr666)) for
+[tr8-samples](https://github.com/andrdobr666/tr8-samples). Thank you!
+
+- **Documents only:** which tone of each instrument is a PCM sample and the code that plays it on
+  both processors. `appB` can be modified (docs/FEASIBILITY.md said not to). Unit (andrdobr666's
+  TR-8).
+- **Documents only:** what the stock firmware does with a kit that holds a tone number above the
+  stock count: no range check in `appB`, and null table entries for RC 9 and HC 8 and 9. Read in
+  the code, not checked on a unit.
+
 ### Web flasher
 
 Bug report by [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt) in

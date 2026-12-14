@@ -35,6 +35,12 @@ accepts.
   [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt): a high-pass filter in the effects for
   cuts, drops and transitions ([issue #8](https://github.com/yo1frenchtoast/tr8-re/issues/8)).
 
+- **Sample tones and `appB`** ([docs/FINDINGS.md](docs/FINDINGS.md), section 10): found by Andrei
+  Dabrakou ([andrdobr666](https://github.com/andrdobr666)) for their own project
+  [tr8-samples](https://github.com/andrdobr666/tr8-samples), which plays your WAV files as tones:
+  which tone of each instrument is a PCM sample, the code that plays it on both processors, and
+  the first changes to the second processor's program that run on a TR-8.
+
 ## Request a feature
 
 Something you would like your TR-8 to do?

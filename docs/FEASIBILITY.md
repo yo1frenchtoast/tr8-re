@@ -12,8 +12,13 @@ Assessments of features that could be added. The facts behind them are in
   updater are never written, and step [1] at power-on starts the updater before the application
   ([UPDATE.md](UPDATE.md)). Remaining risks: a power cut while flashing, and a patch that damages
   the user area (back up patterns and kits).
-- **Do not modify `appB`** (second processor firmware). A bad handshake stops the boot before
-  the application. It is recoverable through the updater, but there is no known reason to touch it.
+- **`appB`** (second processor firmware) can be modified, with care. andrdobr666 does it in
+  [tr8-samples](https://github.com/andrdobr666/tr8-samples): code hooks, a larger image and a moved
+  RTOS pool start, which ran on their TR-8 [unit, andrdobr666]. `appB` plays LT, MT, HT, RS, CH,
+  OH, CC and RC (FINDINGS section 10), so a change to their sounds must be made there. No patch of
+  this repository changes it. The risk: a bad handshake stops the boot before the application. It
+  is recoverable through the updater. Do not write at run time into the fast-code copy: that froze
+  their unit.
 - **RAM** is not a constraint: the RTOS pool has about 29.5 MB (29.4 MB with `motion-poly`).
 - **Code space**: with `motion-poly`, about 1.5 KB of code space is left in the developer dump
   regions, and data goes to patch RAM (64 KB taken from the RTOS pool, [COMBO.md](COMBO.md),

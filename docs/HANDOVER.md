@@ -59,7 +59,10 @@ Open requests:
 - **#7 (more drum engines).** Answered: a new synthesis engine is not possible today (the ACB
   sounds are on the DSP side; FINDINGS, "limits for new sound engines"). andrdobr666 made a
   sample-based experiment outside this repository (`github.com/andrdobr666/tr8-samples`).
-  wtkdwc may test it.
+  wtkdwc may test it. 2026-12-14: their findings are in FINDINGS section 10 ("Sample tones and the
+  wave servers", "Tone numbers: range and tables"). The owner contributes to their repository
+  (pull requests 1 and 2 there: range checks on saved tone numbers, resampling) and does not
+  integrate it here for now; the first integration is on the local branch `beta/samples`.
 
 - **#8 (new effects, high-pass filter).** Asked by h7g8yf7n6t-alt (has a TR-8, can test). The
   stock already has filters on the effect sound (reverb 8 "High Pass", Plate and Filter, the Bit

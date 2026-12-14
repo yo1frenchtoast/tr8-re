@@ -242,8 +242,11 @@ facts above stop this today:
   `esc2_dsp_drv` and the task `dsp_firm\task_dsp.cpp` (task 11, section 5) exist [code]; the
   DSP interface is probably `0x40100000`-`0x40101FFF` [hyp]. Where the DSP is (in the ESC2 or
   elsewhere) is not known.
-- No path is known from ARM code to the audio outputs. The format of the DSP's code and of the
-  audio data it receives, if it receives any, are not known (section 13, question 11).
+- The format of the DSP's code is not known. One path from ARM code to the sound is known: the
+  two wave servers write PCM words to DSP ports, and andrdobr666's WAV files are heard through it
+  (section 10, "Sample tones and the wave servers"). It feeds the one sample tone of each
+  instrument. Whether ARM code could compute the words in time instead of reading them from a
+  table is not known (section 13, question 11).
 - There is no FPU [code]. Plaits uses `float` and runs on a Cortex-M4F at 168 MHz, so software
   floating point on this core would be too slow [hyp]. Braids uses fixed point and ran on a
   72 MHz Cortex-M3, but the ESC2 clock and the CPU time that the RTOS tasks leave free are not
@@ -252,7 +255,8 @@ facts above stop this today:
 
 The practical way to add sounds is to use the sample engine that the TR-8 already has:
 andrdobr666's experimental module <https://github.com/andrdobr666/tr8-samples> does this. It is
-not part of this repository.
+not part of this repository. How it works in the firmware: section 10, "Sample tones and the wave
+servers".
 
 ## 5. Application structure
 
@@ -1336,7 +1340,7 @@ What the search found [code], in both programs unless stated:
 | Section loader | `appA` `0x6012DA3A` (fast code, run `0x0100784E`) | Writes a list of 12-byte entries {address, length, source}. No reference to it was found (not called directly, not in a table). |
 | Development loader | `appA` `0x6001E95C` -> `0x6001E632` | Takes USB-MIDI SysEx packets (code index 4 to 7) and writes their (address, data) records into the DSP memory. A tool for the developers, not the start-up path. |
 | Per-model tables | `appA` `0x60080448`-`0x60091000` | Read by the instrument model code (`0x60021198`, `0x60021A0C`, `0x60021E1C`, `0x60022B74`, `0x60022C98`). Not ARM code; format not known. |
-| **PCM samples** | `appA` `0x600910E0`-about `0x60126000` (about 600 KB) | 16-bit words with 8-bit values. A fast-code routine (`appA` image `0x6012F87A`) reads them (`ldrh`, shift left 16) and writes them to the ports `0x40101420`-`0x4010148C`. `appB` has the same ports (`0x60105B08`...). |
+| **PCM samples** | `appA` `0x600910E0`-about `0x60126000` (about 600 KB) | 16-bit words, with 8-bit values in the BD, SD and HC sample tones. A fast-code routine (`appA` image `0x6012F774`, and a second one at `0x6012F87A`) reads them (`ldrh`, shift left 16) and writes them to the ports `0x40101420`-`0x4010148C`. `appB` has the same ports (`0x60105B08`...). |
 
 On the unit (2026-12-05, monitor reads only):
 
@@ -1348,8 +1352,66 @@ On the unit (2026-12-05, monitor reads only):
   notes on channel 12 played all 11 instruments, 30 rounds, with the kit then loaded (models
   `1 1 1 2 2 1 1 0 1 1 1`) [unit].
 
-So this kit's sounds do not use the sample bank. Nothing seen calls the stream routines; they may
-be test code (`dsp_test0.cpp` is in `appA`) or used by other kits [hyp].
+So this kit's sounds do not use the sample bank of `appA`. The reason is the tones it selects, see
+the next section. What calls the stream routines is still not found.
+
+### Sample tones and the wave servers
+
+Found by andrdobr666 (Andrei Dabrakou) for [tr8-samples](https://github.com/andrdobr666/tr8-samples),
+and tested on their TR-8 (v1.61 with the 7X7). "[unit, andrdobr666]" marks what they report; the
+owner's unit has not repeated it. The addresses were read again here [code].
+
+Each instrument has **one sample tone**: the other tones come from the sound models, this one from
+a PCM wave in the program image [unit, andrdobr666: found with square-wave builds].
+
+| Program | Wave server (image address) | State | Sample tone (as displayed, from 1) |
+|---|---|---|---|
+| `appA` | `0x6012F774` (run `0x01009588`) | `0x600910E0`, counters at +0, +4, +8 | BD 4, SD 3, HC 4 |
+| `appB` | `0x601058D2` | `0x6006A50C`, one counter per voice | LT, MT, HT, RS 4; CH, OH, CC, RC 3 |
+
+- The server reads one 16-bit word at the voice's counter, shifts it left by 16, writes it to a DSP
+  port, and stops at a length limit (a `movw`, for example `0x400C` for the toms) [code].
+- Nine of the ten stock waves use the high byte only: the low byte is 0 in all their words. The
+  CH/OH wave (`appB` `0x6009270C`, `0x203F` words) is the exception: 7,904 of its 8,255 words have a
+  low byte, but it holds only 190 different values, like an 8-bit sound with a gain applied [code].
+  The servers do not mask the low byte [code], so 16-bit samples may work [hyp: whether the DSP
+  uses these bits was not tested].
+- CH and OH read one wave base in one instruction, with separate counters [code].
+- WAV files put in place of these waves are heard on all 11 instruments [unit, andrdobr666].
+- The model word `0x6009106C + 4 x instrument` is the tone number from 0 [code: the BD live tone
+  change stores its range-checked argument there, `0x60023AEE`]. BD, SD and HC were 1, 1, 1 in the
+  test above, so tone 2, not a sample tone. This explains why the `appA` state stayed zero [code
+  and unit]. Not checked: the same test with BD on tone 4.
+- Writing at run time into the fast-code copy of the program froze the unit [unit, andrdobr666].
+
+### Tone numbers: range and tables
+
+The kit parameter `_NUM` (ids `0x8C`-`0x96`) holds the tone number from 0. Its range record
+(`0x6005D3EC + 16 x id`) accepts 0 to 15 for every instrument. The last tone that the panel can select
+is a separate word, `0x600614D0 + 4 x instrument`, in the order BD SD LT MT HT RS HC CH OH CC RC:
+6 5 8 8 8 4 6 4 4 5 7 in the image [code]. The 7X7 adds BD 8 and SD 7 and 8 [unit, andrdobr666].
+So a kit can hold a number that the panel cannot select. What the stock code does with it [code]:
+
+| Where | Check | Table entries |
+|---|---|---|
+| `appA` kit load (`FUN_60022918`), BD (tables `0x6008FC94`, `0x6008FCC0`) | below 11 | 11, all valid: three more than the 8 known tones; their sound is not known |
+| same, SD (`0x6008FCEC`, `0x6008FD0C`) | below 8 | 8 |
+| same, HC (`0x6008FD2C`, `0x6008FD50`) | below 9 | **7, then two null words**: HC 8 and 9 read null |
+| `appB` kit load (`0x60006DBE`-`0x60006FBA`), all 8 instruments | **none** | LT, MT, HT 9; RS, CH, OH 5; CC 6; RC 8. Above that it reads the next table, or a null word (RC 9) |
+| `appB` live tone change | the table size, but RC accepts 9 | RC 8 |
+
+In the `appA` checks, a number out of range becomes 0 (tone 1).
+
+andrdobr666 saw their unit fail twice on the stock firmware after tests with new tones: buttons
+dead, sequence running [unit, andrdobr666]. Saved numbers above the stock count may be the cause:
+the null words fit RC 9 and HC 8 and 9, which they had tested [hyp: not reproduced with one known
+number]. Range checks for every instrument and a build with only these checks are proposed in
+[tr8-samples pull request 1](https://github.com/andrdobr666/tr8-samples/pull/1), in emulation only.
+
+Consequence for patches: a patch that lets a kit hold a higher tone number must say what the
+stock firmware does with that kit after a reflash.
+
+### More engine calls and effects
 
 **Effects to engine calls** [unit, 2026-12-05, `eng` and `prm` trace while the owner changed the
 reverb type and back, the delay type and back, then turned REVERB TIME (CC 89, id `0x80`) and
@@ -1638,8 +1700,8 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
    sound-engine calls") [code]. The link is serial channel 0 (`0x40029C00`) with the DMA
    `0x40003000`, and it carries parameters, not notes (same section) [code].
    Still open: how the notes reach it (DSP to DSP? [hyp]). The DSP program image was not found
-   yet. `appA` has a PCM sample bank and routines that send it to the DSP [code], but they did
-   not run while all 11 instruments played (section 10) [unit].
+   yet. Both programs have a wave server that sends PCM samples to the DSP, for one tone of each
+   instrument (section 10, "Sample tones and the wave servers") [code; unit, andrdobr666].
 9. ~~Which chip is the main processor?~~ Answered: two Roland ESC2 chips, read on the board
    (section 4, "Processor and peripherals"). [unit]
 5. LED function arguments; display text lifetime and how to keep a message visible.
@@ -1650,9 +1712,11 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
    as `FUN_60015906`.
 10. Effects (section 6, "Effects"): what the value -1 means; whether the setup-mode KIT button writes System id `0x16`. Scatter: what
     the 0x124-byte type records hold.
-11. How does the DSP receive its code and its audio data? Can ARM code send it audio samples?
-    The answer decides if a new sound engine is possible (section 4, "Limits for new sound
-    engines").
+11. How does the DSP receive its code? Partly answered: ARM code can send it audio samples, the
+    wave servers do (section 10, "Sample tones and the wave servers") [code; unit, andrdobr666].
+    Still open: what calls the wave servers and at what rate, how many bits the ports use, and how
+    much CPU time is left. The answers decide if a new sound engine is possible (section 4,
+    "Limits for new sound engines").
 12. The SysEx `F0 00 20 7F 20 7F cc` handler (section 10, "SysEx"): which host sends it, and what
     its mode changes. Its flags (`0x6007E060`, `0x6007E064`) are both 0 at rest on the unit
     (2026-12-05) [unit].
