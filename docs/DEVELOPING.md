@@ -274,9 +274,10 @@ the gaps between the tests and a real TR-8, from the easiest to close to the har
    display, LEDs, MIDI UART, SPI flash) must come from its driver in the fast code. The table
    of blocks in FINDINGS.md gives the known registers. The serial flash and the MIDI UART have
    models ("Peripheral models" above); the others do not.
-4. **No second processor and no sound.** What runs on `appB` is not known. The link is
-   probably USB (host on the main processor) [hyp]. At best, a model can record the commands
-   that the main processor sends to it.
+4. **No second processor and no sound.** `appB` plays LT, MT, HT, RS, CH, OH, CC and RC, and the
+   main processor sends it the parameter changes over serial channel 0 (`0x40029C00`) with the
+   DMA `0x40003000` [code] ([FINDINGS.md](FINDINGS.md), section 10). The tests do not run it. At
+   best, a model can record the commands that the main processor sends to it.
 5. **No real timing.** No emulator here is cycle-accurate, so race windows differ from the unit.
    Preemption injected at random points finds more race bugs than exact timing does.
 6. **No reference traces.** To show that an emulator behaves like the unit, compare it with
