@@ -61,8 +61,7 @@ Open requests:
   sample-based experiment outside this repository (`github.com/andrdobr666/tr8-samples`).
   wtkdwc may test it. 2026-12-14: their findings are in FINDINGS section 10 ("Sample tones and the
   wave servers", "Tone numbers: range and tables"). The owner contributes to their repository
-  (pull requests 1 and 2 there: range checks on saved tone numbers, resampling) and does not
-  integrate it here for now; the first integration is on the local branch `beta/samples`.
+  and does not integrate it here for now: see journal, "Contributions to tr8-samples".
 
 - **#8 (new effects, high-pass filter).** Asked by h7g8yf7n6t-alt (has a TR-8, can test). The
   stock already has filters on the effect sound (reverb 8 "High Pass", Plate and Filter, the Bit
@@ -536,6 +535,33 @@ is the cross-cutting summary, with what each failure teaches.
   without a change to the ticked mods.
 - `beta/step-lock` changes `pickPatch` into `pickPatches` (add-ons combine with every build): when
   it takes this fix, `patchFor` must use the add-on rule too.
+
+### Contributions to tr8-samples (2026-12-14, issue #7)
+- **Rule (owner):** this repository gets documentation only for this work. Code, tests and data go
+  to the fork `github.com/yo1frenchtoast/tr8-samples`. It is andrdobr666's project: what to merge
+  and what to test on a TR-8 are their decisions. The fork is public: nothing from Roland.
+- **Branches of the fork.** `resample-filter` is independent; the other two are stacked:
+
+  | Branch | Content | State |
+  |---|---|---|
+  | `saved-tone-guard` | Range checks on saved tone numbers, `rescue` build, HC at kit load | Pull request 1, open |
+  | `resample-filter` | Band-limited resampling of WAV files | Pull request 2, open |
+  | `test-data` (on `saved-tone-guard`) | Compact chip 1 layout, samples on top of other patches (`--on-top`), wave servers run in emulation, free test sounds, address map, reference sums | No pull request yet: propose it as number 3 after number 1 is accepted, and ask andrdobr666 first |
+
+- **What it changes for an integration here.** Their tool can now work on a file that
+  `tr8patch.py` made: the mods first, then the samples. It keeps the update range, so the mods'
+  logs stay. The local branch `beta/samples` (a changed copy of their code) is then no longer the
+  way to start: call their `build.patch_images()` instead. The web flasher port
+  (`site/samples.js`) exists only on `beta/samples`, and it has the old layout.
+- **Checked in emulation only.** 11 builds of `main` (`952e4d6`) with samples: the tests of this
+  repository pass, except the checks of the exact pool start, which the samples move to
+  `0x60340000`. Results: `data/README.md` in the fork. The add-on region with every mod, and
+  motion v2, also passed from the working tree of `beta/step-lock`.
+- **Limits.** Above the add-on region there is room for two samples each on BD, SD and HC. The
+  image then ends near `0x6033C000`; the largest that ran on andrdobr666's unit ended at
+  `0x6032C000`.
+- **Lesson.** A test that compares the pool start with one exact value fails as soon as another
+  tool moves it. The tests on `beta/step-lock` already accept a higher start in most places.
 
 ## 7. External sources
 
