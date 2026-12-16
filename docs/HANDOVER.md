@@ -625,6 +625,20 @@ is the cross-cutting summary, with what each failure teaches.
 - `periph` used the images of the `motion` and `motion-poly-chain` jobs: it builds its own copies
   now (a job must not read another job's files). The `site` job builds the reference images
   that the selected jobs did not build (files older than `work/.run_start`).
+- Measured on the owner's PC (i5-14600KF: 6 P-cores with 2 threads, 8 E-cores, 20 threads, 31
+  GB): full suite -j 1 1487 s, -j 4 390 s, -j 8 251 s, -j 14 195 s, -j 20 180 s, 243 groups ALL
+  PASS each time. CPU time grows from 1478 s (-j 1) to 2747 s (-j 20): shared cores and a lower
+  turbo. The longest jobs are the chain + cond builds (43 s alone, up to 94 s at -j 20); `site`
+  waits for all and starts at 165 s of 180. Each job writes its start and end to
+  `work/logs/<job>.time`. Next: start the longest jobs first.
+- **Failure: desktop freezes** at the start of the -j 20 runs (owner, 2026-12-16). Not memory
+  (tests at most 2 GB, 21 GB left), not the disk (0.2 s of full stall): CPU saturation, 28 s of
+  CPU pressure stall per `--only cond` run. Fix: the script puts itself in `SCHED_IDLE` and
+  `ionice` idle (the jobs inherit it), and the default `-j` is 3/4 of the processors. A
+  normal-priority 1 ms-slice load (its work in 30 s; worst gap between slices): alone 919 M, 2 ms;
+  -j 20 normal 270 M, 12 ms; -j 20 idle 288 M, 5 ms; -j 14 idle 473 M, 2 ms; -j 8 idle 535 M,
+  2 ms. The priority fixes the gaps; the lost work is the shared cores and turbo, which only
+  fewer jobs give back. The freeze itself is not measured: the owner must say if it is gone.
 - CI limit: GitHub cannot have the Roland file, so a hosted CI can only run what does not need it
   (credits, tools); the emulations need a self-hosted runner with the file, or stay local.
 

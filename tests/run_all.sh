@@ -10,7 +10,8 @@
 #   -vvv    info: also each build and extract command with its whole output (sections, hook
 #           sites), and the time since the start after each group
 #   -vvvv   debug: also every shell command as it runs (set -x)
-#   -j N    run N jobs at once (default: the number of processors). A job is a test group with
+#   -j N    run N jobs at once (default: 3/4 of the processors, so that the desktop keeps whole
+#           cores and its turbo: 20 threads -> 15). A job is a test group with
 #           its sub-groups. Its output is shown in the usual order, as soon as it and the jobs
 #           before it have ended. -j 1 runs the jobs one after the other, each line as it comes.
 #   --only LIST    only these jobs: a comma-separated list of job names, globs on job names
@@ -21,6 +22,8 @@
 #           sections; a file that every build uses (tr8patch.py, the header...) selects all.
 #           With --only too, --only wins.
 #   --list  print the jobs that would run, with their sections, and stop
+#   --no-nice  normal priority. By default the jobs run at the lowest CPU and disk priority, so
+#           that the desktop stays smooth; they still get every processor that nothing else uses.
 #
 # A failed job does not stop the others: the run ends with the list of failed jobs and exit 1.
 # Needs: Python 3 with unicorn (pip install -r requirements-dev.txt).
@@ -29,7 +32,8 @@
 #   tests/run_all.sh -v TR8_UPD.BIN > run.log 2>&1 & tail -f run.log
 set -euo pipefail
 usage() { awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"; exit 1; }
-V=0 IN='' NJ=$(nproc 2> /dev/null || echo 1) ONLY='' CHANGED='' LIST=0
+V=0 IN='' NJ=$(( $(nproc 2> /dev/null || echo 1) * 3 / 4 )) ONLY='' CHANGED='' LIST=0 NICE=1
+(( NJ > 0 )) || NJ=1   # one processor: 3/4 of it is 0
 while (( $# )); do
     case $1 in
         -v) V=1 ;; -vv) V=2 ;; -vvv) V=3 ;; -vvvv) V=4 ;;
@@ -37,6 +41,7 @@ while (( $# )); do
         --only) ONLY=${2:-}; shift ;; --only=*) ONLY=${1#*=} ;;
         --changed) CHANGED=${2:-}; shift ;; --changed=*) CHANGED=${1#*=} ;;
         --list) LIST=1 ;;
+        --no-nice) NICE=0 ;;
         -*) usage ;;
         *)  [ -z "$IN" ] || usage; IN=$1 ;;
     esac
@@ -321,6 +326,13 @@ fi
 # ---------------------------------------------------------------------------------------------
 # Run
 
+# Lowest priority, so that the desktop stays smooth while every processor runs a job: CPU time
+# only when no other program wants it (SCHED_IDLE, else nice 19), disk only when idle. The jobs
+# inherit it. --no-nice keeps the normal priority.
+if (( NICE )); then
+    chrt -i -p 0 $$ > /dev/null 2>&1 || renice -n 19 -p $$ > /dev/null 2>&1 || true
+    ionice -c 3 -p $$ > /dev/null 2>&1 || true
+fi
 mkdir -p work
 rm -rf work/logs; mkdir -p work/logs
 touch work/.run_start
@@ -330,12 +342,13 @@ quiet $PY -I tools/tr8fw.py extract "$IN" work/patched_stock       # the stock i
 (( ${#SEL[@]} < ${#J_NAME[@]} )) && echo "${#SEL[@]} of ${#J_NAME[@]} jobs"
 
 onejob() {  # job index: runs the job (it stops at its first failure), saves its exit status
-    local log=work/logs/${J_NAME[$1]}
+    local log=work/logs/${J_NAME[$1]} t0=$EPOCHREALTIME
     if (( NJ == 1 )); then
         set +e; ( set -e; eval "${J_CMD[$1]}" ); echo $? > "$log.rc"; set -e
     else
         ( set +e; ( set -e; eval "${J_CMD[$1]}" ) > "$log.log" 2>&1; echo $? > "$log.rc" )
     fi
+    echo "$t0 $EPOCHREALTIME" > "$log.time"   # start and end, seconds (work/logs/*.time: durations)
 }
 if (( NJ == 1 )); then
     for i in "${SEL[@]}"; do onejob "$i"; done

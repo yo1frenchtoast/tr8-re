@@ -254,8 +254,10 @@ after each group; `-vvvv` adds every shell command (`set -x`). To follow a long 
 terminal: `tests/run_all.sh -v TR8_UPD.BIN > run.log 2>&1 &` then `tail -f run.log`.
 
 The tests are grouped in **jobs** (a build with its tests; `--list` prints them with their
-sections). The jobs run in parallel, one per processor (`-j N` to change it; `-j 1` runs one after
-the other and shows each line as it comes). The output keeps the usual order: a job's lines appear
+sections). The jobs run in parallel on 3/4 of the processors (`-j N` to change it; `-j 1` runs
+one after the other and shows each line as it comes), at the lowest CPU and disk priority
+(`SCHED_IDLE` and `ionice` idle; `--no-nice` for the normal priority), so that the desktop stays
+smooth during a run. The output keeps the usual order: a job's lines appear
 when it and the jobs before it have ended (the full suite: about 3 minutes on 20 processors,
 against 15 to 20 one after the other). A failed job does not stop the others: the run ends with
 the list of failed jobs, exit 1, and each job's output is in `work/logs/<job>.log`.
