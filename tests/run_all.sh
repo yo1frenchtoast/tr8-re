@@ -79,6 +79,18 @@ printf '%-14s ' "  + efx";     $PY tests/emu_efx_pads.py work/patched_efx_fxcc/a
 # The add-ons in their own region combine with every build: the add-on's tests and the build's own
 # tests on the combined image (two --patch, file TR8_UPD_<build>__<add-on>.BIN).
 printf '%-14s ' "addon";       $PY -I tests/check_addon.py "$IN" | show
+# Motion v2 (an add-on), alone and on the fullest build without motion v1, with efx-fxcc
+run motion2 patched_motion2 emu_motion2.py
+f=poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2 dir=patched_$f
+quiet $PY -I tools/tr8patch.py "$IN" "work/TR8_UPD_$f.BIN" --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2
+quiet $PY -I tools/tr8fw.py extract "work/TR8_UPD_$f.BIN" "work/$dir"
+printf '%-14s ' "poly-chain-cond-kitlink-kitlock + efx-fxcc + motion2"; echo
+printf '%-14s ' "  motion2";   $PY tests/emu_motion2.py "work/$dir/appA.bin" | show
+printf '%-14s ' "  fxcc";      $PY tests/emu_fxcc.py "work/$dir/appA.bin" --efx | show
+p=patches/kitlink/payload_both_poly_chain_cond.json
+printf '%-14s ' "  kitlock";   $PY tests/emu_kitlock.py "work/$dir/appA.bin" --payload $p | show
+printf '%-14s ' "  kitlink";   $PY tests/emu_kitlink.py "work/$dir/appA.bin" --payload $p | show
+printf '%-14s ' "  cond";      $PY tests/emu_cond.py "work/$dir/appA.bin" --payload $p | show
 for base in motion motion-poly motion-poly-chain-cond-kitlink-kitlock; do
     f=${base//-/_}__efx_fxcc dir=patched_${base//-/_}__efx_fxcc
     quiet $PY -I tools/tr8patch.py "$IN" "work/TR8_UPD_$f.BIN" --patch "$base" --patch efx-fxcc

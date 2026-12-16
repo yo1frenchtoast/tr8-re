@@ -84,11 +84,11 @@ Runs from flash at `0x01000000`. Main flow at `0x01000B7A`:
    and compared. Each block is erased on its own with the SPI sector erase `0x20` (4 KB,
    `FUN_60003B5E`) and then programmed (`FUN_60004E56`); nothing outside first..last is touched,
    and the trailer check compares nothing with a fixed block number. [code] The patcher therefore
-   writes `last = 0x3B9` in every file it builds: the blocks above are `0xFF` padding in Roland's
-   file and hold the logs of the lock and recall (`0x3BA000`-`0x3C1FFF`), of the conditional trigs
-   (`0x3C2000`-`0x3D9FFF`) and of the bar chain (`0x3DA000`-`0x3DFFFF`), which a reflash then
-   keeps. Builds of v1.1 and earlier wrote `0x3D9`; builds made before the lock and recall wrote
-   `0x3C1`. [hyp: the firmware does not use `0x3BA000`-`0x3D9FFF`]
+   writes `last = 0x3AD` in every file it builds: the blocks above are `0xFF` padding in Roland's
+   file and hold the logs of motion v2 (`0x3AE000`-`0x3B9FFF`), of the lock and recall
+   (`0x3BA000`-`0x3C1FFF`), of the conditional trigs (`0x3C2000`-`0x3D9FFF`) and of the bar chain
+   (`0x3DA000`-`0x3DFFFF`), which a reflash then keeps. Builds of v1.1 and earlier wrote `0x3D9`;
+   builds made before the lock and recall wrote `0x3C1`; builds of v1.2 to v1.6 wrote `0x3B9`. [hyp: the firmware does not use `0x3BA000`-`0x3D9FFF`]
 4. Verify (`FUN_60004F3E`): re-reads the three modules from flash and compares each byte-sum with
    header +0x34. A mismatch is error 6. The display shows the sums.
 
@@ -1073,6 +1073,24 @@ Consequences for patches:
   it takes the press.
 - The held bitmap is already set when the dispatch is called, so `FUN_60013168` inside such a
   patch sees the pressing button itself as held. [unit: the first chain build's probe]
+
+### The TR-REC screen: a step pad toggles on press
+
+Screen 5 (TR-REC, entry 5 of the screen table `0x6006022C`, factory `FUN_60014BC8`) has the vtable
+`0x6007B700`; its press handler is word +0x18 (`0x6007B718` -> `FUN_6004C2D0`) and its release
+handler word +0x1C (`0x6007B71C` -> `FUN_6004C21C`), the same slots as the step-loop screen 17
+(vtable `0x6007C778`) [code]. For a step pad (id 0-15), `FUN_6004C2D0` returns 0 (declines) with
+LAST STEP held; with the sequencer stopped it toggles the step at once (`FUN_60018EDC(edit, pad,
+-1, -1)`: XOR of the pad's bit in the row `Setup[7]` of the edit variation `FUN_60018D7A`), or
+sets a weak or flam step when TR-REC or an instrument button is held; while playing it calls
+`FUN_6001910C` (the row, with "held" when TR-REC or an instrument is held). It returns 1 (taken).
+The release handler ignores step pads: it handles only TR-REC (0x11) and 0x1C, and returns 0
+[code: capstone disassembly, the decompiler skipped it]. So a stock step pad acts on the press;
+nothing happens at the release.
+
+**A free call in the screen tick.** `FUN_60019F2A` calls `FUN_60008C98()` (no argument, its
+result decides the return) at `0x60019F64` on every tick that reaches it [code]. No patch uses
+that site (cond uses `0x60019F38`, the pattern memory `0x60019F56`).
 
 ### Panel mode
 

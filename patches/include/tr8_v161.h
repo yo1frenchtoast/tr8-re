@@ -444,6 +444,20 @@ typedef void (*tr8_cc_rx_fn)(const uint8_t *msg);
 #define TR8_AREA_EFX     2      /* Efx: ids 0x89 reverb, 0x8A delay, 0x8B side chain type   */
 #define TR8_AREA_KIT     3      /* Kit (Patch): ids 0x8C-0xC2; _GR 0xAD-0xB7, _SE 0xB8-0xC2 */
 
+/* ---------------------------------------------------------------- TR-REC screen */
+
+/* Screen 5 (TR-REC) vtable 0x6007B700: word +0x18 is its press handler, +0x1C its release
+ * handler, both (screen, button id) -> 1 taken / 0 declined (FINDINGS "The TR-REC screen"). A step
+ * pad press toggles the step at once; the release ignores step pads. */
+typedef int (*tr8_screen_btn_fn)(void *screen, int id);
+#define TR8_TRREC_PRESS_SLOT   0x6007B718                        /* [code] vtable word +0x18     */
+#define TR8_TRREC_RELEASE_SLOT 0x6007B71C                        /* [code] vtable word +0x1C     */
+#define TR8_FN_TRREC_PRESS   ((tr8_screen_btn_fn)0x6004C2D1)     /* [code] FUN_6004C2D0 */
+#define TR8_FN_TRREC_RELEASE ((tr8_screen_btn_fn)0x6004C21D)     /* [code] FUN_6004C21C */
+/* A free call in the screen tick FUN_60019F2A: bl FUN_60008C98() at 0x60019F64, result used. */
+typedef int (*tr8_void_int_fn)(void);
+#define TR8_FN_TICK_POLL ((tr8_void_int_fn)0x60008C99)           /* [code] FUN_60008C98          */
+
 /* ---------------------------------------------------------------- control ids */
 
 enum {

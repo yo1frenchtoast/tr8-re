@@ -20,6 +20,14 @@ Idea and request by [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt) in
   and poly use to a new region of its own (the "add-on region", FINDINGS section 12). In the web
   flasher, tick them with any other mods. Unit: 2026-12-11, with every other mod at once.
 
+### Motion v2: step locks and motion per pattern ([docs/MOTION2.md](docs/MOTION2.md))
+
+- **New (beta):** in TR-REC, hold a step pad and move a control: the value is set on that step.
+  A short press still toggles the step (at the release). A value changes its step only: the
+  next step without one has the control's own value. Each pattern has its own motion, kept in
+  flash. Emulation only.
+- Every patched file now keeps the flash blocks from `0x3AE` on (was `0x3BA`): the motion v2 log.
+
 ### MIDI monitor ([docs/MIDIMON.md](docs/MIDIMON.md))
 
 - **Changed:** the monitor moved 64 KB up (`0x602A0988`), above the add-on region. Unit:

@@ -133,6 +133,20 @@ Open requests:
      left), and the flash log per pattern (below block `0x3BA`: lower `KEEP_FROM`; a build
      older than this one wipes it on reflash). About 1.8 KB per pattern (49 controls x 32 slots
      + masks), 16 patterns.
+   - Decided (owner, 2026-12-11): **option 1**, the step automation is a new version of motion:
+     motion leaves the cave for the add-on region and becomes an add-on (no more `motion-*`
+     combinations), with its data per pattern in flash, live recording and step locks.
+     **Gesture**: in TR-REC, a short press of a step pad (released before ~300 ms, no control
+     moved) toggles the step as stock, at the release; a long press, or a control moved while
+     the pad is held, is a lock: no toggle, and each control moved while held writes its value
+     to that step (every held step). Hooks: the TR-REC screen's press and release words
+     (`0x6007B718`, `0x6007B71C`, FINDINGS "The TR-REC screen"), motion's control and step
+     sites, and the free tick call `0x60019F64` for the flash saves (panel task).
+   - Done (emulation): `patches/motion2` (docs/MOTION2.md), patch `motion2`, an add-on after
+     efx/fxcc; log at `0x3AE000` (`KEEP_FROM` 0x3AE). `tests/emu_motion2.py`. Next: unit build
+     `poly-chain-cond-kitlink-kitlock` + `efx-fxcc` + `motion2`; then replace motion v1 (drop the
+     `motion-*` builds, the flasher's add-on choice for several add-ons, rebuild the merged
+     payloads), a light for the locked steps.
    efx and fxcc (v1.6): check CC 104 by ear and a hidden-type kit after a stock reflash.
    Rebase method used for v1.6 (33 commits, 5 files in conflict): merge `main` into the old tip
    in a scratch worktree, resolve by hand, then rebase with `-X theirs` and replace the tree by

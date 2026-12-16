@@ -31,12 +31,23 @@ def build(*names):
     return app
 pool = lambda app: struct.unpack_from("<I", app, T.POOL_SITE - T.BASE)[0]
 
-for base in ("motion", "motion-poly", "chain", "motion-poly-chain-cond-kitlink-kitlock"):
+for base in ("motion", "motion-poly", "chain", "motion-poly-chain-cond-kitlink-kitlock",
+             "poly-chain-cond-kitlink-kitlock"):
     for addon in T.ADDONS:
+        if addon == "motion2" and "motion" in base.split("-"):
+            continue                                   # motion v2 takes motion v1's sites
         a, b = build(base, addon), build(addon, base)
         expect(f"{base} + {addon}: pool start at the end of the add-on region", hex(pool(a)), hex(T.ADDON_IMAGE[1]))
         expect(f"{base} + {addon}: same image in both orders", a == b, True)
 expect("add-on alone moves the pool start", hex(pool(build("efx"))), hex(T.ADDON_IMAGE[1]))
+expect("two add-ons together: efx-fxcc + motion2 on the fullest build", hex(pool(build(
+    "poly-chain-cond-kitlink-kitlock", "efx-fxcc", "motion2"))), hex(T.ADDON_IMAGE[1]))
+try:
+    with contextlib.redirect_stdout(io.StringIO()):
+        build("motion", "motion2")
+    expect("motion v1 + motion v2 is refused (same sites)", "accepted", "refused")
+except SystemExit:
+    expect("motion v1 + motion v2 is refused (same sites)", "refused", "refused")
 expect("monitor + add-on: the monitor's higher start wins", hex(pool(build("motion-midimon", "efx-fxcc"))),
        hex(T.MIDIMON_IMAGE[1]))
 expect("monitor region above the add-on region", T.MIDIMON_IMAGE[0] >= T.ADDON_IMAGE[1], True)
@@ -47,8 +58,9 @@ expect("no other build may use the add-on region",
 for n in T.ADDONS:
     pay = T.load_payload(T.PATCHES[n])
     end = max(r["addr"] + len(r["data"]) // 2 for r in pay["regions"])
-    expect(f"{n}: payload inside EFX_IMAGE", (min(r["addr"] for r in pay["regions"]) >= T.EFX_IMAGE[0],
-                                             end <= T.EFX_IMAGE[1]), (True, True))
+    lo, hi = T.MOTION2_IMAGE if n == "motion2" else T.EFX_IMAGE
+    expect(f"{n}: payload inside its part of the region", (min(r["addr"] for r in pay["regions"]) >= lo,
+                                                          end <= hi), (True, True))
 bad = bytearray(stock); struct.pack_into("<I", bad, T.POOL_SITE - T.BASE, 0x60000000)
 try:
     with contextlib.redirect_stdout(io.StringIO()):
