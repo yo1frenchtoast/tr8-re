@@ -1,7 +1,8 @@
 #!/bin/bash
 # Build every patch variant from an original v1.61 TR8_UPD.BIN and run all emulation tests.
 #
-#   tests/run_all.sh [-v | -vv | -vvv | -vvvv] path/to/TR8_UPD.BIN
+#   tests/run_all.sh [options] path/to/TR8_UPD.BIN
+#   tests/run_all.sh --list [--only LIST | --changed REF]
 #
 #   (none)  one line per test group: its result (ALL PASS or FAILED), and the FAIL lines
 #   -v      every check of every group (each PASS and FAIL line)
@@ -9,25 +10,47 @@
 #   -vvv    info: also each build and extract command with its whole output (sections, hook
 #           sites), and the time since the start after each group
 #   -vvvv   debug: also every shell command as it runs (set -x)
+#   -j N    run N jobs at once (default: the number of processors). A job is a test group with
+#           its sub-groups. Its output is shown in the usual order, as soon as it and the jobs
+#           before it have ended. -j 1 runs the jobs one after the other, each line as it comes.
+#   --only LIST    only these jobs: a comma-separated list of job names, globs on job names
+#           ('kitlock-*') or sections (motion, poly, chain, cond, kitlink, kitlock, efx, fxcc,
+#           addon, midimon, combo, probe, periph, tools, credits, site)
+#   --changed REF  only the jobs that concern the files changed since REF (commits, staged,
+#           unstaged and new files). The function changed_sections below maps a file to its
+#           sections; a file that every build uses (tr8patch.py, the header...) selects all.
+#           With --only too, --only wins.
+#   --list  print the jobs that would run, with their sections, and stop
 #
+# A failed job does not stop the others: the run ends with the list of failed jobs and exit 1.
 # Needs: Python 3 with unicorn (pip install -r requirements-dev.txt).
-# Output files go to work/ (git-ignored). To watch a run from another terminal, send its output
-# to a file and follow it: tests/run_all.sh -v TR8_UPD.BIN > run.log 2>&1 & tail -f run.log
+# Output files go to work/ (git-ignored), the output of each job to work/logs/<job>.log. To watch
+# a run from another terminal, send its output to a file and follow it:
+#   tests/run_all.sh -v TR8_UPD.BIN > run.log 2>&1 & tail -f run.log
 set -euo pipefail
-V=0 IN=
-for a in "$@"; do
-    case $a in
+usage() { awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"; exit 1; }
+V=0 IN='' NJ=$(nproc 2> /dev/null || echo 1) ONLY='' CHANGED='' LIST=0
+while (( $# )); do
+    case $1 in
         -v) V=1 ;; -vv) V=2 ;; -vvv) V=3 ;; -vvvv) V=4 ;;
-        -*) sed -n '2,16p' "$0"; exit 1 ;;
-        *)  [ -z "$IN" ] || { sed -n '2,16p' "$0"; exit 1; }; IN=$a ;;
+        -j) NJ=${2:-x}; shift ;; -j*) NJ=${1#-j} ;;
+        --only) ONLY=${2:-}; shift ;; --only=*) ONLY=${1#*=} ;;
+        --changed) CHANGED=${2:-}; shift ;; --changed=*) CHANGED=${1#*=} ;;
+        --list) LIST=1 ;;
+        -*) usage ;;
+        *)  [ -z "$IN" ] || usage; IN=$1 ;;
     esac
+    shift || usage
 done
-[ -n "$IN" ] || { sed -n '2,16p' "$0"; exit 1; }
+[[ $NJ =~ ^[1-9][0-9]*$ ]] || usage
+[ -n "$IN" ] || (( LIST )) || usage
 cd "$(dirname "$0")/.."
 PY=${PYTHON:-python3}
-mkdir -p work
 (( V >= 2 )) && export PYTHONWARNINGS=default
-(( V >= 4 )) && set -x
+
+# ---------------------------------------------------------------------------------------------
+# Helpers used inside the jobs
+
 show() {  # a test's output: the last line (the result) and the FAIL lines; every line with -v
     if (( V == 0 )); then
         awk '/^FAIL/ { fails = fails "    " $0 "\n" } { last = $0 } END { printf "%s\n%s", last, fails }'
@@ -46,137 +69,294 @@ quiet() {  # a build step: silent; its warnings with -vv; the command and its ou
         "$@" > /dev/null
     fi
 }
+build() { # output file (work/TR8_UPD_<x>.BIN), extract dir (work/<dir>), tr8patch.py arguments
+    local file=$1 dir=$2; shift 2
+    quiet $PY -I tools/tr8patch.py "$IN" "$file" "$@"
+    quiet $PY -I tools/tr8fw.py extract "$file" "$dir"
+}
 run() {   # patch name, output dir, test script, extra test args
     local name=$1 dir=$2 test=$3; shift 3
-    quiet $PY -I tools/tr8patch.py "$IN" "work/TR8_UPD_${name//-/_}.BIN" --patch "$name"
-    quiet $PY -I tools/tr8fw.py extract "work/TR8_UPD_${name//-/_}.BIN" "work/$dir"
+    build "work/TR8_UPD_${name//-/_}.BIN" "work/$dir" --patch "$name"
     printf '%-14s ' "$name"; $PY "tests/$test" "work/$dir/appA.bin" "$@" | show
 }
-$PY -I tools/tr8patch.py "$IN" --check
-quiet $PY -I tools/tr8fw.py extract "$IN" work/patched_stock       # the stock image, for tests that compare
-run motion       patched       emu_motion.py
-run motion-mode  patched_mode  emu_motion.py --mode
-run motion-diag  patched_diag  emu_motion.py --diag
-run motion-probe patched_probe emu_probe.py
-run poly       patched_poly  emu_poly.py
-run chain      patched_chain emu_chain.py
-run chain-probe patched_chain_probe emu_chain.py --payload patches/chain/payload_probe.json --probe
-run midimon   patched_midimon emu_midimon.py
-run motion-midimon patched_motion_midimon emu_midimon.py
-printf '%-14s ' "  + motion";  $PY tests/emu_motion.py work/patched_motion_midimon/appA.bin | show
-printf '%-14s ' "  tool";      $PY -I tests/check_midimon_tool.py | show
-printf '%-14s ' "  unitcheck"; $PY -I tests/check_unitcheck.py | show
-printf '%-14s ' "  fxmeasure"; $PY -I tests/check_fxmeasure.py | show
-run efx      patched_efx   emu_efx_pads.py work/patched_stock/appA.bin
-# The pad table chosen at build time (--efx-pick, and the web flasher's picker).
-PICK=16,13,14,8,9,10,11,12
-quiet $PY -I tools/tr8patch.py "$IN" work/TR8_UPD_efx_pick.BIN --patch efx --efx-pick $PICK
-quiet $PY -I tools/tr8fw.py extract work/TR8_UPD_efx_pick.BIN work/patched_efx_pick
-printf '%-14s ' "  + pick";    $PY tests/emu_efx_pads.py work/patched_efx_pick/appA.bin --pick $PICK | show
-run fxcc     patched_fxcc  emu_fxcc.py
-run efx-fxcc patched_efx_fxcc emu_fxcc.py --efx
-printf '%-14s ' "  + efx";     $PY tests/emu_efx_pads.py work/patched_efx_fxcc/appA.bin work/patched_stock/appA.bin --payload patches/fxcc/payload_efx_fxcc.json | show
+also() {  # label, test script, test args: one more test on an image already built
+    local label=$1 test=$2; shift 2
+    printf '%-14s ' "  + $label"; $PY "tests/$test" "$@" | show
+}
+plus() {  # the tests of the features that a combined build holds: base, dir, payload, features
+    local base=$1 dir=$2 payload=$3 t; shift 3
+    for t in "$@"; do
+        case $t in
+            combo) [[ $base == *motion-poly* ]] || continue ;;
+            *)     [[ $base == *$t* ]] || continue ;;
+        esac
+        also "$t" "emu_$t.py" "work/$dir/appA.bin" --payload "$payload"
+    done
+}
+
+# ---------------------------------------------------------------------------------------------
+# The jobs. job NAME "SECTIONS" COMMAND...: the command runs in its own process, so jobs must not
+# write the same file; the sections select it (--only, --changed). site_ref FILE ARGS...: an image
+# that the web flasher must build the same (job "site"), and the tr8patch.py arguments that build it.
+
+J_NAME=() J_TAGS=() J_CMD=() S_FILE=() S_ARGS=()
+job() { J_NAME+=("$1"); J_TAGS+=("$2"); shift 2; J_CMD+=("$*"); }
+site_ref() { S_FILE+=("$1"); shift; S_ARGS+=("$*"); }
+feats() { echo "${1//-/ }"; }   # the sections of a build name: motion-poly -> motion poly
+
+PICK=16,13,14,8,9,10,11,12   # the pad table chosen at build time (--efx-pick, the flasher's picker)
+
+job motion        "motion"           run motion       patched       emu_motion.py
+job motion-mode   "motion"           run motion-mode  patched_mode  emu_motion.py --mode
+job motion-diag   "motion"           run motion-diag  patched_diag  emu_motion.py --diag
+job motion-probe  "motion probe"     run motion-probe patched_probe emu_probe.py
+job poly          "poly"             run poly         patched_poly  emu_poly.py
+job chain         "chain"            run chain        patched_chain emu_chain.py
+job chain-probe   "chain probe"      run chain-probe  patched_chain_probe emu_chain.py --payload patches/chain/payload_probe.json --probe
+job midimon       "midimon"          run midimon      patched_midimon emu_midimon.py
+j_motion_midimon() {
+    run motion-midimon patched_motion_midimon emu_midimon.py
+    also motion emu_motion.py work/patched_motion_midimon/appA.bin
+}
+job motion-midimon "motion midimon"  j_motion_midimon
+j_tools() {
+    printf '%-14s ' "  tool";      $PY -I tests/check_midimon_tool.py | show
+    printf '%-14s ' "  unitcheck"; $PY -I tests/check_unitcheck.py | show
+    printf '%-14s ' "  fxmeasure"; $PY -I tests/check_fxmeasure.py | show
+}
+job tools         "tools"            j_tools
+j_efx() {
+    run efx patched_efx emu_efx_pads.py work/patched_stock/appA.bin
+    build work/TR8_UPD_efx_pick.BIN work/patched_efx_pick --patch efx --efx-pick $PICK
+    also pick emu_efx_pads.py work/patched_efx_pick/appA.bin --pick $PICK
+}
+job efx           "efx"              j_efx
+job fxcc          "fxcc"             run fxcc patched_fxcc emu_fxcc.py
+j_efx_fxcc() {
+    run efx-fxcc patched_efx_fxcc emu_fxcc.py --efx
+    also efx emu_efx_pads.py work/patched_efx_fxcc/appA.bin work/patched_stock/appA.bin --payload patches/fxcc/payload_efx_fxcc.json
+}
+job efx-fxcc      "efx fxcc"         j_efx_fxcc
+site_ref work/TR8_UPD_efx.BIN --patch efx
+site_ref work/TR8_UPD_fxcc.BIN --patch fxcc
+site_ref work/TR8_UPD_efx_fxcc.BIN --patch efx-fxcc
+site_ref "work/TR8_UPD_efx_pick.BIN:efx=efx-pick=$PICK" --patch efx --efx-pick $PICK
 # The add-ons in their own region combine with every build: the add-on's tests and the build's own
 # tests on the combined image (two --patch, file TR8_UPD_<build>__<add-on>.BIN).
-printf '%-14s ' "addon";       $PY -I tests/check_addon.py "$IN" | show
-for base in motion motion-poly motion-poly-chain-cond-kitlink-kitlock; do
-    f=${base//-/_}__efx_fxcc dir=patched_${base//-/_}__efx_fxcc
-    quiet $PY -I tools/tr8patch.py "$IN" "work/TR8_UPD_$f.BIN" --patch "$base" --patch efx-fxcc
-    quiet $PY -I tools/tr8fw.py extract "work/TR8_UPD_$f.BIN" "work/$dir"
+j_addon() { printf '%-14s ' "addon"; $PY -I tests/check_addon.py "$IN" | show; }
+job addon         "addon efx fxcc"   j_addon
+j_addon_on() {
+    local base=$1 f=${1//-/_}__efx_fxcc dir=patched_${1//-/_}__efx_fxcc
+    build "work/TR8_UPD_$f.BIN" "work/$dir" --patch "$base" --patch efx-fxcc
     printf '%-14s ' "$base + efx-fxcc"; echo
     printf '%-14s ' "  fxcc";      $PY tests/emu_fxcc.py "work/$dir/appA.bin" --efx | show
     printf '%-14s ' "  efx";       $PY tests/emu_efx_pads.py "work/$dir/appA.bin" --payload patches/fxcc/payload_efx_fxcc.json | show
     case $base in
         motion)      printf '%-14s ' "  motion"; $PY tests/emu_motion.py "work/$dir/appA.bin" | show ;;
         motion-poly) printf '%-14s ' "  combo";  $PY tests/emu_combo.py "work/$dir/appA.bin" --payload patches/combo/payload.json | show ;;
-        *)           p=patches/kitlink/payload_both_motion_poly_chain_cond.json
+        *)           local p=patches/kitlink/payload_both_motion_poly_chain_cond.json
                      printf '%-14s ' "  kitlock"; $PY tests/emu_kitlock.py "work/$dir/appA.bin" --payload $p | show
                      printf '%-14s ' "  kitlink"; $PY tests/emu_kitlink.py "work/$dir/appA.bin" --payload $p | show
                      printf '%-14s ' "  cond";    $PY tests/emu_cond.py "work/$dir/appA.bin" --payload $p | show ;;
     esac
+}
+for base in motion motion-poly motion-poly-chain-cond-kitlink-kitlock; do
+    tags="addon efx fxcc $(feats $base)"; [ $base = motion-poly ] && tags+=" combo"
+    job "addon-$base" "$tags" j_addon_on $base
+    site_ref "work/TR8_UPD_${base//-/_}__efx_fxcc.BIN" --patch $base --patch efx-fxcc
 done
-run efx-probe patched_efx_probe emu_efx.py
-run efx-probe-midimon patched_efx_probe_midimon emu_midimon.py
-printf '%-14s ' "  + efx";     $PY tests/emu_efx.py work/patched_efx_probe_midimon/appA.bin | show
-run motion-poly patched_combo emu_combo.py
-printf '%-14s ' "  + motion";  $PY tests/emu_motion.py work/patched_combo/appA.bin --payload patches/combo/payload.json | show
-printf '%-14s ' "  + poly";    $PY tests/emu_poly.py   work/patched_combo/appA.bin --payload patches/combo/payload.json | show
+job efx-probe     "efx probe"        run efx-probe patched_efx_probe emu_efx.py
+j_efx_probe_midimon() {
+    run efx-probe-midimon patched_efx_probe_midimon emu_midimon.py
+    also efx emu_efx.py work/patched_efx_probe_midimon/appA.bin
+}
+job efx-probe-midimon "efx probe midimon" j_efx_probe_midimon
+j_motion_poly() {
+    run motion-poly patched_combo emu_combo.py
+    also motion emu_motion.py work/patched_combo/appA.bin --payload patches/combo/payload.json
+    also poly   emu_poly.py   work/patched_combo/appA.bin --payload patches/combo/payload.json
+}
+job motion-poly   "motion poly combo" j_motion_poly
 # The chain in the image combines with the cave patches: one payload, one set of hook sites.
-run motion-chain patched_motion_chain emu_chain.py
-printf '%-14s ' "  + motion";  $PY tests/emu_motion.py work/patched_motion_chain/appA.bin | show
-run poly-chain patched_poly_chain emu_chain.py
-printf '%-14s ' "  + poly";    $PY tests/emu_poly.py work/patched_poly_chain/appA.bin | show
-run motion-poly-chain patched_mpc emu_chain.py
-printf '%-14s ' "  + combo";   $PY tests/emu_combo.py work/patched_mpc/appA.bin --payload patches/chain/payload_motion_poly.json | show
+j_motion_chain() { run motion-chain patched_motion_chain emu_chain.py; also motion emu_motion.py work/patched_motion_chain/appA.bin; }
+j_poly_chain()   { run poly-chain patched_poly_chain emu_chain.py;     also poly emu_poly.py work/patched_poly_chain/appA.bin; }
+j_mpc()          { run motion-poly-chain patched_mpc emu_chain.py;     also combo emu_combo.py work/patched_mpc/appA.bin --payload patches/chain/payload_motion_poly.json; }
+job motion-chain  "motion chain"      j_motion_chain
+job poly-chain    "poly chain"        j_poly_chain
+job motion-poly-chain "motion poly chain combo" j_mpc
+for n in motion poly motion-poly chain motion-chain poly-chain motion-poly-chain; do
+    site_ref "work/TR8_UPD_${n//-/_}.BIN" --patch $n
+done
 # Conditional trigs, alone and with each combination of the other features. Every build runs its
 # own feature tests (the chain test has the scenarios with conditions per bar).
+j_cond() {
+    local base=$1 name=${1:+$1-}cond file=${1//-/_}
+    local payload=patches/cond/payload${file:+_$file}.json dir=patched_${name//-/_}
+    run "$name" "$dir" emu_cond.py --payload "$payload"
+    plus "$base" "$dir" "$payload" motion poly chain combo
+}
 for base in "" motion poly motion-poly chain motion-chain poly-chain motion-poly-chain; do
     name=${base:+$base-}cond
-    file=${base//-/_}
-    payload=patches/cond/payload${file:+_$file}.json
-    dir=patched_${name//-/_}
-    run "$name" "$dir" emu_cond.py --payload "$payload"
-    for t in motion poly chain combo; do
-        case $t in
-            combo) [[ $base == *motion-poly* ]] || continue ;;
-            *)     [[ $base == *$t* ]] || continue ;;
-        esac
-        printf '%-14s ' "  + $t"; $PY "tests/emu_$t.py" "work/$dir/appA.bin" --payload "$payload" | show
-    done
+    tags=$(feats $name); [[ $base == *motion-poly* ]] && tags+=" combo"
+    job "$name" "$tags" j_cond "'$base'"
+    site_ref "work/TR8_UPD_${name//-/_}.BIN" --patch $name
 done
 # Kit linked to the pattern, alone and with every build above: its own test, then the tests of
 # the features it is combined with, on the combined image with the merged payload.
-run kitlink patched_kitlink emu_kitlink.py --payload patches/kitlink/payload.json
-for base in motion poly motion-poly chain motion-chain poly-chain motion-poly-chain \
-            cond motion-cond poly-cond motion-poly-cond chain-cond motion-chain-cond poly-chain-cond motion-poly-chain-cond; do
-    name=$base-kitlink
-    payload=patches/kitlink/payload_${base//-/_}.json
-    dir=patched_${name//-/_}
+KIT_BASES="motion poly motion-poly chain motion-chain poly-chain motion-poly-chain
+           cond motion-cond poly-cond motion-poly-cond chain-cond motion-chain-cond poly-chain-cond motion-poly-chain-cond"
+job kitlink       "kitlink"          run kitlink patched_kitlink emu_kitlink.py --payload patches/kitlink/payload.json
+site_ref work/TR8_UPD_kitlink.BIN --patch kitlink
+j_kitlink() {
+    local base=$1 name=$1-kitlink payload=patches/kitlink/payload_${1//-/_}.json dir=patched_${1//-/_}_kitlink
     run "$name" "$dir" emu_kitlink.py --payload "$payload"
-    for t in motion poly chain combo cond; do
-        case $t in
-            combo) [[ $base == *motion-poly* ]] || continue ;;
-            *)     [[ $base == *$t* ]] || continue ;;
-        esac
-        printf '%-14s ' "  + $t"; $PY "tests/emu_$t.py" "work/$dir/appA.bin" --payload "$payload" | show
-    done
+    plus "$base" "$dir" "$payload" motion poly chain combo cond
+}
+for base in $KIT_BASES; do
+    tags=$(feats $base-kitlink); [[ $base == *motion-poly* ]] && tags+=" combo"
+    job "$base-kitlink" "$tags" j_kitlink $base
+    site_ref "work/TR8_UPD_${base//-/_}_kitlink.BIN" --patch $base-kitlink
 done
 # Lock and recall, alone and with the pattern memory, then with every build above: the lock test,
 # the pattern memory's test when it is there, and the tests of the features it is combined with.
-for base in "" motion poly motion-poly chain motion-chain poly-chain motion-poly-chain \
-            cond motion-cond poly-cond motion-poly-cond chain-cond motion-chain-cond poly-chain-cond motion-poly-chain-cond; do
+j_kitlock() {
+    local base=$1 feat=$2 name=${1:+$1-}$2 suffix
+    suffix=$([ $feat = kitlock ] && echo _lock || echo _both)
+    local payload=patches/kitlink/payload${suffix}${base:+_${base//-/_}}.json dir=patched_${name//-/_}
+    run "$name" "$dir" emu_kitlock.py --payload "$payload"
+    if [ $feat = kitlink-kitlock ]; then also kitlink emu_kitlink.py "work/$dir/appA.bin" --payload "$payload"; fi
+    plus "$base" "$dir" "$payload" motion poly chain combo cond
+}
+for base in "" $KIT_BASES; do
     for feat in kitlock kitlink-kitlock; do
         name=${base:+$base-}$feat
-        suffix=$([ $feat = kitlock ] && echo _lock || echo _both)
-        payload=patches/kitlink/payload${suffix}${base:+_${base//-/_}}.json
-        dir=patched_${name//-/_}
-        run "$name" "$dir" emu_kitlock.py --payload "$payload"
-        [ $feat = kitlink-kitlock ] && { printf '%-14s ' "  + kitlink"; $PY tests/emu_kitlink.py "work/$dir/appA.bin" --payload "$payload" | show; }
-        for t in motion poly chain combo cond; do
-            case $t in
-                combo) [[ $base == *motion-poly* ]] || continue ;;
-                *)     [[ $base == *$t* ]] || continue ;;
-            esac
-            printf '%-14s ' "  + $t"; $PY "tests/emu_$t.py" "work/$dir/appA.bin" --payload "$payload" | show
-        done
+        tags=$(feats $name); [[ $base == *motion-poly* ]] && tags+=" combo"
+        job "$name" "$tags" j_kitlock "'$base'" $feat
+        site_ref "work/TR8_UPD_${name//-/_}.BIN" --patch $name
     done
 done
-# The firmware's flash and MIDI drivers on the register models (tests/periph.py), stock and grown image
-printf '%-14s ' "periph";      $PY tests/emu_periph.py work/patched/appA.bin | show
-printf '%-14s ' "  + mpc";     $PY tests/emu_periph.py work/patched_mpc/appA.bin | show
+# The firmware's flash and MIDI drivers on the register models (tests/periph.py), stock and grown
+# image. Own copies of the builds, so that this job does not wait for the motion and chain jobs.
+j_periph() {
+    build work/TR8_UPD_periph_motion.BIN work/periph_motion --patch motion
+    build work/TR8_UPD_periph_mpc.BIN work/periph_mpc --patch motion-poly-chain
+    printf '%-14s ' "periph";      $PY tests/emu_periph.py work/periph_motion/appA.bin | show
+    printf '%-14s ' "  + mpc";     $PY tests/emu_periph.py work/periph_mpc/appA.bin | show
+}
+job periph        "periph"           j_periph
 # Credits are a permanent rule (CLAUDE.md)
-printf '%-14s ' "credits";     $PY -I tests/check_credits.py | show
-# Web flasher: same output as tr8patch.py (needs Node 18+; skipped without it)
-if command -v node > /dev/null; then
+j_credits() { printf '%-14s ' "credits"; $PY -I tests/check_credits.py | show; }
+job credits       "credits"          j_credits
+# Web flasher: same output as tr8patch.py (needs Node 18+; skipped without it). It starts when
+# every other job has ended, and builds the reference images that no job of this run built.
+j_site() {
+    command -v node > /dev/null || { echo "site           skipped: no node"; return 0; }
     printf '%-14s ' "scenes";      node tests/scene_check.mjs | show
     printf '%-14s ' "site pick";   node tests/site_pick.mjs | show
     quiet $PY -I tools/build_site.py
     git diff --quiet site/patches.json 2> /dev/null || echo "note: site/patches.json changed, commit it with the payloads"
     printf '%-14s ' "site default"; node tests/site_default.mjs | tail -1
-    printf '%-14s ' "site"; node tests/site_check.mjs "$IN" work/TR8_UPD_motion.BIN work/TR8_UPD_poly.BIN \
-        work/TR8_UPD_motion_poly.BIN work/TR8_UPD_chain.BIN work/TR8_UPD_motion_chain.BIN \
-        work/TR8_UPD_poly_chain.BIN work/TR8_UPD_motion_poly_chain.BIN \
-        work/TR8_UPD_cond.BIN work/TR8_UPD_*_cond.BIN work/TR8_UPD_kitlink.BIN work/TR8_UPD_*_kitlink.BIN \
-        work/TR8_UPD_kitlock.BIN work/TR8_UPD_*_kitlock.BIN work/TR8_UPD_efx.BIN work/TR8_UPD_fxcc.BIN work/TR8_UPD_efx_fxcc.BIN \
-        "work/TR8_UPD_efx_pick.BIN:efx=efx-pick=$PICK" work/TR8_UPD_*__efx_fxcc.BIN | show
+    local i f refs=()
+    for i in "${!S_FILE[@]}"; do
+        f=${S_FILE[$i]%%:*}; refs+=("${S_FILE[$i]}")
+        if [ "$f" -nt work/.run_start ]; then continue; fi
+        while (( $(jobs -rp | wc -l) >= NJ )); do wait -n; done
+        # shellcheck disable=SC2086  # S_ARGS holds several arguments
+        $PY -I tools/tr8patch.py "$IN" "$f" ${S_ARGS[$i]} > /dev/null &
+    done
+    while (( $(jobs -rp | wc -l) )); do wait -n; done
+    printf '%-14s ' "site"; node tests/site_check.mjs "$IN" "${refs[@]}" | show
+}
+job site          "site"             j_site
+
+# ---------------------------------------------------------------------------------------------
+# Selection
+
+changed_sections() {  # a changed file -> the sections it concerns ("all": every build uses it)
+    case $1 in
+        patches/include/*|tools/tr8patch.py|tools/tr8fw.py|tools/merge_payloads.py|tools/elf2payload.py|\
+        tests/run_all.sh|tests/kitemu.py|requirements*.txt) echo all ;;
+        patches/combo/*)    echo combo ;;
+        patches/kitlink/*)  echo kitlink kitlock ;;
+        patches/*/*)        f=${1#patches/}; echo "${f%%/*}" ;;
+        tests/emu_efx*.py)  echo efx ;;
+        tests/emu_probe.py) echo probe ;;
+        tests/emu_periph.py|tests/periph.py) echo periph ;;
+        tests/emu_*.py)     f=${1#tests/emu_}; echo "${f%.py}" ;;
+        tests/check_addon.py) echo addon ;;
+        tests/check_credits.py|tools/credits.py|*.md) echo credits ;;
+        tests/check_*.py|tools/midimon.py|tools/unitcheck.py|tools/fxmeasure.py) echo tools ;;
+        site/*|tools/build_site.py|tests/*.mjs) echo site ;;
+        *) ;;   # analysis tools, workflows, other files: no test reads them
+    esac
+}
+if [ -n "$ONLY" ]; then
+    WANT=" ${ONLY//,/ } "
+elif [ -n "$CHANGED" ]; then
+    git rev-parse --verify --quiet "$CHANGED^{commit}" > /dev/null || { echo "unknown revision: $CHANGED"; exit 1; }
+    WANT=" $( { git diff --name-only "$CHANGED"; git ls-files --others --exclude-standard; } | sort -u |
+              while read -r f; do changed_sections "$f"; done | tr '\n' ' ') "
+else
+    WANT=" all "
 fi
+SEL=()
+for i in "${!J_NAME[@]}"; do
+    ok=0
+    if [[ $WANT == *" all "* ]]; then ok=1
+    else
+        for w in $WANT; do
+            # shellcheck disable=SC2053  # a glob on the job name is wanted
+            if [[ ${J_NAME[$i]} == $w || " ${J_TAGS[$i]} " == *" $w "* ]]; then ok=1; fi
+        done
+    fi
+    if (( ok )); then SEL+=("$i"); fi
+done
+if (( LIST )); then
+    for i in "${SEL[@]}"; do printf '%-48s %s\n' "${J_NAME[$i]}" "${J_TAGS[$i]}"; done
+    exit 0
+fi
+(( ${#SEL[@]} )) || { echo "no test group concerned"; exit 0; }
+
+# ---------------------------------------------------------------------------------------------
+# Run
+
+mkdir -p work
+rm -rf work/logs; mkdir -p work/logs
+touch work/.run_start
+(( V >= 4 )) && set -x
+$PY -I tools/tr8patch.py "$IN" --check
+quiet $PY -I tools/tr8fw.py extract "$IN" work/patched_stock       # the stock image, for tests that compare
+(( ${#SEL[@]} < ${#J_NAME[@]} )) && echo "${#SEL[@]} of ${#J_NAME[@]} jobs"
+
+onejob() {  # job index: runs the job (it stops at its first failure), saves its exit status
+    local log=work/logs/${J_NAME[$1]}
+    if (( NJ == 1 )); then
+        set +e; ( set -e; eval "${J_CMD[$1]}" ); echo $? > "$log.rc"; set -e
+    else
+        ( set +e; ( set -e; eval "${J_CMD[$1]}" ) > "$log.log" 2>&1; echo $? > "$log.rc" )
+    fi
+}
+if (( NJ == 1 )); then
+    for i in "${SEL[@]}"; do onejob "$i"; done
+else
+    (   # the printer: the output of each job in the usual order, once it and those before it ended
+        for i in "${SEL[@]}"; do
+            until [ -e "work/logs/${J_NAME[$i]}.rc" ]; do sleep 0.2; done
+            cat "work/logs/${J_NAME[$i]}.log"
+        done
+    ) &
+    PRINTER=$!
+    for i in "${SEL[@]}"; do
+        if [ "${J_NAME[$i]}" = site ]; then   # site after every other job: only the printer left
+            while (( $(jobs -rp | wc -l) > 1 )); do wait -n || true; done
+        fi
+        while (( $(jobs -rp | wc -l) > NJ )); do wait -n || true; done   # NJ jobs + the printer
+        onejob "$i" &
+    done
+    wait $PRINTER
+    wait
+fi
+FAILED=()
+for i in "${SEL[@]}"; do [ "$(cat "work/logs/${J_NAME[$i]}.rc")" = 0 ] || FAILED+=("${J_NAME[$i]}"); done
+echo "${#SEL[@]} jobs, ${#FAILED[@]} failed, $SECONDS s"
+(( ${#FAILED[@]} == 0 )) || { echo "failed: ${FAILED[*]}"; echo "logs: work/logs/<job>.log"; exit 1; }
