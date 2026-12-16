@@ -8,14 +8,14 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 "Unit" means checked on a real TR-8; everything is also checked in emulation
 (`tests/run_all.sh`).
 
-## Unreleased
+## v1.7 (2026-12-16)
 
 ### Hidden delay and reverb types ([docs/EFX.md](docs/EFX.md))
 
 Idea and request by [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt) in
 [issue #8](https://github.com/yo1frenchtoast/tr8-re/issues/8).
 
-- **New (beta):** in the REVERB type selection, step pads 9-15 select seven reverb presets that the
+- **New:** in the REVERB type selection, step pads 9-15 select seven reverb presets that the
   firmware has but the stock pads do not reach. With the effects by MIDI CC, CC 102 takes 8-14 for
   them. Unit: 2026-12-13, with every other mod at once.
 - **Changed:** the hidden delay types and the effects by MIDI CC combine with every other mod

@@ -95,7 +95,7 @@ instead:
 ## Branches
 
 - `main` is the stable version. The web flasher is built from it, and each release (`v1.0` to
-  `v1.6`) is a tag on it. Use it, and start your own work from it.
+  `v1.7`) is a tag on it. Use it, and start your own work from it.
 - `beta/<name>` is one feature under test, for example `beta/<feature>`. It is `main` with that feature
   on top, and it has its own web flasher at `https://yo1frenchtoast.github.io/tr8-re/beta/<name>/`,
   listed on the main page. Its history can be rewritten when `main` moves: do not start work from

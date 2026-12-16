@@ -6,13 +6,14 @@ knob for cuts, drops and transitions. Idea and request by
 [issue #8](https://github.com/yo1frenchtoast/tr8-re/issues/8), who also asked for hidden types on the
 REVERB side.
 
-Status: **released in v1.6**, works on a real TR-8 (the owner's, 2026-12-06 and 2026-12-11; the
-requester has not answered). The feature `efx` (section "The feature") puts eight hidden
+Status: **released in v1.6**, with every other mod since **v1.7** (2026-12-16); works on a real
+TR-8 (the owner's, 2026-12-06, 2026-12-11 and 2026-12-13). The requester could not test it and
+agreed to the release (issue #8, 2026-12-16). The feature `efx` (section "The feature") puts eight hidden
 delay types on the step pads 9-16 of the DELAY type selection. Type 16 (pad 16) is a resonant
 high-pass filter on the whole mix (TIME = cutoff, FEEDBACK = resonance, LEVEL = dry/wet), heard
 with the hardware probe `efx-probe` on 2026-12-06 [unit, by ear].
 
-**Hidden reverb types (beta, after v1.6): measured on the owner's TR-8 (2026-12-13, build 46).** Pads 9-15 of the REVERB
+**Hidden reverb types (released in v1.7): measured on the owner's TR-8 (2026-12-13, build 46).** Pads 9-15 of the REVERB
 type selection give seven reverb presets that the stock pads do not reach (section "Hidden reverb
 types").
 
