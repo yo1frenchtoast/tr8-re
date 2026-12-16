@@ -23,7 +23,6 @@ Last update: 2026-12-13. Update it at the end of each piece of work (section 9).
 | Test firmwares given to the owner | `~/Téléchargements/tr8-tests/` on the owner's machine (`0_stock_TR8_UPD.BIN` is the stock file; `N_<label>_<patch>_TR8_UPD.BIN` are builds for hardware tests) | No: rebuild with `tools/tr8patch.py` |
 | Branches on GitHub | `main` (2026-12-16: `beta/efx-all` merged for v1.7 and deleted; 2026-12-11: `beta/efx` merged for v1.6 and deleted; `beta/kitlink` merged for v1.5 and deleted, `beta/efx-pick` merged into `beta/efx` and deleted; 2026-12-04: local `beta/motion-fix` and `beta/midimon` merged into `main` for v1.4, then deleted; cleaned 2026-12-02: `beta/kitlock` merged then deleted, `archive/kitlock-on-kitlink` deleted, local `animated-tutorials` deleted, it was merged). The branch rules for everyone are in the README, "Branches" | Yes |
 | GitHub "About" box (description, website, topics) | Repository settings, set with `gh repo edit --description ... --homepage ... --add-topic ...`. Update the description when a feature is released | Yes |
-| Branch `tests/parallel` (parallel `run_all.sh`, 2026-12-16, on v1.7) | Worktree `../tr8-re-efx-all`, local only, not pushed; waits for the owner's go to merge into `main` (section 6.21) | **No** |
 | Branch `poly-euclid` (WIP euclidean fill, commit `829767a`, 2026-11-19) | Local only, never pushed; set aside by the owner (2026-12-02), maybe resumed later | **No** |
 | PDF manuals (Owner's Manual e02, MIDI chart v1.11, cheatsheet, EFX list) | Owner's downloads; sources in section 7 | Download again |
 
@@ -169,8 +168,8 @@ PYTHON=~/venv-tr8/bin/python3 tests/run_all.sh firmware/tr8_sys_v161/TR8_UPD.BIN
 
 - The system Python on the owner's machine has no `unicorn`: always pass `PYTHON=<venv>` to
   `run_all.sh`. The patcher itself needs only Python 3.
-- `tests/run_all.sh` takes about 3 minutes with its parallel jobs (25 minutes with `-j 1`; branch
-  `tests/parallel`, section 6.21). Do not start a second copy (both write `work/`), and do not
+- `tests/run_all.sh` takes about 3 minutes with its parallel jobs (25 minutes with `-j 1`; section
+  6.21). Do not start a second copy (both write `work/`), and do not
   rebuild payloads while it runs (it reads them: the result is then worthless).
 - A file named `TR8_UPD.BIN` is not always stock. `--check` says so (SHA-256 of the application).
 - Research setup (Ghidra headless, `analysis/appA.c`): DEVELOPING.md section 1.
@@ -325,7 +324,7 @@ is the cross-cutting summary, with what each failure teaches.
   Use `pgrep` and check the PIDs, or stop background tasks by their ID.
 - `site_check.mjs` failed with "unknown patch patched-kitlink-kitlock" because of files
   `work/TR8_UPD_patched_*.BIN` left by ad-hoc tests: `run_all.sh` passed `work/TR8_UPD_*` globs
-  to it. Since `tests/parallel` (2026-12-16) it passes the list declared with `site_ref`, so stray
+  to it. Since the parallel jobs (2026-12-16) it passes the list declared with `site_ref`, so stray
   files no longer matter.
 - Rebuilding payloads while `run_all.sh` ran gave a meaningless result: stop it and rerun.
 - `gh issue view` refuses `--comments` together with `--json`: use `--json comments`.
@@ -617,7 +616,7 @@ is the cross-cutting summary, with what each failure teaches.
 - Release edits as for v1.6: `RELEASE`, `site/patches.json` (rebuilt), README tag range, EFX
   status, CHANGELOG title, `site/beta.json` removed.
 
-### 6.21 Parallel tests (2026-12-16, branch `tests/parallel`)
+### 6.21 Parallel tests (2026-12-16, merged into `main` the same day)
 
 - The owner's idea: run the tests in parallel and by section, also for a CI that runs only the
   tests a change concerns. `run_all.sh` now declares 82 jobs (`job NAME SECTIONS COMMAND`), runs
