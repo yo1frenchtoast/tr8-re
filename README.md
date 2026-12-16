@@ -31,9 +31,9 @@ accepts.
   [Guntheriscariot](https://github.com/Guntheriscariot): each pattern remembers its kit and the
   values of its knobs and faders, as on an Electribe, with PTN SELECT + KIT to switch it on or off
   ([issue #5](https://github.com/yo1frenchtoast/tr8-re/issues/5)).
-- **Hidden delay types** ([docs/EFX.md](docs/EFX.md)): idea and request by
+- **Hidden delay and reverb types** ([docs/EFX.md](docs/EFX.md)): idea and request by
   [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt): a high-pass filter in the effects for
-  cuts, drops and transitions ([issue #8](https://github.com/yo1frenchtoast/tr8-re/issues/8)).
+  cuts, drops and transitions, and hidden types on the REVERB side ([issue #8](https://github.com/yo1frenchtoast/tr8-re/issues/8)).
 
 - **Sample tones and `appB`** ([docs/FINDINGS.md](docs/FINDINGS.md), section 10): found by Andrei
   Dabrakou ([andrdobr666](https://github.com/andrdobr666)) for their own project

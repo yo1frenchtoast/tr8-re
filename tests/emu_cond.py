@@ -813,7 +813,7 @@ def bl_target(a):
     off = (s << 24) | ((j1 ^ s ^ 1) << 23) | ((j2 ^ s ^ 1) << 22) | ((h1 & 0x3FF) << 12) | ((h2 & 0x7FF) << 1)
     return a + 4 + off - ((1 << 25) if s else 0)
 expect("every site calls its payload function", [bl_target(a) for a, _ in sites], [S[n] & ~1 for _, n in sites])
-expect("RTOS pool start moved past the payload", r32(0x600104A8), 0x60290988)
+expect("RTOS pool start moved past the payload (higher with an add-on)", r32(0x600104A8) >= 0x60290988, True)
 ends = [r["addr"] + len(r["data"]) // 2 for r in pay["regions"]] + [r["addr"] + r["size"] for r in pay["ram"]]
 expect("payload and patch RAM end below the pool", max(ends) <= r32(0x600104A8), True)
 expect("the table is patch RAM, not in the image",

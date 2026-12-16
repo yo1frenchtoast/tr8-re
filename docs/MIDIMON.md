@@ -225,7 +225,7 @@ ring of 4-byte USB-MIDI packets and calls the dispatcher `FUN_60007FE6`, whose f
 | `0x6000F930` in `FUN_6000F920` | `bl FUN_6000F694` | `bl mm_tr_prm` |
 | `0x60049F8E` in `FUN_60049F84` | `bl FUN_6004AC2C` | `bl mm_tr_txt` |
 | the `movw`/`movt r12` of the eight `eng` thunks | the routine's address | the address of `mm_tr_e0`-`mm_tr_e7` |
-| `0x600104A8` (literal, RTOS pool start) | `0x60280988` (or `0x60290988` in builds that move it) | `0x60292988` |
+| `0x600104A8` (literal, RTOS pool start) | `0x60280988` (or `0x60290988`, `0x602A0988` in builds that move it) | `0x602A2988` |
 
 - `midimon_sysex(ring)` reads the first bytes with the firmware's reader `FUN_60007E1A`. A
   message that does not start with `F0 7D 54 38` goes to `FUN_60007F62` and the rest of the stock
@@ -260,10 +260,14 @@ ring of 4-byte USB-MIDI packets and calls the dispatcher `FUN_60007FE6`, whose f
   access. The monitor writes only its own memory: the trace (written by the hooks and by
   request 05, the mask) and the reply buffer (written by the MIDI assign task only).
 - **Space:** 1652 bytes of code and 6421 bytes of data (the trace, 5152 bytes, the `eng`
-  filter table, 1024 bytes, and the reply buffer) at `0x60290988`, in its own 8 KB (`0x60290988`-`0x60292987`; 119 bytes are left) above the 64 KB that the
-  other patches share ([FINDINGS.md](FINDINGS.md) section 12). The patcher grows the image to
-  cover it, and the RTOS pool start moves to `0x60292988` (the `motion-poly` move plus 8 KB). No
-  literal in the image points into the new 8 KB [code]. The data is part of the image, so the
+  filter table, 1024 bytes, and the reply buffer) at `0x602A0988`, in its own 8 KB
+  (`0x602A0988`-`0x602A2987`; 119 bytes are left) above the 64 KB that the other patches share
+  and the 64 KB add-on region ([FINDINGS.md](FINDINGS.md) section 12). The patcher grows the
+  image to cover it, and the RTOS pool start moves to `0x602A2988`. Until v1.6 the monitor was
+  at `0x60290988`-`0x60292987` (builds 20-39 on the unit); it moved up to leave that place to
+  the add-on region. No literal in the image points into these regions [code: of the
+  aligned words of the image with a value in `0x60290000`-`0x602A2FFF`, none is read by a
+  PC-relative load; FINDINGS section 12]. The data is part of the image, so the
   boot loads it: every boot starts with an empty trace and the mask `0x08`.
 - `tools/tr8patch.py` makes `<build>-midimon` for every build: the build's sites, minus its own
   pool move if it has one, plus the sites above; the payloads are merged at patch time. No other

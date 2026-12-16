@@ -531,10 +531,12 @@ Setup[7] is 1, 2, 3, and lights the pad of the current type. [code]
   case per type). Types 8 and 10-15 are algorithms that no pad selects; 9 is the other variant of
   the flanger (6), 16 the other variant of 15. Their sound is not known. Table and probe:
   [EFX.md](EFX.md) (issue #8).
-- **The reverb is one algorithm with 8 presets** [code]. `0x60021040` reads a record of 8 words
+- **The reverb is one engine with 15 presets, the pads reach 8** [code]. `0x60021040` reads a record of 8 words
   per type at `0x60068BC0` and sends 7 of them to the DSP object (`0x6002C1AC`...`0x6002C794`).
   "High Pass" (record 7) differs from "Room" (record 1) in words 2 and 4; what each word sets is
-  not known [hyp: word 2 is a filter frequency].
+  in section 10, "Reverb types". Records 8-14 are valid presets that no stock pad selects; the GATE
+  handler `0x600211A8` also has 15 cases, and the callback `0x600210C8` does not clamp the type
+  [code]. The `efx` patch gives them on pads 9-15 ([EFX.md](EFX.md)); they work on the unit [unit, 2026-12-13].
 - Each value is the type 0..7, shown on pads 1..8 [hyp: consistent with the 8 types of each effect].
 
 **Effects per kit.** System id `0x16` (range 0..1, default 0) selects where the types are kept
@@ -1450,6 +1452,21 @@ the table `0x60068BC0` and gives the words to setters of the reverb object (`0x2
 | 7 | 0 | 20 | 8 (100 Hz) | 14 (off) | 6 | 0 | 0 | 1 |
 | 8 | 1 | 20 | **17 (800 Hz)** | 14 (off) | 10 | 0 | 0 | 0 |
 
+No stock pad gives the records 8-14 [code]. All seven sound [unit, 2026-12-13, USB capture]; the
+measurements are in [EFX.md](EFX.md), "Hidden reverb types":
+
+| Type | Word 0 | Word 1 | Word 2: low cut | Word 3: high cut | Word 4 | Word 5 | Word 6 | Word 7 |
+|---|---|---|---|---|---|---|---|---|
+| 8 | 1 | 20 | 0 (off) | 0 (about 290 Hz) | 0 | 0 | 0 | 0 |
+| 9 | 9 | 8 | 5 (50 Hz) | 12 (about 4.4 kHz) | 9 | 0 | 0 | 0 |
+| 10 | 2 | 20 | 5 (50 Hz) | 14 (off) | 9 | 0 | 0 | 0 |
+| 11 | 0 | 0 | 5 (50 Hz) | 12 (about 4.4 kHz) | 8 | 0 | 0 | 0 |
+| 12 | 1 | 20 | 5 (50 Hz) | 14 (off) | 0 | 0 | 0 | 0 |
+| 13 | 4 | 20 | 5 (50 Hz) | 14 (off) | 9 | 0 | 0 | 0 |
+| 14 | 7 | 20 | 5 (50 Hz) | 12 (about 4.4 kHz) | 9 | 0 | 0 | 0 |
+
+- **Word 0, algorithm** (setter `0x6002C1AC`): 0..9, one case each; it chooses one of
+  three sets of delay lengths, and gains. Stock pads use 0, 1, 7 and 8 [code].
 - **Word 2, low cut** (setter `0x6002C57C`): an index into a table of 3 floats per entry at
   `0x6006A6AC`, written to the engine coefficients `0x600623F0`, `0x600623E0` and `0x600623E8`.
   Index 0 is {1, 0, 0}: no filter. Indexes 1-17 are {g, -g, 2g - 1}: a first-order high-pass
@@ -1678,13 +1695,21 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
   is not zeroed at boot; `patches/combo/ram.c` zeroes it before calling the pool setup. Do not
   move the pool end instead: a table at `0x6007638E` lists SDRAM blocks up to `0x62000000`. The
   chain only uses the pool move to keep the pool off its image region; it needs no patch RAM.
-- **MIDI monitor region (`midimon`, [MIDIMON.md](MIDIMON.md)).** `0x60290988`-`0x60292987`
-  (8 KB) above the 64 KB, with the RTOS pool start moved to `0x60292988` (literal at
-  `0x600104A8`). No literal in the image points into it: the 11 words of the image with a value
-  in `0x60290000`-`0x60292FFF` are instruction bytes [code]. **[unit]** for the first 4 KB
-  only: builds 18 and 19 (`motion-midimon`, monitor version 1) boot and run with the pool start
-  at `0x60291988`, and the code read back over MIDI is the payload. The 8 KB layout (version 2,
-  with the trace) is not yet tried on a unit.
+- **Add-on region (`efx`, `fxcc`; after v1.6).** `0x60290988`-`0x602A0987` (64 KB) above the
+  64 KB, with the RTOS pool start moved to `0x602A0988`. Its patches have their own hook sites
+  and are applied after any other build (`ADDON_IMAGE` in `tools/tr8patch.py`; DEVELOPING.md,
+  "Code space"); when two patches of a build move the pool start, the higher one is kept. No
+  literal in the image points into `0x60290000`-`0x602A2FFF`: of the 17 aligned words with a
+  value in that range, none is read by a PC-relative load (16-bit `ldr rt, [pc]` or `ldr.w`)
+  [code]. [unit, build 42 `motion-poly-chain-cond-kitlink-kitlock` + `efx-fxcc-midimon`, 2026-12-11: boots
+  and every feature works (owner); the monitor reads the pool start `0x602A2988` and each code
+  region equal to its payload; CC 103 is written from `0x60290A20`].
+- **MIDI monitor region (`midimon`, [MIDIMON.md](MIDIMON.md)).** `0x602A0988`-`0x602A2987`
+  (8 KB) above the add-on region, with the RTOS pool start moved to `0x602A2988` (literal at
+  `0x600104A8`). Until v1.6 it was at `0x60290988`-`0x60292987` with the pool start at
+  `0x60292988`: **[unit]** builds 18 and 19 (4 KB, pool start `0x60291988`), then builds 26-39
+  (8 KB, version 2 with the trace) booted and ran there. The new address runs too (build 42,
+  2026-12-11, above).
 - **Other dead code:** not searched systematically. Candidates: developer and test functions
   reachable only from the boot modes above 3.
 

@@ -14,32 +14,37 @@ const make = new Function("manifest", "beta", "ticked", "page", `
   ${part("const MSG =", "const REPO =")}
   ${part("function features()", "function checked()")}
   const checked = () => ticked.slice();
-  ${part("function patchFor(", "function renderWhy()")}
-  return { defaultMods, patchFor, whyNot, culprits };`);
+  ${part("function patchesFor(", "function renderWhy()")}
+  return { defaultMods, patchesFor, whyNot, culprits };`);
 const ready = { lang: "en", input: true, accept: true };
 let fails = 0;
 const check = (what, ok, got) => { fails += !ok; console.log(`${ok ? "PASS" : "FAIL"} ${what}: ${JSON.stringify(got)}`); };
 
 const def = make(manifest, null, [], ready).defaultMods();
-check("the mods ticked at first can be built", Boolean(make(manifest, null, def, ready).patchFor(def)), def);
+check("the mods ticked at first can be built", Boolean(make(manifest, null, def, ready).patchesFor(def)), def);
 check("then the build button is on", make(manifest, null, def, ready).whyNot() === "", make(manifest, null, def, ready).whyNot());
 for (const f of Object.values(manifest.patches).filter((p) => p.provides.length === 1).map((p) => p.provides[0])) {
   const d = make(manifest, { features: [f] }, [], ready).defaultMods();
-  check(`beta page of ${f}: ticked and can be built`, d.includes(f) && Boolean(make(manifest, null, d, ready).patchFor(d)), d);
+  check(`beta page of ${f}: ticked and can be built`, d.includes(f) && Boolean(make(manifest, null, d, ready).patchesFor(d)), d);
 }
 for (const lang of ["en", "fr"]) {
   const all = Object.values(manifest.patches).filter((p) => p.provides.length === 1).map((p) => p.provides[0]);
   const m = make(manifest, null, all, { ...ready, lang });
-  check(`${lang}: all the mods ticked: built, or a reason is shown`, Boolean(m.patchFor(all)) === (m.whyNot() === ""), m.whyNot());
+  check(`${lang}: all the mods ticked: built, or a reason is shown`, Boolean(m.patchesFor(all)) === (m.whyNot() === ""), m.whyNot());
   for (const [what, sel, page] of [["no mod", [], {}], ["no file", def, { input: null }], ["box not ticked", def, { accept: false }]]) {
     const w = make(manifest, null, sel, { ...ready, lang, ...page }).whyNot();
     check(`${lang}: ${what}: a reason is shown`, w !== "", w);
   }
 }
+// Since the add-on region every mod combines. The conflict logic is kept for a later mod: check it
+// on a v1.6-like list, where the hidden types and the effects by CC combine with nothing else.
 // The message names the mod that does not combine, not the others (owner's report, 2026-12-12).
-for (const [sel, want] of [[[...def, "efx"], ["efx"]], [["efx", "motion"], ["efx"]], [[...def, "efx", "fxcc"], ["efx", "fxcc"]], [def, []]]) {
-  const m = make(manifest, null, sel, ready);
-  const c = m.culprits(), ok = m.patchFor(sel) ? c.length === 0 : c.join() === want.join();
+const v16 = { ...manifest, patches: Object.fromEntries(Object.entries(manifest.patches)
+  .map(([n, p]) => [n, p.group === "addon" ? { ...p, group: "cave" } : p])) };
+const old = make(v16, null, [], ready).defaultMods();
+check("v1.6-like list: the mods ticked at first can be built", Boolean(make(v16, null, old, ready).patchesFor(old)), old);
+for (const [sel, want] of [[[...old, "efx"], ["efx"]], [["efx", "motion"], ["efx"]], [[...old, "efx", "fxcc"], ["efx", "fxcc"]], [old, []]]) {
+  const c = make(v16, null, sel, ready).culprits(), ok = c.join() === want.join();
   check(`${sel.join(" + ")}: the cause`, ok, c);
 }
 console.log(fails ? "FAILED" : "ALL PASS");

@@ -6,6 +6,10 @@ const BASE = 0x60000000;
 const APPA = 0x30000;
 const MODULE_BASES = [0x8000, 0x30000, 0x280000]; // updater, appA, appB
 const NOP_W = [0xaf, 0xf3, 0x00, 0x80];
+// The RTOS pool start (literal at 0x600104A8, stock 0x60280988): patches that use the image above
+// the firmware bss move it. When two patches of one build move it, it goes to the higher start
+// (tools/tr8patch.py, POOL_SITE).
+const POOL_SITE = 0x600104a8, POOL_STOCK = 0x60280988, POOL_END = 0x62000000;
 
 export class PatchError extends Error {}
 
@@ -155,6 +159,13 @@ export function applyPatch(app, spec, log, tables = {}) {
   const syms = spec.symbols;
   for (const s of spec.sites) {
     const o = s.addr - BASE, orig = unhex(s.orig);
+    if (s.addr === POOL_SITE && s.repl.bytes) {           // the pool start: the higher of the moves
+      const cur = u32(app, o), want = u32(unhex(s.repl.bytes), 0);
+      if (u32(orig, 0) !== POOL_STOCK || cur < POOL_STOCK || cur >= POOL_END || want < POOL_STOCK)
+        throw new PatchError("unexpected bytes at the RTOS pool start");
+      put32(app, o, Math.max(cur, want));
+      continue;
+    }
     for (let k = 0; k < 4; k++)
       if (app[o + k] !== orig[k]) throw new PatchError(`unexpected bytes at 0x${s.addr.toString(16)} (patches cannot be combined?)`);
     app.set(s.repl.bytes ? unhex(s.repl.bytes) : s.repl === "nop" ? NOP_W

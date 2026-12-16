@@ -81,7 +81,11 @@ expect("to_cc clamps", F.to_cc(-5) == 0 and F.to_cc(300) == 127)
 
 # Plans.
 expect("plan sizes", (len(F.plan("reverb")), len(F.plan("delay")), len(F.plan("hidden")),
-                      len(F.plan("all"))) == (25, 17, 32, 74))
+                      len(F.plan("hidden-reverb")), len(F.plan("all"))) == (25, 17, 32, 25, 99))
+expect("hidden-reverb takes: CC 102 = 8-14 at three TIMEs, reverb flushed",
+       sorted((s[102], s[89]) for _, s, _, _ in F.plan("hidden-reverb") if s[102] > 7)
+       == [(t, tm) for t in range(8, 15) for tm in (0, 64, 127)]
+       and all(flush for *_, flush in F.plan("hidden-reverb")))
 rev = F.plan("reverb")
 expect("reverb takes flush and hold note 14",
        all(fl and hold == (14,) for _, _, hold, fl in rev[1:]), rev[1])

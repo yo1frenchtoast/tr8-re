@@ -344,7 +344,7 @@ export const TUTORIALS = {
   efx: {
     doc: "docs/EFX.md",
     en: {
-      tab: "Hidden delay types",
+      tab: "Hidden delay and reverb types",
       intro: "Eight more DELAY types on step pads 9-16, among them a high-pass filter on the whole mix for cuts and drops.",
       steps: [
         "Open the DELAY type selection as on a stock TR-8 (Roland's EFX Type List). Pads 1-8 are the stock types.",
@@ -361,17 +361,18 @@ export const TUTORIALS = {
         ["Pad [[14]] (type 14)", "LFO filter: [[TIME]] = rate, [[FEEDBACK]] = cutoff"],
         ["Pad [[15]] (type 15)", "Low-pass filter: [[TIME]] = cutoff, [[FEEDBACK]] = gain"],
         ["Pad [[16]] (type 16)", "Resonant high-pass filter on the whole mix: [[TIME]] = cutoff, [[FEEDBACK]] = resonance, [[LEVEL]] = dry/wet"],
+        ["REVERB type selection, pad [[9]]-[[15]]", "Seven hidden reverbs: 9 long and dark, 10 short and dark, 11 medium and wide, 12 loud and immediate, 13 close to pad 1, 14 as 11 but brighter, 15 close to the plate (pad 4)"],
       ],
       notes: [
         "The table gives the default choice. Under the mod cards, the flasher lets you put any delay type (0-16) on each of the pads 9-16 before you build.",
         "The pad of the current type lights like a stock one. The type is saved with the kit, like a stock type.",
         "After a stock reflash, a kit with one of these types plays type 1 (pad 1).",
-        "Not yet combined with motion and polyrhythm.",
+        "Combines with every other mod.",
         "Beta: tested on one TR-8. Back up your patterns and kits (USB backup) first.",
       ],
     },
     fr: {
-      tab: "Types de delay cachés",
+      tab: "Types de delay et de reverb cachés",
       intro: "Huit types de DELAY de plus sur les pads 9 à 16, dont un filtre passe-haut sur tout le mix pour les coupures et les drops.",
       steps: [
         "Ouvrez la sélection du type de DELAY comme sur une TR-8 d'origine (EFX Type List de Roland). Les pads 1 à 8 sont les types d'origine.",
@@ -388,12 +389,13 @@ export const TUTORIALS = {
         ["Pad [[14]] (type 14)", "Filtre à LFO : [[TIME]] = vitesse, [[FEEDBACK]] = fréquence de coupure"],
         ["Pad [[15]] (type 15)", "Filtre passe-bas : [[TIME]] = fréquence de coupure, [[FEEDBACK]] = gain"],
         ["Pad [[16]] (type 16)", "Filtre passe-haut résonant sur tout le mix : [[TIME]] = fréquence de coupure, [[FEEDBACK]] = résonance, [[LEVEL]] = dry/wet"],
+        ["Sélection du type de REVERB, pad [[9]]-[[15]]", "Sept reverbs cachées : 9 longue et sombre, 10 courte et sombre, 11 moyenne et large, 12 forte et immédiate, 13 proche du pad 1, 14 comme la 11 en plus brillante, 15 proche de la plate (pad 4)"],
       ],
       notes: [
         "Le tableau donne le choix par défaut. Sous les cartes des mods, le flasher permet de mettre n'importe quel type de delay (0 à 16) sur chacun des pads 9 à 16 avant de construire.",
         "Le pad du type en cours s'allume comme un pad d'origine. Le type est sauvegardé avec le kit, comme un type d'origine.",
         "Après un retour au firmware d'origine, un kit réglé sur l'un de ces types joue le type 1 (pad 1).",
-        "Pas encore combiné avec motion et le polyrythme.",
+        "Se combine avec tous les autres mods.",
         "Bêta : testé sur une TR-8. Sauvegardez d'abord vos patterns et kits (sauvegarde USB).",
       ],
     },
@@ -409,7 +411,7 @@ export const TUTORIALS = {
         "Automate CC 103 in your sequencer to change the delay type at a given bar.",
       ],
       gestures: [
-        ["CC 102 / 103 / 104", "Reverb / delay / side chain type: 0-7 = pad 1-8 (delay with the hidden types: 8-15 = pad 9-16)"],
+        ["CC 102 / 103 / 104", "Reverb / delay / side chain type: 0-7 = pad 1-8 (with the hidden types: delay 8-15 = pad 9-16, reverb 8-14 = pad 9-15)"],
         ["CC 105-115", "Delay send of BD, SD, LT, MT, HT, RS, HC, CH, OH, CC, RC: 0-63 off, 64-127 on"],
         ["CC 116-119", "Reverb send of BD, SD, LT, MT: 0-63 off, 64-127 on"],
         ["CC 72-78", "Reverb send of HT, RS, HC, CH, OH, CC, RC: 0-63 off, 64-127 on"],
@@ -417,7 +419,7 @@ export const TUTORIALS = {
       notes: [
         "A type out of range, or the value already set, does nothing.",
         "Saved with the kit, like a change on the panel. The TR-8 does not send these CCs.",
-        "Not yet combined with motion and polyrhythm.",
+        "Combines with every other mod.",
         "Beta: checked in emulation. Back up your patterns and kits (USB backup) first.",
       ],
     },
@@ -430,7 +432,7 @@ export const TUTORIALS = {
         "Automatisez le CC 103 dans votre séquenceur pour changer de type de delay à une mesure donnée.",
       ],
       gestures: [
-        ["CC 102 / 103 / 104", "Type de reverb / delay / side chain : 0-7 = pad 1-8 (delay avec les types cachés : 8-15 = pad 9-16)"],
+        ["CC 102 / 103 / 104", "Type de reverb / delay / side chain : 0-7 = pad 1-8 (avec les types cachés : delay 8-15 = pad 9-16, reverb 8-14 = pad 9-15)"],
         ["CC 105-115", "Départ delay de BD, SD, LT, MT, HT, RS, HC, CH, OH, CC, RC : 0-63 coupé, 64-127 actif"],
         ["CC 116-119", "Départ reverb de BD, SD, LT, MT : 0-63 coupé, 64-127 actif"],
         ["CC 72-78", "Départ reverb de HT, RS, HC, CH, OH, CC, RC : 0-63 coupé, 64-127 actif"],
@@ -438,7 +440,7 @@ export const TUTORIALS = {
       notes: [
         "Un type hors plage, ou la valeur déjà réglée, ne fait rien.",
         "Sauvegardé avec le kit, comme un changement au panneau. La TR-8 n'envoie pas ces CC.",
-        "Pas encore combiné avec motion et le polyrythme.",
+        "Se combine avec tous les autres mods.",
         "Bêta : vérifié en émulation. Sauvegardez d'abord vos patterns et kits (sauvegarde USB).",
       ],
     },

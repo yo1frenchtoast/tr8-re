@@ -17,8 +17,13 @@
  * choice into these 8 bytes of the image; each byte is a delay type 0..16, checked there.
  * Any other value (-1, or above 15 from a value written elsewhere) goes on unchanged.
 
+ *
+ * Hidden reverb types (same issue and idea): no code here. The reverb has 15 presets (table
+ * 0x60068BC0) and its stock callback 0x600210C8 uses the value as the index, without a clamp. The
+ * patcher sets the range max of Efx id 0x89 to 14, so pads 9-15 give the presets 8..14.
+ *
  * Stored data: the value is the stock Efx word of the kit, so nothing new is stored. A stock
- * reflash reads a value 8..15 as out of range, and the stock getter then gives the default, 0
+ * reflash reads a value above 7 as out of range, and the stock getter then gives the default, 0
  * (pad 1). The value stays in the kit and comes back with this patch.
  * Tasks: the same as the stock callback (the panel task for the pads, the MIDI task for a
  * Program Change). No flash access.

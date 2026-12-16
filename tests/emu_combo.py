@@ -52,6 +52,7 @@ uc.reg_write(UC_ARM_REG_LR, RET | 1)
 uc.emu_start(0x60010482 | 1, 0x60010486, count=200000)       # the patched "bl" only
 expect("patch RAM zeroed at boot", bytes(uc.mem_read(lo, hi - lo)) == bytes(hi - lo), True)
 expect("bytes around patch RAM untouched", bytes(uc.mem_read(lo - 16, 16)) + bytes(uc.mem_read(hi, 16)), b"\xAA" * 32)
-expect("RTOS pool now 0x60290988 .. end of SDRAM", pool, [("0x60290988", "0x62000000")])
+expect("RTOS pool now from 0x60290988 (or higher with an add-on) to the end of SDRAM",
+       len(pool) == 1 and int(pool[0][0], 16) >= 0x60290988 and pool[0][1] == "0x62000000", True)
 expect("startup stack literal unchanged", hex(r32(0x6012A2FC)), "0x60280988")
 print("FAILED" if fails else "ALL PASS"); sys.exit(1 if fails else 0)

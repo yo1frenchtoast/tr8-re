@@ -185,7 +185,9 @@ function showDrop() {
 }
 
 // One card per feature (patches that give a single feature). The build uses the
-// patch whose features are exactly the checked ones (motion + poly -> motion-poly).
+// patch whose features are exactly the checked ones (motion + poly -> motion-poly), plus the
+// add-on (group "addon": efx, fxcc) whose features are the checked add-on ones: an add-on has its
+// own region and combines with every patch.
 function features() {
   return Object.entries(manifest.patches).filter(([, p]) => p.provides.length === 1);
 }
@@ -194,21 +196,36 @@ function checked() {
   return [...$("mods").querySelectorAll("input:checked")].map((i) => i.value);
 }
 
-function patchFor(feats) {
-  const want = [...feats].sort().join("+");
-  if (!want) return null;
-  const hit = Object.entries(manifest.patches).find(([, p]) => [...p.provides].sort().join("+") === want);
-  return hit ? hit[0] : null;
+// The patches that build these features, as a list: one build for the mods, plus one add-on build
+// (group "addon": hidden types, effects by CC), which combines with every build. null = none.
+function patchesFor(feats) {
+  if (!feats.length) return null;
+  const addonFeat = new Set(Object.values(manifest.patches).filter((p) => p.group === "addon").flatMap((p) => p.provides));
+  const find = (fs, addon) => {
+    const want = [...fs].sort().join("+");
+    const hit = Object.entries(manifest.patches)
+      .find(([, p]) => (p.group === "addon") === addon && [...p.provides].sort().join("+") === want);
+    return hit ? hit[0] : null;
+  };
+  const base = feats.filter((f) => !addonFeat.has(f)), extra = feats.filter((f) => addonFeat.has(f));
+  const names = [base.length && find(base, false), extra.length && find(extra, true)];
+  if ((base.length && !names[0]) || (extra.length && !names[1])) return null;
+  return names.filter(Boolean);
 }
 
-function pickPatch() {
-  return patchFor(checked());
+function pickPatches() {
+  return patchesFor(checked());
+}
+
+// The efx-pick table of the build, if one of its patches has it.
+function hasPick(names) {
+  return Boolean(names && names.some((n) => manifest.patches[n].tables?.["efx-pick"]));
 }
 
 // The features that can be built together, taken in order: each one is kept if a patch exists for
 // it with those kept before it.
 function buildable(feats) {
-  return feats.reduce((kept, f) => (patchFor([...kept, f]) ? [...kept, f] : kept), []);
+  return feats.reduce((kept, f) => (patchesFor([...kept, f]) ? [...kept, f] : kept), []);
 }
 
 // The mods ticked when the page opens: the tested ones, and on a beta page the beta's own first.
@@ -227,7 +244,7 @@ function titles(feats) {
 // The features that a mod can be built with, and whether they are less than half of the others:
 // the card of such a mod says so, and a conflict names it as the cause.
 function partners(f) {
-  return features().map(([, p]) => p.provides[0]).filter((g) => g !== f && patchFor([f, g]));
+  return features().map(([, p]) => p.provides[0]).filter((g) => g !== f && patchesFor([f, g]));
 }
 function isLimited(f) {
   return partners(f).length < (features().length - 1) / 2;
@@ -236,7 +253,7 @@ function isLimited(f) {
 // The ticked mods that stop the build, [] when the ticked mods can be built.
 function culprits() {
   const sel = checked();
-  if (!sel.length || patchFor(sel)) return [];
+  if (!sel.length || patchesFor(sel)) return [];
   const limited = sel.filter(isLimited);
   if (limited.length && limited.length < sel.length) return limited;
   const kept = buildable(sel);
@@ -279,7 +296,7 @@ function renderWhy() {
     const card = i.closest(".mod"), box = card.querySelector(".mod-clash"), on = bad.includes(i.value);
     card.classList.toggle("clash", on);
     box.hidden = !on;
-    box.replaceChildren(...(on ? [el("span", null, m.clash(titles(sel.filter((f) => f !== i.value && !patchFor([f, i.value]))))),
+    box.replaceChildren(...(on ? [el("span", null, m.clash(titles(sel.filter((f) => f !== i.value && !patchesFor([f, i.value]))))),
       el("span", "ways", ...ways())] : []));
   }
   $("build").disabled = Boolean(why);
@@ -324,8 +341,7 @@ function renderMods() {
 
 // The pad picker is shown when the build has the "efx-pick" table (the hidden delay types).
 function renderPick() {
-  const name = manifest && pickPatch();
-  const show = Boolean(name && manifest.patches[name].tables?.["efx-pick"]);
+  const show = Boolean(manifest && hasPick(pickPatches()));
   $("pick").hidden = !show;
   if (!show) return;
   const i = lang === "fr" ? 1 : 0;
@@ -522,7 +538,7 @@ function renderLog() {
 
 function refresh() {
   renderGuide();
-  if ($("pick").hidden !== !(manifest && pickPatch() && manifest.patches[pickPatch()].tables?.["efx-pick"])) renderPick();
+  if ($("pick").hidden !== !(manifest && hasPick(pickPatches()))) renderPick();
   output = null;
   $("download").hidden = true;
   renderWhy();
@@ -548,17 +564,17 @@ async function takeFile(file) {
 }
 
 async function run() {
-  const name = pickPatch();
+  const names = pickPatches();
   $("build").disabled = true;
   logLines.length = 0;
   $("meter").hidden = false;
   $("meter-bar").style.width = "0";
-  const what = manifest.patches[name].provides.join(" + ");
+  const what = names.flatMap((n) => manifest.patches[n].provides).join(" + ");
   log(() => `${MSG[lang].building} ${what}`);
   try {
     await new Promise((r) => setTimeout(r, 30));            // let the page repaint first
-    const tables = manifest.patches[name].tables?.["efx-pick"] ? { "efx-pick": pick.slice() } : {};
-    output = await build(input, manifest, [name], {
+    const tables = hasPick(names) ? { "efx-pick": pick.slice() } : {};
+    output = await build(input, manifest, names, {
       tables,
       log: (t) => log(t),
       progress: (f) => ($("meter-bar").style.width = `${Math.round(f * 100)}%`),

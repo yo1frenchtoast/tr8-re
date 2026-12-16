@@ -1,13 +1,13 @@
 {
  "regions": [
   {
-   "section": ".text",
-   "addr": 1610682704,
-   "data": "a1f10802072a01d80149895c014a104768110160e316026008090a0b0d0e0f10"
+   "section": ".efx_text",
+   "addr": 1613302152,
+   "data": "a1f10802072a01d80149895c014a1047a0092960e316026008090a0b0d0e0f10"
   }
  ],
  "symbols": {
-  "efx_delay_type": 1610682705,
-  "efx_pick": 1610682728
+  "efx_delay_type": 1613302153,
+  "efx_pick": 1613302176
  }
 }

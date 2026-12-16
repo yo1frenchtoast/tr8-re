@@ -6,7 +6,7 @@ working rules the owner gave, and the successes and failures with their causes. 
 repeat the firmware facts ([FINDINGS.md](FINDINGS.md)), the developer guide
 ([DEVELOPING.md](DEVELOPING.md)) or the feature documents; it points to them.
 
-Last update: 2026-12-05. Update it at the end of each piece of work (section 9).
+Last update: 2026-12-13. Update it at the end of each piece of work (section 9).
 
 ## 1. Where things are
 
@@ -21,7 +21,7 @@ Last update: 2026-12-05. Update it at the end of each piece of work (section 9).
 | `work/` (extracted modules, built images), `analysis/` (Ghidra output) | git-ignored, rebuilt by the commands in DEVELOPING.md section 1 | Rebuild |
 | MIDI links on the owner's machine | TR-8 USB: `hw:4,0,1` = "TR-8 MIDI 2", the monitor's best port (2026-12-05). ESI MIDIMATE eX (DIN): `hw:2,0,0` = from the TR-8's MIDI OUT, `hw:2,0,1` = to its MIDI IN. The numbers can change (`amidi -l`). TR-8 on MIDI channel 12 | - |
 | Test firmwares given to the owner | `~/Téléchargements/tr8-tests/` on the owner's machine (`0_stock_TR8_UPD.BIN` is the stock file; `N_<label>_<patch>_TR8_UPD.BIN` are builds for hardware tests) | No: rebuild with `tools/tr8patch.py` |
-| Branches on GitHub | `main` only (2026-12-11: `beta/efx` merged for v1.6 and deleted; `beta/kitlink` merged for v1.5 and deleted, `beta/efx-pick` merged into `beta/efx` and deleted; 2026-12-04: local `beta/motion-fix` and `beta/midimon` merged into `main` for v1.4, then deleted; cleaned 2026-12-02: `beta/kitlock` merged then deleted, `archive/kitlock-on-kitlink` deleted, local `animated-tutorials` deleted, it was merged). The branch rules for everyone are in the README, "Branches" | Yes |
+| Branches on GitHub | `main` and `beta/efx-all` (2026-12-13, issue #8) (2026-12-11: `beta/efx` merged for v1.6 and deleted; `beta/kitlink` merged for v1.5 and deleted, `beta/efx-pick` merged into `beta/efx` and deleted; 2026-12-04: local `beta/motion-fix` and `beta/midimon` merged into `main` for v1.4, then deleted; cleaned 2026-12-02: `beta/kitlock` merged then deleted, `archive/kitlock-on-kitlink` deleted, local `animated-tutorials` deleted, it was merged). The branch rules for everyone are in the README, "Branches" | Yes |
 | GitHub "About" box (description, website, topics) | Repository settings, set with `gh repo edit --description ... --homepage ... --add-topic ...`. Update the description when a feature is released | Yes |
 | Branch `poly-euclid` (WIP euclidean fill, commit `829767a`, 2026-11-19) | Local only, never pushed; set aside by the owner (2026-12-02), maybe resumed later | **No** |
 | PDF manuals (Owner's Manual e02, MIDI chart v1.11, cheatsheet, EFX list) | Owner's downloads; sources in section 7 | Download again |
@@ -68,7 +68,15 @@ Open requests:
   Crusher cutoff), not on the dry mix. The code has 17 delay types and the pads reach 8
   ([EFX.md](EFX.md)). Released in v1.6 (2026-12-11): pads 9-16 give the hidden types, pad 16 is
   a resonant high-pass on the whole mix; credited everywhere; issue closed without the tester's
-  answer.
+  answer. **Reopened 2026-12-12**: they wait for the hidden types with poly and motion, and asked
+  (2026-12-13) for hidden reverb types or the distortion on the reverb side. Branch `beta/efx-all`
+  (pushed 2026-12-13, <https://yo1frenchtoast.github.io/tr8-re/beta/efx-all/>): the add-on region (build 42 passed) + `main` + reverb pads 9-15 (types 8-14,
+  measured on the unit 2026-12-13 with `fxmeasure.py hidden-reverb`, build 46: all seven work; the
+  high-pass does not filter the reverb tail). The distortion cannot go to the reverb (EFX.md). The owner's checks of
+  build 46 all passed (EFX.md, checklist). Reply posted 2026-12-13
+  (<https://github.com/yo1frenchtoast/tr8-re/issues/8#issuecomment-7679122711>). Next: wait for their test, then merge
+  (delete `site/beta.json`). Motion v2 is not in this
+  branch: it stays uncommitted on `beta/step-lock`.
 
 ## 3. Next steps, in order
 
@@ -119,10 +127,23 @@ Open requests:
    pattern written with known steps. When a payload changes, rebuild `motion` first, then
    `combo`, `chain`, `cond`, `kitlink` (their build scripts merge `motion/payload.json`; a wrong
    order made `run_all.sh` fail on 2026-12-04).
-1. **efx and fxcc**: released in v1.6 (2026-12-11) without the tester's answer, at the owner's
-   decision; release build 41 passed on the owner's unit (FXCC.md, "Hardware test"). Issue #8
-   answered and closed. Next: combine them with `motion` and `poly` (move the 200 bytes out of
-   the developer-dump cave); check CC 104 by ear and a hidden-type kit after a stock reflash.
+1. **Step automation (`beta/step-lock`, the owner's idea, 2026-12-11).** In TR-REC, hold a step
+   pad and turn a control: the value is set for that step only (motion's per-step slots, written
+   without playing). The owner chose (2026-12-11): first a region of its own, then the data per
+   pattern and kept in flash (option "B", not motion's single RAM buffer).
+   - Done (emulation, `run_all.sh`): the **add-on region** `0x60290988`-`0x602A0988`
+     (FINDINGS section 12). `efx`, `fxcc`, `efx-fxcc` moved there (group `"addon"`) and combine
+     with every build: `--patch <build> --patch efx-fxcc`, ticked together in the flasher. The
+     pool start takes the higher move (`POOL_SITE` in both patchers, `tests/check_addon.py`). The
+     monitor moved up to `0x602A0988`. Build 42 (every mod + `efx-fxcc-midimon`) passed on the
+     owner's unit 2026-12-11: features by the owner, code regions and pool start read back and
+     equal, CC 103 traced from the add-on region.
+   - Then: watch a step pad press and release in TR-REC with the monitor (the stock toggles the
+     step on press?), decide where motion's code and tables go (the add-on region has 63.7 KB
+     left), and the flash log per pattern (below block `0x3BA`: lower `KEEP_FROM`; a build
+     older than this one wipes it on reflash). About 1.8 KB per pattern (49 controls x 32 slots
+     + masks), 16 patterns.
+   efx and fxcc (v1.6): check CC 104 by ear and a hidden-type kit after a stock reflash.
    Rebase method used for v1.6 (33 commits, 5 files in conflict): merge `main` into the old tip
    in a scratch worktree, resolve by hand, then rebase with `-X theirs` and replace the tree by
    the resolved one (`git read-tree -u --reset <tree>`) in one commit; nothing of `main` is lost.
@@ -182,6 +203,16 @@ owner's instructions during the work:
   also on a narrow (mobile) width.
 - **Do not change a beta under its tester.** While a requester tests a beta, do not push to it
   unless they asked for the change.
+- **Show the tests as they run** (asked 2026-12-11). Run `tests/run_all.sh -v` (every check;
+  `-vv` warnings, `-vvv` info, `-vvvv` debug) with its output in a log file. When a test run goes
+  to the background, give the owner the command to follow it (`tail -f <log>`) at once. Say what
+  the run covers before it starts, show the log at useful points, and at the end list the groups
+  and each failure with its detail, not only a count.
+- **Put back what a test changes on the unit.** Read a value before a test changes it, and do not
+  read it while `midimon.py trace` holds the port (2026-12-11: a read failed there, and the
+  delay type was set to 0 instead of 10 until fixed by hand).
+- **Do not edit a script while it runs.** Bash reads a script as it runs: change
+  `tests/run_all.sh` in a copy and put it in place after the run ends.
 
 ## 6. Journal: what worked, what failed, and why
 

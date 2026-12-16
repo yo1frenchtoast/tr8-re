@@ -14,14 +14,14 @@ On the TR-8's MIDI channel (USB or DIN), like the stock CCs:
 
 | CC | Sets | Value |
 |---|---|---|
-| 102 | reverb type | 0-7 = pad 1-8 |
+| 102 | reverb type | 0-7 = pad 1-8; with `efx`, 8-14 = pad 9-15 |
 | 103 | delay type | 0-7 = pad 1-8; with `efx`, 8-15 = pad 9-16 |
 | 104 | side chain type | 0-7 = pad 1-8 |
 | 105-115 | delay send of BD, SD, LT, MT, HT, RS, HC, CH, OH, CC, RC | 0-63 = off, 64-127 = on |
 | 116-119 | reverb send of BD, SD, LT, MT | 0-63 = off, 64-127 = on |
 | 72-78 | reverb send of HT, RS, HC, CH, OH, CC, RC | 0-63 = off, 64-127 = on |
 
-A type value out of range (8 and up, or 16 and up for the delay with `efx`) does nothing. A
+A type value out of range (8 and up; with `efx`, 15 and up for the reverb and 16 and up for the delay) does nothing. A
 value that is already set does nothing either, so a sequencer that sends the same CC again does
 not reload the effect. The TR-8 does not send these CCs when the panel changes a type or a send.
 
@@ -32,8 +32,9 @@ CC receive `FUN_60004966`, which returns].
 
 The MIDI receive dispatcher calls the CC receive `FUN_60004966(msg)` once per Control Change,
 after it has checked the channel (`bl` at `0x600050CA`; `msg[2]` = CC number, `msg[3]` =
-value). That call goes to `fxcc_receive` (`patches/fxcc/fxcc.c`, 168 bytes in the
-developer-dump cave). It handles the CCs above and passes every other message to
+value). That call goes to `fxcc_receive` (`patches/fxcc/fxcc.c`, 168 bytes in the add-on
+region at `0x60290988`, [FINDINGS.md](FINDINGS.md) section 12; in the developer-dump cave until
+v1.6). It handles the CCs above and passes every other message to
 `FUN_60004966` unchanged.
 
 A value is written the way the stock CC receive writes a knob: `FUN_6000F9E0(ctx, area, 0)`,
@@ -59,7 +60,7 @@ of its own; it writes only parameters, through the firmware's own functions.
 
 Nothing new. The types and the sends are the stock values of the kit, saved by the stock store
 like a panel change. A power cut, a stock reflash, another patch or a firmware update treat
-them as stock values (with `efx`, a delay type 8..15 after a stock reflash: [EFX.md](EFX.md)).
+them as stock values (with `efx`, a delay type 8..15 or a reverb type 8..14 after a stock reflash: [EFX.md](EFX.md)).
 
 ## Tests
 
@@ -121,10 +122,18 @@ USB (MIDI channel 10, notes with a 20 ms gate, SD hit 0.5 s after Start, `fxmeas
   none. CC 102 = 5 shortens it to -20 dB at 0.6 s (type 5 is the only finite tail, FINDINGS
   section 6).
 
+Build 42 (2026-12-11), every mod + `efx-fxcc-midimon`, with fxcc in the add-on region:
+
+- [unit] The owner's checks pass (pattern, kit, motion, the hidden delay types and the other
+  features). `midimon.py trace prm`: CC 103 = 3 then the old value write area 2 id `0x8A` from
+  `0x60290A20`, the payload at its new address.
+
 Not checked on a unit: the side chain type (CC 104) by ear (its write is in the build 38 trace),
 the pad LED after a type set by CC, and a kit with a hidden type after a stock reflash.
 
 ## Measuring the effects (`tools/fxmeasure.py`)
+
+Plans: `reverb`, `hidden-reverb` (types 8-14, needs `efx`), `delay`, `hidden`, `all`.
 
 `tools/fxmeasure.py` measures the reverb and delay types from the TR-8's USB audio capture. It
 needs a build with `fxcc` (it sets the types with CC 102 and 103), numpy, PipeWire's `pw-record`
