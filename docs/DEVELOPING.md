@@ -253,6 +253,26 @@ test group (the result, and the FAIL lines). `-v` prints every check; `-vv` adds
 after each group; `-vvvv` adds every shell command (`set -x`). To follow a long run from another
 terminal: `tests/run_all.sh -v TR8_UPD.BIN > run.log 2>&1 &` then `tail -f run.log`.
 
+The tests are grouped in **jobs** (a build with its tests; `--list` prints them with their
+sections). The jobs run in parallel, one per processor (`-j N` to change it; `-j 1` runs one after
+the other and shows each line as it comes). The output keeps the usual order: a job's lines appear
+when it and the jobs before it have ended (the full suite: about 3 minutes on 20 processors,
+against 15 to 20 one after the other). A failed job does not stop the others: the run ends with
+the list of failed jobs, exit 1, and each job's output is in `work/logs/<job>.log`.
+
+- `--only efx,fxcc` runs the jobs of these sections or names (globs work: `--only 'kitlock-*'`).
+- `--changed main` runs the jobs that the files changed since `main` concern (commits, staged,
+  unstaged and new files). A patch selects its tests, the combined builds that hold it and the
+  web flasher check; `tr8patch.py`, `tr8fw.py`, the header and `run_all.sh` itself select all; a
+  Markdown file selects the credits check. The map is the function `changed_sections` in
+  `run_all.sh`: **a new patch, test or tool needs a line there**, or `--changed` misses it.
+- Before a pull request or a release, run the whole suite (no `--only`, no `--changed`).
+
+Rules for a new job: it writes only its own files (`work/TR8_UPD_<name>.BIN`, `work/<dir>`), and
+never one that another job reads; an image that the web flasher must build the same is declared
+with `site_ref`. The `site` job starts when every other job has ended and builds the reference
+images that no job of the run built.
+
 ### Peripheral models
 
 `tests/periph.py` has register models of the serial flash controller (with the 4 MB chip and its

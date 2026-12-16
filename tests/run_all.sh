@@ -276,9 +276,10 @@ changed_sections() {  # a changed file -> the sections it concerns ("all": every
     case $1 in
         patches/include/*|tools/tr8patch.py|tools/tr8fw.py|tools/merge_payloads.py|tools/elf2payload.py|\
         tests/run_all.sh|tests/kitemu.py|requirements*.txt) echo all ;;
-        patches/combo/*)    echo combo ;;
-        patches/kitlink/*)  echo kitlink kitlock ;;
-        patches/*/*)        f=${1#patches/}; echo "${f%%/*}" ;;
+        # a patch: its tests, and the web flasher, which must build the same image
+        patches/combo/*)    echo combo site ;;
+        patches/kitlink/*)  echo kitlink kitlock site ;;
+        patches/*/*)        f=${1#patches/}; echo "${f%%/*}" site ;;
         tests/emu_efx*.py)  echo efx ;;
         tests/emu_probe.py) echo probe ;;
         tests/emu_periph.py|tests/periph.py) echo periph ;;

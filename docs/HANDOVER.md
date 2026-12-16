@@ -613,6 +613,21 @@ is the cross-cutting summary, with what each failure teaches.
 - Release edits as for v1.6: `RELEASE`, `site/patches.json` (rebuilt), README tag range, EFX
   status, CHANGELOG title, `site/beta.json` removed.
 
+### 6.21 Parallel tests (2026-12-16, branch `tests/parallel`)
+
+- The owner's idea: run the tests in parallel and by section, also for a CI that runs only the
+  tests a change concerns. `run_all.sh` now declares 82 jobs (`job NAME SECTIONS COMMAND`), runs
+  them with `-j` (default: the processors), keeps the output order, and has `--only`,
+  `--changed REF` and `--list` (DEVELOPING.md, "Tests").
+- Measured: the full suite on 20 processors in 188 s, same 243 groups ALL PASS as the
+  sequential run before it (which took more than 15 minutes). A failure (a fake `emu_chain.py`)
+  is shown in its job, the other jobs go on, the run lists the failed jobs and exits 1.
+- `periph` used the images of the `motion` and `motion-poly-chain` jobs: it builds its own copies
+  now (a job must not read another job's files). The `site` job builds the reference images
+  that the selected jobs did not build (files older than `work/.run_start`).
+- CI limit: GitHub cannot have the Roland file, so a hosted CI can only run what does not need it
+  (credits, tools); the emulations need a self-hosted runner with the file, or stay local.
+
 ## 7. External sources
 
 - Roland TR-8 Owner's Manual (e02) and MIDI Implementation Chart v1.11 (Roland support site).
