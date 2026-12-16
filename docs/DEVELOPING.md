@@ -258,9 +258,11 @@ sections). The jobs run in parallel on 3/4 of the processors (`-j N` to change i
 one after the other and shows each line as it comes), at the lowest CPU and disk priority
 (`SCHED_IDLE` and `ionice` idle; `--no-nice` for the normal priority), so that the desktop stays
 smooth during a run. The output keeps the usual order: a job's lines appear
-when it and the jobs before it have ended (the full suite: about 3 minutes on 20 processors,
-against 15 to 20 one after the other). A failed job does not stop the others: the run ends with
-the list of failed jobs, exit 1, and each job's output is in `work/logs/<job>.log`.
+when it and the jobs before it have ended. Measured on 20 threads (i5-14600KF): 197 s with the
+defaults, 180 s with `-j 20`, 1487 s with `-j 1`. A failed job does not stop the others: the run ends with
+the list of failed jobs, exit 1. Each job's output is in `work/logs/<job>.log`, its start and end
+times in `work/logs/<job>.time`. With `-v` and more, the lines of a job still come all at once when
+it ends; use `-j 1` to see each line as it comes.
 
 - `--only efx,fxcc` runs the jobs of these sections or names (globs work: `--only 'kitlock-*'`).
 - `--changed main` runs the jobs that the files changed since `main` concern (commits, staged,
@@ -416,7 +418,9 @@ The beta page reads the payloads committed on the branch, so push again after ev
 2. Create `patches/<name>/` with the C file, `link.ld`, `build.sh` (copy from `motion`).
 3. Add the `PATCHES` entry in `tools/tr8patch.py` (sites with original bytes, allowed regions,
    protected ranges).
-4. Write `tests/emu_<name>.py` with unit and integration scenarios; add it to `tests/run_all.sh`.
+4. Write `tests/emu_<name>.py` with unit and integration scenarios; add a job for it to
+   `tests/run_all.sh` (`job`, and `site_ref` if the web flasher offers the build) and its files
+   to `changed_sections` there (section 4, "Testing").
 5. Write `docs/<NAME>.md`: use, behaviour, how it works, limitations, history. If the patch
    stores data, add the section 7 items.
 6. Before a pull request, read section 7 (if the patch stores data), the pitfalls in section 5

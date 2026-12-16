@@ -11,9 +11,9 @@
 #           sites), and the time since the start after each group
 #   -vvvv   debug: also every shell command as it runs (set -x)
 #   -j N    run N jobs at once (default: 3/4 of the processors, so that the desktop keeps whole
-#           cores and its turbo: 20 threads -> 15). A job is a test group with
-#           its sub-groups. Its output is shown in the usual order, as soon as it and the jobs
-#           before it have ended. -j 1 runs the jobs one after the other, each line as it comes.
+#           cores and its turbo: 20 threads -> 15). A job is a test group with its sub-groups.
+#           Its output is shown in the usual order, as soon as it and the jobs before it have
+#           ended. -j 1 runs the jobs one after the other, each line as it comes.
 #   --only LIST    only these jobs: a comma-separated list of job names, globs on job names
 #           ('kitlock-*') or sections (motion, poly, chain, cond, kitlink, kitlock, efx, fxcc,
 #           addon, midimon, combo, probe, periph, tools, credits, site)
@@ -22,12 +22,14 @@
 #           sections; a file that every build uses (tr8patch.py, the header...) selects all.
 #           With --only too, --only wins.
 #   --list  print the jobs that would run, with their sections, and stop
-#   --no-nice  normal priority. By default the jobs run at the lowest CPU and disk priority, so
-#           that the desktop stays smooth; they still get every processor that nothing else uses.
+#   --no-nice  normal priority. By default the jobs run at the lowest CPU and disk priority
+#           (SCHED_IDLE, ionice idle), so that the desktop stays smooth: they get only the CPU
+#           time that no other program wants.
 #
 # A failed job does not stop the others: the run ends with the list of failed jobs and exit 1.
 # Needs: Python 3 with unicorn (pip install -r requirements-dev.txt).
-# Output files go to work/ (git-ignored), the output of each job to work/logs/<job>.log. To watch
+# Output files go to work/ (git-ignored); each job's output to work/logs/<job>.log, its exit
+# status to <job>.rc and its start and end times (seconds) to <job>.time. To watch
 # a run from another terminal, send its output to a file and follow it:
 #   tests/run_all.sh -v TR8_UPD.BIN > run.log 2>&1 & tail -f run.log
 set -euo pipefail

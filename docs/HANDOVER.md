@@ -23,6 +23,7 @@ Last update: 2026-12-13. Update it at the end of each piece of work (section 9).
 | Test firmwares given to the owner | `~/Téléchargements/tr8-tests/` on the owner's machine (`0_stock_TR8_UPD.BIN` is the stock file; `N_<label>_<patch>_TR8_UPD.BIN` are builds for hardware tests) | No: rebuild with `tools/tr8patch.py` |
 | Branches on GitHub | `main` (2026-12-16: `beta/efx-all` merged for v1.7 and deleted; 2026-12-11: `beta/efx` merged for v1.6 and deleted; `beta/kitlink` merged for v1.5 and deleted, `beta/efx-pick` merged into `beta/efx` and deleted; 2026-12-04: local `beta/motion-fix` and `beta/midimon` merged into `main` for v1.4, then deleted; cleaned 2026-12-02: `beta/kitlock` merged then deleted, `archive/kitlock-on-kitlink` deleted, local `animated-tutorials` deleted, it was merged). The branch rules for everyone are in the README, "Branches" | Yes |
 | GitHub "About" box (description, website, topics) | Repository settings, set with `gh repo edit --description ... --homepage ... --add-topic ...`. Update the description when a feature is released | Yes |
+| Branch `tests/parallel` (parallel `run_all.sh`, 2026-12-16, on v1.7) | Worktree `../tr8-re-efx-all`, local only, not pushed; waits for the owner's go to merge into `main` (section 6.21) | **No** |
 | Branch `poly-euclid` (WIP euclidean fill, commit `829767a`, 2026-11-19) | Local only, never pushed; set aside by the owner (2026-12-02), maybe resumed later | **No** |
 | PDF manuals (Owner's Manual e02, MIDI chart v1.11, cheatsheet, EFX list) | Owner's downloads; sources in section 7 | Download again |
 
@@ -168,8 +169,9 @@ PYTHON=~/venv-tr8/bin/python3 tests/run_all.sh firmware/tr8_sys_v161/TR8_UPD.BIN
 
 - The system Python on the owner's machine has no `unicorn`: always pass `PYTHON=<venv>` to
   `run_all.sh`. The patcher itself needs only Python 3.
-- `tests/run_all.sh` takes more than 10 minutes. Run it in the background; do not start a second
-  copy, and do not rebuild payloads while it runs (it reads them: the result is then worthless).
+- `tests/run_all.sh` takes about 3 minutes with its parallel jobs (25 minutes with `-j 1`; branch
+  `tests/parallel`, section 6.21). Do not start a second copy (both write `work/`), and do not
+  rebuild payloads while it runs (it reads them: the result is then worthless).
 - A file named `TR8_UPD.BIN` is not always stock. `--check` says so (SHA-256 of the application).
 - Research setup (Ghidra headless, `analysis/appA.c`): DEVELOPING.md section 1.
 - Site checks without a browser: `node tests/site_check.mjs <stock BIN> [built BINs...]`
@@ -208,7 +210,8 @@ owner's instructions during the work:
   `-vv` warnings, `-vvv` info, `-vvvv` debug) with its output in a log file. When a test run goes
   to the background, give the owner the command to follow it (`tail -f <log>`) at once. Say what
   the run covers before it starts, show the log at useful points, and at the end list the groups
-  and each failure with its detail, not only a count.
+  and each failure with its detail, not only a count. With parallel jobs, a job's lines come when
+  it ends; `-j 1` shows each line as it comes.
 - **Put back what a test changes on the unit.** Read a value before a test changes it, and do not
   read it while `midimon.py trace` holds the port (2026-12-11: a read failed there, and the
   delay type was set to 0 instead of 10 until fixed by hand).
@@ -321,8 +324,9 @@ is the cross-cutting summary, with what each failure teaches.
 - `pkill -f <pattern>` killed its own shell, because the pattern was in its own command line.
   Use `pgrep` and check the PIDs, or stop background tasks by their ID.
 - `site_check.mjs` failed with "unknown patch patched-kitlink-kitlock" because of files
-  `work/TR8_UPD_patched_*.BIN` left by ad-hoc tests: `run_all.sh` passes `work/TR8_UPD_*` globs
-  to it. Remove stray files in `work/` before a full run.
+  `work/TR8_UPD_patched_*.BIN` left by ad-hoc tests: `run_all.sh` passed `work/TR8_UPD_*` globs
+  to it. Since `tests/parallel` (2026-12-16) it passes the list declared with `site_ref`, so stray
+  files no longer matter.
 - Rebuilding payloads while `run_all.sh` ran gave a meaningless result: stop it and rerun.
 - `gh issue view` refuses `--comments` together with `--json`: use `--json comments`.
 - The `pkill -f` mistake happened twice (2026-12-02 again: it killed the agent's own waiting
@@ -617,9 +621,9 @@ is the cross-cutting summary, with what each failure teaches.
 
 - The owner's idea: run the tests in parallel and by section, also for a CI that runs only the
   tests a change concerns. `run_all.sh` now declares 82 jobs (`job NAME SECTIONS COMMAND`), runs
-  them with `-j` (default: the processors), keeps the output order, and has `--only`,
-  `--changed REF` and `--list` (DEVELOPING.md, "Tests").
-- Measured: the full suite on 20 processors in 188 s, same 243 groups ALL PASS as the
+  them with `-j` (first default: every processor; now 3/4, see below), keeps the output order, and has `--only`,
+  `--changed REF` and `--list` (DEVELOPING.md section 4, "Testing").
+- Measured: the full suite with `-j 20` in 188 s, same 243 groups ALL PASS as the
   sequential run before it (which took more than 15 minutes). A failure (a fake `emu_chain.py`)
   is shown in its job, the other jobs go on, the run lists the failed jobs and exits 1.
 - `periph` used the images of the `motion` and `motion-poly-chain` jobs: it builds its own copies
