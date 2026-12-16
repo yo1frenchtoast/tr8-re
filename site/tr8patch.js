@@ -114,10 +114,10 @@ function trailer(img) {
   return { first: u32(img, t), last: u32(img, t + 4), bsz: u32(img, t + 8), total: u32(img, t + 12) };
 }
 
-// A patched file ends the updater's block range at 0x3B9 so that a reflash keeps the logs of the
-// pattern memory, the conditional trigs and the bar chain (0x3BA000..0x3DFFFF, 0xFF padding in
-// Roland's file); see tools/tr8patch.py keep_log.
-const KEEP_FROM = 0x3ba;
+// A patched file ends the updater's block range at 0x3AD so that a reflash keeps the logs of
+// motion v2, the pattern memory, the conditional trigs and the bar chain (0x3AE000..0x3DFFFF,
+// 0xFF padding in Roland's file); see tools/tr8patch.py keep_log.
+const KEEP_FROM = 0x3ae;
 
 export function checkContainer(img, lastBlock = 0x3df) {
   if (img.length < 0x300000) throw new PatchError("file too small: not a TR-8 TR8_UPD.BIN");
@@ -223,12 +223,17 @@ export async function build(img, manifest, names, { log, progress, tables } = {}
   checkContainer(img);
   let app = await loadApp(img, manifest);
   log?.("input: TR-8 v1.61 TR8_UPD.BIN, all checks OK");
-  const groups = new Set();
+  // Two patches must not share free memory: one per group, except the add-ons, which each have
+  // their own part of the add-on region (checked byte range by byte range, as tools/tr8patch.py).
+  const groups = new Set(), used = [];
   for (const name of names) {
     const spec = manifest.patches[name];
     if (!spec) throw new PatchError(`unknown patch ${name}`);
-    if (groups.has(spec.group)) throw new PatchError("these patches use the same free memory and cannot be combined");
+    const mine = spec.regions.map((r) => [r.addr, r.addr + r.data.length / 2]);
+    if ((spec.group !== "addon" && groups.has(spec.group)) || mine.some(([lo, hi]) => used.some(([l, h]) => lo < h && l < hi)))
+      throw new PatchError("these patches use the same free memory and cannot be combined");
     groups.add(spec.group);
+    used.push(...mine);
     log?.(`patch ${name}`);
     app = applyPatch(app, spec, log, tables);
   }

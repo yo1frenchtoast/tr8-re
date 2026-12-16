@@ -56,6 +56,7 @@ features are credited.
 | Boot loader, updater, recovery path | Decoded; recovery confirmed in use |
 | Sequencer, controls, buttons, panel mode, sound parameter path | Mapped ([docs/FINDINGS.md](docs/FINDINGS.md)) |
 | **Motion recording** | **Works on a real TR-8**: hold TR-REC to record, hold CLEAR to erase. 16 steps per variation (8 before v1.4). RAM only, one global buffer |
+| **Motion v2: step locks, motion per pattern** | **Experimental**: in TR-REC, hold a step pad and turn a control to set a value on that step; live recording as motion v1; one motion per pattern, kept in flash. Emulation; the last fix is not yet checked on a TR-8: report any bug in an issue. Combines with every mod except motion v1 ([docs/MOTION2.md](docs/MOTION2.md)) |
 | **MIDI monitor** (developer tool) | **Works on a real TR-8**: read the unit's RAM over USB or DIN MIDI while it plays, with any build (`--patch <build>-midimon`, `tools/midimon.py`). Not in the web flasher ([docs/MIDIMON.md](docs/MIDIMON.md)) |
 | **Per-instrument length** | **Works on a real TR-8**: hold LAST STEP + an instrument, press a pad. In TR-REC, LAST STEP blinks while the selected instrument has its own length. Saved with each pattern ([docs/POLY.md](docs/POLY.md)) |
 | **Motion + per-instrument length together** | **Works on a real TR-8** ([docs/COMBO.md](docs/COMBO.md)) |
@@ -65,7 +66,7 @@ features are credited.
 | **Lock and recall** | Hold CLEAR, press KIT: the pattern's kit and the values of its knobs and faders (all but the master volume) are locked. Play a drop or a build-up, then hold TAP and press KIT: the locked kit and values come back; a knob or fader acts again once it reaches the recalled value. Nothing is saved while locked; the lock is kept in flash. **Works on a real TR-8**, alone and with all the other mods ([docs/KITLOCK.md](docs/KITLOCK.md)) |
 | **Pattern memory** | Hold PTN SELECT, press KIT: the pattern keeps the kit in use (several patterns can share a kit) and the values of the knobs and faders (all but the master volume). Changing to it loads its kit and brings each control back; a knob or fader acts again once it reaches the recalled value. A double press on a pattern pad changes without the recall; in PTN SELECT the pads of the patterns with memory are green. Combines with every other mod, and with lock and recall. Tested on one TR-8 (unit) ([docs/KITLINK.md](docs/KITLINK.md)) |
 | Web flasher | Same output as `tr8patch.py`, byte for byte (`tests/site_check.mjs`) |
-| Per-pattern saved motion, more than two bars | Assessed; the bar chain is implemented ([docs/FEASIBILITY.md](docs/FEASIBILITY.md), [docs/CHAIN.md](docs/CHAIN.md)) |
+| Per-pattern saved motion, more than two bars | Both implemented: motion v2 ([docs/MOTION2.md](docs/MOTION2.md)) and the bar chain ([docs/CHAIN.md](docs/CHAIN.md)) |
 
 ## Use a patch
 

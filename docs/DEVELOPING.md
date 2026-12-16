@@ -410,6 +410,12 @@ The beta page reads the payloads committed on the branch, so push again after ev
   can still hold the caller's own arguments. The monitor's first `prm` hook kept r0 only, and the
   unit did not boot (MIDIMON.md, History). Test: an emulation test that stubs the callee checks
   r0-r3 and sp at its entry against the stock values (`tests/emu_midimon.py`, "kind 2").
+- Two patches applied one after the other must not write the same free memory. The add-ons
+  (group `"addon"`) combine with each other, so each one needs its own part of the add-on region
+  (efx and fxcc share one part: they combine only as `efx-fxcc`). Until 2026-12-16 the patcher
+  wrote `--patch efx --patch fxcc` without a word, fxcc's code over efx's; `apply_all` in
+  `tools/tr8patch.py` and `build` in `site/tr8patch.js` now refuse it. Test:
+  `tests/check_addon.py` and `tests/site_check.mjs`, "same free memory".
 
 ## 6. Adding a patch: checklist
 

@@ -44,7 +44,8 @@ await rejects("a pad table out of range is refused",
 await rejects("a pad table of the wrong size is refused",
   () => build(img, manifest, ["efx"], { tables: { "efx-pick": [8, 9] } }));
 await rejects("motion + poly cannot be combined", () => build(img, manifest, ["motion", "poly"]));
-await rejects("two add-ons cannot be combined", () => build(img, manifest, ["efx", "fxcc"]));
+await rejects("efx + fxcc as two patches (same free memory) cannot be combined", () => build(img, manifest, ["efx", "fxcc"]));
+await rejects("motion + motion2 (same hook sites) cannot be combined", () => build(img, manifest, ["motion", "motion2"]));
 await rejects("truncated file is refused", () => build(img.subarray(0, 0x200000), manifest, ["poly"]));
 const bad = Uint8Array.from(img); bad[0x30100] ^= 1;
 await rejects("corrupted file is refused", () => build(bad, manifest, ["poly"]));

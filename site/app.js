@@ -186,8 +186,8 @@ function showDrop() {
 
 // One card per feature (patches that give a single feature). The build uses the
 // patch whose features are exactly the checked ones (motion + poly -> motion-poly), plus the
-// add-on (group "addon": efx, fxcc) whose features are the checked add-on ones: an add-on has its
-// own region and combines with every patch.
+// add-ons (group "addon": efx, fxcc, motion2) that give the checked add-on features: an add-on has
+// its own part of the add-on region and combines with every patch, unless it "excludes" a feature.
 function features() {
   return Object.entries(manifest.patches).filter(([, p]) => p.provides.length === 1);
 }
@@ -196,21 +196,34 @@ function checked() {
   return [...$("mods").querySelectorAll("input:checked")].map((i) => i.value);
 }
 
-// The patches that build these features, as a list: one build for the mods, plus one add-on build
-// (group "addon": hidden types, effects by CC), which combines with every build. null = none.
+// The patches that build these features, as a list: one build for the mods, then the add-ons
+// (the fewest that give the add-on features: efx + fxcc -> efx-fxcc, whose code shares one part of
+// the region). null = none, or a feature that a chosen patch excludes (motion2 and motion).
 function patchesFor(feats) {
   if (!feats.length) return null;
-  const addonFeat = new Set(Object.values(manifest.patches).filter((p) => p.group === "addon").flatMap((p) => p.provides));
-  const find = (fs, addon) => {
-    const want = [...fs].sort().join("+");
-    const hit = Object.entries(manifest.patches)
-      .find(([, p]) => (p.group === "addon") === addon && [...p.provides].sort().join("+") === want);
-    return hit ? hit[0] : null;
-  };
+  const all = Object.entries(manifest.patches);
+  const addonFeat = new Set(all.filter(([, p]) => p.group === "addon").flatMap(([, p]) => p.provides));
+  const key = (fs) => [...fs].sort().join("+");
   const base = feats.filter((f) => !addonFeat.has(f)), extra = feats.filter((f) => addonFeat.has(f));
-  const names = [base.length && find(base, false), extra.length && find(extra, true)];
-  if ((base.length && !names[0]) || (extra.length && !names[1])) return null;
-  return names.filter(Boolean);
+  const baseName = base.length ? all.find(([, p]) => p.group !== "addon" && key(p.provides) === key(base))?.[0] : null;
+  if (base.length && !baseName) return null;
+  // Add-ons that cover the remaining features, the ones with the most features first.
+  const addons = all.filter(([, p]) => p.group === "addon").sort(([, a], [, b]) => b.provides.length - a.provides.length);
+  const cover = (left) => {
+    if (!left.length) return [];
+    for (const [n, p] of addons) {
+      if (!p.provides.every((f) => left.includes(f))) continue;
+      const rest = cover(left.filter((f) => !p.provides.includes(f)));
+      if (rest) return [n, ...rest];
+    }
+    return null;
+  };
+  const extraNames = cover(extra);
+  if (!extraNames) return null;
+  const names = [baseName, ...extraNames].filter(Boolean);
+  const provided = names.flatMap((n) => manifest.patches[n].provides);
+  if (names.some((n) => (manifest.patches[n].excludes || []).some((f) => provided.includes(f)))) return null;
+  return names;
 }
 
 function pickPatches() {

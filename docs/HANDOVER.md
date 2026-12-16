@@ -144,6 +144,26 @@ Open requests:
      left), and the flash log per pattern (below block `0x3BA`: lower `KEEP_FROM`; a build
      older than this one wipes it on reflash). About 1.8 KB per pattern (49 controls x 32 slots
      + masks), 16 patterns.
+   - Decided (owner, 2026-12-11): **option 1**, the step automation is a new version of motion:
+     motion leaves the cave for the add-on region and becomes an add-on (no more `motion-*`
+     combinations), with its data per pattern in flash, live recording and step locks.
+     **Gesture**: in TR-REC, a short press of a step pad (released before ~300 ms, no control
+     moved) toggles the step as stock, at the release; a long press, or a control moved while
+     the pad is held, is a lock: no toggle, and each control moved while held writes its value
+     to that step (every held step). Hooks: the TR-REC screen's press and release words
+     (`0x6007B718`, `0x6007B71C`, FINDINGS "The TR-REC screen"), motion's control and step
+     sites, and the free tick call `0x60019F64` for the flash saves (panel task).
+   - Done (emulation): `patches/motion2` (docs/MOTION2.md), patch `motion2`, an add-on after
+     efx/fxcc; log at `0x3AE000` (`KEEP_FROM` 0x3AE). `tests/emu_motion2.py`. Builds 43-45 on the
+     unit (2026-12-12): 43 and 44 failed test 5 (a lock heard one step late), build 45 fixes it in
+     emulation, its unit result is not known.
+   - **Merged into `main` as experimental (2026-12-16, the owner's choice)**: flasher card
+     `motion2` (status experimental, `excludes: ["motion"]`), tutorial EN+FR, several add-ons in
+     one build in the flasher (`patchesFor`), the docs ask users to open an issue on a bug.
+     Unreleased (no tag yet). Next: the owner's unit test of build 45 or of the full build
+     `poly-chain-cond-kitlink-kitlock` + `efx-fxcc` + `motion2`; an animated scene for the card;
+     then replace motion v1 (drop the `motion-*` builds, rebuild the merged payloads), a light
+     for the locked steps.
    efx and fxcc (v1.6): check CC 104 by ear and a hidden-type kit after a stock reflash.
    Rebase method used for v1.6 (33 commits, 5 files in conflict): merge `main` into the old tip
    in a scratch worktree, resolve by hand, then rebase with `-X theirs` and replace the tree by
@@ -644,6 +664,18 @@ is the cross-cutting summary, with what each failure teaches.
   fewer jobs give back. The freeze itself is not measured: the owner must say if it is gone.
 - CI limit: GitHub cannot have the Roland file, so a hosted CI can only run what does not need it
   (credits, tools); the emulations need a self-hosted runner with the file, or stay local.
+
+### 6.22 Motion v2 merged, add-ons together (2026-12-16)
+
+- The owner chose to merge motion v2 as experimental before its last unit check, with a request
+  for bug reports in the docs, the card and the tutorial.
+- The flasher built one add-on at most (a group check in `site/tr8patch.js`). It now picks the
+  fewest add-ons that give the ticked features and refuses a patch's `excludes`.
+- **Failure found on the way:** `tr8patch.py --patch efx --patch fxcc` wrote fxcc over efx
+  without an error (both at the start of the add-on region). The group check had hidden it in the
+  flasher. `apply_all` and the JS `build` now refuse overlapping payloads (DEVELOPING.md,
+  pitfalls; `tests/check_addon.py`, `tests/site_check.mjs`).
+- Also fixed: the tutorials of kitlink, efx and fxcc still said "Beta" after their release.
 
 ## 7. External sources
 

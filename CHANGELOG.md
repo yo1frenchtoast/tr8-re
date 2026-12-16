@@ -8,6 +8,30 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 "Unit" means checked on a real TR-8; everything is also checked in emulation
 (`tests/run_all.sh`).
 
+## Unreleased
+
+### Motion v2: step locks and motion per pattern ([docs/MOTION2.md](docs/MOTION2.md))
+
+- **New (experimental):** in TR-REC, hold a step pad and move a control: the value is set on that
+  step. A short press still toggles the step (at the release). A value changes its step only: the
+  next step without one has the control's own value. Each pattern has its own motion, kept in
+  flash. Live recording (TR-REC held while playing) and erase (CLEAR) as in motion v1. In the web
+  flasher as "Experimental": it combines with every mod except motion v1. Unit: builds 43 and 44
+  (2026-12-12) found that a lock played one step late; the fix (build 45, a direct parameter
+  write) passes in emulation and is **not yet checked on a TR-8**. If a lock plays on the wrong
+  step, or anything else goes wrong, please [open an issue](https://github.com/yo1frenchtoast/tr8-re/issues).
+- Every patched file now keeps the flash blocks from `0x3AE` on (was `0x3BA`): the motion v2 log.
+  A build of v1.7 or earlier rewrites that log.
+- **Web flasher:** several add-ons build together (motion v2 with the hidden delay types and the
+  effects by MIDI CC); a mod that excludes another (motion v2 and motion v1) is refused with the
+  reason.
+
+### Patcher
+
+- **Fixed:** `tools/tr8patch.py --patch efx --patch fxcc` wrote the code of fxcc over the code of
+  efx without an error (the web flasher was not affected). Two patches that use the same free
+  memory are now refused; use `--patch efx-fxcc`.
+
 ## v1.7 (2026-12-16)
 
 ### Hidden delay and reverb types ([docs/EFX.md](docs/EFX.md))

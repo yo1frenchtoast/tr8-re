@@ -345,7 +345,28 @@ PATCHES["efx-fxcc"] = {
     "sites": PATCHES["efx"]["sites"][:3] + [_fxcc_site, _addon_pool],
     "tables": PATCHES["efx"]["tables"],
 }
-ADDONS = ("efx", "fxcc", "efx-fxcc")
+
+# Motion v2 (patches/motion2, docs/MOTION2.md): motion recording and step locks, per pattern, kept
+# in flash at 0x3AE000. An add-on in the region after efx and fxcc: the control and step sites of
+# motion v1 (so not with "motion"), the TR-REC screen's press and release words, and the free
+# call in the screen tick.
+MOTION2_IMAGE = (EFX_IMAGE[1], ADDON_IMAGE[1])
+PATCHES["motion2"] = {
+    "doc": "Motion v2: per-pattern motion in flash; TR-REC: hold a step pad and turn a control (docs/MOTION2.md)",
+    "payload": "patches/motion2/payload.json",
+    "allowed": [MOTION2_IMAGE],
+    "keep": [],
+    "sites": [
+        (0x600138C8, thumb_bl(0x600138C8, 0x60013242), "m2_knob"),     # control event -> screen
+        (0x60009862, thumb_bl(0x60009862, 0x6000978E), "m2_step"),     # per step
+        (0x60009808, thumb_bl(0x60009808, 0x6000978E), "m2_step"),     # per step (other scale path)
+        (0x6007B718, struct.pack("<I", 0x6004C2D1), "ptr:m2_press"),    # TR-REC screen: press
+        (0x6007B71C, struct.pack("<I", 0x6004C21D), "ptr:m2_release"),  # TR-REC screen: release
+        (0x60019F64, thumb_bl(0x60019F64, 0x60008C98), "m2_tick"),     # screen tick, every 50 ms
+        _addon_pool,
+    ],
+}
+ADDONS = ("efx", "fxcc", "efx-fxcc", "motion2")
 
 # Effects probe for issue #8 (patches/efx/probe.c, docs/EFX.md): pads 1..8 of DELAY play the
 # delay types 8..13, 16, 15 that the pads do not reach, and the display shows the type. The parameter-
@@ -437,12 +458,13 @@ def load_app(img):
     return bytearray(app)
 
 # The updater erases and writes only the blocks first..last of the trailer, one 4 KB sector each
-# (FINDINGS section 3). The pattern memory and the lock keep their log in 0x3BA000..0x3C1FFF, the conditional
-# trigs theirs in 0x3C2000..0x3D9FFF and the bar chain its log and scratch block in
-# 0x3DA000..0x3DFFFF, which the v1.61 file fills with 0xFF padding. A patched file ends its range
-# at block 0x3B9, so flashing another build keeps all three;
-# Roland's own file still rewrites them.
-KEEP_FROM = 0x3BA
+# (FINDINGS section 3). Motion v2 keeps its log in 0x3AE000..0x3B9FFF, the pattern memory and the
+# lock theirs in 0x3BA000..0x3C1FFF, the conditional trigs theirs in 0x3C2000..0x3D9FFF and the
+# bar chain its log and scratch block in 0x3DA000..0x3DFFFF, which the v1.61 file fills with 0xFF
+# padding. A patched file ends its range at block 0x3AD, so flashing another build keeps all
+# four. Roland's own file still rewrites them, and a build of v1.6 or earlier (range end 0x3B9)
+# rewrites the motion v2 log.
+KEEP_FROM = 0x3AE
 
 def keep_log(out):
     """End the trailer's block range below the patches' logs; only padding is left out."""
@@ -514,6 +536,20 @@ def apply(app, spec, tables=None):
         print(f"  site     0x{addr:08x} -> {repl.hex() if isinstance(repl, bytes) else repl}")
     return app
 
+def apply_all(app, names, tables=None):
+    """Apply the patches in order. Two patches must not share free memory: before 2026-12-16,
+    efx then fxcc wrote fxcc's code over efx's without a word (site/tr8patch.js checks the same)."""
+    used = []
+    for name in names:
+        print(f"patch {name}: {PATCHES[name]['doc']}")
+        mine = [(r["addr"], r["addr"] + len(r["data"]) // 2) for r in load_payload(PATCHES[name])["regions"]]
+        if any(lo < h and l < hi for lo, hi in mine for l, h in used):
+            sys.exit(f"{name}: its code uses the same free memory as a patch before it: these patches "
+                     "cannot be combined (efx + fxcc: use efx-fxcc)")
+        used += mine
+        app = apply(app, PATCHES[name], tables)
+    return app
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("input", nargs="?"); ap.add_argument("output", nargs="?")
@@ -543,9 +579,7 @@ def main():
             ap.error("--efx-pick: comma-separated numbers")
         if not any("efx-pick" in PATCHES[n].get("tables", {}) for n in a.patch or ["motion"]):
             ap.error("--efx-pick needs a patch with the hidden delay types (efx)")
-    for name in a.patch or ["motion"]:
-        print(f"patch {name}: {PATCHES[name]['doc']}")
-        app = apply(app, PATCHES[name], tables)
+    app = apply_all(app, a.patch or ["motion"], tables)
     tr8fw.pack(img, "appA", bytes(app), a.output)
     out = bytearray(open(a.output, "rb").read())
     keep_log(out)

@@ -196,6 +196,25 @@ SHOWN["efx-fxcc"] = dict(group="addon", provides=["efx", "fxcc"], status="tested
                                 "fr": "Types de delay et de reverb cachés + effets en MIDI CC"},
                          text={k: SHOWN["efx"]["text"][k] + " " + _FXCC_TEXT[k] for k in _FXCC_TEXT})
 
+# Motion v2 (docs/MOTION2.md): an add-on after efx and fxcc in the add-on region, so it combines
+# with every build, except those with motion v1 (same hook sites; "excludes"). Experimental: the
+# last unit fix is checked in emulation only.
+SHOWN["motion2"] = dict(group="addon", provides=["motion2"], status="experimental", excludes=["motion"],
+                        doc="docs/MOTION2.md",
+                        title={"en": "Motion v2: step locks, motion per pattern",
+                               "fr": "Motion v2 : step locks, motion par pattern"},
+                        text={"en": "In TR-REC, hold a step pad and turn a knob or fader: the value is set on that "
+                                    "step only. A short press still toggles the step. Live recording (TR-REC held "
+                                    "while playing) and erase (CLEAR) as with motion v1. Each pattern has its own "
+                                    "motion, kept in flash. Not with motion recording (v1). Experimental: if a lock "
+                                    "plays on the wrong step or anything goes wrong, please open an issue.",
+                              "fr": "En TR-REC, maintenez un pad de pas et tournez un potentiomètre ou un fader : "
+                                    "la valeur est réglée sur ce pas seulement. Un appui court active ou coupe "
+                                    "toujours le pas. Enregistrement en jouant (TR-REC maintenu) et effacement "
+                                    "(CLEAR) comme avec motion v1. Chaque pattern a son propre motion, gardé en "
+                                    "flash. Pas avec l'enregistrement de motion (v1). Expérimental : si un lock "
+                                    "joue sur le mauvais pas ou si quelque chose ne va pas, ouvrez une issue."})
+
 def main():
     out = {"app_sha256": tr8patch.APPA_SHA256, "app_name": "TR-8:Appli      18-0926_11:19:43",
            "version": "1.61", "release": tr8patch.RELEASE, "patches": {}}

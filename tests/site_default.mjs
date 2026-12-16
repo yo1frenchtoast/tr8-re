@@ -36,8 +36,25 @@ for (const lang of ["en", "fr"]) {
     check(`${lang}: ${what}: a reason is shown`, w !== "", w);
   }
 }
-// Since the add-on region every mod combines. The conflict logic is kept for a later mod: check it
-// on a v1.6-like list, where the hidden types and the effects by CC combine with nothing else.
+// Several add-ons build together (the fewest patches: efx + fxcc is efx-fxcc), and an add-on that
+// excludes a feature (motion2 and motion v1, same hook sites) is refused, and named as the cause.
+const full = ["poly", "chain", "cond", "kitlink", "kitlock"];
+for (const [sel, want] of [
+  [[...full, "efx", "fxcc", "motion2"], ["poly-chain-cond-kitlink-kitlock", "efx-fxcc", "motion2"]],
+  [["efx", "motion2"], ["efx", "motion2"]],
+  [["motion2"], ["motion2"]],
+  [["motion", "motion2"], null],
+  [["motion", "poly", "efx", "fxcc", "motion2"], null],
+]) {
+  const got = make(manifest, null, sel, ready).patchesFor(sel);
+  check(`${sel.join(" + ")}: patches`, JSON.stringify(got) === JSON.stringify(want), got);
+}
+for (const lang of ["en", "fr"]) {
+  const sel = ["motion", "poly", "motion2"], m = make(manifest, null, sel, { ...ready, lang });
+  check(`${lang}: motion + poly + motion2: motion2 is the cause, and a reason is shown`,
+    m.culprits().join() === "motion2" && m.whyNot() !== "", [m.culprits(), m.whyNot()]);
+}
+// The conflict logic, also on a v1.6-like list, where the hidden types and the effects by CC combine with nothing else.
 // The message names the mod that does not combine, not the others (owner's report, 2026-12-12).
 const v16 = { ...manifest, patches: Object.fromEntries(Object.entries(manifest.patches)
   .map(([n, p]) => [n, p.group === "addon" ? { ...p, group: "cave" } : p])) };

@@ -1,5 +1,5 @@
 // Tutorials shown in the "Use your mods" section, one per feature (the "provides" names of
-// patches.json). Source: docs/MOTION.md, docs/POLY.md, docs/CHAIN.md, docs/COND.md ("Use"); keep
+// patches.json). Source: docs/MOTION.md, docs/MOTION2.md, docs/POLY.md, docs/CHAIN.md, docs/COND.md ("Use"); keep
 // them in step.
 // Markup in the strings: [[X]] is a button or control on the TR-8, {{X}} is display text.
 
@@ -50,6 +50,60 @@ export const TUTORIALS = {
         "Il y a un seul motion pour tous les patterns : changer de pattern garde les mêmes mouvements.",
         "Pendant l'enregistrement, la commande touchée arrête sa lecture pendant 2 pas après chaque mouvement.",
         "Le motion est en RAM seulement : il est perdu à l'extinction.",
+      ],
+    },
+  },
+
+  motion2: {
+    doc: "docs/MOTION2.md",
+    en: {
+      tab: "Motion v2 (step locks)",
+      intro: "Set a knob or fader value on one step, without playing: hold the step pad and turn the control. Each pattern keeps its own motion, also after you switch off.",
+      steps: [
+        "Press [[TR-REC]]: the mode where you enter the steps.",
+        "Hold step pad [[9]] and turn a knob, for example the BD [[TUNE]] knob. Release the pad: the step is not toggled.",
+        "Start the pattern: on step 9 the knob has the value you set; on the next step it has its own value again.",
+        "A short press of a pad still toggles the step, at the release.",
+        "To record while playing, hold [[TR-REC]] and turn a control, as with motion v1. To erase a control's motion, hold [[CLEAR]] and turn it.",
+      ],
+      gestures: [
+        ["[[TR-REC]] mode, hold a step pad + move a control", "The value is stored on that step (variation shown, A or B); the step is not toggled. Several pads held: on each of them"],
+        ["[[TR-REC]] mode, short press of a step pad", "The stock step toggle, at the release"],
+        ["[[TR-REC]] + move a control, while playing", "The value is stored on the current step"],
+        ["[[CLEAR]] + move a control", "The motion of that control in this pattern is erased (A and B)"],
+        ["Change pattern", "The motion of the new pattern plays"],
+      ],
+      notes: [
+        "All 49 controls, 16 steps for variation A and 16 for B, one motion per pattern. Written to flash 2 s after the last change.",
+        "A value changes its step only: the next step without a value has the control's own value.",
+        "A step pad with a modifier held (TR-REC, LAST STEP, CLEAR, a mode or an instrument button) acts at once, as stock.",
+        "Combines with every other mod except motion recording (v1).",
+        "Experimental: the last fix (a lock heard one step late) is checked in emulation only. If something goes wrong, please open an issue on GitHub. Back up your patterns and kits (USB backup) first.",
+      ],
+    },
+    fr: {
+      tab: "Motion v2 (step locks)",
+      intro: "Réglez la valeur d'un potentiomètre ou d'un fader sur un seul pas, sans jouer : maintenez le pad du pas et tournez la commande. Chaque pattern garde son propre motion, même après l'extinction.",
+      steps: [
+        "Appuyez sur [[TR-REC]] : le mode où l'on entre les pas.",
+        "Maintenez le pad [[9]] et tournez un potentiomètre, par exemple [[TUNE]] du BD. Relâchez le pad : le pas ne change pas.",
+        "Lancez le pattern : au pas 9, le potentiomètre a la valeur réglée ; au pas suivant, il reprend sa propre valeur.",
+        "Un appui court sur un pad active ou coupe toujours le pas, au relâchement.",
+        "Pour enregistrer en jouant, maintenez [[TR-REC]] et tournez une commande, comme avec motion v1. Pour effacer le motion d'une commande, maintenez [[CLEAR]] et tournez-la.",
+      ],
+      gestures: [
+        ["Mode [[TR-REC]], maintenir un pad de pas + bouger une commande", "La valeur est enregistrée sur ce pas (variation affichée, A ou B) ; le pas ne change pas. Plusieurs pads maintenus : sur chacun"],
+        ["Mode [[TR-REC]], appui court sur un pad de pas", "Le pas s'active ou se coupe comme d'origine, au relâchement"],
+        ["[[TR-REC]] + bouger une commande, en lecture", "La valeur est enregistrée sur le pas en cours"],
+        ["[[CLEAR]] + bouger une commande", "Le motion de cette commande dans ce pattern est effacé (A et B)"],
+        ["Changer de pattern", "Le motion du nouveau pattern est joué"],
+      ],
+      notes: [
+        "Les 49 commandes, 16 pas pour la variation A et 16 pour B, un motion par pattern. Écrit en flash 2 s après la dernière modification.",
+        "Une valeur ne change que son pas : le pas suivant sans valeur reprend la valeur de la commande.",
+        "Un pad de pas avec un bouton de modification maintenu (TR-REC, LAST STEP, CLEAR, un mode ou un bouton d'instrument) agit tout de suite, comme d'origine.",
+        "Se combine avec tous les autres mods sauf l'enregistrement de motion (v1).",
+        "Expérimental : la dernière correction (un lock entendu un pas trop tard) est vérifiée en émulation seulement. Si quelque chose ne va pas, ouvrez une issue sur GitHub. Sauvegardez d'abord vos patterns et kits (sauvegarde USB).",
       ],
     },
   },
@@ -260,7 +314,7 @@ export const TUTORIALS = {
         "A kit holds the sound of each instrument, its pan, accent and reverb/delay sends, and the effect types if the setup option \"effects with the kit\" is on. Patterns that share a kit share these; each keeps its own knob values.",
         "During playback, the kit and the knobs change within about 50 ms of the new pattern's start. Stopped, they change about 0.3 s after the pad press, to leave time for a second press.",
         "Flashing a build made before this version erases the knob values (the kit links stay).",
-        "Beta: tested on one TR-8. Back up your patterns and kits (USB backup) first.",
+        "Tested on one TR-8. Back up your patterns and kits (USB backup) first.",
       ],
     },
     fr: {
@@ -288,7 +342,7 @@ export const TUTORIALS = {
         "Un kit contient le son de chaque instrument, son panoramique, son accent et ses envois reverb/delay, et les types d'effets si l'option de setup « effets avec le kit » est active. Les patterns qui partagent un kit partagent cela ; chacun garde ses propres valeurs de potards.",
         "Pendant la lecture, le kit et les potards changent dans les 50 ms environ après le début du nouveau pattern. À l'arrêt, ils changent environ 0,3 s après l'appui sur le pad, le temps de voir si un deuxième appui suit.",
         "Flasher une version antérieure efface les valeurs des potards (les liens de kit restent).",
-        "Bêta : testé sur une TR-8. Sauvegardez d'abord vos patterns et kits (sauvegarde USB).",
+        "Testé sur une TR-8. Sauvegardez d'abord vos patterns et kits (sauvegarde USB).",
       ],
     },
   },
@@ -368,7 +422,7 @@ export const TUTORIALS = {
         "The pad of the current type lights like a stock one. The type is saved with the kit, like a stock type.",
         "After a stock reflash, a kit with one of these types plays type 1 (pad 1).",
         "Combines with every other mod.",
-        "Beta: tested on one TR-8. Back up your patterns and kits (USB backup) first.",
+        "Tested on one TR-8. Back up your patterns and kits (USB backup) first.",
       ],
     },
     fr: {
@@ -396,7 +450,7 @@ export const TUTORIALS = {
         "Le pad du type en cours s'allume comme un pad d'origine. Le type est sauvegardé avec le kit, comme un type d'origine.",
         "Après un retour au firmware d'origine, un kit réglé sur l'un de ces types joue le type 1 (pad 1).",
         "Se combine avec tous les autres mods.",
-        "Bêta : testé sur une TR-8. Sauvegardez d'abord vos patterns et kits (sauvegarde USB).",
+        "Testé sur une TR-8. Sauvegardez d'abord vos patterns et kits (sauvegarde USB).",
       ],
     },
   },
@@ -420,7 +474,7 @@ export const TUTORIALS = {
         "A type out of range, or the value already set, does nothing.",
         "Saved with the kit, like a change on the panel. The TR-8 does not send these CCs.",
         "Combines with every other mod.",
-        "Beta: checked in emulation. Back up your patterns and kits (USB backup) first.",
+        "Tested on one TR-8. Back up your patterns and kits (USB backup) first.",
       ],
     },
     fr: {
@@ -441,7 +495,7 @@ export const TUTORIALS = {
         "Un type hors plage, ou la valeur déjà réglée, ne fait rien.",
         "Sauvegardé avec le kit, comme un changement au panneau. La TR-8 n'envoie pas ces CC.",
         "Se combine avec tous les autres mods.",
-        "Bêta : vérifié en émulation. Sauvegardez d'abord vos patterns et kits (sauvegarde USB).",
+        "Testé sur une TR-8. Sauvegardez d'abord vos patterns et kits (sauvegarde USB).",
       ],
     },
   },
