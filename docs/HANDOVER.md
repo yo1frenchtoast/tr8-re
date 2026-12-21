@@ -769,6 +769,8 @@ is the cross-cutting summary, with what each failure teaches.
   worktree, no conflict (rebased on v1.8 before). `site/beta.json` removed, branch deleted.
 - The anchor of FEASIBILITY.md section E changed with its title: the link in the first
   follow-up on issue #10 opens the file, not the section.
+- Release reply posted (<https://github.com/yo1frenchtoast/tr8-re/issues/10#issuecomment-7927164109>), issue #10 closed. The requester will test when they
+  have a TR-8.
 
 ## 7. External sources
 
