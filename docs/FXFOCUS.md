@@ -125,7 +125,8 @@ every add-on together. `tests/scene_check.mjs`: the animated tutorial.
 
 ## Hardware test
 
-Not done yet. Checklist (build `<base>` + `fxfocus`, with `-midimon` to trace; listen on the MIX
+Not done yet. **Build 50** is ready for it (2026-12-21, `poly-chain-cond-kitlink-kitlock-midimon`
++ `efx-fxcc` + `motion2` + `solo` + `fxfocus`, from commit `93d55a7`). Checklist (listen on the MIX
 OUT or the USB capture):
 
 1. A pattern with SD and CH, the EC row on steps 5 and 13 only, the kit's delay sends on. Hold SD,
