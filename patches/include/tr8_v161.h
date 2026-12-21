@@ -462,6 +462,7 @@ typedef int (*tr8_screen_btn_fn)(void *screen, int id);
  * REC screens"). Step 16 toggles the MUTE mode (Setup[0xD]); in that mode pads 1-11 and the
  * instrument buttons toggle the instrument's mute. */
 typedef void (*tr8_screen_fn1)(void *screen);
+#define TR8_INSTPLAY_VTABLE       0x6007C6CC                     /* [code] screen object word 0  */
 #define TR8_INSTPLAY_EXIT_SLOT    0x6007C6E0                     /* [code] vtable 0x6007C6CC +0x14 */
 #define TR8_INSTPLAY_PRESS_SLOT   0x6007C6E4                     /* [code] +0x18                 */
 #define TR8_INSTPLAY_RELEASE_SLOT 0x6007C6E8                     /* [code] +0x1C                 */
@@ -475,6 +476,17 @@ typedef void (*tr8_screen_fn1)(void *screen);
 #define TR8_FN_INSTREC_PRESS    ((tr8_screen_btn_fn)0x6004D94D)  /* [code] FUN_6004D94C          */
 #define TR8_FN_INSTREC_RELEASE  ((tr8_screen_btn_fn)0x6004D8A1)  /* [code] FUN_6004D8A0          */
 #define TR8_SETUP_MUTE_MODE 0x0D      /* [unit] Setup index 0xD = global id 0x37: MUTE mode on  */
+/* Pad colours of these modes (FUN_60016386 cases 2 and 3): in MUTE mode 0x14 = an instrument that
+ * plays (mauve) and 0x15 = a muted one (white) [unit: the owner, 2026-12-21]. */
+#define TR8_COL_MUTE_ON  0x14
+#define TR8_COL_MUTE_OFF 0x15
+/* Row button LEDs: FUN_60015EFA (repaint bit 0x10, called at 0x60016C70) sets LEDs 0x0B..0x19 off
+ * (FUN_60017722(id, 0, 9)), then in MUTE mode lights LED 0x0F + i for each instrument i that is
+ * not muted (i = the pad index, FUN_6001B238) [code]. */
+typedef void (*tr8_row_leds_fn)(void);
+#define TR8_FN_ROW_LEDS ((tr8_row_leds_fn)0x60015EFB)                /* [code] FUN_60015EFA          */
+#define TR8_LED_INST(i) (0x0F + (i))                             /* [code] instrument button LED */
+#define TR8_HMI_REPAINT_ROW 0x10                                 /* [code] FUN_60015EFA          */
 
 /* Mute gain: FUN_6000DF2A(ctx, mask) sends gain 0.0 (bit i set: muted) or 1.0 to the sound
  * engine for each of the 11 instruments, bit i = panel order (BD SD LT MT HT RS HC CH OH CC RC,

@@ -16,7 +16,7 @@ for (const [mod, scene] of Object.entries(SCENES)) {
   const frames = scene.flatMap((s) => s.frames);
   expect(`${mod}: only controls of the panel`,
          frames.every((f) => [...Object.keys(f.knobs), ...f.lit, ...f.held, ...f.blink, ...f.tap, ...f.sound].every((id) => CONTROLS.includes(id))));
-  expect(`${mod}: 16 pads of known colours`, frames.every((f) => /^[.rgyRB]{16}$/.test(f.pads)));
+  expect(`${mod}: 16 pads of known colours`, frames.every((f) => /^[.rgywRB]{16}$/.test(f.pads)));
   expect(`${mod}: texts fit the display`, frames.every((f) => f.display.length <= 5));
   expect(`${mod}: badges in both languages`, frames.every((f) => !f.badge || (f.badge.en && f.badge.fr)));
   expect(`${mod}: every step has its still frame`, scene.every((s) => s.frames[s.still] && s.frames.every((f) => f.ms > 0)));
@@ -67,7 +67,11 @@ expect("solo: the SOLO mode opens with TAP held and step 16",
        solo[1].frames.some((f) => f.held.includes("tap") && f.tap.includes("pad16")));
 expect("solo: the solos are cleared with CLEAR held and step 16",
        solo[4].frames.some((f) => f.held.includes("clear") && f.tap.includes("pad16")));
-expect("solo: only green pads", solo.every((s) => s.frames.every((f) => /^[.g]{16}$/.test(f.pads))));
+expect("solo: only white and green pads", solo.every((s) => s.frames.every((f) => /^[.gw]{16}$/.test(f.pads))));
+expect("solo: in SOLO mode, the lit instrument buttons are the green pads",
+       solo.every((s) => s.frames.every((f) => !f.pads.includes("w") ||
+         ["BD", "SD", "LT", "MT", "HT", "RS", "HC", "CH", "OH", "CC", "RC"]
+           .every((n, i) => f.lit.includes(n) === (f.pads[i] === "g")))));
 
 // Bar chain (docs/CHAIN.md "Use" and "Behaviour")
 const chain = SCENES.chain;

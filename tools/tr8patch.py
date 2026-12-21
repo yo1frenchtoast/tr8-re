@@ -372,26 +372,28 @@ PATCHES["motion2"] = {
 # opens a SOLO mode where pads 1-11 and the instrument buttons toggle an instrument's solo;
 # CLEAR + step 16 clears them. The two tail calls of the mute gain function FUN_6000DF2A get the
 # instruments that are not soloed added to the mute mask; the stock mutes are not changed. The
-# press, release and leave words of the two screens' vtables, and the pad colour calls of
-# FUN_60016386 in modes 2 and 3. 512 bytes at the end of the add-on region; nothing is stored.
+# press, release and leave words of the two screens' vtables (one handler each: the screen's
+# vtable picks the stock one), the pad colour calls of FUN_60016386 in modes 2 and 3 and the row
+# button LED call. 512 bytes at the end of the add-on region; nothing is stored.
 PATCHES["solo"] = {
     "doc": "Solo: INST PLAY/REC, TAP + step 16 = SOLO mode, pads 1-11 solo (docs/SOLO.md)",
     "payload": "patches/solo/payload.json",
     "allowed": [SOLO_IMAGE],
     "keep": [],
     "sites": [
-        (0x6007C6E0, struct.pack("<I", 0x6004F471), "ptr:solo_exit_play"),     # INST PLAY: leave
-        (0x6007C6E4, struct.pack("<I", 0x6004F21D), "ptr:solo_press_play"),    # INST PLAY: press
-        (0x6007C6E8, struct.pack("<I", 0x6004F055), "ptr:solo_release_play"),  # INST PLAY: release
-        (0x6007BEC4, struct.pack("<I", 0x6004DC2D), "ptr:solo_exit_rec"),      # INST REC: leave
-        (0x6007BEC8, struct.pack("<I", 0x6004D94D), "ptr:solo_press_rec"),     # INST REC: press
-        (0x6007BECC, struct.pack("<I", 0x6004D8A1), "ptr:solo_release_rec"),   # INST REC: release
+        (0x6007C6E0, struct.pack("<I", 0x6004F471), "ptr:solo_exit"),     # INST PLAY: leave
+        (0x6007C6E4, struct.pack("<I", 0x6004F21D), "ptr:solo_press"),    # INST PLAY: press
+        (0x6007C6E8, struct.pack("<I", 0x6004F055), "ptr:solo_release"),  # INST PLAY: release
+        (0x6007BEC4, struct.pack("<I", 0x6004DC2D), "ptr:solo_exit"),      # INST REC: leave
+        (0x6007BEC8, struct.pack("<I", 0x6004D94D), "ptr:solo_press"),     # INST REC: press
+        (0x6007BECC, struct.pack("<I", 0x6004D8A1), "ptr:solo_release"),   # INST REC: release
         (0x6004C658, thumb_bl(0x6004C658, 0x6000DF2A, link=False), "b:solo_gain"),  # mute gain
         (0x6004C684, thumb_bl(0x6004C684, 0x6000DF2A, link=False), "b:solo_gain"),  # mute gain
         (0x600165FA, thumb_bl(0x600165FA, 0x6001774E), "solo_led"),     # INST PLAY pad colour
         (0x60016654, thumb_bl(0x60016654, 0x6001774E), "solo_led"),     # INST PLAY pad colour (MUTE)
         (0x600166FC, thumb_bl(0x600166FC, 0x6001774E), "solo_led"),     # INST REC pad colour
         (0x60016754, thumb_bl(0x60016754, 0x6001774E), "solo_led"),     # INST REC pad colour (MUTE)
+        (0x60016C70, thumb_bl(0x60016C70, 0x60015EFA), "solo_rows"),    # row button LEDs (repaint 0x10)
         _addon_pool,
     ],
 }

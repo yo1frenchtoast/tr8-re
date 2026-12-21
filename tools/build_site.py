@@ -221,11 +221,11 @@ SHOWN["solo"] = dict(group="addon", provides=["solo"], status="experimental", do
                      title={"en": "Solo", "fr": "Solo"},
                      text={"en": "Play only the instruments you choose. In INST PLAY or INST REC, TAP + step 16 "
                                  "opens the SOLO mode: pads 1-11 (or the instrument buttons) turn the solo of "
-                                 "an instrument on or off; step 16 leaves. CLEAR + step 16 clears every solo. "
+                                 "an instrument on or off (pad green, button lit); step 16 leaves. CLEAR + step 16 clears every solo. "
                                  "Your mutes are kept and come back when the solos are cleared.",
                            "fr": "Ne jouez que les instruments choisis. En INST PLAY ou INST REC, TAP + pas 16 "
                                  "ouvre le mode SOLO : les pads 1-11 (ou les boutons d'instrument) activent ou "
-                                 "coupent le solo d'un instrument ; le pas 16 en sort. CLEAR + pas 16 efface "
+                                 "coupent le solo d'un instrument (pad vert, bouton allumé) ; le pas 16 en sort. CLEAR + pas 16 efface "
                                  "tous les solos. Vos mutes sont gardés et reviennent quand les solos sont "
                                  "effacés."})
 

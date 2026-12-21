@@ -4,8 +4,9 @@
   python3 tests/emu_solo.py work/patched_solo/appA.bin [--payload patches/solo/payload.json]
 
 Checks the hook sites in the image, then runs the payload's hooks with stubs for the firmware
-functions they call: the button state, the Setup getter (MUTE mode), the stock press, release and
-leave handlers of INST PLAY and INST REC, the mute gain function and the pad colour setter.
+functions they call: the button state, the stock press, release and leave handlers of INST PLAY
+and INST REC (picked by the screen object's vtable), the mute gain function, the pad colour
+setter, the row button LED painter and the button LED setter.
 """
 import json, os, struct, sys
 from unicorn import Uc, UC_ARCH_ARM, UC_MODE_THUMB, UC_HOOK_CODE
@@ -33,11 +34,15 @@ r8 = lambda a: uc.mem_read(a, 1)[0]
 
 SETUP_DB, TAP_STATE, PANEL, CTX = 0x60149F38, 0x60149F28, 0x60149B8C, 0x6012FB60
 TAP, CLEAR, LAST_STEP, BTN0 = 0x2E, 0x1C, 0x1A, 0x21
-SCREEN = 0x60149000                              # any pointer: the stubs only log it
-STUBS = {0x60013168: "held", 0x6001B12E: "setup_get", 0x6000DF2A: "gain", 0x6001774E: "led",
+PLAY_SCR, REC_SCR = 0x60149000, 0x60149100      # screen objects: word 0 = the screen's vtable
+uc.mem_write(PLAY_SCR, struct.pack("<I", 0x6007C6CC))
+uc.mem_write(REC_SCR, struct.pack("<I", 0x6007BEB0))
+SCREEN = PLAY_SCR
+STUBS = {0x60013168: "held", 0x6000DF2A: "gain", 0x6001774E: "led",
+         0x60015EFA: "rows", 0x60017722: "led3",
          0x6004F21C: "play_press", 0x6004F054: "play_release", 0x6004F470: "play_exit",
          0x6004D94C: "rec_press", 0x6004D8A0: "rec_release", 0x6004DC2C: "rec_exit"}
-log, held, setup = [], set(), {}
+log, held = [], set()
 
 def hook(uc, addr, size, _):
     name = STUBS[addr]
@@ -45,9 +50,10 @@ def hook(uc, addr, size, _):
     ret = 0
     if name == "held":
         ret = int(r0 in held)
-    elif name == "setup_get":
-        assert r0 == SETUP_DB, hex(r0)
-        ret = setup.get(r1, 0)
+    elif name == "rows":
+        log.append(("rows",))
+    elif name == "led3":
+        log.append(("led3", r0, r1, uc.reg_read(UC_ARM_REG_R2)))
     elif name == "gain":
         log.append(("gain", r0, r1))
     elif name == "led":
@@ -81,25 +87,26 @@ def expect(name, got, want):
 
 mask = lambda: r16(S["solo_mask"])
 mode = lambda: r8(S["solo_mode"])
+SCR = {"play": PLAY_SCR, "rec": REC_SCR}
 def press(id, *mods, scr="play"):
     held.clear(); held.update(mods); held.add(id); log.clear(); w16(PANEL, 0)
-    return call(S[f"solo_press_{scr}"], SCREEN, id)
+    return call(S["solo_press"], SCR[scr], id)
 def release(id, scr="play"):
     held.clear(); log.clear()
-    return call(S[f"solo_release_{scr}"], SCREEN, id)
+    return call(S["solo_release"], SCR[scr], id)
 def tap(id, *mods, scr="play"):
     r = press(id, *mods, scr=scr), list(log), r16(PANEL)
     q = release(id, scr=scr), list(log)
     return r, q
 def reset():
-    call(S["solo_exit_play"], SCREEN)
+    call(S["solo_exit"], PLAY_SCR)
     w16(S["solo_mask"], 0)
 
 # -------------------------------------------------------------------------------- hook sites
 w = lambda a: struct.unpack_from("<I", app, a - 0x60000000)[0]
-for slot, sym in ((0x6007C6E0, "solo_exit_play"), (0x6007C6E4, "solo_press_play"),
-                  (0x6007C6E8, "solo_release_play"), (0x6007BEC4, "solo_exit_rec"),
-                  (0x6007BEC8, "solo_press_rec"), (0x6007BECC, "solo_release_rec")):
+for slot, sym in ((0x6007C6E0, "solo_exit"), (0x6007C6E4, "solo_press"),
+                  (0x6007C6E8, "solo_release"), (0x6007BEC4, "solo_exit"),
+                  (0x6007BEC8, "solo_press"), (0x6007BECC, "solo_release")):
     expect(f"vtable word 0x{slot:08X} -> {sym}", hex(w(slot)), hex(S[sym] | 1))
 for site in (0x6004C658, 0x6004C684):
     expect(f"b.w at 0x{site:08X} -> solo_gain", app[site - 0x60000000:site - 0x60000000 + 4],
@@ -107,6 +114,7 @@ for site in (0x6004C658, 0x6004C684):
 for site in (0x600165FA, 0x60016654, 0x600166FC, 0x60016754):
     expect(f"bl at 0x{site:08X} -> solo_led", app[site - 0x60000000:site - 0x60000000 + 4],
            thumb_bl(site, S["solo_led"] & ~1))
+expect("bl at 0x60016C70 -> solo_rows", app[0x16C70:0x16C74], thumb_bl(0x60016C70, S["solo_rows"] & ~1))
 
 # -------------------------------------------------------------------------------- stock paths
 reset()
@@ -125,7 +133,7 @@ w16(TAP_STATE, 1)                                # the TAP press armed the tap t
 (r, l, p), (q, lq) = tap(15, TAP)
 expect("TAP + step 16: SOLO mode on, taken", (r, l, mode()), (1, [], 1))
 expect("TAP + step 16: the tap tempo forgets the TAP press", r16(TAP_STATE), 0)
-expect("TAP + step 16: the pads are repainted", p & 0x04, 0x04)
+expect("TAP + step 16: the pads and the row buttons are repainted", p & 0x14, 0x14)
 expect("TAP + step 16: its release is taken too", (q, lq), (1, []))
 (r, l, _), (q, lq) = tap(2)
 expect("SOLO mode, pad 3: LT soloed, taken", (r, l, mask()), (1, [], 0x004))
@@ -151,8 +159,9 @@ expect("CLEAR + step 16: release taken", (q, lq), (1, []))
 reset()
 tap(15, TAP)
 press(5)
-log.clear(); call(S["solo_exit_play"], SCREEN)
+log.clear(); w16(PANEL, 0); call(S["solo_exit"], SCREEN)
 expect("leaving INST PLAY: SOLO mode off, stock leave called", (mode(), log), (0, [("play_exit", SCREEN)]))
+expect("leaving INST PLAY: the stock LEDs are repainted", r16(PANEL) & 0x14, 0x14)
 expect("leaving INST PLAY: the solos stay", mask(), 0x020)
 q = release(5)
 expect("leaving INST PLAY: a later release goes to the stock", (q, log), (7, [("play_release", SCREEN, 5)]))
@@ -160,15 +169,15 @@ expect("leaving INST PLAY: a later release goes to the stock", (q, log), (7, [("
 # INST REC: the same rules on its own stock handlers
 reset()
 (r, l, _), _ = tap(0, scr="rec")
-expect("INST REC, bare pad 1: its stock press", l, [("rec_press", SCREEN, 0)])
+expect("INST REC, bare pad 1: its stock press", l, [("rec_press", REC_SCR, 0)])
 (r, l, _), _ = tap(15, TAP, scr="rec")
 expect("INST REC, TAP + step 16: SOLO mode on", (r, l, mode()), (1, [], 1))
 tap(7, scr="rec")
 expect("INST REC, pad 8: CH soloed", mask(), 0x080)
-log.clear(); call(S["solo_exit_rec"], SCREEN)
-expect("leaving INST REC: SOLO mode off, its stock leave", (mode(), log), (0, [("rec_exit", SCREEN)]))
+log.clear(); call(S["solo_exit"], REC_SCR)
+expect("leaving INST REC: SOLO mode off, its stock leave", (mode(), log), (0, [("rec_exit", REC_SCR)]))
 q = release(0, scr="rec")
-expect("INST REC, a release not taken: its stock release", log, [("rec_release", SCREEN, 0)])
+expect("INST REC, a release not taken: its stock release", log, [("rec_release", REC_SCR, 0)])
 
 # -------------------------------------------------------------------------------- the sound
 def gain(m):
@@ -194,15 +203,28 @@ expect("no solo: pad colours unchanged", [led(0x1D + i, 0x12) for i in (0, 10, 1
 w16(S["solo_mask"], 0x401)
 expect("solo on, MUTE mode off: step 16 green", led(0x2C, 0x15), 0x2A)
 expect("solo on, MUTE mode off: pads unchanged", led(0x1D, 0x12), 0x12)
-setup[0x0D] = 1
 expect("solo on, MUTE mode on: step 16 as the stock paints it", led(0x2C, 0x14), 0x14)
-setup[0x0D] = 0
 tap(15, TAP)
 expect("SOLO mode: soloed pads green", [led(0x1D, 0x12), led(0x1D + 10, 0x2D)], [0x2A, 0x2A])
-expect("SOLO mode: other instrument pads off", [led(0x1D + 1, 0x12), led(0x1D + 9, 0x15)], [0x2D, 0x2D])
+expect("SOLO mode: other instrument pads white (the MUTE mode's muted colour)",
+       [led(0x1D + 1, 0x12), led(0x1D + 9, 0x14)], [0x15, 0x15])
 expect("SOLO mode: step 16 green", led(0x2C, 0x15), 0x2A)
 expect("SOLO mode: roll pads 12-15 unchanged", [led(0x1D + i, 0x12) for i in (11, 14)], [0x12, 0x12])
 expect("the led id is passed unchanged", (log[0][1]), 0x1D + 14)
+w16(S["solo_mask"], 0)
+expect("SOLO mode, no solo: every instrument pad white", [led(0x1D + i, 0x12) for i in range(11)], [0x15] * 11)
+
+# -------------------------------------------------------------------------------- row buttons
+def rows():
+    log.clear(); call(S["solo_rows"])
+    return log
+reset()
+expect("out of SOLO mode: the stock row LEDs only", rows(), [("rows",)])
+w16(S["solo_mask"], 0x401)
+expect("solos out of SOLO mode: the stock row LEDs only", rows(), [("rows",)])
+tap(15, TAP)
+expect("SOLO mode: the stock LEDs, then only the soloed instrument buttons lit",
+       rows(), [("rows",)] + [("led3", 0x0F + i, int(i in (0, 10)), 9) for i in range(11)])
 
 print("ALL PASS" if not fails else f"{fails} FAILED")
 sys.exit(1 if fails else 0)

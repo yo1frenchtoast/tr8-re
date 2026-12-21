@@ -12,8 +12,7 @@ fi
 if [ -z "$LD" ]; then echo "need ld.lld (LLVM) or a Rust toolchain" >&2; exit 1; fi
 CC="clang --target=thumbv7m-none-eabi -mcpu=cortex-m3 -mthumb -Oz -ffreestanding -fno-builtin
     -fno-common -ffunction-sections -fdata-sections -nostdlib -Wall -Wextra -I../include"
-HOOKS="solo_press_play solo_release_play solo_exit_play solo_press_rec solo_release_rec
-       solo_exit_rec solo_gain solo_led"
+HOOKS="solo_press solo_release solo_exit solo_gain solo_led solo_rows"
 $CC -c solo.c -o solo.o
 $LD -T link.ld --gc-sections -e solo_gain $(for h in $HOOKS; do echo -n "-u $h "; done) \
     solo.o -o payload.elf

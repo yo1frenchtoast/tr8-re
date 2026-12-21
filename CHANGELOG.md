@@ -19,8 +19,9 @@ Idea and request by [yesfuckingplease](https://github.com/yesfuckingplease) in
   instrument buttons, turn the solo of an instrument on or off; step 16 leaves the mode. CLEAR +
   step 16 clears every solo. While a solo is on, only the soloed instruments sound. The stock
   mutes are kept and come back when the solos are cleared. Nothing is stored. An add-on: it
-  combines with every mod and with the other add-ons. Emulation only, **not yet checked on a
-  TR-8**.
+  combines with every mod and with the other add-ons. Unit: checked on a TR-8 (builds 47
+  and 48). In SOLO mode, pads 1-11 are white, green when soloed, and only the buttons of the
+  soloed instruments are lit.
 - Motion v2 now ends at `0x602A0787`: solo has the last 512 bytes of the add-on region. The
   motion v2 code does not change.
 

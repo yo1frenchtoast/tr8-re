@@ -1120,14 +1120,24 @@ Press handler, INST PLAY [code] (INST REC is the same for these ids):
   mute Setup index: table `0x6006165C` + 0x2C, 0x20 BD, 0x27 SD, ... 0x3B RS, 0x40 HC, ... = ids
   `0x4A`... `0x7E`), else it plays the pad (hit ids from the table at `0x6006165C`).
 - Instrument buttons 0x21-0x2B: in MUTE mode, toggle the mute of `FUN_6001B238(id - 0x21)`, the
-  same table as the pads; else declined. So button 0x26 (HC, section 9) indexes the RS mute,
-  as pad 6 does [code; not checked on the unit].
+  same table as the pads; else declined [code]. The solo add-on uses the same index with the
+  gain bits of "Mute gain mask": on the unit the HC button solos HC and the RS button RS [unit,
+  build 47, 2026-12-21]. This does not agree with "0x26 = HC" in section 9 (POLY.md test 2,
+  player order): not resolved.
 - Pads 12-15 (ids 11-14): the roll bits (Setup[0xE]).
 The release handler ends the pad hit of pads 1-11 [code: disassembly]. The step LEDs of these
 modes are painted by `FUN_60016386` cases 2 and 3 (section 11): in MUTE mode pads 1-11 get colour
-`0x15` (muted) or `0x14`, and step 16 `0x14` (`0x15` out of the MUTE mode); the calls to
+`0x15` (muted: white) or `0x14` (mauve), and step 16 `0x14` (`0x15` out of the MUTE mode) [code;
+colours seen by the owner, 2026-12-21]; the calls to
 `FUN_6001774E` are at `0x600165FA` and `0x60016654` (mode 2), `0x600166FC` and `0x60016754` (mode 3).
 Palette: `0x14` = `(1, 9, 9)`, `0x15` = `(1, 0, 7)`, `0x12` = `(1, 9, 1)` [code].
+The row button LEDs are painted by `FUN_60015EFA` (repaint bit `0x10`, its only call is
+`0x60016C70` in `FUN_60016C08`): it sets LEDs `0x0B`-`0x19` off with `FUN_60017722(id, 0, 9)`
+(AC RV EC SC = `0x0B`-`0x0E`, instruments `0x0F + i`); in modes 2 and 3 with the MUTE mode on it
+lights `0x0F + i` for each instrument i that is not muted (i = the pad index, `FUN_6001B238`);
+in mode 4 with a row button held, the kit's sends; else the selected instrument (Setup[7] + 0x0B)
+when Setup[8] is set [code]. The INST PLAY and INST REC enter handlers set repaint bit `0x10`
+(`0x14 | 0x08`, `0x0C | 0x10`) [code].
 
 ### The TR-REC screen: a step pad toggles on press
 

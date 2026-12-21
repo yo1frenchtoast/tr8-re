@@ -15372,8 +15372,8 @@
     "fr": "Solo"
    },
    "text": {
-    "en": "Play only the instruments you choose. In INST PLAY or INST REC, TAP + step 16 opens the SOLO mode: pads 1-11 (or the instrument buttons) turn the solo of an instrument on or off; step 16 leaves. CLEAR + step 16 clears every solo. Your mutes are kept and come back when the solos are cleared.",
-    "fr": "Ne jouez que les instruments choisis. En INST PLAY ou INST REC, TAP + pas 16 ouvre le mode SOLO : les pads 1-11 (ou les boutons d'instrument) activent ou coupent le solo d'un instrument ; le pas 16 en sort. CLEAR + pas 16 efface tous les solos. Vos mutes sont gard\u00e9s et reviennent quand les solos sont effac\u00e9s."
+    "en": "Play only the instruments you choose. In INST PLAY or INST REC, TAP + step 16 opens the SOLO mode: pads 1-11 (or the instrument buttons) turn the solo of an instrument on or off (pad green, button lit); step 16 leaves. CLEAR + step 16 clears every solo. Your mutes are kept and come back when the solos are cleared.",
+    "fr": "Ne jouez que les instruments choisis. En INST PLAY ou INST REC, TAP + pas 16 ouvre le mode SOLO : les pads 1-11 (ou les boutons d'instrument) activent ou coupent le solo d'un instrument (pad vert, bouton allum\u00e9) ; le pas 16 en sort. CLEAR + pas 16 efface tous les solos. Vos mutes sont gard\u00e9s et reviennent quand les solos sont effac\u00e9s."
    },
    "credits": [
     {
@@ -15391,32 +15391,32 @@
     {
      "addr": 1611122400,
      "orig": "71f40460",
-     "repl": "ptr:solo_exit_play"
+     "repl": "ptr:solo_exit"
     },
     {
      "addr": 1611122404,
      "orig": "1df20460",
-     "repl": "ptr:solo_press_play"
+     "repl": "ptr:solo_press"
     },
     {
      "addr": 1611122408,
      "orig": "55f00460",
-     "repl": "ptr:solo_release_play"
+     "repl": "ptr:solo_release"
     },
     {
      "addr": 1611120324,
      "orig": "2ddc0460",
-     "repl": "ptr:solo_exit_rec"
+     "repl": "ptr:solo_exit"
     },
     {
      "addr": 1611120328,
      "orig": "4dd90460",
-     "repl": "ptr:solo_press_rec"
+     "repl": "ptr:solo_press"
     },
     {
      "addr": 1611120332,
      "orig": "a1d80460",
-     "repl": "ptr:solo_release_rec"
+     "repl": "ptr:solo_release"
     },
     {
      "addr": 1610925656,
@@ -15449,6 +15449,11 @@
      "repl": "solo_led"
     },
     {
+     "addr": 1610706032,
+     "orig": "fff743f9",
+     "repl": "solo_rows"
+    },
+    {
      "addr": 1610679464,
      "orig": "88092860",
      "repl": {
@@ -15467,25 +15472,23 @@
     {
      "section": ".solo_text",
      "addr": 1613367176,
-     "data": "014a00f003b800bf1df204602de9f0412f4e05461a2017460c46b04728b1284621463a46bde8f04110470f2c0dd12e20b04758b327480178b1fa81f14909017025480021a0f89c132de0dff8888098f800000028e3d01c20b0470028dfd1a4f121000b2828bf4ff0ff300b2c38bf2046b0f1ff3fd3dd012101fa00f0b8f8021048403f2ca8f802000dd918e01c20b04718b110480021418005e00e4801780029bdd00021017004f01f000121094a01fa00f0610902eb81014a68104348600648018841f0040101800120bde8f08100bf6931016064092a608c9b1460014afff795bf00bf4dd90460014a00f003b800bf55f00460b0b53f2910d801f01f030124084d04fa03f34c0905eb840465681d4204d025ea030060600120b0bdbde8b040104700bf64092a60014afff7e3bf00bfa1d80460034900220a70c1e901220249084700bf64092a6071f40460034900220a70c1e901220249084700bf64092a602ddc0460044a40f2ff7352889343002a024a18bf1943104764092a602bdf0060b0b50d46114904461d380a784ab10a2812d849882a2521fa00f0c00708bf2d250de00f280bd1488848b10948094b0d2100229847002800e00f2808bf2a25064a20462946bde8b040104700bf64092a60389f14602fb101604f770160"
+     "data": "2de9f04110290f46234e05460c46a8bf213f1c20b04780461a20b04740b1284600f040f8426828462146bde8f04110470f2c0bd12e20b047b0b11848017881f00101017016480021018013e0134801780029e4d0b8f1000fe1d10a2fdfd801214288b940514004e00c48b8f1000f0dd000214180204600f023f808494a681043486000f02bf80120bde8f08101780029c5d000210170ede76931016078092a60289f14600168054b0348024a994208bf1046704760092a606c092a60ccc607600f2806d9a0f121010a2984bf002070471138012101fa00f07047d4d40248018841f01401018070478c9b1460b0b5054608460c46fff7e4ff08494a68024204d022ea000048600120b0bd2846fff7caff826828462146bde8b040104778092a6010b504460648002141600170fff7d6ff2046fff7b7ff01682046bde81040084778092a60044a40f2ff7352889343002a024a18bf1943104778092a602bdf006010b50d4aa0f11d030f2b147806d11cb9528815290cd15ab12a2109e00a2b07d834b15188d940c9074ff02a0108bf1521024abde81040104778092a604f770160f8b50a4880470a4c207870b1094f00250b2656b160880922e84000f0010105f10f00b847013e0135f3e7f8bdfb5e016078092a602377016071f404601df2046055f004602ddc04604dd90460a1d80460"
     },
     {
      "section": ".solo_data",
-     "addr": 1613367652,
-     "data": "000000000000000000000000"
+     "addr": 1613367672,
+     "data": "0000000000000000"
     }
    ],
    "symbols": {
-    "solo_press_play": 1613367177,
-    "solo_release_play": 1613367409,
-    "solo_exit_play": 1613367485,
-    "solo_press_rec": 1613367397,
-    "solo_release_rec": 1613367473,
-    "solo_exit_rec": 1613367509,
-    "solo_gain": 1613367533,
-    "solo_led": 1613367561,
-    "solo_mode": 1613367652,
-    "solo_mask": 1613367654
+    "solo_press": 1613367177,
+    "solo_release": 1613367413,
+    "solo_exit": 1613367465,
+    "solo_gain": 1613367501,
+    "solo_led": 1613367529,
+    "solo_rows": 1613367593,
+    "solo_mode": 1613367672,
+    "solo_mask": 1613367674
    },
    "ram": []
   }
