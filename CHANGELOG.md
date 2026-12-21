@@ -16,6 +16,7 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 - Web flasher: the mods are a compact list, one line each with a short sentence, grouped by use
   (sequencer, patterns and kits, effects, live playing). "Details" unfolds the full text; the
   credits stay on the line. New buttons tick all the compatible mods, or none.
+- Web flasher: the hidden delay type 9 (flanger) says what TIME and FEEDBACK do, as measured.
 - Space for new add-ons: motion v2's region now ends at `0x60299A87`, which leaves 25 KB free in
   the add-on region. No payload changes, and a built file is the same as with v1.9.
 

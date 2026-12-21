@@ -510,7 +510,7 @@ export const TUTORIALS = {
       gestures: [
         ["DELAY type selection, pad [[1]]-[[8]]", "The stock types, as before"],
         ["Pad [[9]] (type 8)", "Band-reject filter: [[TIME]] moves the cut band; [[LEVEL]] = dry/wet"],
-        ["Pad [[10]] (type 9)", "Flanger"],
+        ["Pad [[10]] (type 9)", "Flanger: [[FEEDBACK]] = resonance; a high [[TIME]] gives more bass and a wider sound"],
         ["Pad [[11]] (type 10)", "Short delay: a comb at low [[TIME]], echoes at high [[TIME]]; [[FEEDBACK]] = repeats"],
         ["Pad [[12]] (type 11)", "Phaser with fixed notches; [[TIME]] and [[FEEDBACK]] change little"],
         ["Pad [[13]] (type 13)", "Distortion: [[TIME]] = gain, [[FEEDBACK]] = high-pass filter"],
@@ -520,7 +520,7 @@ export const TUTORIALS = {
         ["REVERB type selection, pad [[9]]-[[15]]", "Seven hidden reverbs: 9 long and dark, 10 short and dark, 11 medium and wide, 12 loud and immediate, 13 close to pad 1, 14 as 11 but brighter, 15 close to the plate (pad 4)"],
       ],
       notes: [
-        "The table gives the default choice. Under the mod cards, the flasher lets you put any delay type (0-16) on each of the pads 9-16 before you build.",
+        "The table gives the default choice. Under the list of mods, the flasher lets you put any delay type (0-16) on each of the pads 9-16 before you build.",
         "The pad of the current type lights like a stock one. The type is saved with the kit, like a stock type.",
         "After a stock reflash, a kit with one of these types plays type 1 (pad 1).",
         "Combines with every other mod.",
@@ -538,7 +538,7 @@ export const TUTORIALS = {
       gestures: [
         ["Sélection du type de DELAY, pad [[1]]-[[8]]", "Les types d'origine, comme avant"],
         ["Pad [[9]] (type 8)", "Filtre coupe-bande : [[TIME]] déplace la bande coupée ; [[LEVEL]] = dry/wet"],
-        ["Pad [[10]] (type 9)", "Flanger"],
+        ["Pad [[10]] (type 9)", "Flanger : [[FEEDBACK]] = résonance ; [[TIME]] haut donne plus de graves et un son plus large"],
         ["Pad [[11]] (type 10)", "Delay court : un peigne avec [[TIME]] bas, des échos avec [[TIME]] haut ; [[FEEDBACK]] = répétitions"],
         ["Pad [[12]] (type 11)", "Phaser à creux fixes ; [[TIME]] et [[FEEDBACK]] changent peu"],
         ["Pad [[13]] (type 13)", "Distorsion : [[TIME]] = gain, [[FEEDBACK]] = filtre passe-haut"],
@@ -548,7 +548,7 @@ export const TUTORIALS = {
         ["Sélection du type de REVERB, pad [[9]]-[[15]]", "Sept reverbs cachées : 9 longue et sombre, 10 courte et sombre, 11 moyenne et large, 12 forte et immédiate, 13 proche du pad 1, 14 comme la 11 en plus brillante, 15 proche de la plate (pad 4)"],
       ],
       notes: [
-        "Le tableau donne le choix par défaut. Sous les cartes des mods, le flasher permet de mettre n'importe quel type de delay (0 à 16) sur chacun des pads 9 à 16 avant de construire.",
+        "Le tableau donne le choix par défaut. Sous la liste des mods, le flasher permet de mettre n'importe quel type de delay (0 à 16) sur chacun des pads 9 à 16 avant de construire.",
         "Le pad du type en cours s'allume comme un pad d'origine. Le type est sauvegardé avec le kit, comme un type d'origine.",
         "Après un retour au firmware d'origine, un kit réglé sur l'un de ces types joue le type 1 (pad 1).",
         "Se combine avec tous les autres mods.",

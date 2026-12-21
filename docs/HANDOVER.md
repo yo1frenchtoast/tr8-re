@@ -806,6 +806,8 @@ is the cross-cutting summary, with what each failure teaches.
   11 mods. `LINES` in `tools/build_site.py` holds the family and the short sentence of each mod;
   the full text is behind "Details". The credits must stay outside the unfolded part (CLAUDE.md,
   "Permanent rule: credits").
+- The texts of the hidden delay types compared with EFX.md "Measured with the knobs": type 9 had no
+  knob text (added). Open: type 14, heard as an LFO filter but measured as a peak filter.
 
 ## 7. External sources
 

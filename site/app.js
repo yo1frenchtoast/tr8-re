@@ -114,6 +114,7 @@ const DELAY_TYPES = [
 ];
 const KNOBS = {   // what TIME and FEEDBACK do, heard or measured (docs/EFX.md)
   8: ["TIME moves the cut band, LEVEL = dry/wet", "TIME déplace la bande coupée, LEVEL = sec/mouillé"],
+  9: ["FEEDBACK = resonance, high TIME = more bass, wider", "FEEDBACK = résonance, TIME haut = plus de graves, plus large"],
   10: ["TIME = delay length, FEEDBACK = repeats", "TIME = longueur du delay, FEEDBACK = répétitions"],
   11: ["TIME and FEEDBACK change little", "TIME et FEEDBACK changent peu"], 13: ["TIME = gain, FEEDBACK = high-pass", "TIME = gain, FEEDBACK = passe-haut"],
   14: ["TIME = LFO rate, FEEDBACK = cutoff", "TIME = vitesse du LFO, FEEDBACK = coupure"],

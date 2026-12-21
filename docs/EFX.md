@@ -160,6 +160,10 @@ above 1 kHz there, a low-pass here), this one has knob sweeps and a dry take fro
 The type 16 result is solid. The others are one take per setting and read [hyp]. The LFO rates
 could not be measured: the method locked onto the pattern's step rate.
 
+Type 14 is not settled: by ear it is an LFO filter with TIME = rate, and this table reads TIME as
+the frequency of a peak filter. The web flasher shows what was heard. To settle it: hold a long
+sound and turn TIME; a movement that gets faster is the rate of an LFO.
+
 Type 12 is left out: the owner heard nothing of use in it.
 
 **How** (`patches/efx/efx.c`, `tools/tr8patch.py` `PATCHES["efx"]`). Two changes:
@@ -235,7 +239,7 @@ known to run a delay program there [hyp]. The high-pass filter and a reverb do r
 type of each pad 9-16 is chosen when the firmware is built, not on the unit. The owner's idea
 (2026-12-06): let each user pick the types they want, with the descriptions of the effect sheets.
 
-- Web flasher: when the build has the hidden delay types, a block under the mod cards shows one
+- Web flasher: when the build has the hidden delay types, a block under the list of mods shows one
   list per pad 9-16 with the delay types 0-16 (Roland's names for 0-7; for 8-16, what was heard and measured: "Measured with the knobs").
   The choice is kept in the browser. "Back to the default choice" gives the table above.
 - Patcher: `tools/tr8patch.py IN OUT --patch efx --efx-pick 16,13,14,8,9,10,11,12` (eight types,
