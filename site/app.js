@@ -61,25 +61,29 @@ const FR = {
   "beta.hint": "Des fonctions en cours de test avant d'arriver ici. Chacune est un flasher à part, construit à partir du travail en cours : sauvegardez d'abord vos patterns et kits, et dites-nous sur l'issue si elle marche sur votre TR-8.",
 };
 const MSG = {
-  en: { tested: "Tested on a TR-8", experimental: "Experimental", doc: "How it works", loaded: "loaded", building: "Building…",
+  en: { tested: "Tested on a TR-8", experimental: "Experimental", untested: "Not tested yet",
+        about: { tested: "Checked on a real TR-8.", experimental: "Works in emulation, not fully checked on a TR-8. Tell us what you see.",
+                 untested: "Checked in emulation only, never on a TR-8." }, doc: "How it works", loaded: "loaded", building: "Building…",
         built: "Done. Download the file, then install it (step 4).", progress: "compressing",
         needMod: "Tick at least one mod (step 1).", needFile: "Load the official update file (step 2).",
         needAccept: "Tick the box above to build.",
         conflict: (a) => `${a}: cannot be combined with the other ticked mods. Choose one:`,
         clash: (a) => (a ? `Conflict with: ${a}` : "Conflict with the other ticked mods"),
-        keepOnly: (a) => `Keep only: ${a}`, drop: (a) => `Remove: ${a}`,
+        keep: (a, b) => `Keep: ${a} (removes ${b})`, drop: (a) => `Remove: ${a}`,
         onlyWith: (a) => (a ? `Combines only with: ${a}` : "Does not combine with the other mods"),
         first: "First session", gestures: "Gestures", notes: "Good to know", fulldoc: "Full documentation",
         gesture: "Gesture", result: "Result", betaOf: "Test build of", issue: "Issue",
         player: { name: "Animated tutorial", play: "Play", pause: "Pause", prev: "Previous step",
                   next: "Next step", step: "Step", hold: "HOLD" } },
-  fr: { tested: "Testé sur TR-8", experimental: "Expérimental", doc: "Fonctionnement", loaded: "chargé", building: "Construction…",
+  fr: { tested: "Testé sur TR-8", experimental: "Expérimental", untested: "Pas encore testé",
+        about: { tested: "Vérifiés sur une vraie TR-8.", experimental: "Marche en émulation, pas entièrement vérifié sur TR-8. Dites-nous ce que vous constatez.",
+                 untested: "Vérifié en émulation seulement, jamais sur une TR-8." }, doc: "Fonctionnement", loaded: "chargé", building: "Construction…",
         built: "Terminé. Téléchargez le fichier, puis installez-le (étape 4).", progress: "compression",
         needMod: "Cochez au moins un mod (étape 1).", needFile: "Chargez le fichier de mise à jour officiel (étape 2).",
         needAccept: "Cochez la case ci-dessus pour construire.",
         conflict: (a, n) => `${a} : ne se ${n > 1 ? "combinent" : "combine"} pas avec les autres mods cochés. Choisissez :`,
         clash: (a) => (a ? `En conflit avec : ${a}` : "En conflit avec les autres mods cochés"),
-        keepOnly: (a) => `Garder seulement : ${a}`, drop: (a) => `Retirer : ${a}`,
+        keep: (a, b) => `Garder : ${a} (retire ${b})`, drop: (a) => `Retirer : ${a}`,
         onlyWith: (a) => (a ? `Se combine seulement avec : ${a}` : "Ne se combine pas avec les autres mods"),
         first: "Premier essai", gestures: "Gestes", notes: "Bon à savoir", fulldoc: "Documentation complète",
         gesture: "Geste", result: "Résultat", betaOf: "Version de test de", issue: "Issue",
@@ -192,6 +196,16 @@ function features() {
   return Object.entries(manifest.patches).filter(([, p]) => p.provides.length === 1);
 }
 
+// The states of the mods, in the order of their sections in the list ("status" in
+// tools/build_site.py). A section without mods is not shown; an unknown state counts as untested.
+const STATES = ["tested", "experimental", "untested"];
+function stateOf(p) {
+  return STATES.includes(p.status) ? p.status : "untested";
+}
+function sections() {
+  return STATES.map((s) => [s, features().filter(([, p]) => stateOf(p) === s)]).filter(([, list]) => list.length);
+}
+
 function checked() {
   return [...$("mods").querySelectorAll("input:checked")].map((i) => i.value);
 }
@@ -239,6 +253,13 @@ function hasPick(names) {
 // it with those kept before it.
 function buildable(feats) {
   return feats.reduce((kept, f) => (patchesFor([...kept, f]) ? [...kept, f] : kept), []);
+}
+
+// The ticked mods that stay when the user keeps the mods "wanted": those, then every other ticked
+// mod that can still be built with them. Only the mods in conflict go.
+function keeping(wanted, sel) {
+  const kept = buildable([...wanted, ...sel.filter((f) => !wanted.includes(f))]);
+  return sel.filter((f) => kept.includes(f));
 }
 
 // The mods ticked when the page opens: the tested ones, and on a beta page the beta's own first.
@@ -299,7 +320,8 @@ function renderWhy() {
     });
     return b;
   };
-  const ways = () => (bad.length ? [way(m.keepOnly(titles(bad)), (f) => bad.includes(f)),
+  const stay = bad.length ? keeping(bad, checked()) : [], gone = checked().filter((f) => !stay.includes(f));
+  const ways = () => (bad.length ? [way(m.keep(titles(bad.filter((f) => stay.includes(f))), titles(gone)), (f) => stay.includes(f)),
     way(m.drop(titles(bad)), (f) => !bad.includes(f))] : []);
   $("ways").hidden = !bad.length;
   $("ways").replaceChildren(...ways());
@@ -319,37 +341,43 @@ function renderMods() {
   if (!manifest) return;
   const box = $("mods"), sel = box.children.length ? checked() : defaultMods();
   box.replaceChildren();
-  for (const [, p] of features()) {
-    const card = $("mod-card").content.firstElementChild.cloneNode(true);
-    const cb = card.querySelector("input");
-    cb.value = p.provides[0];
-    cb.checked = sel.includes(cb.value);
-    cb.addEventListener("change", () => {
-      if (cb.checked) guideTab = cb.value;          // show the tutorial of the mod just ticked
-      refresh();
-    });
-    card.querySelector(".mod-title").textContent = p.title[lang];
-    card.querySelector(".mod-text").textContent = p.text[lang];
-    const tag = card.querySelector(".tag");
-    tag.textContent = MSG[lang][p.status === "tested" ? "tested" : "experimental"];
-    tag.classList.toggle("exp", p.status !== "tested");
-    const limit = card.querySelector(".mod-limit");
-    limit.hidden = !isLimited(cb.value);
-    limit.textContent = MSG[lang].onlyWith(titles(partners(cb.value)));
-    const credit = card.querySelector(".mod-credit");
-    for (const c of p.credits ?? []) {
-      const who = el("a", null, c.name);
-      who.href = `https://github.com/${c.login}`;
-      who.target = "_blank";
-      who.rel = "noopener";
-      credit.append(el("span", null, `${c.role[lang]} `, who));
-      credit.hidden = false;
-    }
-    const doc = card.querySelector(".mod-doc");
-    doc.href = REPO + p.doc;
-    doc.textContent = `${MSG[lang].doc} →`;
-    box.append(card);
+  for (const [state, list] of sections()) {
+    const head = el("h3", `mods-state ${state}`, MSG[lang][state]);
+    head.append(el("small", null, MSG[lang].about[state]));
+    box.append(head, ...list.map(([, p]) => modCard(p, sel)));
   }
+}
+
+function modCard(p, sel) {
+  const card = $("mod-card").content.firstElementChild.cloneNode(true);
+  const cb = card.querySelector("input");
+  cb.value = p.provides[0];
+  cb.checked = sel.includes(cb.value);
+  cb.addEventListener("change", () => {
+    if (cb.checked) guideTab = cb.value;          // show the tutorial of the mod just ticked
+    refresh();
+  });
+  card.querySelector(".mod-title").textContent = p.title[lang];
+  card.querySelector(".mod-text").textContent = p.text[lang];
+  const tag = card.querySelector(".tag");
+  tag.textContent = MSG[lang][stateOf(p)];
+  tag.classList.toggle("exp", p.status !== "tested");
+  const limit = card.querySelector(".mod-limit");
+  limit.hidden = !isLimited(cb.value);
+  limit.textContent = MSG[lang].onlyWith(titles(partners(cb.value)));
+  const credit = card.querySelector(".mod-credit");
+  for (const c of p.credits ?? []) {
+    const who = el("a", null, c.name);
+    who.href = `https://github.com/${c.login}`;
+    who.target = "_blank";
+    who.rel = "noopener";
+    credit.append(el("span", null, `${c.role[lang]} `, who));
+    credit.hidden = false;
+  }
+  const doc = card.querySelector(".mod-doc");
+  doc.href = REPO + p.doc;
+  doc.textContent = `${MSG[lang].doc} →`;
+  return card;
 }
 
 // The pad picker is shown when the build has the "efx-pick" table (the hidden delay types).

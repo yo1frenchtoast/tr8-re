@@ -794,6 +794,15 @@ is the cross-cutting summary, with what each failure teaches.
 - Local branches already in `main` deleted: `beta/efx-all`, `beta/step-lock`, `research/fxfocus`,
   `research/midimon-trace`. Kept: `poly-euclid`, `beta/samples`.
 
+### 6.28 Web flasher: "Keep" in a conflict (2026-12-21)
+
+- Found by the owner: with every mod ticked, "Keep only: Motion v2" also removed the mods that
+  combine with it. Cause: the button kept only the mods named as the problem. Now `keeping()` in
+  `site/app.js` starts from those and adds back every ticked mod that still builds with them
+  (`tests/site_pick.mjs`).
+- The owner asked for separators by state: `sections()` groups the cards by `status`
+  (`tested`, `experimental`, `untested` in `tools/build_site.py`); only sections with mods show.
+
 ## 7. External sources
 
 - Roland TR-8 Owner's Manual (e02) and MIDI Implementation Chart v1.11 (Roland support site).

@@ -10,6 +10,9 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 
 ## Unreleased
 
+- Web flasher: when two ticked mods conflict, "Keep" removes only the mods in conflict and names
+  them. Before, "Keep only" removed every other ticked mod.
+- Web flasher: the list of mods is split by state (tested on a TR-8, experimental, not tested yet).
 - Space for new add-ons: motion v2's region now ends at `0x60299A87`, which leaves 25 KB free in
   the add-on region. No payload changes, and a built file is the same as with v1.9.
 

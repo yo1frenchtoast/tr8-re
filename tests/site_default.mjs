@@ -13,9 +13,10 @@ const make = new Function("manifest", "beta", "ticked", "page", `
   const $ = () => ({ checked: page.accept });
   ${part("const MSG =", "const REPO =")}
   ${part("function features()", "function checked()")}
+  const titlesOf = (s) => MSG[lang][s] && MSG[lang].about[s];
   const checked = () => ticked.slice();
   ${part("function patchesFor(", "function renderWhy()")}
-  return { defaultMods, patchesFor, whyNot, culprits };`);
+  return { defaultMods, patchesFor, whyNot, culprits, sections, titlesOf, STATES };`);
 const ready = { lang: "en", input: true, accept: true };
 let fails = 0;
 const check = (what, ok, got) => { fails += !ok; console.log(`${ok ? "PASS" : "FAIL"} ${what}: ${JSON.stringify(got)}`); };
@@ -53,6 +54,19 @@ for (const lang of ["en", "fr"]) {
   const sel = ["motion", "poly", "motion2"], m = make(manifest, null, sel, { ...ready, lang });
   check(`${lang}: motion + poly + motion2: motion2 is the cause, and a reason is shown`,
     m.culprits().join() === "motion2" && m.whyNot() !== "", [m.culprits(), m.whyNot()]);
+}
+// The list is split by state: every mod once, tested first, no empty section, an unknown state last.
+for (const lang of ["en", "fr"]) {
+  const m = make(manifest, null, [], { ...ready, lang }), sec = m.sections();
+  const n = Object.values(manifest.patches).filter((p) => p.provides.length === 1).length;
+  check(`${lang}: sections by state`, sec[0][0] === "tested" && sec.every(([, l]) => l.length)
+    && new Set(sec.flatMap(([, l]) => l.map(([k]) => k))).size === n && sec.flatMap(([, l]) => l).length === n
+    && m.STATES.every((s) => m.titlesOf(s)), sec.map(([s, l]) => [s, l.length]));
+}
+{
+  const odd = { ...manifest, patches: { ...manifest.patches, solo: { ...manifest.patches.solo, status: "new" } } };
+  const last = make(odd, null, [], ready).sections().at(-1);
+  check("a mod with an unknown state is shown as not tested", last[0] === "untested" && last[1][0][0] === "solo", last[0]);
 }
 // The conflict logic, also on a v1.6-like list, where the hidden types and the effects by CC combine with nothing else.
 // The message names the mod that does not combine, not the others (owner's report, 2026-12-12).
