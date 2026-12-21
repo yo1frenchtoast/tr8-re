@@ -186,7 +186,7 @@ function showDrop() {
 
 // One card per feature (patches that give a single feature). The build uses the
 // patch whose features are exactly the checked ones (motion + poly -> motion-poly), plus the
-// add-ons (group "addon": efx, fxcc, motion2) that give the checked add-on features: an add-on has
+// add-ons (group "addon": efx, fxcc, motion2, solo) that give the checked add-on features: an add-on has
 // its own part of the add-on region and combines with every patch, unless it "excludes" a feature.
 function features() {
   return Object.entries(manifest.patches).filter(([, p]) => p.provides.length === 1);

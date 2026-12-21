@@ -381,7 +381,54 @@ function unlock() {
   ], 1);
 }
 
+// Solo (docs/SOLO.md "Use"): INST PLAY, a beat of BD, SD, CH; pads green = soloed.
+const BEAT = (i) => [i % 4 === 0 ? "BD" : null, i % 8 === 4 ? "SD" : null, i % 2 === 0 ? "CH" : null].filter(Boolean);
+const SOLO_PADS = set(set(set(OFF, 0, "g"), 7, "g"), 15, "g");    // BD, CH soloed, pad 16 green
+function soloBars(lit, pads, only, n = 16) {
+  return Array.from({ length: n }, (_, i) => ({ lit, pads, cursor: i, ms: 150,
+    sound: BEAT(i).filter((x) => !only || only.includes(x)) }));
+}
+const INST_ON = ["instplay", "start"];
+function soloStart() {
+  return step({}, [
+    { tap: ["instplay"], lit: ["instplay"], ms: 1000 },
+    { tap: ["start"], lit: INST_ON, ms: 300 },
+    ...soloBars(INST_ON, OFF),
+  ], 2);
+}
+function soloMode() {
+  return step({ lit: INST_ON }, [
+    { held: ["tap"], ms: 900 },
+    { held: ["tap"], tap: ["pad16"], pads: set(OFF, 15, "g"), badge: both("SOLO mode", "Mode SOLO"), ms: 1800 },
+    { held: [], ms: 900 },
+  ], 1);
+}
+function soloChoose() {
+  const mode = set(OFF, 15, "g");
+  return step({ lit: INST_ON, pads: mode }, [
+    { tap: ["pad1"], pads: set(mode, 0, "g"), ms: 900 },
+    { tap: ["pad8"], pads: SOLO_PADS, badge: both("Only BD and CH play", "Seuls BD et CH jouent"), ms: 900 },
+    ...soloBars(INST_ON, SOLO_PADS, ["BD", "CH"]),
+  ], 1);
+}
+function soloLeave() {
+  const out = set(OFF, 15, "g");
+  return step({ lit: INST_ON, pads: SOLO_PADS }, [
+    { tap: ["pad16"], pads: out, badge: both("The solos stay", "Les solos restent"), ms: 1400 },
+    ...soloBars(INST_ON, out, ["BD", "CH"]),
+  ], 0);
+}
+function soloClear() {
+  return step({ lit: INST_ON, pads: set(OFF, 15, "g") }, [
+    { held: ["clear"], ms: 900 },
+    { held: ["clear"], tap: ["pad16"], pads: OFF, badge: both("Every instrument plays", "Tous les instruments jouent"), ms: 1600 },
+    { held: [], ms: 300 },
+    ...soloBars(INST_ON, OFF),
+  ], 1);
+}
+
 export const SCENES = {
+  solo: [soloStart(), soloMode(), soloChoose(), soloLeave(), soloClear()],
   chain: [makeBars(), recordBars(), makeB(), playSides(), watchBars(), otherPattern()],
   motion: [startPattern(), recordMove(), playMove(), replaceMove(), eraseMove()],
   poly: [putStepOne(), setLength(), playThree(), showLength(), removeLength()],

@@ -10,6 +10,20 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 
 ## Unreleased
 
+### Solo ([docs/SOLO.md](docs/SOLO.md))
+
+Idea and request by [yesfuckingplease](https://github.com/yesfuckingplease) in
+[issue #9](https://github.com/yo1frenchtoast/tr8-re/issues/9).
+
+- **New (beta):** in INST PLAY or INST REC, TAP + step 16 opens a SOLO mode. Pads 1-11, or the
+  instrument buttons, turn the solo of an instrument on or off; step 16 leaves the mode. CLEAR +
+  step 16 clears every solo. While a solo is on, only the soloed instruments sound. The stock
+  mutes are kept and come back when the solos are cleared. Nothing is stored. An add-on: it
+  combines with every mod and with the other add-ons. Emulation only, **not yet checked on a
+  TR-8**.
+- Motion v2 now ends at `0x602A0787`: solo has the last 512 bytes of the add-on region. The
+  motion v2 code does not change.
+
 ### Motion v2: step locks and motion per pattern ([docs/MOTION2.md](docs/MOTION2.md))
 
 - **New (experimental):** in TR-REC, hold a step pad and move a control: the value is set on that

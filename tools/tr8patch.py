@@ -349,8 +349,9 @@ PATCHES["efx-fxcc"] = {
 # Motion v2 (patches/motion2, docs/MOTION2.md): motion recording and step locks, per pattern, kept
 # in flash at 0x3AE000. An add-on in the region after efx and fxcc: the control and step sites of
 # motion v1 (so not with "motion"), the TR-REC screen's press and release words, and the free
-# call in the screen tick.
-MOTION2_IMAGE = (EFX_IMAGE[1], ADDON_IMAGE[1])
+# call in the screen tick. It ends where the solo add-on starts.
+SOLO_IMAGE = (ADDON_IMAGE[1] - 0x200, ADDON_IMAGE[1])   # solo: the last 512 bytes
+MOTION2_IMAGE = (EFX_IMAGE[1], SOLO_IMAGE[0])
 PATCHES["motion2"] = {
     "doc": "Motion v2: per-pattern motion in flash; TR-REC: hold a step pad and turn a control (docs/MOTION2.md)",
     "payload": "patches/motion2/payload.json",
@@ -366,7 +367,35 @@ PATCHES["motion2"] = {
         _addon_pool,
     ],
 }
-ADDONS = ("efx", "fxcc", "efx-fxcc", "motion2")
+
+# Solo for issue #9 (patches/solo/solo.c, docs/SOLO.md): in INST PLAY and INST REC, TAP + step 16
+# opens a SOLO mode where pads 1-11 and the instrument buttons toggle an instrument's solo;
+# CLEAR + step 16 clears them. The two tail calls of the mute gain function FUN_6000DF2A get the
+# instruments that are not soloed added to the mute mask; the stock mutes are not changed. The
+# press, release and leave words of the two screens' vtables, and the pad colour calls of
+# FUN_60016386 in modes 2 and 3. 512 bytes at the end of the add-on region; nothing is stored.
+PATCHES["solo"] = {
+    "doc": "Solo: INST PLAY/REC, TAP + step 16 = SOLO mode, pads 1-11 solo (docs/SOLO.md)",
+    "payload": "patches/solo/payload.json",
+    "allowed": [SOLO_IMAGE],
+    "keep": [],
+    "sites": [
+        (0x6007C6E0, struct.pack("<I", 0x6004F471), "ptr:solo_exit_play"),     # INST PLAY: leave
+        (0x6007C6E4, struct.pack("<I", 0x6004F21D), "ptr:solo_press_play"),    # INST PLAY: press
+        (0x6007C6E8, struct.pack("<I", 0x6004F055), "ptr:solo_release_play"),  # INST PLAY: release
+        (0x6007BEC4, struct.pack("<I", 0x6004DC2D), "ptr:solo_exit_rec"),      # INST REC: leave
+        (0x6007BEC8, struct.pack("<I", 0x6004D94D), "ptr:solo_press_rec"),     # INST REC: press
+        (0x6007BECC, struct.pack("<I", 0x6004D8A1), "ptr:solo_release_rec"),   # INST REC: release
+        (0x6004C658, thumb_bl(0x6004C658, 0x6000DF2A, link=False), "b:solo_gain"),  # mute gain
+        (0x6004C684, thumb_bl(0x6004C684, 0x6000DF2A, link=False), "b:solo_gain"),  # mute gain
+        (0x600165FA, thumb_bl(0x600165FA, 0x6001774E), "solo_led"),     # INST PLAY pad colour
+        (0x60016654, thumb_bl(0x60016654, 0x6001774E), "solo_led"),     # INST PLAY pad colour (MUTE)
+        (0x600166FC, thumb_bl(0x600166FC, 0x6001774E), "solo_led"),     # INST REC pad colour
+        (0x60016754, thumb_bl(0x60016754, 0x6001774E), "solo_led"),     # INST REC pad colour (MUTE)
+        _addon_pool,
+    ],
+}
+ADDONS = ("efx", "fxcc", "efx-fxcc", "motion2", "solo")
 
 # Effects probe for issue #8 (patches/efx/probe.c, docs/EFX.md): pads 1..8 of DELAY play the
 # delay types 8..13, 16, 15 that the pads do not reach, and the display shows the type. The parameter-

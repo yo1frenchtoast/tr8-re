@@ -760,6 +760,24 @@ clock at 120 BPM, 48 clocks.
   BD SD LT MT HT RS HC CH OH CC RC. Read with `FUN_600528CC` / `FUN_600525D0` / `FUN_6005260A(obj, i)`:
   the mask of the current variation, 0 if muted [code].
 
+### Mute gain mask
+
+The halfword +0x38 of the player context `0x6012FB60` (`DAT_60009918`, the same object as
+`DAT_6000C1F8`) holds one bit per muted instrument, **bit i = panel order** BD SD LT MT HT RS HC
+CH OH CC RC (as the step pads in INST PLAY): the mute change handlers (`FUN_6000C15A` and the
+other cases of the group switch) set it through one setter per instrument (`FUN_6004C696` BD =
+bit 0, `FUN_6004C738` RS = bit 5, `FUN_6004C6CC` HC = bit 6, `FUN_6004C6A8` CC = bit 9,
+`FUN_6004C726` RC = bit 10, ...) [code]. `FUN_6000E71C` queues a pad or MIDI-note trigger only
+when the instrument's bit is clear [code].
+`FUN_6000DF2A(ctx, mask)` sends the gain 0.0 (bit set) or 1.0 for each instrument to the sound
+engine (`FUN_600273BA`... and the last call inline, the parameters `0x3B + i` of the 500 Hz calls
+in section 10) [code]. It is reached only by two tail calls `b.w` at `0x6004C658` and
+`0x6004C684`, at the end of the two helpers that `FUN_60009746` branches to (`0x60009778`,
+`0x6000978A`); `FUN_60009746` is reached from `FUN_600090F6`, whose only reference is the
+pointer at `0x600094EC` in the sequencer code (`seq\task_seq.cpp` area): sequencer task [hyp:
+the pointer is an event handler of that task]. It runs at rest too: the 500 Hz calls [unit,
+section 10]. The solo add-on ([SOLO.md](SOLO.md)) adds bits to this mask.
+
 ### Pattern restart and variation
 
 `FUN_600095F0` restarts the pattern: it resets the counters, loads the panel parameters into the
@@ -1079,6 +1097,37 @@ Consequences for patches:
   it takes the press.
 - The held bitmap is already set when the dispatch is called, so `FUN_60013168` inside such a
   patch sees the pressing button itself as held. [unit: the first chain build's probe]
+
+### INST PLAY and INST REC screens: the MUTE mode
+
+Screens 7 (INST PLAY, Setup[0] = 2) and 8 (INST REC, mode 3) of the screen table `0x6006022C`
+(factories `FUN_600148D0`, `FUN_60014968`) have the vtables `0x6007C6CC` and `0x6007BEB0`, with
+the TR-REC layout [code]:
+
+| Word | INST PLAY | INST REC | Role |
+|---|---|---|---|
+| +0x10 | `FUN_6004F44C` | `FUN_6004DB08` | enter: repaint bits, +0x2C = 1 [hyp] |
+| +0x14 | `FUN_6004F470` | `FUN_6004DC2C` | leave: clears the roll bits (Setup 0xE-0x10) [hyp] |
+| +0x18 | `FUN_6004F21C` | `FUN_6004D94C` | press (screen, id) -> 1 taken / 0 declined |
+| +0x1C | `FUN_6004F054` | `FUN_6004D8A0` | release |
+
+Press handler, INST PLAY [code] (INST REC is the same for these ids):
+- Step 16 (id 15), LAST STEP not held: toggles Setup[0xD], the **MUTE mode** (global id `0x37`
+  [unit]), with `FUN_6004D6F6` (toggle a Setup value). No modifier is checked: TAP or CLEAR held
+  changes nothing.
+- Pads 1-11 (ids 0-10): with CLEAR held, `FUN_600193E0(row id + 4)` clears the row; else
+  `FUN_6004F124(pad, 1)`: in MUTE mode it toggles the instrument's mute (`FUN_6001B238(pad)`, the
+  mute Setup index: table `0x6006165C` + 0x2C, 0x20 BD, 0x27 SD, ... 0x3B RS, 0x40 HC, ... = ids
+  `0x4A`... `0x7E`), else it plays the pad (hit ids from the table at `0x6006165C`).
+- Instrument buttons 0x21-0x2B: in MUTE mode, toggle the mute of `FUN_6001B238(id - 0x21)`, the
+  same table as the pads; else declined. So button 0x26 (HC, section 9) indexes the RS mute,
+  as pad 6 does [code; not checked on the unit].
+- Pads 12-15 (ids 11-14): the roll bits (Setup[0xE]).
+The release handler ends the pad hit of pads 1-11 [code: disassembly]. The step LEDs of these
+modes are painted by `FUN_60016386` cases 2 and 3 (section 11): in MUTE mode pads 1-11 get colour
+`0x15` (muted) or `0x14`, and step 16 `0x14` (`0x15` out of the MUTE mode); the calls to
+`FUN_6001774E` are at `0x600165FA` and `0x60016654` (mode 2), `0x600166FC` and `0x60016754` (mode 3).
+Palette: `0x14` = `(1, 9, 9)`, `0x15` = `(1, 0, 7)`, `0x12` = `(1, 9, 1)` [code].
 
 ### The TR-REC screen: a step pad toggles on press
 
@@ -1713,8 +1762,10 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
   is not zeroed at boot; `patches/combo/ram.c` zeroes it before calling the pool setup. Do not
   move the pool end instead: a table at `0x6007638E` lists SDRAM blocks up to `0x62000000`. The
   chain only uses the pool move to keep the pool off its image region; it needs no patch RAM.
-- **Add-on region (`efx`, `fxcc`; after v1.6).** `0x60290988`-`0x602A0987` (64 KB) above the
-  64 KB, with the RTOS pool start moved to `0x602A0988`. Its patches have their own hook sites
+- **Add-on region (`efx`, `fxcc`, `motion2`, `solo`; after v1.6).** `0x60290988`-`0x602A0987`
+  (64 KB) above the 64 KB, with the RTOS pool start moved to `0x602A0988`. Its parts:
+  `0x60290988` efx and fxcc (256 bytes), `0x60290A88` motion v2, `0x602A0788` solo (the last
+  512 bytes; `SOLO_IMAGE`). Its patches have their own hook sites
   and are applied after any other build (`ADDON_IMAGE` in `tools/tr8patch.py`; DEVELOPING.md,
   "Code space"); when two patches of a build move the pool start, the higher one is kept. No
   literal in the image points into `0x60290000`-`0x602A2FFF`: of the 17 aligned words with a

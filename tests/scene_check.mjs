@@ -56,6 +56,19 @@ expect("motion: TUNE is lit only while a hand turns it, with TR-REC or CLEAR hel
        motion.every((s) => s.frames.every((f) => !f.lit.includes("bdtune") || f.held.length)));
 expect("motion: after CLEAR the knob does not move", new Set(angles(motion[4])).size === 1);
 
+// Solo (docs/SOLO.md "Use")
+const solo = SCENES.solo;
+const sounds = (s) => new Set(s.frames.flatMap((f) => f.sound));
+expect("solo: before and after the solos, BD, SD and CH play",
+       [solo[0], solo[4]].every((s) => ["BD", "SD", "CH"].every((x) => sounds(s).has(x))));
+expect("solo: with BD and CH soloed, only BD and CH play",
+       [solo[2], solo[3]].every((s) => [...sounds(s)].sort().join() === "BD,CH"));
+expect("solo: the SOLO mode opens with TAP held and step 16",
+       solo[1].frames.some((f) => f.held.includes("tap") && f.tap.includes("pad16")));
+expect("solo: the solos are cleared with CLEAR held and step 16",
+       solo[4].frames.some((f) => f.held.includes("clear") && f.tap.includes("pad16")));
+expect("solo: only green pads", solo.every((s) => s.frames.every((f) => /^[.g]{16}$/.test(f.pads))));
+
 // Bar chain (docs/CHAIN.md "Use" and "Behaviour")
 const chain = SCENES.chain;
 const cf = chain.flatMap((s) => s.frames);

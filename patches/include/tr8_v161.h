@@ -454,6 +454,36 @@ typedef int (*tr8_screen_btn_fn)(void *screen, int id);
 #define TR8_TRREC_RELEASE_SLOT 0x6007B71C                        /* [code] vtable word +0x1C     */
 #define TR8_FN_TRREC_PRESS   ((tr8_screen_btn_fn)0x6004C2D1)     /* [code] FUN_6004C2D0 */
 #define TR8_FN_TRREC_RELEASE ((tr8_screen_btn_fn)0x6004C21D)     /* [code] FUN_6004C21C */
+/* ---------------------------------------------------------------- INST PLAY and INST REC screens */
+
+/* Screens 7 (INST PLAY, Setup[0] = 2) and 8 (INST REC, mode 3) of the screen table 0x6006022C
+ * (factories FUN_600148D0, FUN_60014968). Same vtable layout as TR-REC: +0x14 = leave the screen
+ * [hyp: it clears the roll bits], +0x18 = press, +0x1C = release (FINDINGS "INST PLAY and INST
+ * REC screens"). Step 16 toggles the MUTE mode (Setup[0xD]); in that mode pads 1-11 and the
+ * instrument buttons toggle the instrument's mute. */
+typedef void (*tr8_screen_fn1)(void *screen);
+#define TR8_INSTPLAY_EXIT_SLOT    0x6007C6E0                     /* [code] vtable 0x6007C6CC +0x14 */
+#define TR8_INSTPLAY_PRESS_SLOT   0x6007C6E4                     /* [code] +0x18                 */
+#define TR8_INSTPLAY_RELEASE_SLOT 0x6007C6E8                     /* [code] +0x1C                 */
+#define TR8_FN_INSTPLAY_EXIT    ((tr8_screen_fn1)0x6004F471)     /* [code] FUN_6004F470          */
+#define TR8_FN_INSTPLAY_PRESS   ((tr8_screen_btn_fn)0x6004F21D)  /* [code] FUN_6004F21C          */
+#define TR8_FN_INSTPLAY_RELEASE ((tr8_screen_btn_fn)0x6004F055)  /* [code] FUN_6004F054          */
+#define TR8_INSTREC_EXIT_SLOT     0x6007BEC4                     /* [code] vtable 0x6007BEB0 +0x14 */
+#define TR8_INSTREC_PRESS_SLOT    0x6007BEC8                     /* [code] +0x18                 */
+#define TR8_INSTREC_RELEASE_SLOT  0x6007BECC                     /* [code] +0x1C                 */
+#define TR8_FN_INSTREC_EXIT     ((tr8_screen_fn1)0x6004DC2D)     /* [code] FUN_6004DC2C          */
+#define TR8_FN_INSTREC_PRESS    ((tr8_screen_btn_fn)0x6004D94D)  /* [code] FUN_6004D94C          */
+#define TR8_FN_INSTREC_RELEASE  ((tr8_screen_btn_fn)0x6004D8A1)  /* [code] FUN_6004D8A0          */
+#define TR8_SETUP_MUTE_MODE 0x0D      /* [unit] Setup index 0xD = global id 0x37: MUTE mode on  */
+
+/* Mute gain: FUN_6000DF2A(ctx, mask) sends gain 0.0 (bit i set: muted) or 1.0 to the sound
+ * engine for each of the 11 instruments, bit i = panel order (BD SD LT MT HT RS HC CH OH CC RC,
+ * as the step pads in INST PLAY). The mask is the halfword +0x38 of 0x6012FB60, which the mute
+ * change handlers write. Reached only by the two tail calls b.w at 0x6004C658 and 0x6004C684,
+ * from FUN_60009746 (sequencer task, about 500 times a second, also when stopped). */
+typedef void (*tr8_mute_gain_fn)(void *ctx, unsigned mask);
+#define TR8_FN_MUTE_GAIN ((tr8_mute_gain_fn)0x6000DF2B)          /* [code] FUN_6000DF2A          */
+
 /* A free call in the screen tick FUN_60019F2A: bl FUN_60008C98() at 0x60019F64, result used. */
 typedef int (*tr8_void_int_fn)(void);
 #define TR8_FN_TICK_POLL ((tr8_void_int_fn)0x60008C99)           /* [code] FUN_60008C98          */

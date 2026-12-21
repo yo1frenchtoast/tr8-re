@@ -3,7 +3,7 @@
 
   python3 -I tests/check_addon.py TR8_UPD.BIN
 
-An add-on (efx, fxcc, efx-fxcc) is applied after another build: the RTOS pool start goes to the
+An add-on (efx, fxcc, efx-fxcc, motion2, solo) is applied after another build: the RTOS pool start goes to the
 higher of the two moves, the order of the patches does not change the image, the add-on's code
 is above every other payload and below the pool, and a pool start that is not a known move is
 refused.
@@ -40,6 +40,10 @@ for base in ("motion", "motion-poly", "chain", "motion-poly-chain-cond-kitlink-k
 expect("add-on alone moves the pool start", hex(pool(build("efx"))), hex(T.ADDON_IMAGE[1]))
 expect("two add-ons together: efx-fxcc + motion2 on the fullest build", hex(pool(build(
     "poly-chain-cond-kitlink-kitlock", "efx-fxcc", "motion2"))), hex(T.ADDON_IMAGE[1]))
+expect("every add-on together on the fullest build: efx-fxcc + motion2 + solo", hex(pool(build(
+    "poly-chain-cond-kitlink-kitlock", "efx-fxcc", "motion2", "solo"))), hex(T.ADDON_IMAGE[1]))
+expect("solo: the last part of the add-on region, after motion v2",
+       (T.MOTION2_IMAGE[1] == T.SOLO_IMAGE[0], T.SOLO_IMAGE[1] == T.ADDON_IMAGE[1]), (True, True))
 try:   # before 2026-12-16 the patcher wrote fxcc over efx without a word (same free memory)
     with contextlib.redirect_stdout(io.StringIO()):
         build("efx", "fxcc")
@@ -62,7 +66,7 @@ expect("no other build may use the add-on region",
 for n in T.ADDONS:
     pay = T.load_payload(T.PATCHES[n])
     end = max(r["addr"] + len(r["data"]) // 2 for r in pay["regions"])
-    lo, hi = T.MOTION2_IMAGE if n == "motion2" else T.EFX_IMAGE
+    lo, hi = {"motion2": T.MOTION2_IMAGE, "solo": T.SOLO_IMAGE}.get(n, T.EFX_IMAGE)
     expect(f"{n}: payload inside its part of the region", (min(r["addr"] for r in pay["regions"]) >= lo,
                                                           end <= hi), (True, True))
 bad = bytearray(stock); struct.pack_into("<I", bad, T.POOL_SITE - T.BASE, 0x60000000)

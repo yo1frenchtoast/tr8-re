@@ -15,7 +15,7 @@
 #           Its output is shown in the usual order, as soon as it and the jobs before it have
 #           ended. -j 1 runs the jobs one after the other, each line as it comes.
 #   --only LIST    only these jobs: a comma-separated list of job names, globs on job names
-#           ('kitlock-*') or sections (motion, motion2, poly, chain, cond, kitlink, kitlock, efx,
+#           ('kitlock-*') or sections (motion, motion2, solo, poly, chain, cond, kitlink, kitlock, efx,
 #           fxcc, addon, midimon, combo, probe, periph, tools, credits, site)
 #   --changed REF  only the jobs that concern the files changed since REF (commits, staged,
 #           unstaged and new files). The function changed_sections below maps a file to its
@@ -188,6 +188,22 @@ j_motion2_full() {
 }
 job addon-motion2-full "motion2 addon efx fxcc poly chain cond kitlink kitlock" j_motion2_full
 site_ref work/TR8_UPD_poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2.BIN --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2
+# Solo (an add-on, issue #9), alone and with every other add-on on the fullest build.
+job solo          "solo addon"       run solo patched_solo emu_solo.py
+site_ref work/TR8_UPD_solo.BIN --patch solo
+j_solo_full() {
+    local f=poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2__solo p=patches/kitlink/payload_both_poly_chain_cond.json
+    build "work/TR8_UPD_$f.BIN" "work/patched_$f" --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2 --patch solo
+    printf '%-14s ' "poly-chain-cond-kitlink-kitlock + efx-fxcc + motion2 + solo"; echo
+    printf '%-14s ' "  solo";      $PY tests/emu_solo.py "work/patched_$f/appA.bin" | show
+    printf '%-14s ' "  motion2";   $PY tests/emu_motion2.py "work/patched_$f/appA.bin" | show
+    printf '%-14s ' "  fxcc";      $PY tests/emu_fxcc.py "work/patched_$f/appA.bin" --efx | show
+    printf '%-14s ' "  kitlock";   $PY tests/emu_kitlock.py "work/patched_$f/appA.bin" --payload $p | show
+    printf '%-14s ' "  kitlink";   $PY tests/emu_kitlink.py "work/patched_$f/appA.bin" --payload $p | show
+    printf '%-14s ' "  cond";      $PY tests/emu_cond.py "work/patched_$f/appA.bin" --payload $p | show
+}
+job addon-solo-full "solo motion2 addon efx fxcc poly chain cond kitlink kitlock" j_solo_full
+site_ref work/TR8_UPD_poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2__solo.BIN --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2 --patch solo
 job efx-probe     "efx probe"        run efx-probe patched_efx_probe emu_efx.py
 j_efx_probe_midimon() {
     run efx-probe-midimon patched_efx_probe_midimon emu_midimon.py

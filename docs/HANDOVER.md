@@ -6,7 +6,7 @@ working rules the owner gave, and the successes and failures with their causes. 
 repeat the firmware facts ([FINDINGS.md](FINDINGS.md)), the developer guide
 ([DEVELOPING.md](DEVELOPING.md)) or the feature documents; it points to them.
 
-Last update: 2026-12-13. Update it at the end of each piece of work (section 9).
+Last update: 2026-12-21. Update it at the end of each piece of work (section 9).
 
 ## 1. Where things are
 
@@ -44,6 +44,7 @@ Last update: 2026-12-13. Update it at the end of each piece of work (section 9).
 | Effects by MIDI CC (`fxcc`, `efx-fxcc`) | `main` (v1.6, 2026-12-11) | CC 102-104 = effect types, CC 105-115 = delay sends, CC 116-119 + 72-78 = reverb sends; hook on the CC receive call `0x600050CA`, stock parameter write; 168 bytes in the cave (docs/FXCC.md). Owner's idea (2026-12-06): full effect control by MIDI, also to measure the effects with the audio capture | Emulation (`tests/emu_fxcc.py`); builds 37/38 run on the unit; every CC writes the right parameter, out of range refused, stock CCs pass [unit] (monitor trace); sends and types heard in the USB capture [unit]; release build 41 passed 2026-12-11 (sends, types in the USB capture; owner: pads, LED, kit save); CC 104 by ear not checked | (owner) |
 | Hidden delay types (`efx`) and the effects probe (`efx-probe`), issue #8 | `main` (v1.6, 2026-12-11; v1.7, 2026-12-16: with every mod, in the add-on region, and REVERB pads 9-15 = hidden reverb types 8-14) | Feature `efx` (2026-12-06): DELAY step pads 9-16 select the types 8-11, 13-16 (range max of id `0x8A` 7 -> 15, callback map 12..15 -> 13..16; first in the cave, since v1.7 in the add-on region); flasher card `efx` (tested). The probe stays for research | Emulation (`tests/emu_efx_pads.py`, `tests/emu_efx.py`, `tests/emu_midimon.py`); `efx` works on the owner's unit (2026-12-06, builds 34/35; stock reflash with a hidden type not checked). Probe flashed by the owner 2026-12-06 (builds 31, 32): all 9 hidden types heard, type 16 = resonant high-pass filter on the whole mix (EFX.md, hardware test). Build 33 adds the monitor kind `stk` (call chain of a parameter write); on the unit it found the type pad handler `FUN_6004DDF0`: pads above the range max (7) are ignored (EFX.md) | h7g8yf7n6t-alt (issue #8) |
 | Pads of your choice for the hidden delay types (`efx-pick` table) | `main` (v1.6; made on `beta/efx-pick`, then `beta/efx`) | Owner's idea (2026-12-06): the type of each DELAY pad 9-16 is chosen at build time. `efx_pick` = 8 bytes in the efx payload (32 bytes now, 200 with fxcc); `tables` in the patch spec and in `site/patches.json`; `--efx-pick` in the patcher; a list per pad under the cards in the flasher (EN/FR, kept in the browser). Effect sheets page (claude.ai, private) to collect the descriptions | Emulation (`emu_efx_pads.py --pick`, `site_check.mjs` with a table and two refusals); flasher seen in headless Firefox. Build 39 = `efx-fxcc-midimon --efx-pick 16,9,10,11,13,14,15,8` (pads 9 and 16 swapped) passed on the owner's unit 2026-12-11: table read by the monitor, pad values traced, pad 9 = type 16 and pad 16 = type 8 measured in the USB capture (EFX.md) | (owner) |
+| Solo (`solo`), issue #9 | `beta/solo` (local, not committed) | Add-on: INST PLAY/REC, TAP + step 16 = SOLO mode, pads 1-11 solo, CLEAR + step 16 clears; on top of the stock mutes (docs/SOLO.md) | Emulation (`tests/emu_solo.py`); unit not done | yesfuckingplease (issue #9) |
 | Euclidean fill (poly) | `poly-euclid` (local) | WIP, set aside by the owner (2026-12-02) | None | - |
 
 Open requests:
@@ -78,6 +79,15 @@ Open requests:
   requester said they cannot test and agreed to the release: **merged into `main` and released in
   v1.7 (2026-12-16)**, `beta/efx-all` deleted, issue answered and closed. Motion v2 was not in
   this branch: it stays uncommitted on `beta/step-lock`, to rebase on v1.7.
+
+- **#9 (solo).** Asked by yesfuckingplease on 2026-12-20 (did not tick "I have a TR-8"). Owner's
+  choices (2026-12-21): a SOLO mode as the requester proposed (INST PLAY / INST REC, TAP + step 16,
+  pads 1-11 or instrument buttons, step 16 leaves, CLEAR + step 16 clears), solo on top of the
+  stock mutes (the mutes are kept). Done on local branch `beta/solo` (from `main`, not committed
+  or pushed): add-on `solo` ([SOLO.md](SOLO.md)), the last 512 bytes of the add-on region,
+  credited everywhere, `site/beta.json`. Emulation only. Next: the owner's go to commit and push
+  the beta, a unit build (`<base>` + `solo`, checklist in SOLO.md), then the issue reply (draft
+  shown to the owner first).
 
 ## 3. Next steps, in order
 
@@ -676,6 +686,27 @@ is the cross-cutting summary, with what each failure teaches.
   flasher. `apply_all` and the JS `build` now refuse overlapping payloads (DEVELOPING.md,
   pitfalls; `tests/check_addon.py`, `tests/site_check.mjs`).
 - Also fixed: the tutorials of kitlink, efx and fxcc still said "Beta" after their release.
+
+### 6.23 Solo, issue #9 (2026-12-21, `beta/solo`)
+
+- The stock mute ends in one function, `FUN_6000DF2A(ctx, mask)` (gain 0.0/1.0 per instrument),
+  reached only by two `b.w` tail calls: one hook site pair gives the solo without writing the
+  stock mute state, so "solo on top of the mutes" costs nothing (FINDINGS "Mute gain mask").
+- The press and release sites before the screen (`0x60013842`, `0x600137D2`) are chain's and
+  cond's, and the free tick call is motion2's: an add-on cannot use them. The INST PLAY and INST
+  REC screens' own vtable words (press, release, leave) were free, as the TR-REC ones were for
+  motion2. The screen table entry's word 0 points to the factory pointer; the vtable is the
+  factory's literal (FINDINGS "INST PLAY and INST REC screens").
+- Two traps: the instrument bits of the mute mask are in panel order (no RS/HC swap, unlike the
+  player masks); the stock MUTE mode indexes the instrument buttons with `id - 0x21`, the pad
+  table, so the HC button (0x26) indexes RS [code]. Solo copies the stock; unit check 4 in
+  SOLO.md says which is right.
+- My mistake, caught by the patcher: `0x602A0988 - 0x200` written as `0x6029F988` in the linker
+  script; the patcher refused the region ("outside the free regions"). Motion2's payload did not
+  change when its region end moved (`cmp` of `payload.json`).
+- The flasher already built several add-ons (6.22): nothing to change there beyond the card.
+- MOTION2.md gave old sizes (2337/30563 bytes): fixed to the payload's 2754/31185.
+- The test venv was missing on the machine: `~/venv-tr8` rebuilt from `requirements-dev.txt`.
 
 ## 7. External sources
 
