@@ -90,12 +90,13 @@ with motion in `motion-poly` ([COMBO.md](COMBO.md)), works on the unit.
 | Extra MIDI CC mappings | Unknown | Receive path not traced (FINDINGS open question 8) |
 | Show values or names on the display | Easy-medium | `TR8_DISPLAY_TEXT` exists; the screen redraws over it |
 
-## E. Per-track live effects (issue #10): feasible, not started
+## E. Per-track live effects (issue #10): feasible, in development
 
 Idea and request by **yesfuckingplease**
 ([issue #10](https://github.com/yo1frenchtoast/tr8-re/issues/10)): while the pattern plays, hold
 an instrument button (BD, SD, ...) and turn REVERB or DELAY. Only that track goes into the effect,
-on every step; the other tracks stay dry. It stops when the button is released. Use: transitions
+on every step. The other tracks keep their programmed effect steps. It stops when the button is
+released. Use: transitions
 and drops (BD fader down, hold SD, delay up until it gets chaotic, release SD, delay down, BD up).
 
 Report of 2026-12-21, from the disassembly only. Nothing is checked on a unit.
@@ -134,45 +135,52 @@ are controls that it records.
 
 ### Proposed design ("FX focus")
 
-1. **Focus**: one instrument or none, for each effect (reverb, delay). Effective send = kit send
-   AND (no focus on this effect, or this instrument). The 22 table entries of the sends point to wrappers that keep the kit value and
-   send the effective value, so a kit load, the KIT menu and `fxcc` stay right during a focus.
-   While a focus is on, the detours above send the RV and EC rows as every step; at the end they
-   send the pattern's rows again.
-2. **Gesture**: pattern playing, instrument button held, REVERB or DELAY knob moved: focus on that
-   instrument, **for the effect of that knob only** (DELAY: the delay, REVERB: the reverb; the
-   other effect keeps the kit's sends and the pattern's row). One hand holds the button and the
-   other turns one knob at a time, so each effect turned during the hold joins the focus: hold
-   SD, turn DELAY, then REVERB, and SD goes into both. The owner's rule (2026-12-21). Button
-   released: focus off for both effects, sends and rows back. The knob move is the trigger,
-   so a bare press stays stock (row select in TR-REC, mute in the MUTE mode, solo in the SOLO
-   mode). After the release the effect is no longer fed and its tail goes on (delay feedback,
-   reverb) [hyp until heard], which fits the issue's "then turn the delay down".
-3. **Knob move detection**: wrappers on the set entries of the effect knobs in the same table
-   (REVERB LEVEL `0x82` at `0x6007F1FC`, DELAY LEVEL `0x85` at `0x6007F220`, and TIME, GATE,
-   FEEDBACK if wanted) see every change of the knob, whatever its source. They must take only a
-   move made with an instrument button held, in the panel task: a motion replay (sequencer task)
-   or a CC (MIDI task) must not start a focus.
+The requester's answers (issue #10, 2026-12-21): the knob decides the effect; several buttons
+held = several tracks; **the other tracks keep their programmed effect steps**, no change for them.
+
+1. **Focus**: for each effect (reverb, delay), a mask of the instruments in focus. An instrument
+   joins the mask of an effect when that effect's knob moves while its button is held; it leaves
+   both masks when its button is released.
+2. **Per step, not per row.** The RV and EC rows are one row for all instruments, so "the held
+   track on every step, the others on their programmed steps" cannot be a row. While an effect
+   has a focus, its row is sent as every step, and at each step its sends are set to:
+   instrument in focus: 1; other instrument: the kit's send if the pattern's row has this step,
+   else 0. Without a focus, the kit's sends and the pattern's row are sent back. The sends go to
+   the engine through their set functions: no kit write.
+3. **Gesture**: pattern playing, instrument button(s) held, REVERB or DELAY knob moved. The
+   knob move is the trigger, so a bare press stays stock (row select in TR-REC, mute in the
+   MUTE mode, solo in the SOLO mode). One hand holds the buttons and the other turns one knob at
+   a time: hold SD, turn DELAY, then REVERB, and SD goes into both (the owner's rule). After the
+   release the effect is no longer fed by that track and its tail goes on [hyp until heard].
+4. **Knob move detection**: wrappers on the set entries of the effect knobs in the sound-driver
+   table (REVERB LEVEL `0x82` at `0x6007F1FC`, DELAY LEVEL `0x85` at `0x6007F220`, and TIME,
+   GATE, FEEDBACK) see every change of the knob, whatever its source. They must take only a move
+   made with an instrument button held, from the panel: a motion replay (sequencer task) or a CC
+   (MIDI task) must not start a focus.
+5. **Not possible: the ASSIGNABLE OUTs.** The requester asked for the effect on them too. The
+   manual says an instrument routed to ASSIGNABLE OUT A or B leaves the MIX OUT and gets no
+   reverb or delay: the effects come back only into the mix. Changing it would change the sound
+   engine's routing, which is not known.
 
 ### Open points
 
-- **The release.** The focus must end at the button release, but every site that sees a release
-  or a regular tick is taken: `0x600137D2` (chain, cond), the TR-REC screen vtable (motion2), the
-  INST PLAY and INST REC vtables (solo), the free tick call `0x60019F64` (motion2). Either the
-  patcher learns to chain two add-ons on one site, or another periodic call in the panel task must
-  be found. This is the main piece of work before code.
-- **Tasks** (review criterion 1). The focus is written by the panel task only. The rows are sent
-  by three tasks in the stock firmware already (panel/parameter write, sequencer at each wrap, MIDI
-  notes); the detours read the focus, they do not write it. Whether two engine writes from two
-  tasks can interleave badly is not known.
+- **The release and the steps.** The focus must end at the button release, and the sends change
+  at each step before its hits. Every site that sees a release or a regular tick is taken:
+  `0x600137D2` (chain, cond), the TR-REC screen vtable (motion2), the INST PLAY and INST REC
+  vtables (solo), the free tick call `0x60019F64` (motion2); motion2 also has the per-step call
+  `FUN_6000978E`. A per-step site in the sequencer, free, before the hits, can do both (it reads
+  the held buttons). Finding it is the first piece of work.
+- **Tasks** (review criterion 1). Each variable has one writer: the knob wrapper (panel) only
+  arms a request; the per-step code (sequencer) owns the focus masks and the per-step sends. The
+  rows are sent by three tasks in the stock firmware already (panel/parameter write, sequencer at
+  each wrap, MIDI notes); the detours read the focus, they do not write it. Whether two engine
+  writes from two tasks can interleave badly is not known.
 - **Gesture conflicts**: instrument button + step pad is the stock weak/flam step in TR-REC; solo
   uses the instrument buttons in its SOLO mode; `fxcc` can write a send during a focus (the
   wrapper keeps it as the kit value).
 - **Space**: the add-on region is full (motion2 and solo). The RTOS pool start moves again, as for
   the add-on region and the MIDI monitor (FINDINGS section 12).
-- **To ask the requester**: several buttons held = several tracks. (Which effect: decided, the
-  one whose knob is turned, see the gesture.)
 
-Estimate: medium. One add-on of a few hundred bytes, no stored data (nothing lost on a power cut
+Estimate: medium. One add-on of under 1 KB, no stored data (nothing lost on a power cut
 or a reflash: the focus lives only while the button is held). A later step could lock the focus
 per step in motion v2; that needs a change of its flash record and is out of scope.
