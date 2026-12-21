@@ -15497,7 +15497,7 @@
    "provides": [
     "fxfocus"
    ],
-   "status": "experimental",
+   "status": "tested",
    "doc": "docs/FXFOCUS.md",
    "title": {
     "en": "FX focus: one track into the reverb or delay",

@@ -573,7 +573,8 @@ through the thunk `0x6004BB92` (`0x01006FC3`); `_SE` `0xB8`-`0xC2` -> `0x6002333
 `0x6001FFA4`, ... (stride `0x20`), parameter `0x22`-`0x2C` through `0x6004BB88` (`0x01006F71`).
 The value is the float 1.0 for 1 and 0.0 for anything else. The functions are on the main
 processor only (`appA`), where the effects run. So a patch can switch one instrument's send in the
-engine without a kit write (nothing for the store) [hyp until heard: that the engine follows].
+engine without a kit write (nothing for the store): the engine follows [unit, FX focus build 50,
+2026-12-21].
 
 **CC numbers the stock firmware ignores** [code]. The CC receive `FUN_60004966` (called once per
 Control Change at `0x600050CA`, after the channel check) sends CC 0-8, 64-67, 72-79 and

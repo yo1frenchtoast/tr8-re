@@ -230,8 +230,8 @@ SHOWN["solo"] = dict(group="addon", provides=["solo"], status="tested", doc="doc
                                  "effacés."})
 
 # FX focus (docs/FXFOCUS.md, issue #10): an add-on in its own part of the add-on region, so it
-# combines with every build and with the other add-ons. A beta until a unit test.
-SHOWN["fxfocus"] = dict(group="addon", provides=["fxfocus"], status="experimental", doc="docs/FXFOCUS.md",
+# combines with every build and with the other add-ons.
+SHOWN["fxfocus"] = dict(group="addon", provides=["fxfocus"], status="tested", doc="docs/FXFOCUS.md",
                         title={"en": "FX focus: one track into the reverb or delay",
                                "fr": "FX focus : une piste dans la reverb ou le delay"},
                         text={"en": "While the pattern plays, hold an instrument button and turn REVERB or DELAY: "

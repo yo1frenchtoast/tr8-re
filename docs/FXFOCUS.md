@@ -12,8 +12,8 @@ turn up the delay until it gets chaotic, release SD, turn the delay down, bring 
 back"). They also gave the rules: the knob decides the effect, several buttons for several tracks,
 and the other tracks keep their programmed effect steps.
 
-Status: **beta** (`beta/fxfocus`). Checked in emulation only (`tests/emu_fxfocus.py`); not yet on
-a TR-8. An add-on: it combines with every build and with the other add-ons (`--patch <build>
+Status: **works on a real TR-8** (build 50, the owner's unit, 2026-12-21), not released yet
+(`beta/fxfocus`). An add-on: it combines with every build and with the other add-ons (`--patch <build>
 --patch fxfocus`, or ticked with the other mods in the web flasher). The feasibility report is
 [FEASIBILITY.md](FEASIBILITY.md), section E.
 
@@ -125,9 +125,11 @@ every add-on together. `tests/scene_check.mjs`: the animated tutorial.
 
 ## Hardware test
 
-Not done yet. **Build 50** is ready for it (2026-12-21, `poly-chain-cond-kitlink-kitlock-midimon`
-+ `efx-fxcc` + `motion2` + `solo` + `fxfocus`, from commit `93d55a7`). Checklist (listen on the MIX
-OUT or the USB capture):
+**Build 50** (2026-12-21, `poly-chain-cond-kitlink-kitlock-midimon`
++ `efx-fxcc` + `motion2` + `solo` + `fxfocus`, from commit `93d55a7`) passed on the
+owner's TR-8 [unit, 2026-12-21]. The owner reported the whole list as passed, with no separate
+note for the two open questions (the tail in point 3, the click in point 9). The list, with point
+1 also to be tried in TR-REC, INST PLAY and INST REC:
 
 1. A pattern with SD and CH, the EC row on steps 5 and 13 only, the kit's delay sends on. Hold SD,
    turn DELAY LEVEL: is SD in the delay on every step, CH only on steps 5 and 13?
@@ -147,7 +149,7 @@ OUT or the USB capture):
   that motion v1 plays back (posted as a control event) while an instrument button is held starts
   a focus too.
 - A screen that takes the knob events itself (not the global table) does not start a focus
-  [hyp: the play modes do not take them].
+  [code]. TR-REC, INST PLAY and INST REC do not take them [unit, build 50].
 - A release during a stop is not seen until the next start: if the button is held again at the
   start, the focus goes on without a new knob move.
 - MIDI notes 14 / 16 (effect row on every step) and a focus write the same row; the focus wins at

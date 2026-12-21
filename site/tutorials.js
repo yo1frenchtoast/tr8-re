@@ -26,7 +26,7 @@ export const TUTORIALS = {
         "The knob still does its usual job: it changes the effect for everybody. A short press of an instrument button does what it always does; only a knob turned while it is held starts the focus.",
         "Only while the pattern plays. The kit is not changed and nothing is stored.",
         "Not on the ASSIGNABLE OUTs: the TR-8 adds the effects to the MIX OUT only.",
-        "Combines with every other mod. Beta: please tell us on GitHub if it works on your TR-8.",
+        "Combines with every other mod.",
       ],
     },
     fr: {
@@ -49,7 +49,7 @@ export const TUTORIALS = {
         "Le potentiomètre garde son rôle habituel : il change l'effet pour tout le monde. Un appui court sur un bouton d'instrument fait ce qu'il a toujours fait ; seul un potentiomètre tourné pendant qu'il est maintenu lance le focus.",
         "Seulement pendant la lecture. Le kit ne change pas et rien n'est sauvegardé.",
         "Pas sur les ASSIGNABLE OUT : le TR-8 ajoute les effets à la MIX OUT seulement.",
-        "Se combine avec tous les autres mods. Bêta : dites-nous sur GitHub si cela marche sur votre TR-8.",
+        "Se combine avec tous les autres mods.",
       ],
     },
   },
