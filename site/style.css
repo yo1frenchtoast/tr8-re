@@ -88,25 +88,33 @@ h2 { margin: 0 0 6px; display: flex; align-items: center; gap: 12px; font: 600 2
 .note { margin: 14px 0 0; }
 
 /* mod cards */
-.mods { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.mods-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0 18px; }
+#mods-count { flex: 1 1 auto; font: 600 17px "Barlow Condensed", sans-serif; letter-spacing: .04em; }
 .mods-state { --c: var(--green); grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 14px 0 0; padding-bottom: 6px; border-bottom: 1px solid var(--c); font: 600 17px/1.2 "Barlow Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
 .mods-state:first-child { margin-top: 0; }
 .mods-state.experimental { --c: var(--orange); }
 .mods-state.untested { --c: var(--muted); }
 .mods-state small { font: 400 15px/1.3 "Barlow", sans-serif; letter-spacing: 0; text-transform: none; color: var(--muted); }
-.mod { display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: #101213; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
-.mod:hover { border-color: #3a4044; }
-.mod input { position: absolute; opacity: 0; pointer-events: none; }
-.mod:has(input:checked) { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green), var(--glow); }
-.mod:has(input:focus-visible) { outline: 2px solid var(--green); outline-offset: 2px; }
-.mod-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-.mod-title { font: 600 20px/1.15 "Barlow Condensed", sans-serif; letter-spacing: .03em; }
-.mod-text { color: var(--muted); font-size: 15px; }
+.mods-family { margin: 14px 0 4px; font: 600 15px/1.2 "Barlow Condensed", sans-serif; letter-spacing: .06em; color: var(--text); }
+/* one line per mod: title, what it is for, "Details"; credits and conflicts under the sentence */
+.mod { --col: 250px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-bottom: 1px solid var(--line); border-left: 2px solid transparent; }
+.mod:hover { background: #101213; }
+.mod:has(input:checked) { border-left-color: var(--green); }
+.mod-pick { position: relative; display: grid; grid-template-columns: var(--col) minmax(0, 1fr); gap: 2px 14px; align-items: center; min-height: 44px; padding: 8px 12px; cursor: pointer; }
+.mod-pick input { position: absolute; opacity: 0; pointer-events: none; }
+.mod-pick:has(input:focus-visible) { outline: 2px solid var(--green); outline-offset: -2px; }
+.mod-title { font: 600 19px/1.15 "Barlow Condensed", sans-serif; letter-spacing: .03em; }
+.mod-short { color: var(--muted); font-size: 15px; line-height: 1.35; }
+.mod-toggle { min-height: 44px; padding: 0 12px; font: inherit; font-size: 14px; color: var(--green); background: none; border: 0; cursor: pointer; }
+.mod-toggle:hover { text-decoration: underline; }
+.mod-toggle:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+.mod-extra { grid-column: 1 / -1; display: grid; gap: 8px; padding: 0 12px 0 calc(var(--col) + 26px); }
+.mod-extra > :not([hidden]):last-child, .mod-extra > :not([hidden]):not(:has(~ :not([hidden]))) { margin-bottom: 10px; }
+.mod-more[hidden] { display: none; }
+.mod-text { margin: 0 0 6px; color: var(--text); font-size: 15px; }
 .mod-credit { display: grid; gap: 2px; padding-left: 10px; border-left: 2px solid var(--green); font-size: 15px; font-weight: 600; }
 .mod-credit[hidden] { display: none; }
-.mod-doc { font-size: 14px; margin-top: auto; }
-.tag { flex: none; font: 600 12px "Barlow Condensed", sans-serif; letter-spacing: .12em; text-transform: uppercase; padding: 2px 7px; border-radius: 2px; color: #0b0d07; background: var(--green); }
-.tag.exp { background: var(--orange); }
+.mod-doc { font-size: 14px; }
 
 /* pad picker of the hidden delay types (efx-pick) */
 .pick { margin-top: 16px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: #101213; }
@@ -142,7 +150,7 @@ h2 { margin: 0 0 6px; display: flex; align-items: center; gap: 12px; font: 600 2
 .ways[hidden], .mod-limit[hidden], .mod-clash[hidden] { display: none; }
 .btn.small { font-size: 15px; letter-spacing: .04em; text-transform: none; padding: 7px 14px; }
 .mod-limit { color: var(--muted); font-size: 14px; }
-.mod.clash:has(input:checked) { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+.mod.clash:has(input:checked) { border-left-color: var(--danger); background: rgba(255, 90, 79, .06); }
 .mod-clash { color: var(--danger); font-size: 15px; font-weight: 600; }
 .btn { font: 600 17px "Barlow Condensed", sans-serif; letter-spacing: .1em; text-transform: uppercase; padding: 11px 22px; border-radius: var(--radius); border: 1px solid var(--green-dim); background: transparent; color: var(--green); cursor: pointer; }
 .btn.primary { background: var(--green); color: #0b0d07; border-color: var(--green); box-shadow: var(--glow); }
@@ -206,7 +214,14 @@ details p { color: var(--muted); margin: 8px 0 0; }
   .steps { gap: 4px; }
 }
 
-/* checkbox mark on the mod cards (several mods can be ticked) */
+@media (max-width: 760px) {
+  #mods-count { flex-basis: 100%; }
+  .mod-pick { grid-template-columns: minmax(0, 1fr); padding: 8px 4px 8px 10px; }
+  .mod-short { padding-left: 26px; }
+  .mod-extra { padding: 0 10px 0 36px; }
+}
+
+/* checkbox mark on the lines of the mods (several mods can be ticked) */
 .mod-title { display: flex; align-items: center; gap: 10px; }
 .mod-title::before { content: ""; flex: none; width: 16px; height: 16px; border: 1px solid #4a5156; border-radius: 2px; background: #0b0d0e; }
 .mod:has(input:checked) .mod-title::before { background: var(--green) center/12px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.5l2.5 2.5L10 3.5' fill='none' stroke='%230b0d07' stroke-width='2'/%3E%3C/svg%3E"); border-color: var(--green); }

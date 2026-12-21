@@ -43,6 +43,11 @@
     <li class="panel" id="step-mod">
       <h2><span class="num">1</span><span data-i18n="mod.title">Choose your mods</span></h2>
       <p class="hint" data-i18n="mod.hint">Tick one or more mods: the flasher builds one firmware that contains exactly those.</p>
+      <div class="mods-bar">
+        <span id="mods-count" role="status"></span>
+        <button type="button" class="btn small" id="mods-all" data-i18n="mod.all">Tick all compatible</button>
+        <button type="button" class="btn small" id="mods-none" data-i18n="mod.none">Untick all</button>
+      </div>
       <div class="mods" id="mods" role="group"></div>
       <div class="pick" id="pick" hidden>
         <h3 class="pick-title" id="pick-title" data-i18n="pick.title">Hidden delay types: choose the type of each pad</h3>
@@ -127,15 +132,23 @@
 </footer>
 
 <template id="mod-card">
-  <label class="mod">
-    <input type="checkbox" name="mod">
-    <span class="mod-head"><span class="mod-title"></span><span class="tag"></span></span>
-    <span class="mod-text"></span>
-    <span class="mod-limit" hidden></span>
-    <span class="mod-clash" role="status" hidden></span>
-    <span class="mod-credit" hidden></span>
-    <a class="mod-doc" target="_blank" rel="noopener"></a>
-  </label>
+  <div class="mod">
+    <label class="mod-pick">
+      <input type="checkbox" name="mod">
+      <span class="mod-title"></span>
+      <span class="mod-short"></span>
+    </label>
+    <button type="button" class="mod-toggle" aria-expanded="false"></button>
+    <div class="mod-extra">
+      <span class="mod-credit" hidden></span>
+      <span class="mod-limit" hidden></span>
+      <span class="mod-clash" role="status" hidden></span>
+      <div class="mod-more" hidden>
+        <p class="mod-text"></p>
+        <a class="mod-doc" target="_blank" rel="noopener"></a>
+      </div>
+    </div>
+  </div>
 </template>
 <script type="module" src="app.js"></script>
 </body>

@@ -201,8 +201,7 @@ SHOWN["efx-fxcc"] = dict(group="addon", provides=["efx", "fxcc"], status="tested
 # last unit fix is checked in emulation only.
 SHOWN["motion2"] = dict(group="addon", provides=["motion2"], status="experimental", excludes=["motion"],
                         doc="docs/MOTION2.md",
-                        title={"en": "Motion v2: step locks, motion per pattern",
-                               "fr": "Motion v2 : step locks, motion par pattern"},
+                        title={"en": "Motion v2", "fr": "Motion v2"},
                         text={"en": "In TR-REC, hold a step pad and turn a knob or fader: the value is set on that "
                                     "step only. A short press still toggles the step. Live recording (TR-REC held "
                                     "while playing) and erase (CLEAR) as with motion v1. Each pattern has its own "
@@ -232,8 +231,7 @@ SHOWN["solo"] = dict(group="addon", provides=["solo"], status="tested", doc="doc
 # FX focus (docs/FXFOCUS.md, issue #10): an add-on in its own part of the add-on region, so it
 # combines with every build and with the other add-ons.
 SHOWN["fxfocus"] = dict(group="addon", provides=["fxfocus"], status="tested", doc="docs/FXFOCUS.md",
-                        title={"en": "FX focus: one track into the reverb or delay",
-                               "fr": "FX focus : une piste dans la reverb ou le delay"},
+                        title={"en": "FX focus", "fr": "FX focus"},
                         text={"en": "While the pattern plays, hold an instrument button and turn REVERB or DELAY: "
                                     "that track goes into the effect on every step, until you release the button. "
                                     "Turn the other effect too and it goes into both; hold several buttons for "
@@ -243,6 +241,33 @@ SHOWN["fxfocus"] = dict(group="addon", provides=["fxfocus"], status="tested", do
                                     "bouton. Tournez aussi l'autre effet et elle part dans les deux ; maintenez "
                                     "plusieurs boutons pour plusieurs pistes. Les autres pistes gardent leurs pas "
                                     "d'effet programmés."})
+
+# The line of each mod in the list of the site: its family (FAMILIES in site/app.js) and one
+# sentence that says what it is for. The gestures and details are in "text", which the user unfolds.
+LINES = {
+    "motion": ("seq", "Records knob and fader moves and replays them; lost at power-off",
+               "Enregistre et rejoue les mouvements des potards ; perdus à l'extinction"),
+    "motion2": ("seq", "Knob values per step and recorded moves, kept with each pattern",
+                "Valeurs de potards par pas et mouvements enregistrés, gardés avec chaque pattern"),
+    "poly": ("seq", "Each instrument loops over its own number of steps",
+             "Chaque instrument boucle sur son propre nombre de pas"),
+    "chain": ("seq", "Up to 8 bars per side, each with its own steps",
+              "Jusqu'à 8 mesures par côté, chacune avec ses propres pas"),
+    "cond": ("seq", "A step plays on some passes only, or by chance",
+             "Un pas ne joue qu'à certains passages, ou au hasard"),
+    "kitlink": ("kit", "Each pattern recalls its kit and its knob and fader values",
+                "Chaque pattern rappelle son kit et les valeurs des potards et faders"),
+    "kitlock": ("kit", "Lock a state, change anything, come back to it in one gesture",
+                "Verrouillez un état, changez tout, revenez-y d'un geste"),
+    "efx": ("fx", "Eight more delay types and seven more reverbs",
+            "Huit types de delay et sept reverbs en plus"),
+    "fxcc": ("fx", "Effect types and sends controlled by MIDI",
+             "Types d'effet et départs d'effet pilotés en MIDI"),
+    "fxfocus": ("fx", "Send one track into the reverb or delay while you hold its button",
+                "Envoie une piste dans la reverb ou le delay tant que son bouton est maintenu"),
+    "solo": ("live", "Hear only the instruments you choose",
+             "N'entendre que les instruments choisis"),
+}
 
 def main():
     out = {"app_sha256": tr8patch.APPA_SHA256, "app_name": "TR-8:Appli      18-0926_11:19:43",
@@ -257,6 +282,9 @@ def main():
                    for a, o, r in spec["sites"]],
             allowed=spec["allowed"], keep=spec["keep"],
             regions=pay["regions"], symbols=pay["symbols"], ram=pay.get("ram", []))
+        if len(meta["provides"]) == 1:
+            family, en, fr = LINES[meta["provides"][0]]
+            out["patches"][name].update(family=family, short={"en": en, "fr": fr})
         if spec.get("tables"):
             out["patches"][name]["tables"] = spec["tables"]
     path = os.path.join(ROOT, "site", "patches.json")

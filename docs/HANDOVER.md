@@ -802,6 +802,10 @@ is the cross-cutting summary, with what each failure teaches.
   (`tests/site_pick.mjs`).
 - The owner asked for separators by state: `sections()` groups the cards by `status`
   (`tested`, `experimental`, `untested` in `tools/build_site.py`); only sections with mods show.
+- Then the cards became a compact list (the owner's choice, 2026-12-21): the page grew too long with
+  11 mods. `LINES` in `tools/build_site.py` holds the family and the short sentence of each mod;
+  the full text is behind "Details". The credits must stay outside the unfolded part (CLAUDE.md,
+  "Permanent rule: credits").
 
 ## 7. External sources
 

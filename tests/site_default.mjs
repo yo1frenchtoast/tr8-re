@@ -16,7 +16,7 @@ const make = new Function("manifest", "beta", "ticked", "page", `
   const titlesOf = (s) => MSG[lang][s] && MSG[lang].about[s];
   const checked = () => ticked.slice();
   ${part("function patchesFor(", "function renderWhy()")}
-  return { defaultMods, patchesFor, whyNot, culprits, sections, titlesOf, STATES };`);
+  return { defaultMods, patchesFor, whyNot, culprits, sections, families, keeping, titlesOf, STATES, MSG };`);
 const ready = { lang: "en", input: true, accept: true };
 let fails = 0;
 const check = (what, ok, got) => { fails += !ok; console.log(`${ok ? "PASS" : "FAIL"} ${what}: ${JSON.stringify(got)}`); };
@@ -67,6 +67,22 @@ for (const lang of ["en", "fr"]) {
   const odd = { ...manifest, patches: { ...manifest.patches, solo: { ...manifest.patches.solo, status: "new" } } };
   const last = make(odd, null, [], ready).sections().at(-1);
   check("a mod with an unknown state is shown as not tested", last[0] === "untested" && last[1][0][0] === "solo", last[0]);
+}
+// The compact list: every mod has a family that is shown and one short sentence in each language.
+{
+  const m = make(manifest, null, [], ready);
+  for (const [n, p] of m.sections().flatMap(([, l]) => l)) {
+    const ok = ["en", "fr"].every((l) => p.short?.[l]?.length > 0 && p.short[l].length <= 90 && m.MSG[l].family[p.family])
+      && m.families([[n, p]]).length === 1;
+    check(`${n}: a family and a short sentence, EN and FR`, ok, [p.family, p.short?.en]);
+  }
+  // "Tick all compatible mods": what is ticked stays, and the result can be built.
+  const all = Object.values(manifest.patches).filter((p) => p.provides.length === 1).map((p) => p.provides[0]);
+  for (const [sel, out] of [[[], "motion2"], [["motion2"], "motion"], [["poly", "motion"], "motion2"]]) {
+    const got = m.keeping(sel, all);
+    check(`tick all from "${sel.join(" + ")}": all but ${out}`, got.length === new Set(got).size && got.length === all.length - 1
+      && !got.includes(out) && Boolean(m.patchesFor(got)), got.length);
+  }
 }
 // The conflict logic, also on a v1.6-like list, where the hidden types and the effects by CC combine with nothing else.
 // The message names the mod that does not combine, not the others (owner's report, 2026-12-12).

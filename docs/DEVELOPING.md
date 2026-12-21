@@ -440,7 +440,8 @@ The beta page reads the payloads committed on the branch, so push again after ev
 6. Before a pull request, read section 7 (if the patch stores data), the pitfalls in section 5
    and [CLAUDE.md](../CLAUDE.md) "Review criteria": a review checks the same list.
 7. Flash, test, record the result.
-8. To offer it on the web flasher, add it to `SHOWN` in `tools/build_site.py`, run
+8. To offer it on the web flasher, add it to `SHOWN` in `tools/build_site.py`, and its line in the
+   list (family and one short sentence, EN and FR) to `LINES`, run
    `python3 -I tools/build_site.py` and commit `site/patches.json`. `tests/run_all.sh` checks that
    the site builds the same file as `tr8patch.py` (needs Node). Add a tutorial for a new feature
    to `site/tutorials.js` (English and French, taken from the "Use" section of its document), and

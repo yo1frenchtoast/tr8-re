@@ -90,7 +90,12 @@
     "motion_knob": 1610682705,
     "m_last": 1610683076
    },
-   "ram": []
+   "ram": [],
+   "family": "seq",
+   "short": {
+    "en": "Records knob and fader moves and replays them; lost at power-off",
+    "fr": "Enregistre et rejoue les mouvements des potards ; perdus \u00e0 l'extinction"
+   }
   },
   "poly": {
    "group": "cave",
@@ -217,7 +222,12 @@
     "poly_n": 1610683700,
     "poly_trig": 1610683085
    },
-   "ram": []
+   "ram": [],
+   "family": "seq",
+   "short": {
+    "en": "Each instrument loops over its own number of steps",
+    "fr": "Chaque instrument boucle sur son propre nombre de pas"
+   }
   },
   "motion-poly": {
    "group": "combo",
@@ -510,7 +520,12 @@
     "chain_sel": 1613246244,
     "chain_jump": 1613246225
    },
-   "ram": []
+   "ram": [],
+   "family": "seq",
+   "short": {
+    "en": "Up to 8 bars per side, each with its own steps",
+    "fr": "Jusqu'\u00e0 8 mesures par c\u00f4t\u00e9, chacune avec ses propres pas"
+   }
   },
   "motion-chain": {
    "group": "image",
@@ -1335,7 +1350,12 @@
      "addr": 1613252084,
      "size": 45056
     }
-   ]
+   ],
+   "family": "seq",
+   "short": {
+    "en": "A step plays on some passes only, or by chance",
+    "fr": "Un pas ne joue qu'\u00e0 certains passages, ou au hasard"
+   }
   },
   "motion-cond": {
    "group": "image",
@@ -3183,7 +3203,12 @@
     "kitlink_pad": 1613299157,
     "kitlink_led": 1613299221
    },
-   "ram": []
+   "ram": [],
+   "family": "kit",
+   "short": {
+    "en": "Each pattern recalls its kit and its knob and fader values",
+    "fr": "Chaque pattern rappelle son kit et les valeurs des potards et faders"
+   }
   },
   "motion-kitlink": {
    "group": "image",
@@ -15043,7 +15068,12 @@
     "kitlink_kit": 1613299141,
     "kitlink_ctl": 1613299181
    },
-   "ram": []
+   "ram": [],
+   "family": "kit",
+   "short": {
+    "en": "Lock a state, change anything, come back to it in one gesture",
+    "fr": "Verrouillez un \u00e9tat, changez tout, revenez-y d'un geste"
+   }
   },
   "efx": {
    "group": "addon",
@@ -15119,6 +15149,11 @@
     "efx_pick": 1613302176
    },
    "ram": [],
+   "family": "fx",
+   "short": {
+    "en": "Eight more delay types and seven more reverbs",
+    "fr": "Huit types de delay et sept reverbs en plus"
+   },
    "tables": {
     "efx-pick": {
      "symbol": "efx_pick",
@@ -15175,7 +15210,12 @@
    "symbols": {
     "fxcc_receive": 1613302153
    },
-   "ram": []
+   "ram": [],
+   "family": "fx",
+   "short": {
+    "en": "Effect types and sends controlled by MIDI",
+    "fr": "Types d'effet et d\u00e9parts d'effet pilot\u00e9s en MIDI"
+   }
   },
   "efx-fxcc": {
    "group": "addon",
@@ -15278,8 +15318,8 @@
    ],
    "doc": "docs/MOTION2.md",
    "title": {
-    "en": "Motion v2: step locks, motion per pattern",
-    "fr": "Motion v2 : step locks, motion par pattern"
+    "en": "Motion v2",
+    "fr": "Motion v2"
    },
    "text": {
     "en": "In TR-REC, hold a step pad and turn a knob or fader: the value is set on that step only. A short press still toggles the step. Live recording (TR-REC held while playing) and erase (CLEAR) as with motion v1. Each pattern has its own motion, kept in flash. Not with motion recording (v1). Experimental: if a lock plays on the wrong step or anything goes wrong, please open an issue.",
@@ -15358,7 +15398,12 @@
     "m2_tick": 1613303477,
     "m2_knob": 1613302649
    },
-   "ram": []
+   "ram": [],
+   "family": "seq",
+   "short": {
+    "en": "Knob values per step and recorded moves, kept with each pattern",
+    "fr": "Valeurs de potards par pas et mouvements enregistr\u00e9s, gard\u00e9s avec chaque pattern"
+   }
   },
   "solo": {
    "group": "addon",
@@ -15490,7 +15535,12 @@
     "solo_mode": 1613365696,
     "solo_mask": 1613365698
    },
-   "ram": []
+   "ram": [],
+   "family": "live",
+   "short": {
+    "en": "Hear only the instruments you choose",
+    "fr": "N'entendre que les instruments choisis"
+   }
   },
   "fxfocus": {
    "group": "addon",
@@ -15500,8 +15550,8 @@
    "status": "tested",
    "doc": "docs/FXFOCUS.md",
    "title": {
-    "en": "FX focus: one track into the reverb or delay",
-    "fr": "FX focus : une piste dans la reverb ou le delay"
+    "en": "FX focus",
+    "fr": "FX focus"
    },
    "text": {
     "en": "While the pattern plays, hold an instrument button and turn REVERB or DELAY: that track goes into the effect on every step, until you release the button. Turn the other effect too and it goes into both; hold several buttons for several tracks. The other tracks keep their programmed effect steps.",
@@ -15578,7 +15628,12 @@
     "fxf_arm": 1613366820,
     "fxf_ack": 1613366842
    },
-   "ram": []
+   "ram": [],
+   "family": "fx",
+   "short": {
+    "en": "Send one track into the reverb or delay while you hold its button",
+    "fr": "Envoie une piste dans la reverb ou le delay tant que son bouton est maintenu"
+   }
   }
  }
 }

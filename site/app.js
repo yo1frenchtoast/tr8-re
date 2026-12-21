@@ -9,6 +9,8 @@ const FR = {
   "hero.title": "De nouvelles fonctions pour votre TR-8",
   "hero.lede": "Choisissez vos mods, déposez le fichier de mise à jour officiel de Roland, et récupérez un TR8_UPD.BIN modifié à installer avec la procédure de mise à jour habituelle. Tout se passe dans votre navigateur.",
   "mod.title": "Choisir les mods",
+  "mod.all": "Cocher les compatibles",
+  "mod.none": "Tout décocher",
   "mod.hint": "Cochez un ou plusieurs mods : le fichier construit contient exactement ceux-là.",
   "file.title": "Charger la mise à jour officielle",
   "file.hint1": "Téléchargez",
@@ -62,6 +64,8 @@ const FR = {
 };
 const MSG = {
   en: { tested: "Tested on a TR-8", experimental: "Experimental", untested: "Not tested yet",
+        family: { seq: "Sequencer", kit: "Patterns and kits", fx: "Effects", live: "Live playing" },
+        more: "Details", less: "Hide", count: (n, all) => `${n} of ${all} mods ticked`,
         about: { tested: "Checked on a real TR-8.", experimental: "Works in emulation, not fully checked on a TR-8. Tell us what you see.",
                  untested: "Checked in emulation only, never on a TR-8." }, doc: "How it works", loaded: "loaded", building: "Building…",
         built: "Done. Download the file, then install it (step 4).", progress: "compressing",
@@ -76,6 +80,8 @@ const MSG = {
         player: { name: "Animated tutorial", play: "Play", pause: "Pause", prev: "Previous step",
                   next: "Next step", step: "Step", hold: "HOLD" } },
   fr: { tested: "Testé sur TR-8", experimental: "Expérimental", untested: "Pas encore testé",
+        family: { seq: "Séquenceur", kit: "Patterns et kits", fx: "Effets", live: "Jeu en direct" },
+        more: "Détails", less: "Masquer", count: (n, all) => `${n} mod${n > 1 ? "s" : ""} coché${n > 1 ? "s" : ""} sur ${all}`,
         about: { tested: "Vérifiés sur une vraie TR-8.", experimental: "Marche en émulation, pas entièrement vérifié sur TR-8. Dites-nous ce que vous constatez.",
                  untested: "Vérifié en émulation seulement, jamais sur une TR-8." }, doc: "Fonctionnement", loaded: "chargé", building: "Construction…",
         built: "Terminé. Téléchargez le fichier, puis installez-le (étape 4).", progress: "compression",
@@ -202,6 +208,11 @@ const STATES = ["tested", "experimental", "untested"];
 function stateOf(p) {
   return STATES.includes(p.status) ? p.status : "untested";
 }
+// The families of mods, in the order of the list ("family", LINES in tools/build_site.py).
+const FAMILIES = ["seq", "kit", "fx", "live"];
+function families(list) {
+  return FAMILIES.map((f) => [f, list.filter(([, p]) => p.family === f)]).filter(([, l]) => l.length);
+}
 function sections() {
   return STATES.map((s) => [s, features().filter(([, p]) => stateOf(p) === s)]).filter(([, list]) => list.length);
 }
@@ -314,10 +325,7 @@ function renderWhy() {
   const way = (text, keep) => {
     const b = el("button", "btn small", text);
     b.type = "button";
-    b.addEventListener("click", () => {
-      $("mods").querySelectorAll("input").forEach((i) => { i.checked = i.checked && keep(i.value); });
-      refresh();
-    });
+    b.addEventListener("click", () => tick(checked().filter(keep)));
     return b;
   };
   const stay = bad.length ? keeping(bad, checked()) : [], gone = checked().filter((f) => !stay.includes(f));
@@ -335,7 +343,19 @@ function renderWhy() {
       el("span", "ways", ...ways())] : []));
   }
   $("build").disabled = Boolean(why);
+  $("mods-count").textContent = m.count(sel.length, features().length);
 }
+
+// Tick these mods and no other.
+function tick(feats) {
+  $("mods").querySelectorAll("input").forEach((i) => { i.checked = feats.includes(i.value); });
+  refresh();
+}
+// "All": what is ticked stays, then every mod that can still be built with it.
+$("mods-all").addEventListener("click", () => {
+  if (manifest) tick(keeping(checked(), features().map(([, p]) => p.provides[0])));
+});
+$("mods-none").addEventListener("click", () => { if (manifest) tick([]); });
 
 function renderMods() {
   if (!manifest) return;
@@ -344,9 +364,17 @@ function renderMods() {
   for (const [state, list] of sections()) {
     const head = el("h3", `mods-state ${state}`, MSG[lang][state]);
     head.append(el("small", null, MSG[lang].about[state]));
-    box.append(head, ...list.map(([, p]) => modCard(p, sel)));
+    box.append(head);
+    const groups = families(list);
+    for (const [f, mods] of groups) {              // a section with one family needs no subtitle
+      if (groups.length > 1) box.append(el("h4", "mods-family", MSG[lang].family[f]));
+      box.append(...mods.map(([, p]) => modCard(p, sel)));
+    }
   }
 }
+
+// The mods whose details are unfolded, kept across redraws (change of language).
+const unfolded = new Set();
 
 function modCard(p, sel) {
   const card = $("mod-card").content.firstElementChild.cloneNode(true);
@@ -358,10 +386,23 @@ function modCard(p, sel) {
     refresh();
   });
   card.querySelector(".mod-title").textContent = p.title[lang];
+  card.querySelector(".mod-short").textContent = p.short[lang];
   card.querySelector(".mod-text").textContent = p.text[lang];
-  const tag = card.querySelector(".tag");
-  tag.textContent = MSG[lang][stateOf(p)];
-  tag.classList.toggle("exp", p.status !== "tested");
+  const more = card.querySelector(".mod-more"), toggle = card.querySelector(".mod-toggle");
+  more.id = `more-${cb.value}`;
+  toggle.setAttribute("aria-controls", more.id);
+  const fold = () => {
+    const open = unfolded.has(cb.value);
+    more.hidden = !open;
+    toggle.textContent = MSG[lang][open ? "less" : "more"];
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", `${toggle.textContent}: ${p.title[lang]}`);
+  };
+  toggle.addEventListener("click", () => {
+    if (!unfolded.delete(cb.value)) unfolded.add(cb.value);
+    fold();
+  });
+  fold();
   const limit = card.querySelector(".mod-limit");
   limit.hidden = !isLimited(cb.value);
   limit.textContent = MSG[lang].onlyWith(titles(partners(cb.value)));
@@ -493,12 +534,12 @@ function animation(mod, steps, items) {
   return player;
 }
 
-// One tab per ticked mod, in the order of the cards, right under them. The mod ticked last is
+// One tab per ticked mod, in the order of the list, right under them. The mod ticked last is
 // open; a tab the user picked stays open. Nothing ticked: no tutorial.
 function renderGuide() {
   if (!manifest) return;
   const sel = checked();
-  const ids = features().map(([, p]) => p.provides[0]).filter((f) => TUTORIALS[f] && sel.includes(f));
+  const ids = sections().flatMap(([, l]) => families(l).flatMap(([, mods]) => mods)).map(([, p]) => p.provides[0]).filter((f) => TUTORIALS[f] && sel.includes(f));
   $("guide-wrap").hidden = !ids.length;
   if (!ids.length) { animation(null); return; }
   if (!ids.includes(guideTab)) guideTab = ids[0];
