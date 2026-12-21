@@ -37,5 +37,11 @@ for c in CREDITS:
 expect("web flasher: the page draws the credits", "p.credits" in read("site/app.js")
        and 'class="mod-credit"' in read("site/index.html"))
 
+for page in ("site/index.html", "site/fr/index.html"):   # the list that is there without JavaScript
+    html = read(page)
+    for c in CREDITS:
+        if any(p["provides"] == [c["feature"]] for p in cards):
+            expect(f"{c['login']}: {page} without JavaScript", f'href="https://github.com/{c["login"]}"' in html)
+
 print("FAILED" if fails else "ALL PASS")
 sys.exit(1 if fails else 0)

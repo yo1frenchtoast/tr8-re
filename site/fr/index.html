@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="meta.title">Firmware modifié pour Roland TR-8 : mods gratuits, dans le navigateur</title>
+<!-- meta:start (tools/site_pages.mjs) -->
+<meta name="description" content="Mods non officiels pour la Roland TR-8 (pas la TR-8S) : motion, polyrythmie, chaîne de 8 mesures, trigs conditionnels, solo, effets cachés. Gratuit, dans le navigateur.">
+<link rel="canonical" href="https://yo1frenchtoast.github.io/tr8-re/fr/">
+<link rel="alternate" hreflang="en" href="https://yo1frenchtoast.github.io/tr8-re/">
+<link rel="alternate" hreflang="fr" href="https://yo1frenchtoast.github.io/tr8-re/fr/">
+<link rel="alternate" hreflang="x-default" href="https://yo1frenchtoast.github.io/tr8-re/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TR-8 Mod Flasher">
+<meta property="og:title" content="Firmware modifié pour Roland TR-8 : mods gratuits, dans le navigateur">
+<meta property="og:description" content="Mods non officiels pour la Roland TR-8 (pas la TR-8S) : motion, polyrythmie, chaîne de 8 mesures, trigs conditionnels, solo, effets cachés. Gratuit, dans le navigateur.">
+<meta property="og:url" content="https://yo1frenchtoast.github.io/tr8-re/fr/">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:image" content="https://yo1frenchtoast.github.io/tr8-re/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"TR-8 Mod Flasher","url":"https://yo1frenchtoast.github.io/tr8-re/fr/","description":"Mods non officiels pour la Roland TR-8 (pas la TR-8S) : motion, polyrythmie, chaîne de 8 mesures, trigs conditionnels, solo, effets cachés. Gratuit, dans le navigateur.","inLanguage":"fr","applicationCategory":"MultimediaApplication","operatingSystem":"Any","isAccessibleForFree":true,"softwareVersion":"1.9","license":"https://github.com/yo1frenchtoast/tr8-re/blob/main/LICENSE","sameAs":"https://github.com/yo1frenchtoast/tr8-re"}</script>
+<!-- meta:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111'/%3E%3Crect x='6' y='13' width='4' height='6' fill='%23e5322d'/%3E%3Crect x='12' y='13' width='4' height='6' fill='%23f08a24'/%3E%3Crect x='18' y='13' width='4' height='6' fill='%23f2d230'/%3E%3Crect x='24' y='13' width='4' height='6' fill='%23a6f20f'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="beta-ribbon" id="beta-ribbon" href="#betas" hidden><span><b class="long" data-i18n="beta.ribbon">Tester les bêtas</b><b class="short" data-i18n="beta.ribbonShort">Bêta</b></span></a>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span>TR-8 <b>MOD</b> FLASHER</a>
+    <nav>
+      <a href="https://github.com/yo1frenchtoast/tr8-re" data-i18n="nav.github">Source</a>
+      <div class="lang" role="group" aria-label="Language">
+        <a href="../" data-lang="en" hreflang="en">EN</a><a href="./" data-lang="fr" hreflang="fr">FR</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <aside class="beta-banner" id="beta-banner" hidden>
+    <strong data-i18n="beta.banner">Version bêta, pas encore intégrée.</strong>
+    <span id="beta-what"></span>
+    <span data-i18n="beta.banner2">Sauvegardez vos patterns et kits (sauvegarde USB) et dites sur l'issue ce que vous constatez.</span>
+    <a href="../../../" data-i18n="beta.back">Retour au flasher stable</a>
+  </aside>
+  <section class="hero">
+    <p class="kicker" data-i18n="hero.kicker">Firmware modifié non officiel · TR-8 système v1.61 · pas pour la TR-8S</p>
+    <h1 data-i18n="hero.title">De nouvelles fonctions pour votre Roland TR-8</h1>
+    <p class="lede" data-i18n="hero.lede">Choisissez vos mods, déposez le fichier de mise à jour officiel de Roland, et récupérez un TR8_UPD.BIN modifié à installer avec la procédure de mise à jour habituelle. Tout se passe dans votre navigateur.</p>
+    <div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </section>
+
+  <ol class="flow">
+    <li class="panel" id="step-mod">
+      <h2><span class="num">1</span><span data-i18n="mod.title">Choisir les mods</span></h2>
+      <p class="hint" data-i18n="mod.hint">Cochez un ou plusieurs mods : le fichier construit contient exactement ceux-là.</p>
+      <div class="mods-bar">
+        <span id="mods-count" role="status"></span>
+        <button type="button" class="btn small" id="mods-all" data-i18n="mod.all">Cocher les compatibles</button>
+        <button type="button" class="btn small" id="mods-none" data-i18n="mod.none">Tout décocher</button>
+      </div>
+      <div class="mods" id="mods" role="group"><!-- mods:start (tools/site_pages.mjs) -->
+<h3 class="mods-state tested">Testé sur TR-8<small>Vérifiés sur une vraie TR-8.</small></h3>
+<h4 class="mods-family">Séquenceur</h4>
+<div class="mod"><div class="mod-pick"><span class="mod-title">Enregistrement de motion</span><span class="mod-short">Enregistre et rejoue les mouvements des potards ; perdus à l'extinction</span></div><div class="mod-extra"><details><summary>Détails</summary><p class="mod-text">Maintenir TR-REC et tourner un potentiomètre ou un fader pendant la lecture : les mouvements sont rejoués à chaque passage. Maintenir CLEAR et tourner pour effacer. En RAM uniquement.</p><a class="mod-doc" href="https://github.com/yo1frenchtoast/tr8-re/blob/main/docs/MOTION.md">Fonctionnement →</a></details></div></div>
+<div class="mod"><div class="mod-pick"><span class="mod-title">Longueur par instrument (polyrythme)</span><span class="mod-short">Chaque instrument boucle sur son propre nombre de pas</span></div><div class="mod-extra"><details><summary>Détails</summary><p class="mod-text">Maintenir LAST STEP + un bouton d'instrument et appuyer sur un pad : l'instrument boucle sur ce nombre de pas. Le même geste à nouveau revient à la longueur du pattern. Sauvegardé avec chaque pattern.</p><a class="mod-doc" href="https://github.com/yo1frenchtoast/tr8-re/blob/main/docs/POLY.md">Fonctionnement →</a></details></div></div>
+<div class="mod"><div class="mod-pick"><span class="mod-title">Chaîne de mesures</span><span class="mod-short">Jusqu'à 8 mesures par côté, chacune avec ses propres pas</span></div><div class="mod-extra"><span class="mod-credit"><span>Conçu et écrit par <a href="https://github.com/andrdobr666">Andrei Dabrakou</a></span></span><details><summary>Détails</summary><p class="mod-text">Maintenir A ou B et appuyer sur un pad 1..8 pour choisir la mesure et donner cette longueur au côté ; A+B + pad règle les deux côtés, A+B + CLEAR + pad remet à zéro. Chaque mesure garde ses propres pas A et B en flash : la phrase survit à une extinction. Fonctionne sur une vraie TR-8.</p><a class="mod-doc" href="https://github.com/yo1frenchtoast/tr8-re/blob/main/docs/CHAIN.md">Fonctionnement →</a></details></div></div>
+<div class="mod"><div class="mod-pick"><span class="mod-title">Trigs conditionnels</span><span class="mod-short">Un pas ne joue qu'à certains passages, ou au hasard</span></div><div class="mod-extra"><span class="mod-credit"><span>Idée et demande de <a href="https://github.com/jkanizzle">jkanizzle</a></span></span><details><summary>Détails</summary><p class="mod-text">Donnez une condition à un pas : jouer au passage A sur B, ou avec une probabilité. Maintenez TAP, choisissez avec la molette SCATTER, appuyez sur le pad du pas. Sauvegardé en flash.</p><a class="mod-doc" href="https://github.com/yo1frenchtoast/tr8-re/blob/main/docs/COND.md">Fonctionnement →</a></details></div></div>
+<h4 class="mods-family">Patterns et kits</h4>
+<div class="mod"><div class="mod-pick"><span class="mod-title">Mémoire du pattern</span><span class="mod-short">Chaque pattern rappelle son kit et les valeurs des potards et faders</span></div><div class="mod-extra"><span class="mod-credit"><span>Idée et demande de <a href="https://github.com/Guntheriscariot">Guntheriscariot</a></span></span><details><summary>Détails</summary><p class="mod-text">Maintenez PTN SELECT et appuyez sur KIT : le pattern garde le kit en cours et les valeurs des potards et faders (sauf le volume général). Passer à ce pattern charge son kit et remet chaque contrôle à sa valeur ; un potard ou fader agit à nouveau quand il atteint la valeur rappelée. Plusieurs patterns peuvent partager un kit. En PTN SELECT, leurs pads sont verts ; un double appui sur un pad change de pattern sans rappeler son état.</p><a class="mod-doc" href="https://github.com/yo1frenchtoast/tr8-re/blob/main/docs/KITLINK.md">Fonctionnement →</a></details></div></div>
+<div class="mod"><div class="mod-pick"><span class="mod-title">Verrou et rappel</span><span class="mod-short">Verrouillez un état, changez tout, revenez-y d'un geste</span></div><div class="mod-extra"><details><summary>Détails</summary><p class="mod-text">Maintenez CLEAR et appuyez sur KIT : le kit du pattern et les valeurs des potards et faders sont verrouillés. Changez ce que vous voulez (un drop, une montée), puis maintenez TAP et appuyez sur KIT pour revenir à l'état verrouillé ; un potard ou fader agit à nouveau quand il atteint la valeur rappelée. CLEAR + KIT à nouveau déverrouille.</p><a class="mod-doc" href="https://github.com/yo1frenchtoast/tr8-re/blob/main/docs/KITLOCK.md">Fonctionnement →</a></details></div></div>
+<h4 class="mods-family">Effets</h4>
+<div class="mod"><div class="mod-pick"><span class="mod-title">Types de delay et de reverb cachés</span><span class="mod-short">Huit types de delay et sept reverbs en plus</span></div><div class="mod-extra"><span class="mod-credit"><span>Idée et demande de <a href="https://github.com/h7g8yf7n6t-alt">h7g8yf7n6t-alt</a></span></span><details><summary>Détails</summary><p class="mod-text">Dans la sélection du type de DELAY, les pads 9 à 16 choisissent huit types de delay que la TR-8 contient sans les proposer : un filtre coupe-bande, un flanger, un delay court en peigne, un phaser, une distorsion, un filtre à LFO, un filtre passe-bas et un filtre passe-haut résonant sur tout le mix (pad 16). Les pads 1 à 8 ne changent pas. Sauvegardé avec le kit. Le type de chaque pad DELAY 9 à 16 peut être choisi avant de construire. Dans la sélection du type de REVERB, les pads 9 à 15 choisissent sept reverbs cachées.</p><a class="mod-doc" href="https://github.com/yo1frenchtoast/tr8-re/blob/main/docs/EFX.md">Fonctionnement →</a></details></div></div>
+<div class="mod"><div class="mod-pick"><span class="mod-title">Effets en MIDI CC</span><span class="mod-short">Types d'effet et départs d'effet pilotés en MIDI</span></div><div class="mod-extra"><details><summary>Détails</summary><p class="mod-text">Réglez les types d'effet et les départs d'effet par instrument en MIDI CC : CC 102-104 = type de reverb, de delay, de side chain (0-7 = pad 1-8, types cachés à partir de 8) ; CC 105-115 = départ delay, CC 116-119 et 72-78 = départ reverb des 11 instruments (64 et plus = actif).</p><a class="mod-doc" href="https://github.com/yo1frenchtoast/tr8-re/blob/main/docs/FXCC.md">Fonctionnement →</a></details></div></div>
+<div class="mod"><div class="mod-pick"><span class="mod-title">FX focus</span><span class="mod-short">Envoie une piste dans la reverb ou le delay tant que son bouton est maintenu</span></div><div class="mod-extra"><span class="mod-credit"><span>Idée et demande de <a href="https://github.com/yesfuckingplease">yesfuckingplease</a></span></span><details><summary>Détails</summary><p class="mod-text">Pendant la lecture, maintenez un bouton d'instrument et tournez REVERB ou DELAY : cette piste part dans l'effet à chaque pas, jusqu'au relâchement du bouton. Tournez aussi l'autre effet et elle part dans les deux ; maintenez plusieurs boutons pour plusieurs pistes. Les autres pistes gardent leurs pas d'effet programmés.</p><a class="mod-doc" href="https://github.com/yo1frenchtoast/tr8-re/blob/main/docs/FXFOCUS.md">Fonctionnement →</a></details></div></div>
+<h4 class="mods-family">Jeu en direct</h4>
+<div class="mod"><div class="mod-pick"><span class="mod-title">Solo</span><span class="mod-short">N'entendre que les instruments choisis</span></div><div class="mod-extra"><span class="mod-credit"><span>Idée et demande de <a href="https://github.com/yesfuckingplease">yesfuckingplease</a></span></span><details><summary>Détails</summary><p class="mod-text">Ne jouez que les instruments choisis. En INST PLAY ou INST REC, TAP + pas 16 ouvre le mode SOLO : les pads 1-11 (ou les boutons d'instrument) activent ou coupent le solo d'un instrument (pad vert, bouton allumé) ; le pas 16 en sort. CLEAR + pas 16 efface tous les solos, ou en mode MUTE tous les mutes. Vos mutes sont gardés et reviennent quand les solos sont effacés.</p><a class="mod-doc" href="https://github.com/yo1frenchtoast/tr8-re/blob/main/docs/SOLO.md">Fonctionnement →</a></details></div></div>
+<h3 class="mods-state experimental">Expérimental<small>Marche en émulation, pas entièrement vérifié sur TR-8. Dites-nous ce que vous constatez.</small></h3>
+<div class="mod"><div class="mod-pick"><span class="mod-title">Motion v2</span><span class="mod-short">Valeurs de potards par pas et mouvements enregistrés, gardés avec chaque pattern</span></div><div class="mod-extra"><details><summary>Détails</summary><p class="mod-text">En TR-REC, maintenez un pad de pas et tournez un potentiomètre ou un fader : la valeur est réglée sur ce pas seulement. Un appui court active ou coupe toujours le pas. Enregistrement en jouant (TR-REC maintenu) et effacement (CLEAR) comme avec motion v1. Chaque pattern a son propre motion, gardé en flash. Pas avec l'enregistrement de motion (v1). Expérimental : si un lock joue sur le mauvais pas ou si quelque chose ne va pas, ouvrez une issue.</p><a class="mod-doc" href="https://github.com/yo1frenchtoast/tr8-re/blob/main/docs/MOTION2.md">Fonctionnement →</a></details></div></div>
+<!-- mods:end --></div>
+      <div class="pick" id="pick" hidden>
+        <h3 class="pick-title" id="pick-title" data-i18n="pick.title">Types de delay cachés : choisissez le type de chaque pad</h3>
+        <p class="hint" data-i18n="pick.hint">Les pads 9 à 16 de la sélection du type de DELAY prennent les types choisis ici ; les pads 1 à 8 gardent les types d'origine. Un même type peut aller sur plusieurs pads.</p>
+        <div class="pick-pads" id="pick-pads" role="group" aria-labelledby="pick-title"></div>
+        <p class="pick-actions"><button type="button" class="pick-reset" id="pick-reset" data-i18n="pick.reset">Revenir au choix par défaut</button></p>
+      </div>
+      <div class="guide-wrap" id="guide-wrap" hidden>
+        <h3 class="guide-title" id="guide-title" data-i18n="guide.title">Comment les utiliser</h3>
+        <p class="hint" data-i18n="guide.hint">Chaque mod fonctionne de la même façon quand plusieurs sont construits ensemble.</p>
+        <div class="tabs" role="tablist" id="guide-tabs" aria-labelledby="guide-title"></div>
+        <div class="guide" id="guide" role="tabpanel"></div>
+      </div>
+    </li>
+
+    <li class="panel" id="step-file">
+      <h2><span class="num">2</span><span data-i18n="file.title">Charger la mise à jour officielle</span></h2>
+      <p class="hint"><span data-i18n="file.hint1">Téléchargez</span> <code>tr8_sys_v161.zip</code> <span data-i18n="file.hint2">depuis</span> <a href="https://www.roland.com/us/support/by_product/tr-8/updates_drivers/9d8e26ad-8810-479e-84d7-13d3f1362497/" data-i18n="file.roland">la page support TR-8 de Roland</a><span data-i18n="file.hint3">, puis déposez ici le zip ou le TR8_UPD.BIN qu'il contient.</span></p>
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept=".zip,.bin,.BIN">
+        <span class="drop-main" id="drop-text" data-i18n="file.drop">Déposez tr8_sys_v161.zip ou TR8_UPD.BIN, ou cliquez pour choisir</span>
+        <span class="drop-sub" data-i18n="file.privacy">Le fichier est lu uniquement dans cette page. Rien n'est envoyé et aucun firmware Roland n'est fourni ici.</span>
+      </label>
+    </li>
+
+    <li class="panel" id="step-build">
+      <h2><span class="num">3</span><span data-i18n="build.title">Construire</span></h2>
+      <label class="check"><input type="checkbox" id="accept"><span data-i18n="build.accept">J'ai sauvegardé mes patterns et kits (sauvegarde USB), je garde le fichier officiel pour revenir en arrière, et je flashe à mes risques.</span></label>
+      <div class="actions">
+        <button type="button" class="btn primary" id="build" disabled data-i18n="build.button">Construire TR8_UPD.BIN</button>
+        <button type="button" class="btn" id="download" hidden data-i18n="build.download">Télécharger TR8_UPD.BIN</button>
+      </div>
+      <p class="hint why" id="why" role="status" hidden></p>
+      <div class="ways" id="ways" hidden></div>
+      <div class="meter" id="meter" hidden><div id="meter-bar"></div></div>
+      <pre class="log" id="log" aria-live="polite"></pre>
+    </li>
+
+    <li class="panel" id="step-install">
+      <h2><span class="num">4</span><span data-i18n="install.title">Installer sur la TR-8</span></h2>
+      <ol class="howto">
+        <li data-i18n="install.s1">Maintenez le pad [1] et allumez la TR-8. Les boutons d'instruments BD à RC clignotent.</li>
+        <li data-i18n="install.s2">Branchez le câble USB. Un lecteur nommé TR-8 apparaît.</li>
+        <li data-i18n="install.s3">Copiez uniquement TR8_UPD.BIN à la racine du lecteur (le nom doit être exactement TR8_UPD.BIN).</li>
+        <li data-i18n="install.s4">Éjectez le lecteur, puis débranchez le câble USB. SD et le pas [2] clignotent.</li>
+        <li data-i18n="install.s5">Appuyez sur le pad [2]. N'éteignez pas pendant l'écriture.</li>
+        <li data-i18n="install.s6">Quand BD à RC et tous les pas clignotent, c'est terminé : éteignez et rallumez.</li>
+      </ol>
+      <p class="note" data-i18n="install.back">Pour revenir en arrière, faites la même chose avec le TR8_UPD.BIN officiel du zip.</p>
+    </li>
+
+  </ol>
+
+  <section class="faq">
+    <h2 data-i18n="faq.title">Un problème ?</h2>
+    <details><summary data-i18n="faq.q1">La page refuse mon fichier</summary><p data-i18n="faq.a1">Seul le système officiel v1.61, non modifié, est pris en charge. Retéléchargez le zip chez Roland. Un fichier déjà modifié par cette page est refusé exprès : partez toujours du fichier officiel.</p></details>
+    <details><summary data-i18n="faq.q2">La TR-8 ne démarre pas, ou se comporte mal</summary><p data-i18n="faq.a2">Maintenez le pad [1] à l'allumage : le programme de mise à jour démarre avant le firmware, même modifié. Installez le TR8_UPD.BIN officiel, puis restaurez votre sauvegarde si besoin.</p></details>
+    <details><summary data-i18n="faq.q3">La mise à jour s'arrête sur l'erreur 6</summary><p data-i18n="faq.a3">Le fichier sur le lecteur n'est pas celui construit ici (somme de contrôle). Reconstruisez-le, recopiez-le, et vérifiez qu'il n'y a rien d'autre sur le lecteur.</p></details>
+    <details><summary data-i18n="faq.q4">Où sont mes mouvements, longueurs, mesures ou conditions après un redémarrage ?</summary><p data-i18n="faq.a4">Les longueurs sont sauvegardées avec chaque pattern, et les mesures de la chaîne de mesures et les trigs conditionnels dans la mémoire flash de la TR-8 : ils survivent à l'extinction. Les mouvements de motion restent en RAM pour l'instant : ils sont perdus à l'extinction.</p></details>
+  </section>
+
+  <section class="panel ideas">
+    <h2 data-i18n="idea.title">Il manque une fonction ?</h2>
+    <p class="hint" data-i18n="idea.text">Dites-nous ce que vous aimeriez que votre TR-8 fasse. Le bouton ouvre un court formulaire sur GitHub (un compte gratuit est nécessaire), et les idées qui deviennent des fonctions sont créditées.</p>
+    <a class="btn" href="https://github.com/yo1frenchtoast/tr8-re/issues/new?template=feature_request.yml" target="_blank" rel="noopener" data-i18n="idea.button">Proposer une fonction</a>
+    <a class="ideas-list" href="https://github.com/yo1frenchtoast/tr8-re/issues?q=is%3Aissue+label%3Aenhancement" target="_blank" rel="noopener" data-i18n="idea.list">Voir les demandes existantes</a>
+  </section>
+
+  <section class="panel betas" id="betas" hidden>
+    <h2 data-i18n="beta.title">Versions bêta</h2>
+    <p class="hint" data-i18n="beta.hint">Des fonctions en cours de test avant d'arriver ici. Chacune est un flasher à part, construit à partir du travail en cours : sauvegardez d'abord vos patterns et kits, et dites-nous sur l'issue si elle marche sur votre TR-8.</p>
+    <ul class="beta-list" id="beta-list"></ul>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p data-i18n="foot.affil">Projet non officiel, sans lien avec Roland Corporation ni approuvé par elle. TR-8 est une marque de Roland Corporation.</p>
+    <p><span data-i18n="foot.version">Version</span> <span id="release"></span> · <a href="https://github.com/yo1frenchtoast/tr8-re/blob/main/CHANGELOG.md" data-i18n="foot.changes">Nouveautés</a></p>
+    <p><span data-i18n="foot.license">Licence MIT. Aucun code Roland n'est inclus : la page modifie le fichier que vous fournissez.</span> <a href="https://github.com/yo1frenchtoast/tr8-re" data-i18n="foot.docs">Documentation et source</a></p>
+  </div>
+</footer>
+
+<template id="mod-card">
+  <div class="mod">
+    <label class="mod-pick">
+      <input type="checkbox" name="mod">
+      <span class="mod-title"></span>
+      <span class="mod-short"></span>
+    </label>
+    <button type="button" class="mod-toggle" aria-expanded="false"></button>
+    <div class="mod-extra">
+      <span class="mod-credit" hidden></span>
+      <span class="mod-limit" hidden></span>
+      <span class="mod-clash" role="status" hidden></span>
+      <div class="mod-more" hidden>
+        <p class="mod-text"></p>
+        <a class="mod-doc" target="_blank" rel="noopener"></a>
+      </div>
+    </div>
+  </div>
+</template>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

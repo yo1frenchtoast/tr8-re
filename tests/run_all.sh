@@ -311,6 +311,7 @@ j_site() {
     printf '%-14s ' "site pick";   node tests/site_pick.mjs | show
     quiet $PY -I tools/build_site.py
     git diff --quiet site/patches.json 2> /dev/null || echo "note: site/patches.json changed, commit it with the payloads"
+    printf '%-14s ' "site pages";  node tools/site_pages.mjs --check | show
     printf '%-14s ' "site default"; node tests/site_default.mjs | tail -1
     local i f refs=()
     for i in "${!S_FILE[@]}"; do
@@ -343,7 +344,7 @@ changed_sections() {  # a changed file -> the sections it concerns ("all": every
         tests/check_addon.py) echo addon ;;
         tests/check_credits.py|tools/credits.py|*.md) echo credits ;;
         tests/check_*.py|tools/midimon.py|tools/unitcheck.py|tools/fxmeasure.py) echo tools ;;
-        site/*|tools/build_site.py|tests/*.mjs) echo site ;;
+        site/*|tools/build_site.py|tools/site_pages.mjs|tests/*.mjs) echo site ;;
         *) ;;   # analysis tools, workflows, other files: no test reads them
     esac
 }

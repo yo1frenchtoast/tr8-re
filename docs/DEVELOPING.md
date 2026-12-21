@@ -442,7 +442,10 @@ The beta page reads the payloads committed on the branch, so push again after ev
 7. Flash, test, record the result.
 8. To offer it on the web flasher, add it to `SHOWN` in `tools/build_site.py`, and its line in the
    list (family and one short sentence, EN and FR) to `LINES`, run
-   `python3 -I tools/build_site.py` and commit `site/patches.json`. `tests/run_all.sh` checks that
+   `python3 -I tools/build_site.py`, then `node tools/site_pages.mjs`, and commit `site/`. The second
+   one writes what search engines read: the head and the static list of `site/index.html`, the
+   French page `site/fr/index.html` (never edit it: the French texts are in `site/i18n.js`) and
+   `site/sitemap.xml`. `tests/run_all.sh` checks that
    the site builds the same file as `tr8patch.py` (needs Node). Add a tutorial for a new feature
    to `site/tutorials.js` (English and French, taken from the "Use" section of its document), and
    update it when the gestures change. An animated tutorial is a scene in `site/scenes.js`, one
@@ -467,7 +470,8 @@ credits"). Every feature, idea or bug report that leads to a change names its au
 and tests on a unit, with a link to their GitHub profile and to the issue or pull request. The
 credit is put forward. Do it in the same change as the work:
 
-1. add the entry to `tools/credits.py`, then run `python3 -I tools/build_site.py` (the web flasher
+1. add the entry to `tools/credits.py`, then run `python3 -I tools/build_site.py` and
+   `node tools/site_pages.mjs` (the web flasher
    shows it on the feature's card);
 2. [README.md](../README.md) "Credits", the first section;
 3. the introduction of the patch document;
@@ -482,7 +486,7 @@ points 1 to 4. The repository owner's own ideas are not credited (the owner's ch
 
 **Releases.** A release is made only when a set of changes passed on the unit. Write its entry at
 the top of [CHANGELOG.md](../CHANGELOG.md) (new features, fixes, what was checked on the unit),
-set `RELEASE` in `tools/tr8patch.py`, run `python3 -I tools/build_site.py` (the web flasher shows
+set `RELEASE` in `tools/tr8patch.py`, run `python3 -I tools/build_site.py` and `node tools/site_pages.mjs` (the web flasher shows
 the number from `site/patches.json`), run `tests/run_all.sh`, commit, then tag and publish:
 `gh release create vX.Y --title "vX.Y" --notes-file <the CHANGELOG entry>`. Never attach a
 `TR8_UPD.BIN` or any other file derived from Roland's: the release holds the sources only.

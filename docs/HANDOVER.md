@@ -809,6 +809,19 @@ is the cross-cutting summary, with what each failure teaches.
 - The texts of the hidden delay types compared with EFX.md "Measured with the knobs": type 9 had no
   knob text (added). Open: type 14, heard as an LFO filter but measured as a peak filter.
 
+### 6.29 Search engines and shared links (2026-12-22)
+
+- Found: the project was in none of three web searches, its exact name included; GitHub counted 4
+  visitors from search engines in 14 days (11 from Reddit and Gearspace). The page had no
+  text for its mods without JavaScript, no French address and no preview for shared links.
+- Done: `tools/site_pages.mjs` writes the head, the static list, `site/fr/` and the sitemap
+  (`run_all.sh`, "site pages"); the texts moved to `site/i18n.js`; `site/og.png` is the preview.
+  A beta page keeps the stable page as its canonical address, so it is not listed twice.
+- Left to the owner: Google Search Console and Bing Webmaster Tools (submit
+  `https://yo1frenchtoast.github.io/tr8-re/sitemap.xml`), the repository's social preview image
+  (upload `site/og.png`), more GitHub topics, a short video, a message to the music press. Then one
+  page per feature.
+
 ## 7. External sources
 
 - Roland TR-8 Owner's Manual (e02) and MIDI Implementation Chart v1.11 (Roland support site).

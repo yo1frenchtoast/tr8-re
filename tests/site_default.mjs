@@ -4,19 +4,20 @@
 //
 //   node tests/site_default.mjs
 import { readFileSync } from "node:fs";
+import { MSG } from "../site/i18n.js";
 
 const src = readFileSync(new URL("../site/app.js", import.meta.url), "utf8");
 const part = (a, b) => src.slice(src.indexOf(a), src.indexOf(b));
 const manifest = JSON.parse(readFileSync(new URL("../site/patches.json", import.meta.url)));
-const make = new Function("manifest", "beta", "ticked", "page", `
+const makeWith = new Function("MSG", "manifest", "beta", "ticked", "page", `
   let lang = page.lang; const input = page.input;
   const $ = () => ({ checked: page.accept });
-  ${part("const MSG =", "const REPO =")}
   ${part("function features()", "function checked()")}
   const titlesOf = (s) => MSG[lang][s] && MSG[lang].about[s];
   const checked = () => ticked.slice();
   ${part("function patchesFor(", "function renderWhy()")}
   return { defaultMods, patchesFor, whyNot, culprits, sections, families, keeping, titlesOf, STATES, MSG };`);
+const make = (...a) => makeWith(MSG, ...a);
 const ready = { lang: "en", input: true, accept: true };
 let fails = 0;
 const check = (what, ok, got) => { fails += !ok; console.log(`${ok ? "PASS" : "FAIL"} ${what}: ${JSON.stringify(got)}`); };

@@ -1,10 +1,15 @@
 # tr8-re
 
-Reverse engineering of the Roland TR-8 firmware (system program v1.61) and a patcher that adds
-new features to it: **motion recording** (hold TR-REC and turn a knob: the TR-8 plays the
-movement back with the pattern), **per-instrument length** (each instrument loops over its own
-number of steps, for polyrhythms) and the **bar chain** (each pattern plays up to eight bars, each
-with its own A and B step set).
+Unofficial custom firmware for the **Roland TR-8** drum machine (system v1.61, not the TR-8S): a
+free patcher that adds new features, and the reverse engineering behind it.
+
+- **Sequencer:** motion recording and step locks, a length per instrument (polyrhythm), a bar chain
+  of up to 8 bars, conditional trigs (A:B and probability).
+- **Patterns and kits:** each pattern remembers its kit and its knob and fader values; lock a
+  state and come back to it in one gesture.
+- **Effects:** hidden delay and reverb types, effects by MIDI CC, FX focus (one track into the
+  reverb or delay while you hold its button).
+- **Live playing:** solo.
 
 **Web flasher: <https://yo1frenchtoast.github.io/tr8-re/>**. Tick one or more mods, drop Roland's
 official update, download the patched `TR8_UPD.BIN`. Everything runs in the browser. What changed
@@ -82,7 +87,7 @@ features are credited.
 ## Use a patch
 
 The easiest way is the [web flasher](https://yo1frenchtoast.github.io/tr8-re/): tick any
-combination of the five mods and it builds the firmware for exactly that set. With Python 3
+combination of the mods and it builds the firmware for exactly that set. With Python 3
 instead:
 
 1. Download the TR-8 system program v1.61 from Roland and unzip it (`tr8_sys_v161/TR8_UPD.BIN`).
@@ -158,6 +163,7 @@ tests/run_all.sh "$F"                                # build every patch, run al
 | `tools/tr8patch.py` | Patcher: checks the input, applies a patch, rebuilds and re-checks the file (`--list`, `--check`) |
 | `tools/elf2payload.py` | Linked payload ELF -> `payload.json` for the patcher |
 | `tools/build_site.py` | Patch table -> `site/patches.json` for the web flasher |
+| `tools/site_pages.mjs` | Head, static list, French page and sitemap of the web flasher |
 | `tools/merge_payloads.py` | Union of separately linked payloads (chain + motion/poly) |
 | `tools/callgraph.py` | Callers, callee lists and pointer references in your local disassembly (which task can run a site) |
 | `tools/midimon.py` | Talk to a unit with the MIDI monitor, over USB or DIN: `ping`, `identity`, `read`, `dump`, and `snap`, `diff`, `watch` to find a variable (needs alsa-lib) |

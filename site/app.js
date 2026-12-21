@@ -2,100 +2,8 @@ import { build, extractUpdate } from "./tr8patch.js";
 import { TUTORIALS } from "./tutorials.js";
 import { createPlayer } from "./panel.js";
 import { SCENES } from "./scenes.js";
+import { FR, MSG } from "./i18n.js";
 
-const FR = {
-  "nav.github": "Source",
-  "hero.kicker": "Rhythm performer · système v1.61",
-  "hero.title": "De nouvelles fonctions pour votre TR-8",
-  "hero.lede": "Choisissez vos mods, déposez le fichier de mise à jour officiel de Roland, et récupérez un TR8_UPD.BIN modifié à installer avec la procédure de mise à jour habituelle. Tout se passe dans votre navigateur.",
-  "mod.title": "Choisir les mods",
-  "mod.all": "Cocher les compatibles",
-  "mod.none": "Tout décocher",
-  "mod.hint": "Cochez un ou plusieurs mods : le fichier construit contient exactement ceux-là.",
-  "file.title": "Charger la mise à jour officielle",
-  "file.hint1": "Téléchargez",
-  "file.hint2": "depuis",
-  "file.roland": "la page support TR-8 de Roland",
-  "file.hint3": ", puis déposez ici le zip ou le TR8_UPD.BIN qu'il contient.",
-  "file.drop": "Déposez tr8_sys_v161.zip ou TR8_UPD.BIN, ou cliquez pour choisir",
-  "file.privacy": "Le fichier est lu uniquement dans cette page. Rien n'est envoyé et aucun firmware Roland n'est fourni ici.",
-  "build.title": "Construire",
-  "build.accept": "J'ai sauvegardé mes patterns et kits (sauvegarde USB), je garde le fichier officiel pour revenir en arrière, et je flashe à mes risques.",
-  "build.button": "Construire TR8_UPD.BIN",
-  "build.download": "Télécharger TR8_UPD.BIN",
-  "install.title": "Installer sur la TR-8",
-  "install.s1": "Maintenez le pad [1] et allumez la TR-8. Les boutons d'instruments BD à RC clignotent.",
-  "install.s2": "Branchez le câble USB. Un lecteur nommé TR-8 apparaît.",
-  "install.s3": "Copiez uniquement TR8_UPD.BIN à la racine du lecteur (le nom doit être exactement TR8_UPD.BIN).",
-  "install.s4": "Éjectez le lecteur, puis débranchez le câble USB. SD et le pas [2] clignotent.",
-  "install.s5": "Appuyez sur le pad [2]. N'éteignez pas pendant l'écriture.",
-  "install.s6": "Quand BD à RC et tous les pas clignotent, c'est terminé : éteignez et rallumez.",
-  "install.back": "Pour revenir en arrière, faites la même chose avec le TR8_UPD.BIN officiel du zip.",
-  "faq.title": "Un problème ?",
-  "faq.q1": "La page refuse mon fichier",
-  "faq.a1": "Seul le système officiel v1.61, non modifié, est pris en charge. Retéléchargez le zip chez Roland. Un fichier déjà modifié par cette page est refusé exprès : partez toujours du fichier officiel.",
-  "faq.q2": "La TR-8 ne démarre pas, ou se comporte mal",
-  "faq.a2": "Maintenez le pad [1] à l'allumage : le programme de mise à jour démarre avant le firmware, même modifié. Installez le TR8_UPD.BIN officiel, puis restaurez votre sauvegarde si besoin.",
-  "faq.q3": "La mise à jour s'arrête sur l'erreur 6",
-  "faq.a3": "Le fichier sur le lecteur n'est pas celui construit ici (somme de contrôle). Reconstruisez-le, recopiez-le, et vérifiez qu'il n'y a rien d'autre sur le lecteur.",
-  "faq.q4": "Où sont mes mouvements, longueurs, mesures ou conditions après un redémarrage ?",
-  "faq.a4": "Les longueurs sont sauvegardées avec chaque pattern, et les mesures de la chaîne de mesures et les trigs conditionnels dans la mémoire flash de la TR-8 : ils survivent à l'extinction. Les mouvements de motion restent en RAM pour l'instant : ils sont perdus à l'extinction.",
-  "guide.title": "Comment les utiliser",
-  "guide.hint": "Chaque mod fonctionne de la même façon quand plusieurs sont construits ensemble.",
-  "idea.title": "Il manque une fonction ?",
-  "idea.text": "Dites-nous ce que vous aimeriez que votre TR-8 fasse. Le bouton ouvre un court formulaire sur GitHub (un compte gratuit est nécessaire), et les idées qui deviennent des fonctions sont créditées.",
-  "idea.button": "Proposer une fonction",
-  "idea.list": "Voir les demandes existantes",
-  "foot.affil": "Projet non officiel, sans lien avec Roland Corporation ni approuvé par elle. TR-8 est une marque de Roland Corporation.",
-  "foot.license": "Licence MIT. Aucun code Roland n'est inclus : la page modifie le fichier que vous fournissez.",
-  "foot.docs": "Documentation et source",
-  "foot.version": "Version",
-  "foot.changes": "Nouveautés",
-  "pick.title": "Types de delay cachés : choisissez le type de chaque pad",
-  "pick.hint": "Les pads 9 à 16 de la sélection du type de DELAY prennent les types choisis ici ; les pads 1 à 8 gardent les types d'origine. Un même type peut aller sur plusieurs pads.",
-  "pick.reset": "Revenir au choix par défaut",
-  "beta.banner": "Version bêta, pas encore intégrée.",
-  "beta.banner2": "Sauvegardez vos patterns et kits (sauvegarde USB) et dites sur l'issue ce que vous constatez.",
-  "beta.back": "Retour au flasher stable",
-  "beta.title": "Versions bêta",
-  "beta.ribbon": "Tester les bêtas",
-  "beta.ribbonShort": "Bêta",
-  "beta.hint": "Des fonctions en cours de test avant d'arriver ici. Chacune est un flasher à part, construit à partir du travail en cours : sauvegardez d'abord vos patterns et kits, et dites-nous sur l'issue si elle marche sur votre TR-8.",
-};
-const MSG = {
-  en: { tested: "Tested on a TR-8", experimental: "Experimental", untested: "Not tested yet",
-        family: { seq: "Sequencer", kit: "Patterns and kits", fx: "Effects", live: "Live playing" },
-        more: "Details", less: "Hide", count: (n, all) => `${n} of ${all} mods ticked`,
-        about: { tested: "Checked on a real TR-8.", experimental: "Works in emulation, not fully checked on a TR-8. Tell us what you see.",
-                 untested: "Checked in emulation only, never on a TR-8." }, doc: "How it works", loaded: "loaded", building: "Building…",
-        built: "Done. Download the file, then install it (step 4).", progress: "compressing",
-        needMod: "Tick at least one mod (step 1).", needFile: "Load the official update file (step 2).",
-        needAccept: "Tick the box above to build.",
-        conflict: (a) => `${a}: cannot be combined with the other ticked mods. Choose one:`,
-        clash: (a) => (a ? `Conflict with: ${a}` : "Conflict with the other ticked mods"),
-        keep: (a, b) => `Keep: ${a} (removes ${b})`, drop: (a) => `Remove: ${a}`,
-        onlyWith: (a) => (a ? `Combines only with: ${a}` : "Does not combine with the other mods"),
-        first: "First session", gestures: "Gestures", notes: "Good to know", fulldoc: "Full documentation",
-        gesture: "Gesture", result: "Result", betaOf: "Test build of", issue: "Issue",
-        player: { name: "Animated tutorial", play: "Play", pause: "Pause", prev: "Previous step",
-                  next: "Next step", step: "Step", hold: "HOLD" } },
-  fr: { tested: "Testé sur TR-8", experimental: "Expérimental", untested: "Pas encore testé",
-        family: { seq: "Séquenceur", kit: "Patterns et kits", fx: "Effets", live: "Jeu en direct" },
-        more: "Détails", less: "Masquer", count: (n, all) => `${n} mod${n > 1 ? "s" : ""} coché${n > 1 ? "s" : ""} sur ${all}`,
-        about: { tested: "Vérifiés sur une vraie TR-8.", experimental: "Marche en émulation, pas entièrement vérifié sur TR-8. Dites-nous ce que vous constatez.",
-                 untested: "Vérifié en émulation seulement, jamais sur une TR-8." }, doc: "Fonctionnement", loaded: "chargé", building: "Construction…",
-        built: "Terminé. Téléchargez le fichier, puis installez-le (étape 4).", progress: "compression",
-        needMod: "Cochez au moins un mod (étape 1).", needFile: "Chargez le fichier de mise à jour officiel (étape 2).",
-        needAccept: "Cochez la case ci-dessus pour construire.",
-        conflict: (a, n) => `${a} : ne se ${n > 1 ? "combinent" : "combine"} pas avec les autres mods cochés. Choisissez :`,
-        clash: (a) => (a ? `En conflit avec : ${a}` : "En conflit avec les autres mods cochés"),
-        keep: (a, b) => `Garder : ${a} (retire ${b})`, drop: (a) => `Retirer : ${a}`,
-        onlyWith: (a) => (a ? `Se combine seulement avec : ${a}` : "Ne se combine pas avec les autres mods"),
-        first: "Premier essai", gestures: "Gestes", notes: "Bon à savoir", fulldoc: "Documentation complète",
-        gesture: "Geste", result: "Résultat", betaOf: "Version de test de", issue: "Issue",
-        player: { name: "Tutoriel animé", play: "Lecture", pause: "Pause", prev: "Étape précédente",
-                  next: "Étape suivante", step: "Étape", hold: "MAINTENU" } },
-};
 const REPO = "https://github.com/yo1frenchtoast/tr8-re/blob/main/";
 
 // The delay types 0-16 for the pad picker of the hidden delay types (table "efx-pick" of the
@@ -160,27 +68,35 @@ function tr(text) {
 }
 
 const $ = (id) => document.getElementById(id);
+// There is one page per language, for search engines and links: index.html (English) and
+// fr/index.html, written from it by tools/site_pages.mjs. Both run this file, and a language button
+// changes the texts and the address in place, so that the ticked mods and the file stay.
+const BASE = new URL("./", import.meta.url);
+const PAGE_LANG = document.documentElement.lang;
 const EN = {};
-document.querySelectorAll("[data-i18n]").forEach((el) => (EN[el.dataset.i18n] = el.textContent));
+const readEnglish = (doc) => doc.querySelectorAll("[data-i18n]").forEach((el) => (EN[el.dataset.i18n] = el.textContent));
+if (PAGE_LANG === "en") readEnglish(document);
+document.querySelectorAll('a[href^="."]').forEach((a) => { a.href = a.href; });   // absolute: the address changes
 
 // A beta build is the web flasher of a beta/<name> branch, published under beta/<name>/
 // (tools/assemble_pages.py). Its beta.json names it; the stable page lists beta/index.json.
-const IS_BETA = /\/beta\/[^/]+\/?(index\.html)?$/.test(location.pathname);
+const IS_BETA = /\/beta\/[^/]+\/?(fr\/)?(index\.html)?$/.test(location.pathname);
 let beta = null, betas = [];
 let lang = "en", manifest = null, input = null, fileName = "", output = null, guideTab = null;
 let dropError = null;      // last file error, in English (translated when shown)
 const logLines = [];       // build log: { text, cls }; text is English or a function of the language
-try { lang = localStorage.getItem("lang") || (navigator.language.startsWith("fr") ? "fr" : "en"); } catch { /* storage blocked */ }
+if (PAGE_LANG === "fr") lang = "fr";
+else try { lang = localStorage.getItem("lang") || (navigator.language.startsWith("fr") ? "fr" : "en"); } catch { /* storage blocked */ }
 
 function setLang(l) {
   lang = l;
-  try { localStorage.setItem("lang", l); } catch { /* ignore */ }
   document.documentElement.lang = l;
+  history.replaceState(null, "", new URL(l === "fr" ? "fr/" : "./", BASE).pathname + location.search + location.hash);
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const k = el.dataset.i18n;
     el.textContent = (l === "fr" ? FR[k] : EN[k]) ?? EN[k];
   });
-  document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
+  document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.lang === l)));
   renderMods();
   renderPick();
   renderBeta();
@@ -484,7 +400,7 @@ function renderBeta() {
   }
   $("beta-list").replaceChildren(...betas.map((b) => {
     const open = el("a", "beta-open", b.title?.[lang] ?? b.name);
-    open.href = `beta/${encodeURIComponent(b.name)}/`;
+    open.href = new URL(`beta/${encodeURIComponent(b.name)}/`, BASE).href;
     const li = el("li", null, open, el("span", "beta-branch", b.branch));
     if (b.issue) li.append(issueLink(b.issue));
     return li;
@@ -689,18 +605,31 @@ $("accept").addEventListener("change", refresh);
 $("pick-reset").addEventListener("click", () => { pick = PICK_DEFAULT.slice(); savePick(); renderPick(); refresh(); });
 $("build").addEventListener("click", run);
 $("download").addEventListener("click", download);
-document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
+document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", (e) => {
+  const l = b.dataset.lang;
+  try { localStorage.setItem("lang", l); } catch { /* ignore */ }
+  if (l === "en" && !("hero.title" in EN)) return;     // the English page did not load: follow the link
+  e.preventDefault();
+  setLang(l);
+}));
 
 // GitHub Pages sends max-age=600: revalidate so a new status or payload shows at once.
-manifest = await (await fetch("patches.json", { cache: "no-cache" })).json();
+manifest = await (await fetch(new URL("patches.json", BASE), { cache: "no-cache" })).json();
 // Optional files: a missing one (local run, no beta) only hides the beta parts.
-const optional = async (url) => {
-  try { const r = await fetch(url, { cache: "no-cache" }); return r.ok ? await r.json() : null; }
+const optional = async (name) => {
+  try { const r = await fetch(new URL(name, BASE), { cache: "no-cache" }); return r.ok ? await r.json() : null; }
   catch { return null; }
 };
 if (IS_BETA) beta = await optional("beta.json");
 else betas = (await optional("beta/index.json")) ?? [];
 if (!Array.isArray(betas)) betas = [];
 $("release").textContent = manifest.release ? `v${manifest.release}` : "";
+if (PAGE_LANG === "fr") {
+  try {
+    const r = await fetch(new URL("index.html", BASE), { cache: "no-cache" });
+    if (r.ok) readEnglish(new DOMParser().parseFromString(await r.text(), "text/html"));
+  } catch { /* offline: the EN button follows its link */ }
+}
+$("mods").replaceChildren();     // the static list of tools/site_pages.mjs, for search engines
 setLang(lang);
 refresh();

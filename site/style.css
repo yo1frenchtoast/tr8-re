@@ -43,8 +43,8 @@ code { font: 500 .92em "JetBrains Mono", monospace; color: var(--white); }
 nav { display: flex; align-items: center; gap: 18px; font: 500 15px "Barlow Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase; }
 nav > a { color: var(--muted); }
 .lang { display: flex; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-.lang button { background: none; border: 0; color: var(--muted); font: inherit; padding: 4px 10px; cursor: pointer; }
-.lang button[aria-pressed="true"] { background: var(--green); color: #0b0d07; }
+.lang a { background: none; border: 0; color: var(--muted); font: inherit; padding: 4px 10px; cursor: pointer; }
+.lang a[aria-current="true"] { background: var(--green); color: #0b0d07; }
 
 /* hero */
 .hero { padding: 56px 0 28px; }
