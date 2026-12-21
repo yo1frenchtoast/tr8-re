@@ -756,8 +756,10 @@ is the cross-cutting summary, with what each failure teaches.
 - Solo (builds 47-49, unit) and motion v2, still experimental, which had waited on `main` since
   2026-12-16. Merge of `beta/solo` with `--no-ff` in the `tr8-re-efx-all` worktree; one conflict
   here (journal entries 6.23 and 6.24, both kept). `beta/solo` deleted.
-- `beta/fxfocus` must be rebased on v1.8 (region notes at the end of 6.23); its page still
-  shows the older solo and flasher until then.
+- `beta/fxfocus` rebased on v1.8 the same day: both `SOLO_IMAGE` and `FXFOCUS_IMAGE` kept, the
+  three payloads did not change, and `addon-fxfocus-full` now holds solo too. Trap: git merged
+  fxfocus's CHANGELOG entry into the released v1.8 section without a conflict; it is back under
+  "Unreleased". After a release, check there first when a beta is rebased.
 
 ## 7. External sources
 
