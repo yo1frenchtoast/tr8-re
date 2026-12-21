@@ -688,7 +688,7 @@ is the cross-cutting summary, with what each failure teaches.
   forced as MIDI notes 14/16 do, but `FUN_6000E152` sends them again at every pattern wrap.
 - The blocker before code: every release or tick hook site is taken (chain, cond, motion2, solo).
   Either the patcher chains two add-ons on one site, or a new periodic call must be found.
-- Report: FEASIBILITY.md section E. The reply on the issue waits for the owner.
+- Report: FEASIBILITY.md section E. Reply posted on the issue (2026-12-21) with two questions: which effect the focus takes (by the knob turned, or both), and several buttons = several tracks.
 
 ## 7. External sources
 
