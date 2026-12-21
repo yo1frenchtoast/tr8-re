@@ -3,7 +3,8 @@
 // Control ids: panel.js. Pads: 16 characters, "." off, "r" step on, "w" white, and while TAP is held
 // "g" step without condition, "R" with one, "B" its condition is the dial's value (blinks).
 // Frame fields: lit, held (with a "hold" tag), blink (buttons that blink), tap, sound, dial,
-// knobs {id: angle},
+// knobs {id: angle}, fx (the instruments that feed the effect on that step: FX focus; the
+// player does not draw it, the badge says it),
 // display, pads, cursor (the step that plays, -1 none), badge {en, fr}, ms.
 
 const TEMPO = "128.0";
@@ -429,7 +430,49 @@ function soloClear() {
   ], 1);
 }
 
+// FX focus (docs/FXFOCUS.md "Use"): a beat of BD, SD, CH; the delay row on steps 5 and 13 only
+// (CH gets the delay there). "fx" lists the instruments that feed the delay on that step.
+const FX_BEAT = (i) => [i % 4 === 0 ? "BD" : null, i % 8 === 4 ? "SD" : null, i % 2 === 0 ? "CH" : null].filter(Boolean);
+const FX_ROW = [4, 12];
+function fxBar(badge, focus, extra = {}) {
+  return Array.from({ length: 16 }, (_, i) => {
+    const sound = FX_BEAT(i);
+    const fx = sound.filter((x) => focus.includes(x) || (FX_ROW.includes(i) && x === "CH"));
+    return { cursor: i, sound, fx, ms: 150, ...(i === 0 ? { badge } : {}), ...extra };
+  });
+}
+const FX_ON = ["start"];
+function fxStart() {
+  return step({ fx: [] }, [
+    { tap: ["start"], lit: FX_ON, ms: 300 },
+    ...fxBar(both("The delay on steps 5 and 13 only", "Le delay sur les pas 5 et 13 seulement"), []),
+  ], 6);
+}
+function fxHold() {
+  const hold = { held: ["SD"], lit: [...FX_ON, "delay"] };
+  return step({ lit: FX_ON, fx: [] }, [
+    { held: ["SD"], ms: 700 },
+    { ...hold, knobs: { delay: 60 }, ms: 700 },
+    ...fxBar(both("SD held: SD in the delay on every step", "SD maintenu : SD dans le delay à chaque pas"), ["SD"],
+             { ...hold, knobs: { delay: 60 } }),
+  ], 6);
+}
+function fxBoth() {
+  const hold = { held: ["SD"], lit: [...FX_ON, "reverb"], knobs: { delay: 60, reverb: 60 } };
+  return step({ lit: FX_ON, held: ["SD"], knobs: { delay: 60 }, fx: [] }, [
+    { ...hold, ms: 900 },
+    ...fxBar(both("Then REVERB: SD in both", "Puis REVERB : SD dans les deux"), ["SD"], hold),
+  ], 4);
+}
+function fxRelease() {
+  return step({ lit: FX_ON, held: ["SD"], knobs: { delay: 60, reverb: 60 }, fx: [] }, [
+    { held: [], ms: 600 },
+    ...fxBar(both("Released: back to steps 5 and 13", "Relâché : retour aux pas 5 et 13"), [], { held: [] }),
+  ], 6);
+}
+
 export const SCENES = {
+  fxfocus: [fxStart(), fxHold(), fxBoth(), fxRelease()],
   solo: [soloStart(), soloMode(), soloChoose(), soloLeave(), soloClear()],
   chain: [makeBars(), recordBars(), makeB(), playSides(), watchBars(), otherPattern()],
   motion: [startPattern(), recordMove(), playMove(), replaceMove(), eraseMove()],

@@ -151,7 +151,9 @@ every build without a merged payload: the patcher and the flasher apply the buil
 add-on (`--patch <build> --patch efx-fxcc`; group `"addon"` in `site/patches.json`). Each add-on
 moves the pool start to `0x602A0988`; when two patches of one build move it, `apply()` keeps the
 higher start (`POOL_SITE`), in either order (`tests/check_addon.py`). `efx` and `fxcc` use its
-first 256 bytes (`EFX_IMAGE`); the rest is for the step automation.
+first 256 bytes (`EFX_IMAGE`), motion v2 the space up to `0x6029FF87`, solo the next 1 KB
+(`SOLO_IMAGE`) and FX focus the 1 KB after it (`FXFOCUS_IMAGE`); the last 512 bytes are free. A new add-on takes a part of motion
+v2's space, whose payload ends about 28 KB lower (`0x60298F1D`).
 
 Data that must survive power off can go in unused pattern parameters, as the poly patch does
 ([POLY.md](POLY.md) "Storage"). A feature that needs neither method can use a new free region
@@ -197,6 +199,9 @@ task runs its site, and write it down in the patch document (a table: hook, site
 | Per-step code, `bl FUN_6000978E` at `0x60009862` / `0x60009808` | sequencer | [unit] |
 | Clock tick `FUN_6000989C` and everything it calls (`FUN_600095F0` on a wrap) | sequencer, and panel through `FUN_600099B6` (TAP + START/STOP while playing: restart from step 1, FINDINGS section 5) | [code] |
 | Control event, `bl FUN_60013242` at `0x600138C8` | panel | [unit] |
+| Global control table, `b.w FUN_60013F6A` at `0x600138D8` (the screen declined the move) | panel | [code] |
+| Sequencer clock tick, `bl FUN_6000989C` at `0x600090D0` (the message loop, MIDI clock `0xF8`) | sequencer only | [code] |
+| Step number to the engine, `bl 0x6004BCBE` at `0x60026374` in `FUN_600262F2` (before the hits) | sequencer; panel for a TAP restart | [code] |
 | HMI dispatcher, screens, button press/release | panel | [code] |
 | Mute gain, `b.w FUN_6000DF2A` at `0x6004C658` / `0x6004C684` (about 500 times a second, also stopped) | sequencer (FINDINGS.md "Mute gain mask") | [hyp] |
 

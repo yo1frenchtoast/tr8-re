@@ -444,6 +444,33 @@ typedef void (*tr8_cc_rx_fn)(const uint8_t *msg);
 #define TR8_AREA_EFX     2      /* Efx: ids 0x89 reverb, 0x8A delay, 0x8B side chain type   */
 #define TR8_AREA_KIT     3      /* Kit (Patch): ids 0x8C-0xC2; _GR 0xAD-0xB7, _SE 0xB8-0xC2 */
 
+/* Per-instrument effect sends in the sound engine (FINDINGS "Sends per instrument"). The
+ * set function of kit id _GR (reverb, 0xAD + i) or _SE (delay, 0xB8 + i), instrument i in kit
+ * order (BD SD LT MT HT RS HC CH OH CC RC), is set(any, value): value 1 sends 1.0 to the
+ * engine, anything else 0.0; the first argument is not read. The kit is not written. [code] */
+typedef void (*tr8_send_set_fn)(int unused, int value);
+#define TR8_FN_SEND_SET(fx, i) \
+    ((tr8_send_set_fn)((fx) ? 0x60023337u + 10u * (i) : 0x600232BFu + 10u * (i)))  /* [code] */
+#define TR8_ID_SEND(fx, i) ((fx) ? 0xB8 + (i) : 0xAD + (i))      /* [code] kit ids _SE, _GR      */
+
+/* Effect step rows (FINDINGS section 10, "Notes"). FUN_6005263E(struct, row) returns the mask
+ * of row 0..3 (AC RV EC SC) of the variation that plays (0 when the struct is not loaded);
+ * FUN_60026B6E / FUN_60026B90(player, 0, mask) send the RV / EC row to the engine, as
+ * FUN_6000E152 does at each pattern wrap and MIDI notes 14 / 16 do while held. */
+typedef uint32_t (*tr8_row_get_fn)(volatile void *ptn_struct, int row);
+typedef void (*tr8_row_send_fn)(volatile void *player, int unused, uint32_t mask);
+#define TR8_FN_ROW_GET ((tr8_row_get_fn)0x6005263F)              /* [code] FUN_6005263E          */
+#define TR8_FN_ROW_SEND_RV ((tr8_row_send_fn)0x60026B6F)         /* [unit] FUN_60026B6E (note 14) */
+#define TR8_FN_ROW_SEND_EC ((tr8_row_send_fn)0x60026B91)         /* [code] FUN_60026B90 (note 16) */
+#define TR8_ROW_RV 1
+#define TR8_ROW_EC 2
+
+/* The sequencer task's clock tick: its message loop (0x60009084-0x600090D6) calls
+ * FUN_6000989C(seq) for each MIDI clock byte 0xF8 at 0x600090D0 [code]. The other caller,
+ * FUN_600099B6 (TAP + START/STOP restart), is the panel task, so that site is the sequencer
+ * task only. */
+#define TR8_FN_CLOCK_TICK ((tr8_obj_fn)0x6000989D)               /* [code] FUN_6000989C          */
+
 /* ---------------------------------------------------------------- TR-REC screen */
 
 /* Screen 5 (TR-REC) vtable 0x6007B700: word +0x18 is its press handler, +0x1C its release

@@ -46,7 +46,7 @@ Last update: 2026-12-21. Update it at the end of each piece of work (section 9).
 | Pads of your choice for the hidden delay types (`efx-pick` table) | `main` (v1.6; made on `beta/efx-pick`, then `beta/efx`) | Owner's idea (2026-12-06): the type of each DELAY pad 9-16 is chosen at build time. `efx_pick` = 8 bytes in the efx payload (32 bytes now, 200 with fxcc); `tables` in the patch spec and in `site/patches.json`; `--efx-pick` in the patcher; a list per pad under the cards in the flasher (EN/FR, kept in the browser). Effect sheets page (claude.ai, private) to collect the descriptions | Emulation (`emu_efx_pads.py --pick`, `site_check.mjs` with a table and two refusals); flasher seen in headless Firefox. Build 39 = `efx-fxcc-midimon --efx-pick 16,9,10,11,13,14,15,8` (pads 9 and 16 swapped) passed on the owner's unit 2026-12-11: table read by the monitor, pad values traced, pad 9 = type 16 and pad 16 = type 8 measured in the USB capture (EFX.md) | (owner) |
 | Solo (`solo`), issue #9 | `main` (v1.8, 2026-12-21) | Add-on: INST PLAY/REC, TAP + step 16 = SOLO mode, pads 1-11 solo, CLEAR + step 16 clears; on top of the stock mutes (docs/SOLO.md) | Builds 47, 48 and 49 passed on the unit | yesfuckingplease (issue #9) |
 | Euclidean fill (poly) | `poly-euclid` (local) | WIP, set aside by the owner (2026-12-02) | None | - |
-| Per-track live effects ("FX focus"), issue #10 | `research/fxfocus` (local) | Feasibility report only (FEASIBILITY.md section E, 2026-12-21): feasible, medium; the release detection needs a hook site (all taken) | None | yesfuckingplease (issue #10) |
+| FX focus (`fxfocus`), per-track live effects, issue #10 | `beta/fxfocus` | Add-on, beta (2026-12-21): instrument button(s) held + REVERB/DELAY knob = those tracks in the effect on every step, the others keep their effect steps (FXFOCUS.md); 1 KB at `0x602A0388`, after solo | Emulation (`tests/emu_fxfocus.py`, `addon-fxfocus-full`); not on a unit | yesfuckingplease (issue #10) |
 
 Open requests:
 - **#5 (pattern memory).** Guntheriscariot said on 2026-12-01 that they would try the double
@@ -738,6 +738,18 @@ is the cross-cutting summary, with what each failure teaches.
 - The blocker before code: every release or tick hook site is taken (chain, cond, motion2, solo).
   Either the patcher chains two add-ons on one site, or a new periodic call must be found.
 - Report: FEASIBILITY.md section E. Reply posted on the issue (2026-12-21) with two questions; the owner then decided the first (the focus follows the knob turned, each effect turned during the hold joins it), posted as a follow-up with the report link. Left: several buttons = several tracks.
+- Development (same day, `beta/fxfocus`): the requester wants the other tracks to keep their
+  effect steps, so the sends change at each step (row forced to every step, sends = 1 for the
+  held tracks, the kit's send on the pattern's row steps, else 0). Free sites found: the
+  sequencer's clock tick call `0x600090D0` (sequencer task only: it owns the focus state and sees
+  the release), the step number call `0x60026374` (before the hits; r7 = the step, read by a naked
+  stub), the run flag call `0x600268C4` (restore at a stop) and the tail call `0x600138D8` (the
+  knob, panel). No wrapper on the 22 send set functions: a kit change during a focus is corrected
+  at the next step.
+- My mistake, caught by the test: the step argument is 0-based (bit i of the row = step i + 1);
+  the first test passed step numbers counted from 1.
+- Space: motion v2's region ended at the top of the add-on region but its payload ends at
+  `0x60298F1D`; FX focus takes 1 KB before solo's 512 bytes and motion v2's region shrinks.
 
 ### 6.25 Release v1.8 (2026-12-21)
 

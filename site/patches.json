@@ -15491,6 +15491,94 @@
     "solo_mask": 1613365698
    },
    "ram": []
+  },
+  "fxfocus": {
+   "group": "addon",
+   "provides": [
+    "fxfocus"
+   ],
+   "status": "experimental",
+   "doc": "docs/FXFOCUS.md",
+   "title": {
+    "en": "FX focus: one track into the reverb or delay",
+    "fr": "FX focus : une piste dans la reverb ou le delay"
+   },
+   "text": {
+    "en": "While the pattern plays, hold an instrument button and turn REVERB or DELAY: that track goes into the effect on every step, until you release the button. Turn the other effect too and it goes into both; hold several buttons for several tracks. The other tracks keep their programmed effect steps.",
+    "fr": "Pendant la lecture, maintenez un bouton d'instrument et tournez REVERB ou DELAY : cette piste part dans l'effet \u00e0 chaque pas, jusqu'au rel\u00e2chement du bouton. Tournez aussi l'autre effet et elle part dans les deux ; maintenez plusieurs boutons pour plusieurs pistes. Les autres pistes gardent leurs pas d'effet programm\u00e9s."
+   },
+   "credits": [
+    {
+     "feature": "fxfocus",
+     "doc": "docs/FXFOCUS.md",
+     "name": "yesfuckingplease",
+     "login": "yesfuckingplease",
+     "role": {
+      "en": "Idea and request by",
+      "fr": "Id\u00e9e et demande de"
+     }
+    }
+   ],
+   "sites": [
+    {
+     "addr": 1610692824,
+     "orig": "00f047bb",
+     "repl": "b:fxf_ctl"
+    },
+    {
+     "addr": 1610649808,
+     "orig": "00f0e4fb",
+     "repl": "fxf_tick"
+    },
+    {
+     "addr": 1610769268,
+     "orig": "25f0a3fc",
+     "repl": "fxf_step_entry"
+    },
+    {
+     "addr": 1610770628,
+     "orig": "25f0fbf9",
+     "repl": "fxf_run_entry"
+    },
+    {
+     "addr": 1610679464,
+     "orig": "88092860",
+     "repl": {
+      "bytes": "88092a60"
+     }
+    }
+   ],
+   "allowed": [
+    [
+     1613366152,
+     1613367176
+    ]
+   ],
+   "keep": [],
+   "regions": [
+    {
+     "section": ".fxfocus_text",
+     "addr": 1613366152,
+     "data": "2de9f8438846411f81464ff0ff300329a9f1020138bf0120032938bf002005291bd811490978c1b110490b22104d0027042400fb02160f2c0fd007f12100062f08bf2620052f08bf2720a84710b1305d0130305501340137ede7064a48464146bde8f843104700bf02e1076020062a60693101606b3f01602de9fe4f244e254f4ff0000801240090b8f1020f39d02048cdf8088030f818504ff021080195b8f12c0f1fd006eb08094046b8f1270fa8f1210b19f81dac08bf2620b8f1260f08bf2720b847002804fa0bf005d019f8071c8a4518bf054300e0854309f807ac08f10108dce7ddf80880094820f81850019818b115b9404600f011f80b3608f10108c2e705495df80c0bbde8f04f084700bf20062a60693101609d98006010b500210122044600f056f80a480c4a02212230002c04bf46f66f30c6f20200044608bf0121054890470246054800212346bde8104018476f6b026064fa12603f26056064a114601f2829d82de9f84f04461648dff85080002582461448834614488146022d19d038f81560a6b10d4f02215046002d18bf223708bf0121d847e040314600f00102284600f015f8484600214ff6ff72b8470135e3e7bde8f84f704700bf6f6b026020062a6064fa12603f26056064a114602de9fe43184b14460d468046684603210022002798471548b8f1000f4ff438794ff0010808bf4ff42d7900f1780604bf43f2bf26c6f202060b2f08bfbde8fe8308fa07f010ea050118bf012107d134b100980299a0eb8100484450f827100020b0470a360137e7e70ff80060bf32026000b17047b0b5074d0024022c07d035f8140010b12046fff75fff0134f5e7bde8b040704720062a601fb53846fff778ffbde81f404bf6bf4cc6f2040c60471fb52846fff7ddffbde81f404bf6bf4cc6f2040c6047"
+    },
+    {
+     "section": ".fxfocus_data",
+     "addr": 1613366816,
+     "data": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+   ],
+   "symbols": {
+    "fxf_ctl": 1613366153,
+    "fxf_tick": 1613366273,
+    "fxf_step_entry": 1613366773,
+    "fxf_run_entry": 1613366795,
+    "fxf_step": 1613366509,
+    "fxf_run": 1613366733,
+    "fxf_live": 1613366816,
+    "fxf_arm": 1613366820,
+    "fxf_ack": 1613366842
+   },
+   "ram": []
   }
  }
 }

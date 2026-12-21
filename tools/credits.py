@@ -17,4 +17,6 @@ CREDITS = [
      "role": {"en": "Idea and request by", "fr": "Idée et demande de"}},
     {"feature": "solo", "doc": "docs/SOLO.md", "name": "yesfuckingplease", "login": "yesfuckingplease",
      "role": {"en": "Idea and request by", "fr": "Idée et demande de"}},
+    {"feature": "fxfocus", "doc": "docs/FXFOCUS.md", "name": "yesfuckingplease", "login": "yesfuckingplease",
+     "role": {"en": "Idea and request by", "fr": "Idée et demande de"}},
 ]

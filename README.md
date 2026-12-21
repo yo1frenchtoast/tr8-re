@@ -38,6 +38,11 @@ accepts.
   [yesfuckingplease](https://github.com/yesfuckingplease): the same as the mute, but it solos one
   or more instruments, with TAP + MUTE (step 16) and CLEAR + MUTE to clear
   ([issue #9](https://github.com/yo1frenchtoast/tr8-re/issues/9)).
+- **FX focus** ([docs/FXFOCUS.md](docs/FXFOCUS.md)): idea and request by
+  [yesfuckingplease](https://github.com/yesfuckingplease): hold an instrument button and turn the
+  delay or reverb up, so that only that track goes into the effect, for transitions and drops; and
+  the rules (the knob decides the effect, several buttons, the other tracks unchanged)
+  ([issue #10](https://github.com/yo1frenchtoast/tr8-re/issues/10)).
 
 - **Sample tones and `appB`** ([docs/FINDINGS.md](docs/FINDINGS.md), section 10): found by Andrei
   Dabrakou ([andrdobr666](https://github.com/andrdobr666)) for their own project
@@ -70,6 +75,7 @@ features are credited.
 | **Lock and recall** | Hold CLEAR, press KIT: the pattern's kit and the values of its knobs and faders (all but the master volume) are locked. Play a drop or a build-up, then hold TAP and press KIT: the locked kit and values come back; a knob or fader acts again once it reaches the recalled value. Nothing is saved while locked; the lock is kept in flash. **Works on a real TR-8**, alone and with all the other mods ([docs/KITLOCK.md](docs/KITLOCK.md)) |
 | **Pattern memory** | Hold PTN SELECT, press KIT: the pattern keeps the kit in use (several patterns can share a kit) and the values of the knobs and faders (all but the master volume). Changing to it loads its kit and brings each control back; a knob or fader acts again once it reaches the recalled value. A double press on a pattern pad changes without the recall; in PTN SELECT the pads of the patterns with memory are green. Combines with every other mod, and with lock and recall. Tested on one TR-8 (unit) ([docs/KITLINK.md](docs/KITLINK.md)) |
 | **Solo** | In INST PLAY or INST REC, TAP + step 16 opens a SOLO mode; pads 1-11 (or the instrument buttons) solo instruments; CLEAR + step 16 clears every solo, or in the MUTE mode every mute. A solo keeps the stock mutes. **Works on a real TR-8**. Combines with every mod ([docs/SOLO.md](docs/SOLO.md)) |
+| **FX focus** | **Beta**: while the pattern plays, hold an instrument button and turn REVERB or DELAY: that track goes into the effect on every step until you release the button; the other tracks keep their effect steps. Emulation only, not yet checked on a TR-8. Combines with every mod ([docs/FXFOCUS.md](docs/FXFOCUS.md)) |
 | Web flasher | Same output as `tr8patch.py`, byte for byte (`tests/site_check.mjs`) |
 | Per-pattern saved motion, more than two bars | Both implemented: motion v2 ([docs/MOTION2.md](docs/MOTION2.md)) and the bar chain ([docs/CHAIN.md](docs/CHAIN.md)) |
 
@@ -138,6 +144,7 @@ tests/run_all.sh "$F"                                # build every patch, run al
 | [docs/CHAIN.md](docs/CHAIN.md) | Bar chain (more than two bars): gestures, display, how it works, storage, test history |
 | [docs/COND.md](docs/COND.md) | Conditional trigs: use, combinations, how it works, storage, hardware checklists |
 | [docs/SOLO.md](docs/SOLO.md) | Solo: gestures, how it works, tasks, hardware checklist |
+| [docs/FXFOCUS.md](docs/FXFOCUS.md) | FX focus: gestures, how it works, tasks, hardware checklist |
 | [docs/DEVELOPING.md](docs/DEVELOPING.md) | Guide for writing new features |
 | [docs/MIDIMON.md](docs/MIDIMON.md) | MIDI monitor: read the unit's memory over MIDI, for research and unit tests |
 | [docs/FINDINGS.md](docs/FINDINGS.md) | Firmware reference: file format, boot, memory map, sequencer, controls, buttons, parameters, display, code space |
