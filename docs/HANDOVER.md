@@ -6,7 +6,7 @@ working rules the owner gave, and the successes and failures with their causes. 
 repeat the firmware facts ([FINDINGS.md](FINDINGS.md)), the developer guide
 ([DEVELOPING.md](DEVELOPING.md)) or the feature documents; it points to them.
 
-Last update: 2026-12-13. Update it at the end of each piece of work (section 9).
+Last update: 2026-12-21. Update it at the end of each piece of work (section 9).
 
 ## 1. Where things are
 
@@ -21,7 +21,7 @@ Last update: 2026-12-13. Update it at the end of each piece of work (section 9).
 | `work/` (extracted modules, built images), `analysis/` (Ghidra output) | git-ignored, rebuilt by the commands in DEVELOPING.md section 1 | Rebuild |
 | MIDI links on the owner's machine | TR-8 USB: `hw:4,0,1` = "TR-8 MIDI 2", the monitor's best port (2026-12-05). ESI MIDIMATE eX (DIN): `hw:2,0,0` = from the TR-8's MIDI OUT, `hw:2,0,1` = to its MIDI IN. The numbers can change (`amidi -l`). TR-8 on MIDI channel 12 | - |
 | Test firmwares given to the owner | `~/Téléchargements/tr8-tests/` on the owner's machine (`0_stock_TR8_UPD.BIN` is the stock file; `N_<label>_<patch>_TR8_UPD.BIN` are builds for hardware tests) | No: rebuild with `tools/tr8patch.py` |
-| Branches on GitHub | `main` (2026-12-16: `beta/efx-all` merged for v1.7 and deleted; 2026-12-11: `beta/efx` merged for v1.6 and deleted; `beta/kitlink` merged for v1.5 and deleted, `beta/efx-pick` merged into `beta/efx` and deleted; 2026-12-04: local `beta/motion-fix` and `beta/midimon` merged into `main` for v1.4, then deleted; cleaned 2026-12-02: `beta/kitlock` merged then deleted, `archive/kitlock-on-kitlink` deleted, local `animated-tutorials` deleted, it was merged). The branch rules for everyone are in the README, "Branches" | Yes |
+| Branches on GitHub | `main` and `beta/fxfocus` (issue #10) (2026-12-21: `beta/solo` merged for v1.8 and deleted; 2026-12-16: `beta/efx-all` merged for v1.7 and deleted; 2026-12-11: `beta/efx` merged for v1.6 and deleted; `beta/kitlink` merged for v1.5 and deleted, `beta/efx-pick` merged into `beta/efx` and deleted; 2026-12-04: local `beta/motion-fix` and `beta/midimon` merged into `main` for v1.4, then deleted; cleaned 2026-12-02: `beta/kitlock` merged then deleted, `archive/kitlock-on-kitlink` deleted, local `animated-tutorials` deleted, it was merged). The branch rules for everyone are in the README, "Branches" | Yes |
 | GitHub "About" box (description, website, topics) | Repository settings, set with `gh repo edit --description ... --homepage ... --add-topic ...`. Update the description when a feature is released | Yes |
 | Branch `poly-euclid` (WIP euclidean fill, commit `829767a`, 2026-11-19) | Local only, never pushed; set aside by the owner (2026-12-02), maybe resumed later | **No** |
 | PDF manuals (Owner's Manual e02, MIDI chart v1.11, cheatsheet, EFX list) | Owner's downloads; sources in section 7 | Download again |
@@ -44,6 +44,7 @@ Last update: 2026-12-13. Update it at the end of each piece of work (section 9).
 | Effects by MIDI CC (`fxcc`, `efx-fxcc`) | `main` (v1.6, 2026-12-11) | CC 102-104 = effect types, CC 105-115 = delay sends, CC 116-119 + 72-78 = reverb sends; hook on the CC receive call `0x600050CA`, stock parameter write; 168 bytes in the cave (docs/FXCC.md). Owner's idea (2026-12-06): full effect control by MIDI, also to measure the effects with the audio capture | Emulation (`tests/emu_fxcc.py`); builds 37/38 run on the unit; every CC writes the right parameter, out of range refused, stock CCs pass [unit] (monitor trace); sends and types heard in the USB capture [unit]; release build 41 passed 2026-12-11 (sends, types in the USB capture; owner: pads, LED, kit save); CC 104 by ear not checked | (owner) |
 | Hidden delay types (`efx`) and the effects probe (`efx-probe`), issue #8 | `main` (v1.6, 2026-12-11; v1.7, 2026-12-16: with every mod, in the add-on region, and REVERB pads 9-15 = hidden reverb types 8-14) | Feature `efx` (2026-12-06): DELAY step pads 9-16 select the types 8-11, 13-16 (range max of id `0x8A` 7 -> 15, callback map 12..15 -> 13..16; first in the cave, since v1.7 in the add-on region); flasher card `efx` (tested). The probe stays for research | Emulation (`tests/emu_efx_pads.py`, `tests/emu_efx.py`, `tests/emu_midimon.py`); `efx` works on the owner's unit (2026-12-06, builds 34/35; stock reflash with a hidden type not checked). Probe flashed by the owner 2026-12-06 (builds 31, 32): all 9 hidden types heard, type 16 = resonant high-pass filter on the whole mix (EFX.md, hardware test). Build 33 adds the monitor kind `stk` (call chain of a parameter write); on the unit it found the type pad handler `FUN_6004DDF0`: pads above the range max (7) are ignored (EFX.md) | h7g8yf7n6t-alt (issue #8) |
 | Pads of your choice for the hidden delay types (`efx-pick` table) | `main` (v1.6; made on `beta/efx-pick`, then `beta/efx`) | Owner's idea (2026-12-06): the type of each DELAY pad 9-16 is chosen at build time. `efx_pick` = 8 bytes in the efx payload (32 bytes now, 200 with fxcc); `tables` in the patch spec and in `site/patches.json`; `--efx-pick` in the patcher; a list per pad under the cards in the flasher (EN/FR, kept in the browser). Effect sheets page (claude.ai, private) to collect the descriptions | Emulation (`emu_efx_pads.py --pick`, `site_check.mjs` with a table and two refusals); flasher seen in headless Firefox. Build 39 = `efx-fxcc-midimon --efx-pick 16,9,10,11,13,14,15,8` (pads 9 and 16 swapped) passed on the owner's unit 2026-12-11: table read by the monitor, pad values traced, pad 9 = type 16 and pad 16 = type 8 measured in the USB capture (EFX.md) | (owner) |
+| Solo (`solo`), issue #9 | `main` (v1.8, 2026-12-21) | Add-on: INST PLAY/REC, TAP + step 16 = SOLO mode, pads 1-11 solo, CLEAR + step 16 clears; on top of the stock mutes (docs/SOLO.md) | Builds 47, 48 and 49 passed on the unit | yesfuckingplease (issue #9) |
 | Euclidean fill (poly) | `poly-euclid` (local) | WIP, set aside by the owner (2026-12-02) | None | - |
 | Per-track live effects ("FX focus"), issue #10 | `research/fxfocus` (local) | Feasibility report only (FEASIBILITY.md section E, 2026-12-21): feasible, medium; the release detection needs a hook site (all taken) | None | yesfuckingplease (issue #10) |
 
@@ -79,6 +80,20 @@ Open requests:
   requester said they cannot test and agreed to the release: **merged into `main` and released in
   v1.7 (2026-12-16)**, `beta/efx-all` deleted, issue answered and closed. Motion v2 was not in
   this branch: it stays uncommitted on `beta/step-lock`, to rebase on v1.7.
+
+- **#9 (solo).** Asked by yesfuckingplease on 2026-12-20 (did not tick "I have a TR-8"). Owner's
+  choices (2026-12-21): a SOLO mode as the requester proposed (INST PLAY / INST REC, TAP + step 16,
+  pads 1-11 or instrument buttons, step 16 leaves, CLEAR + step 16 clears), solo on top of the
+  stock mutes (the mutes are kept). Done on branch `beta/solo` (from `main`, pushed 2026-12-21,
+  <https://yo1frenchtoast.github.io/tr8-re/beta/solo/>): add-on `solo` ([SOLO.md](SOLO.md)), the
+  1 KB below fxfocus's in the add-on region, credited everywhere, `site/beta.json`.
+  Reply posted 2026-12-21 (<https://github.com/yo1frenchtoast/tr8-re/issues/9#issuecomment-7911360904>),
+  asking about the silence of non-soloed instruments and HC/RS. Build 47 passed every check on
+  the owner's unit (2026-12-21); the owner asked for LEDs like the MUTE mode (pads white, green
+  when soloed; only the soloed instruments' buttons lit): done, build 48 passed too.
+  Then CLEAR + step 16 for the stock mutes: done, build 49 passed too.
+  **Merged into `main` and released in v1.8 (2026-12-21)**, `beta/solo` deleted. The requester is
+  looking for a TR-8 and will test when they have one.
 
 ## 3. Next steps, in order
 
@@ -161,7 +176,7 @@ Open requests:
    - **Merged into `main` as experimental (2026-12-16, the owner's choice)**: flasher card
      `motion2` (status experimental, `excludes: ["motion"]`), tutorial EN+FR, several add-ons in
      one build in the flasher (`patchesFor`), the docs ask users to open an issue on a bug.
-     Unreleased (no tag yet). Next: the owner's unit test of build 45 or of the full build
+     Released in v1.8 (2026-12-21), still experimental. Next: the owner's unit test of build 45 or of the full build
      `poly-chain-cond-kitlink-kitlock` + `efx-fxcc` + `motion2`; an animated scene for the card;
      then replace motion v1 (drop the `motion-*` builds, rebuild the merged payloads), a light
      for the locked steps.
@@ -678,6 +693,39 @@ is the cross-cutting summary, with what each failure teaches.
   pitfalls; `tests/check_addon.py`, `tests/site_check.mjs`).
 - Also fixed: the tutorials of kitlink, efx and fxcc still said "Beta" after their release.
 
+### 6.23 Solo, issue #9 (2026-12-21, `beta/solo`, released in v1.8)
+
+- The stock mute ends in one function, `FUN_6000DF2A(ctx, mask)` (gain 0.0/1.0 per instrument),
+  reached only by two `b.w` tail calls: one hook site pair gives the solo without writing the
+  stock mute state, so "solo on top of the mutes" costs nothing (FINDINGS "Mute gain mask").
+- The press and release sites before the screen (`0x60013842`, `0x600137D2`) are chain's and
+  cond's, and the free tick call is motion2's: an add-on cannot use them. The INST PLAY and INST
+  REC screens' own vtable words (press, release, leave) were free, as the TR-REC ones were for
+  motion2. The screen table entry's word 0 points to the factory pointer; the vtable is the
+  factory's literal (FINDINGS "INST PLAY and INST REC screens").
+- Two traps: the instrument bits of the mute mask are in panel order (no RS/HC swap, unlike the
+  player masks); the stock MUTE mode indexes the instrument buttons with `id - 0x21`, the pad
+  table, so the HC button (0x26) indexes RS [code]. Solo copies the stock; unit check 4 in
+  SOLO.md says which is right.
+- My mistake, caught by the patcher: `0x602A0988 - 0x200` written as `0x6029F988` in the linker
+  script; the patcher refused the region ("outside the free regions"). Motion2's payload did not
+  change when its region end moved (`cmp` of `payload.json`).
+- The flasher already built several add-ons (6.22): nothing to change there beyond the card.
+- MOTION2.md gave old sizes (2337/30563 bytes): fixed to the payload's 2754/31185.
+- The test venv was missing on the machine: `~/venv-tr8` rebuilt from `requirements-dev.txt`.
+- Build 47 passed on the unit. The owner then asked for the MUTE mode's look: pads white
+  (`0x15`, the muted colour), green when soloed, and only the soloed instrument buttons lit. The
+  row button LEDs come from `FUN_60015EFA` (one call, `0x60016C70`): a new hook. The payload then
+  overflowed its 512 bytes, and the 512 below are fxfocus's on `beta/fxfocus`: one press, release
+  and leave handler for both screens (the stock one picked by the screen object's vtable word),
+  the stock pad-16 colour instead of a Setup read, `noinline` on shared helpers: 504 bytes.
+- CLEAR + step 16 for the mutes (owner, after build 48) did not fit in 512 bytes: solo moved to
+  1 KB below fxfocus (`0x6029FF88`), taken from motion v2's unused end. **At the merge with
+  `beta/fxfocus`**: keep both `SOLO_IMAGE` and `FXFOCUS_IMAGE`, `MOTION2_IMAGE` ends at
+  `SOLO_IMAGE[0]`; the last 512 bytes are free.
+- The owner's copy was on `beta/fxfocus` (another session): this work was done in the worktree
+  `../tr8-re-solo` on `beta/solo`, so as not to touch it.
+
 ### 6.24 Per-track live effects, issue #10: feasibility (2026-12-21, `research/fxfocus`)
 
 - The owner first thought the step lock (motion v2) already did it. It does not: it locks the 49
@@ -689,6 +737,14 @@ is the cross-cutting summary, with what each failure teaches.
 - The blocker before code: every release or tick hook site is taken (chain, cond, motion2, solo).
   Either the patcher chains two add-ons on one site, or a new periodic call must be found.
 - Report: FEASIBILITY.md section E. Reply posted on the issue (2026-12-21) with two questions; the owner then decided the first (the focus follows the knob turned, each effect turned during the hold joins it), posted as a follow-up with the report link. Left: several buttons = several tracks.
+
+### 6.25 Release v1.8 (2026-12-21)
+
+- Solo (builds 47-49, unit) and motion v2, still experimental, which had waited on `main` since
+  2026-12-16. Merge of `beta/solo` with `--no-ff` in the `tr8-re-efx-all` worktree; one conflict
+  here (journal entries 6.23 and 6.24, both kept). `beta/solo` deleted.
+- `beta/fxfocus` must be rebased on v1.8 (region notes at the end of 6.23); its page still
+  shows the older solo and flasher until then.
 
 ## 7. External sources
 

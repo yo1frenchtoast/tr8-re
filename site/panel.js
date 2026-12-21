@@ -138,7 +138,7 @@ function drawPanel() {
   return { root, parts };
 }
 
-const PAD_CLASS = { r: "on", g: "green", y: "yellow", R: "cond", B: "blink" };
+const PAD_CLASS = { r: "on", g: "green", y: "yellow", w: "white", R: "cond", B: "blink" };
 
 function draw(parts, frame, holdLabel) {
   for (const id of CONTROLS) {

@@ -16,7 +16,7 @@ for (const [mod, scene] of Object.entries(SCENES)) {
   const frames = scene.flatMap((s) => s.frames);
   expect(`${mod}: only controls of the panel`,
          frames.every((f) => [...Object.keys(f.knobs), ...f.lit, ...f.held, ...f.blink, ...f.tap, ...f.sound].every((id) => CONTROLS.includes(id))));
-  expect(`${mod}: 16 pads of known colours`, frames.every((f) => /^[.rgyRB]{16}$/.test(f.pads)));
+  expect(`${mod}: 16 pads of known colours`, frames.every((f) => /^[.rgywRB]{16}$/.test(f.pads)));
   expect(`${mod}: texts fit the display`, frames.every((f) => f.display.length <= 5));
   expect(`${mod}: badges in both languages`, frames.every((f) => !f.badge || (f.badge.en && f.badge.fr)));
   expect(`${mod}: every step has its still frame`, scene.every((s) => s.frames[s.still] && s.frames.every((f) => f.ms > 0)));
@@ -55,6 +55,23 @@ expect("motion: a new recording replaces only the touched steps",
 expect("motion: TUNE is lit only while a hand turns it, with TR-REC or CLEAR held",
        motion.every((s) => s.frames.every((f) => !f.lit.includes("bdtune") || f.held.length)));
 expect("motion: after CLEAR the knob does not move", new Set(angles(motion[4])).size === 1);
+
+// Solo (docs/SOLO.md "Use")
+const solo = SCENES.solo;
+const sounds = (s) => new Set(s.frames.flatMap((f) => f.sound));
+expect("solo: before and after the solos, BD, SD and CH play",
+       [solo[0], solo[4]].every((s) => ["BD", "SD", "CH"].every((x) => sounds(s).has(x))));
+expect("solo: with BD and CH soloed, only BD and CH play",
+       [solo[2], solo[3]].every((s) => [...sounds(s)].sort().join() === "BD,CH"));
+expect("solo: the SOLO mode opens with TAP held and step 16",
+       solo[1].frames.some((f) => f.held.includes("tap") && f.tap.includes("pad16")));
+expect("solo: the solos are cleared with CLEAR held and step 16",
+       solo[4].frames.some((f) => f.held.includes("clear") && f.tap.includes("pad16")));
+expect("solo: only white and green pads", solo.every((s) => s.frames.every((f) => /^[.gw]{16}$/.test(f.pads))));
+expect("solo: in SOLO mode, the lit instrument buttons are the green pads",
+       solo.every((s) => s.frames.every((f) => !f.pads.includes("w") ||
+         ["BD", "SD", "LT", "MT", "HT", "RS", "HC", "CH", "OH", "CC", "RC"]
+           .every((n, i) => f.lit.includes(n) === (f.pads[i] === "g")))));
 
 // Bar chain (docs/CHAIN.md "Use" and "Behaviour")
 const chain = SCENES.chain;

@@ -1,9 +1,61 @@
 // Tutorials shown in the "Use your mods" section, one per feature (the "provides" names of
-// patches.json). Source: docs/MOTION.md, docs/MOTION2.md, docs/POLY.md, docs/CHAIN.md, docs/COND.md ("Use"); keep
+// patches.json). Source: docs/MOTION.md, docs/MOTION2.md, docs/SOLO.md, docs/POLY.md, docs/CHAIN.md, docs/COND.md ("Use"); keep
 // them in step.
 // Markup in the strings: [[X]] is a button or control on the TR-8, {{X}} is display text.
 
 export const TUTORIALS = {
+  solo: {
+    doc: "docs/SOLO.md",
+    en: {
+      tab: "Solo",
+      intro: "Play only the instruments you choose, without changing your mutes.",
+      steps: [
+        "Press [[INST PLAY]] and start a pattern.",
+        "Hold [[TAP]] and press step pad [[16]]: the SOLO mode is on. Pad 16 is green, pads 1-11 are white and the instrument buttons are off.",
+        "Press pads [[1]] (BD) and [[8]] (CH): they turn green, the BD and CH buttons light, and only BD and CH play.",
+        "Press pad [[16]] to leave the SOLO mode. The solos stay: pad 16 stays green.",
+        "To play every instrument again, hold [[CLEAR]] and press pad [[16]].",
+      ],
+      gestures: [
+        ["[[INST PLAY]] or [[INST REC]]: [[TAP]] + step pad [[16]]", "SOLO mode on or off"],
+        ["SOLO mode: pads [[1]]-[[11]] or an instrument button", "The solo of that instrument on or off (pad green and button lit = soloed, pad white = not)"],
+        ["SOLO mode: pad [[16]]", "Leave the SOLO mode; the solos stay"],
+        ["[[CLEAR]] + pad [[16]]", "Every solo is cleared. In the MUTE mode, or when no solo is on out of the SOLO mode: every mute is cleared"],
+      ],
+      notes: [
+        "While at least one instrument is soloed, only the soloed instruments sound. Your mutes do not change: a muted instrument stays silent, and the mutes are as before when the solos are cleared.",
+        "Out of the SOLO mode, pad 16 is green while a solo is on (in the MUTE mode it shows the mute as usual).",
+        "Another mode button ends the SOLO mode; the solos stay. They are lost at power off.",
+        "The MIDI notes that the sequencer sends do not change.",
+        "Combines with every other mod.",
+      ],
+    },
+    fr: {
+      tab: "Solo",
+      intro: "Ne jouez que les instruments choisis, sans changer vos mutes.",
+      steps: [
+        "Appuyez sur [[INST PLAY]] et lancez un pattern.",
+        "Maintenez [[TAP]] et appuyez sur le pad [[16]] : le mode SOLO est actif. Le pad 16 est vert, les pads 1-11 sont blancs et les boutons d'instrument sont éteints.",
+        "Appuyez sur les pads [[1]] (BD) et [[8]] (CH) : ils passent au vert, les boutons BD et CH s'allument, et seuls BD et CH jouent.",
+        "Appuyez sur le pad [[16]] pour quitter le mode SOLO. Les solos restent : le pad 16 reste vert.",
+        "Pour rejouer tous les instruments, maintenez [[CLEAR]] et appuyez sur le pad [[16]].",
+      ],
+      gestures: [
+        ["[[INST PLAY]] ou [[INST REC]] : [[TAP]] + pad [[16]]", "Mode SOLO actif ou non"],
+        ["Mode SOLO : pads [[1]]-[[11]] ou un bouton d'instrument", "Le solo de cet instrument actif ou non (pad vert et bouton allumé = en solo, pad blanc = non)"],
+        ["Mode SOLO : pad [[16]]", "Quitter le mode SOLO ; les solos restent"],
+        ["[[CLEAR]] + pad [[16]]", "Tous les solos sont effacés. En mode MUTE, ou hors du mode SOLO sans solo actif : tous les mutes sont effacés"],
+      ],
+      notes: [
+        "Tant qu'au moins un instrument est en solo, seuls les instruments en solo sonnent. Vos mutes ne changent pas : un instrument muté reste muet, et les mutes sont comme avant quand les solos sont effacés.",
+        "Hors du mode SOLO, le pad 16 est vert tant qu'un solo est actif (en mode MUTE, il montre le mute comme d'habitude).",
+        "Un autre bouton de mode termine le mode SOLO ; les solos restent. Ils sont perdus à l'extinction.",
+        "Les notes MIDI envoyées par le séquenceur ne changent pas.",
+        "Se combine avec tous les autres mods.",
+      ],
+    },
+  },
+
   motion: {
     doc: "docs/MOTION.md",
     en: {

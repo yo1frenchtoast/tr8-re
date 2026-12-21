@@ -198,6 +198,7 @@ task runs its site, and write it down in the patch document (a table: hook, site
 | Clock tick `FUN_6000989C` and everything it calls (`FUN_600095F0` on a wrap) | sequencer, and panel through `FUN_600099B6` (TAP + START/STOP while playing: restart from step 1, FINDINGS section 5) | [code] |
 | Control event, `bl FUN_60013242` at `0x600138C8` | panel | [unit] |
 | HMI dispatcher, screens, button press/release | panel | [code] |
+| Mute gain, `b.w FUN_6000DF2A` at `0x6004C658` / `0x6004C684` (about 500 times a second, also stopped) | sequencer (FINDINGS.md "Mute gain mask") | [hyp] |
 
 A function with more than one caller can run in more than one task: `FUN_600095F0` runs on a
 wrap (sequencer) and on a start; check every caller before you assume one task.
