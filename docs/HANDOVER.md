@@ -94,6 +94,7 @@ Open requests:
   Then CLEAR + step 16 for the stock mutes: done, build 49 passed too.
   **Merged into `main` and released in v1.8 (2026-12-21)**, `beta/solo` deleted. The requester is
   looking for a TR-8 and will test when they have one.
+  Release reply posted (<https://github.com/yo1frenchtoast/tr8-re/issues/9#issuecomment-7926436974>), issue closed 2026-12-21.
 
 ## 3. Next steps, in order
 
