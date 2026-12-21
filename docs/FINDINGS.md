@@ -1793,7 +1793,8 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
   chain only uses the pool move to keep the pool off its image region; it needs no patch RAM.
 - **Add-on region (`efx`, `fxcc`, `motion2`, `solo`, `fxfocus`; after v1.6).** `0x60290988`-`0x602A0987`
   (64 KB) above the 64 KB, with the RTOS pool start moved to `0x602A0988`. Its parts:
-  `0x60290988` efx and fxcc (256 bytes), `0x60290A88` motion v2, `0x6029FF88` solo
+  `0x60290988` efx and fxcc (256 bytes), `0x60290A88` motion v2 (36 KB; its payload ends at
+  `0x60298F1D`), `0x60299A88` free (25856 bytes; `ADDON_FREE`), `0x6029FF88` solo
   (1 KB; `SOLO_IMAGE`), `0x602A0388` FX focus (1 KB; `FXFOCUS_IMAGE`), `0x602A0788` free
   (512 bytes). Its patches have their own hook sites
   and are applied after any other build (`ADDON_IMAGE` in `tools/tr8patch.py`; DEVELOPING.md,
@@ -1809,8 +1810,27 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
   `0x60292988`: **[unit]** builds 18 and 19 (4 KB, pool start `0x60291988`), then builds 26-39
   (8 KB, version 2 with the trace) booted and ran there. The new address runs too (build 42,
   2026-12-11, above).
-- **Other dead code:** not searched systematically. Candidates: developer and test functions
-  reachable only from the boot modes above 3.
+- **Other dead code** (static search, 2026-12-21): a function counts as used when a branch, a
+  literal or a table word points at it or into it. About 18 KB in 214 functions are left, in
+  small pieces; the largest is `0x60039E90`-`0x6003A77F` (2288 bytes) [hyp: unused; a pointer
+  computed at run time is not seen]. Not worth it while the regions above have room.
+
+### Space budget (2026-12-21)
+
+Static analysis of the stock v1.61 file and of build 50 (every add-on, `poly`, `chain`, `cond`,
+`kitlink-kitlock` and the monitor). Nothing here was tried on the unit.
+
+| Resource | Used | Free |
+|---|---|---|
+| Flash for `appA`, `0x30040` to `appB` at `0x280000` | 875,024 bytes compressed in build 50 (stock 679,159) | 1,549,744 bytes [code] |
+| Flash for logs, below the user area | `0x3AE000`-`0x3DFFFF` (200 KB) | `0x2F4000`-`0x3ADFFF` (744 KB), after the end of `appB` (`0x2F3F41`). No literal of the application points there [code]; [hyp: nothing uses it]. To take a part, lower `KEEP_FROM`; flashing an older build erases that part |
+| SDRAM pool (`0x60010368` allocates) | The allocations with a constant size are 4 to 136 bytes, and one of 33,176 bytes in the development loader [code] | Most of its 29 MB [hyp: the use at run time was not measured] |
+| Second RTOS pool, TCM `0x20006250`-`0x2000BFFF` (`FUN_60010456` creates it) | No direct call and no pointer to its allocator `0x600103CA` was found [code] | 23,984 bytes [hyp] |
+
+Room left inside the patch regions, in the fullest payloads: `cond` 4 bytes, `kitlink-kitlock`
+124 bytes, `chain` 524 bytes, the dump cave with `motion-poly` about 1.3 KB in two parts. 45,056 bytes
+of `cond`'s region are its table `cond_tab`, which is RAM only and could move to the pool.
+The zeros between the stock image and `0x60281200` cost 162,723 bytes of compressed flash.
 
 ## 13. Open questions
 

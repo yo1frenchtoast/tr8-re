@@ -349,10 +349,11 @@ PATCHES["efx-fxcc"] = {
 # Motion v2 (patches/motion2, docs/MOTION2.md): motion recording and step locks, per pattern, kept
 # in flash at 0x3AE000. An add-on in the region after efx and fxcc: the control and step sites of
 # motion v1 (so not with "motion"), the TR-REC screen's press and release words, and the free
-# call in the screen tick. It ends where the solo add-on starts.
+# call in the screen tick. It has 36 KB; the space from there to the solo add-on is free.
 SOLO_IMAGE = (ADDON_IMAGE[1] - 0xA00, ADDON_IMAGE[1] - 0x600)   # solo: 1 KB
 FXFOCUS_IMAGE = (SOLO_IMAGE[1], ADDON_IMAGE[1] - 0x200)          # fxfocus: 1 KB; the last 512 bytes are free
-MOTION2_IMAGE = (EFX_IMAGE[1], SOLO_IMAGE[0])
+MOTION2_IMAGE = (EFX_IMAGE[1], EFX_IMAGE[1] + 0x9000)            # motion v2: 36 KB
+ADDON_FREE = (MOTION2_IMAGE[1], SOLO_IMAGE[0])                   # 25856 bytes for new add-ons: take them from the top
 PATCHES["motion2"] = {
     "doc": "Motion v2: per-pattern motion in flash; TR-REC: hold a step pad and turn a control (docs/MOTION2.md)",
     "payload": "patches/motion2/payload.json",

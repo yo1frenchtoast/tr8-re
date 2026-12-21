@@ -42,8 +42,14 @@ expect("two add-ons together: efx-fxcc + motion2 on the fullest build", hex(pool
     "poly-chain-cond-kitlink-kitlock", "efx-fxcc", "motion2"))), hex(T.ADDON_IMAGE[1]))
 expect("every add-on together on the fullest build: efx-fxcc + motion2 + solo + fxfocus", hex(pool(build(
     "poly-chain-cond-kitlink-kitlock", "efx-fxcc", "motion2", "solo", "fxfocus"))), hex(T.ADDON_IMAGE[1]))
-expect("solo: after motion v2, inside the add-on region",
-       (T.MOTION2_IMAGE[1] == T.SOLO_IMAGE[0], T.SOLO_IMAGE[1] <= T.ADDON_IMAGE[1]), (True, True))
+expect("solo: after motion v2 and the free space, inside the add-on region",
+       (T.MOTION2_IMAGE[1] == T.ADDON_FREE[0] <= T.ADDON_FREE[1] == T.SOLO_IMAGE[0],
+        T.SOLO_IMAGE[1] <= T.ADDON_IMAGE[1]), (True, True))
+full = build("poly-chain-cond-kitlink-kitlock", "efx-fxcc", "motion2", "solo", "fxfocus")
+expect("the free space of the add-on region is empty in the fullest build",
+       any(full[T.ADDON_FREE[0] - T.BASE:T.ADDON_FREE[1] - T.BASE]), False)
+expect("no add-on may use the free space",
+       [n for n in T.ADDONS for lo, hi in T.PATCHES[n]["allowed"] if lo < T.ADDON_FREE[1] and T.ADDON_FREE[0] < hi], [])
 expect("fxfocus: after solo, inside the add-on region",
        (T.SOLO_IMAGE[1] == T.FXFOCUS_IMAGE[0], T.FXFOCUS_IMAGE[1] <= T.ADDON_IMAGE[1]), (True, True))
 try:   # before 2026-12-16 the patcher wrote fxcc over efx without a word (same free memory)

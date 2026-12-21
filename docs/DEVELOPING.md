@@ -151,9 +151,11 @@ every build without a merged payload: the patcher and the flasher apply the buil
 add-on (`--patch <build> --patch efx-fxcc`; group `"addon"` in `site/patches.json`). Each add-on
 moves the pool start to `0x602A0988`; when two patches of one build move it, `apply()` keeps the
 higher start (`POOL_SITE`), in either order (`tests/check_addon.py`). `efx` and `fxcc` use its
-first 256 bytes (`EFX_IMAGE`), motion v2 the space up to `0x6029FF87`, solo the next 1 KB
-(`SOLO_IMAGE`) and FX focus the 1 KB after it (`FXFOCUS_IMAGE`); the last 512 bytes are free. A new add-on takes a part of motion
-v2's space, whose payload ends about 28 KB lower (`0x60298F1D`).
+first 256 bytes (`EFX_IMAGE`) and motion v2 the next 36 KB, up to `0x60299A87` (`MOTION2_IMAGE`).
+Then 25856 bytes are free (`ADDON_FREE`, `0x60299A88`-`0x6029FF87`), then come solo (1 KB,
+`SOLO_IMAGE`), FX focus (1 KB, `FXFOCUS_IMAGE`) and 512 free bytes. A new add-on takes its part from
+the top of `ADDON_FREE`, below solo, so that motion v2 can still grow; lower the end of
+`ADDON_FREE` in the same change.
 
 Data that must survive power off can go in unused pattern parameters, as the poly patch does
 ([POLY.md](POLY.md) "Storage"). A feature that needs neither method can use a new free region

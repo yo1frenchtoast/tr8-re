@@ -24,6 +24,7 @@ Last update: 2026-12-21. Update it at the end of each piece of work (section 9).
 | Branches on GitHub | `main` only (2026-12-21: `beta/fxfocus` merged for v1.9 and deleted, `beta/solo` merged for v1.8 and deleted; 2026-12-16: `beta/efx-all` merged for v1.7 and deleted; 2026-12-11: `beta/efx` merged for v1.6 and deleted; `beta/kitlink` merged for v1.5 and deleted, `beta/efx-pick` merged into `beta/efx` and deleted; 2026-12-04: local `beta/motion-fix` and `beta/midimon` merged into `main` for v1.4, then deleted; cleaned 2026-12-02: `beta/kitlock` merged then deleted, `archive/kitlock-on-kitlink` deleted, local `animated-tutorials` deleted, it was merged). The branch rules for everyone are in the README, "Branches" | Yes |
 | GitHub "About" box (description, website, topics) | Repository settings, set with `gh repo edit --description ... --homepage ... --add-topic ...`. Update the description when a feature is released | Yes |
 | Branch `poly-euclid` (WIP euclidean fill, commit `829767a`, 2026-11-19) | Local only, never pushed; set aside by the owner (2026-12-02), maybe resumed later | **No** |
+| Branch `beta/samples` (four commits, 2026-12-03: tr8-samples by andrdobr666 integrated here, with the web flasher port `site/samples.js`) | Local only, never pushed; kept by the owner (2026-12-21), but no longer the way to start (section 6, "Contributions to tr8-samples") | **No** |
 | PDF manuals (Owner's Manual e02, MIDI chart v1.11, cheatsheet, EFX list) | Owner's downloads; sources in section 7 | Download again |
 
 ## 2. State of each feature (2026-12-04)
@@ -39,8 +40,8 @@ Last update: 2026-12-21. Update it at the end of each piece of work (section 9).
 | Pattern memory (`kitlink`) | `main` (merged 2026-12-11) | Released (v1.5), with all combinations and the lock | Tests 1-20 passed on the owner's unit (build 40 on v1.4's motion, 2026-12-11, with test 16) | Guntheriscariot (issue #5) |
 | Motion fix: 16 positions per variation (`motion` and every build with it) | `main` (merged 2026-12-04) | Released (v1.4) | Passed on the owner's TR-8 (MOTION.md, History 7, build 19 = `motion-midimon`) | The owner (not credited) |
 | MIDI monitor (`midimon`, `<build>-midimon`), a research tool | `main` (merged 2026-12-04) | Released (v1.4). Not in the web flasher (tools only) | Passed on the owner's TR-8 (MIDIMON.md, builds 17-19) | The owner (not credited) |
-| Monitor over USB; `tools/midimon.py` on alsa-lib, reads in flight, `snap`/`diff`/`watch`; `tools/unitcheck.py` | `research/unitcheck` (local, on `tools/midimon-snap` on `docs/midimon-usb`; not pushed) | Waits for the owner's go to merge | Tool checked on the owner's TR-8 over USB and DIN, 2026-12-05 (MIDIMON.md, hardware tests 5-6); `tests/check_midimon_tool.py` | The owner (not credited) |
-| Monitor version 2: fast read (203 bytes a request) and trace (debug text, parameter writes, sound-engine writes, eight other engine calls with a change filter); region 8 KB | `research/midimon-trace` (local, on `research/unitcheck`; not pushed) | Waits for the owner's go to merge | Passed on the owner's TR-8 (MIDIMON.md, hardware tests 7-15, builds 20-30; build 20 did not boot, fixed) | The owner (not credited) |
+| Monitor over USB; `tools/midimon.py` on alsa-lib, reads in flight, `snap`/`diff`/`watch`; `tools/unitcheck.py` | `main` | Merged (the local research branches are deleted) | Tool checked on the owner's TR-8 over USB and DIN, 2026-12-05 (MIDIMON.md, hardware tests 5-6); `tests/check_midimon_tool.py` | The owner (not credited) |
+| Monitor version 2: fast read (203 bytes a request) and trace (debug text, parameter writes, sound-engine writes, eight other engine calls with a change filter); region 8 KB | `main` | Merged (the local research branches are deleted) | Passed on the owner's TR-8 (MIDIMON.md, hardware tests 7-15, builds 20-30; build 20 did not boot, fixed) | The owner (not credited) |
 | Effects by MIDI CC (`fxcc`, `efx-fxcc`) | `main` (v1.6, 2026-12-11) | CC 102-104 = effect types, CC 105-115 = delay sends, CC 116-119 + 72-78 = reverb sends; hook on the CC receive call `0x600050CA`, stock parameter write; 168 bytes in the cave (docs/FXCC.md). Owner's idea (2026-12-06): full effect control by MIDI, also to measure the effects with the audio capture | Emulation (`tests/emu_fxcc.py`); builds 37/38 run on the unit; every CC writes the right parameter, out of range refused, stock CCs pass [unit] (monitor trace); sends and types heard in the USB capture [unit]; release build 41 passed 2026-12-11 (sends, types in the USB capture; owner: pads, LED, kit save); CC 104 by ear not checked | (owner) |
 | Hidden delay types (`efx`) and the effects probe (`efx-probe`), issue #8 | `main` (v1.6, 2026-12-11; v1.7, 2026-12-16: with every mod, in the add-on region, and REVERB pads 9-15 = hidden reverb types 8-14) | Feature `efx` (2026-12-06): DELAY step pads 9-16 select the types 8-11, 13-16 (range max of id `0x8A` 7 -> 15, callback map 12..15 -> 13..16; first in the cave, since v1.7 in the add-on region); flasher card `efx` (tested). The probe stays for research | Emulation (`tests/emu_efx_pads.py`, `tests/emu_efx.py`, `tests/emu_midimon.py`); `efx` works on the owner's unit (2026-12-06, builds 34/35; stock reflash with a hidden type not checked). Probe flashed by the owner 2026-12-06 (builds 31, 32): all 9 hidden types heard, type 16 = resonant high-pass filter on the whole mix (EFX.md, hardware test). Build 33 adds the monitor kind `stk` (call chain of a parameter write); on the unit it found the type pad handler `FUN_6004DDF0`: pads above the range max (7) are ignored (EFX.md) | h7g8yf7n6t-alt (issue #8) |
 | Pads of your choice for the hidden delay types (`efx-pick` table) | `main` (v1.6; made on `beta/efx-pick`, then `beta/efx`) | Owner's idea (2026-12-06): the type of each DELAY pad 9-16 is chosen at build time. `efx_pick` = 8 bytes in the efx payload (32 bytes now, 200 with fxcc); `tables` in the patch spec and in `site/patches.json`; `--efx-pick` in the patcher; a list per pad under the cards in the flasher (EN/FR, kept in the browser). Effect sheets page (claude.ai, private) to collect the descriptions | Emulation (`emu_efx_pads.py --pick`, `site_check.mjs` with a table and two refusals); flasher seen in headless Firefox. Build 39 = `efx-fxcc-midimon --efx-pick 16,9,10,11,13,14,15,8` (pads 9 and 16 swapped) passed on the owner's unit 2026-12-11: table read by the monitor, pad values traced, pad 9 = type 16 and pad 16 = type 8 measured in the USB capture (EFX.md) | (owner) |
@@ -771,6 +772,26 @@ is the cross-cutting summary, with what each failure teaches.
   follow-up on issue #10 opens the file, not the section.
 - Release reply posted (<https://github.com/yo1frenchtoast/tr8-re/issues/10#issuecomment-7927164109>), issue #10 closed. The requester will test when they
   have a TR-8.
+
+### 6.27 Space for new features (2026-12-21, `tools/addon-space`, local)
+
+- The owner asked where new features can go. Measured (FINDINGS section 12, "Space budget"): flash
+  and SDRAM are not short; the limits are the bounds of our own regions, the 21 hook sites that
+  several patches share, and the 149 builds that come from them.
+- Done: `MOTION2_IMAGE` ends at `0x60299A88` and `ADDON_FREE` (25856 bytes) is the space for new
+  add-ons, checked by `tests/check_addon.py`. The motion v2
+  payload did not change, and the fullest build is the same file, byte for byte, as `main`'s (`cmp`).
+  `run_all.sh`: 88 jobs, 0 failed. Not flashed: the file is the same.
+- Proposed next, in this order (the owner has not decided): move `cond_tab` (44 KB) to the pool; drop
+  motion v1 after motion v2 is validated; one dispatcher for the shared sites, so that poly,
+  chain, cond and kitlink become add-ons; lower `KEEP_FROM` only when a log needs it.
+- tr8-samples puts its tones above our regions and the pool start at `0x60340000`: growth upwards
+  takes its room, so use the space inside the regions first.
+- Lesson: the first dead-code search called 2673 of 3452 functions unused, then 780, with the
+  sequencer among them. The causes were a parser that misread 32-bit instructions, and function
+  starts that Ghidra had missed. Check such a list against functions known to run.
+- Local branches already in `main` deleted: `beta/efx-all`, `beta/step-lock`, `research/fxfocus`,
+  `research/midimon-trace`. Kept: `poly-euclid`, `beta/samples`.
 
 ## 7. External sources
 

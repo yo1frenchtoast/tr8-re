@@ -8,6 +8,11 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 "Unit" means checked on a real TR-8; everything is also checked in emulation
 (`tests/run_all.sh`).
 
+## Unreleased
+
+- Space for new add-ons: motion v2's region now ends at `0x60299A87`, which leaves 25 KB free in
+  the add-on region. No payload changes, and a built file is the same as with v1.9.
+
 ## v1.9 (2026-12-21)
 
 ### FX focus ([docs/FXFOCUS.md](docs/FXFOCUS.md))
