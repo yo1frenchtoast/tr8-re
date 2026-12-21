@@ -773,7 +773,7 @@ is the cross-cutting summary, with what each failure teaches.
 - Release reply posted (<https://github.com/yo1frenchtoast/tr8-re/issues/10#issuecomment-7927164109>), issue #10 closed. The requester will test when they
   have a TR-8.
 
-### 6.27 Space for new features (2026-12-21, `tools/addon-space`, local)
+### 6.27 Space for new features (2026-12-21, `tools/addon-space`, merged into `main`)
 
 - The owner asked where new features can go. Measured (FINDINGS section 12, "Space budget"): flash
   and SDRAM are not short; the limits are the bounds of our own regions, the 21 hook sites that
@@ -781,7 +781,8 @@ is the cross-cutting summary, with what each failure teaches.
 - Done: `MOTION2_IMAGE` ends at `0x60299A88` and `ADDON_FREE` (25856 bytes) is the space for new
   add-ons, checked by `tests/check_addon.py`. The motion v2
   payload did not change, and the fullest build is the same file, byte for byte, as `main`'s (`cmp`).
-  `run_all.sh`: 88 jobs, 0 failed. Not flashed: the file is the same.
+  `run_all.sh`: 88 jobs, 0 failed. Not flashed again: build 51 (with the
+  monitor) is the same file as build 50, which passed on the owner's unit.
 - Proposed next, in this order (the owner has not decided): move `cond_tab` (44 KB) to the pool; drop
   motion v1 after motion v2 is validated; one dispatcher for the shared sites, so that poly,
   chain, cond and kitlink become add-ons; lower `KEEP_FROM` only when a log needs it.
