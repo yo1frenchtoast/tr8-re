@@ -84,8 +84,8 @@ mode".
 
 - **Space.** `patches/solo/` in 1 KB of the add-on region, `0x6029FF88`-`0x602A0387`
   (`SOLO_IMAGE`): 568 bytes of code, then 8 bytes of data from `0x602A01C0` (`solo_mode`,
-  `solo_mask` and the taken-press bitmap, zeros in the image). Above it is `fxfocus` on
-  `beta/fxfocus` (issue #10). Builds 47 and 48 had solo at `0x602A0788`, 512 bytes.
+  `solo_mask` and the taken-press bitmap, zeros in the image). Above it is FX focus
+  ([FXFOCUS.md](FXFOCUS.md), issue #10). Builds 47 and 48 had solo at `0x602A0788`, 512 bytes.
 
 ## Tasks
 

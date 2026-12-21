@@ -1,9 +1,59 @@
 // Tutorials shown in the "Use your mods" section, one per feature (the "provides" names of
-// patches.json). Source: docs/MOTION.md, docs/MOTION2.md, docs/SOLO.md, docs/POLY.md, docs/CHAIN.md, docs/COND.md ("Use"); keep
+// patches.json). Source: docs/MOTION.md, docs/MOTION2.md, docs/SOLO.md, docs/FXFOCUS.md, docs/POLY.md, docs/CHAIN.md, docs/COND.md ("Use"); keep
 // them in step.
 // Markup in the strings: [[X]] is a button or control on the TR-8, {{X}} is display text.
 
 export const TUTORIALS = {
+  fxfocus: {
+    doc: "docs/FXFOCUS.md",
+    en: {
+      tab: "FX focus",
+      intro: "Put one track alone into the reverb or the delay, live, for as long as you hold its button.",
+      steps: [
+        "Start a pattern. The reverb and the delay play on their effect steps, as usual.",
+        "Hold an instrument button ([[SD]]) and turn [[DELAY]]: SD goes into the delay on every step.",
+        "Keep holding [[SD]] and turn [[REVERB]]: SD goes into the reverb too.",
+        "Release [[SD]]: SD is back to its effect steps; the tail rings out.",
+      ],
+      gestures: [
+        ["Playing: instrument button held + a [[DELAY]] knob (LEVEL, TIME, FEEDBACK)", "That track in the delay on every step"],
+        ["Playing: instrument button held + a [[REVERB]] knob (LEVEL, TIME, GATE)", "That track in the reverb on every step"],
+        ["Several instrument buttons held", "Each held track goes in"],
+        ["Release the button", "The track goes back to its effect steps"],
+      ],
+      notes: [
+        "The other tracks keep their programmed effect steps.",
+        "The knob still does its usual job: it changes the effect for everybody. A short press of an instrument button does what it always does; only a knob turned while it is held starts the focus.",
+        "Only while the pattern plays. The kit is not changed and nothing is stored.",
+        "Not on the ASSIGNABLE OUTs: the TR-8 adds the effects to the MIX OUT only.",
+        "Combines with every other mod.",
+      ],
+    },
+    fr: {
+      tab: "FX focus",
+      intro: "Mettez une piste seule dans la reverb ou le delay, en direct, tant que vous tenez son bouton.",
+      steps: [
+        "Lancez un pattern. La reverb et le delay jouent sur leurs pas d'effet, comme d'habitude.",
+        "Maintenez un bouton d'instrument ([[SD]]) et tournez [[DELAY]] : SD part dans le delay à chaque pas.",
+        "Gardez [[SD]] maintenu et tournez [[REVERB]] : SD part aussi dans la reverb.",
+        "Relâchez [[SD]] : SD revient à ses pas d'effet ; la queue s'éteint seule.",
+      ],
+      gestures: [
+        ["En lecture : bouton d'instrument maintenu + un potentiomètre [[DELAY]] (LEVEL, TIME, FEEDBACK)", "Cette piste dans le delay à chaque pas"],
+        ["En lecture : bouton d'instrument maintenu + un potentiomètre [[REVERB]] (LEVEL, TIME, GATE)", "Cette piste dans la reverb à chaque pas"],
+        ["Plusieurs boutons d'instrument maintenus", "Chaque piste maintenue y part"],
+        ["Relâcher le bouton", "La piste revient à ses pas d'effet"],
+      ],
+      notes: [
+        "Les autres pistes gardent leurs pas d'effet programmés.",
+        "Le potentiomètre garde son rôle habituel : il change l'effet pour tout le monde. Un appui court sur un bouton d'instrument fait ce qu'il a toujours fait ; seul un potentiomètre tourné pendant qu'il est maintenu lance le focus.",
+        "Seulement pendant la lecture. Le kit ne change pas et rien n'est sauvegardé.",
+        "Pas sur les ASSIGNABLE OUT : le TR-8 ajoute les effets à la MIX OUT seulement.",
+        "Se combine avec tous les autres mods.",
+      ],
+    },
+  },
+
   solo: {
     doc: "docs/SOLO.md",
     en: {

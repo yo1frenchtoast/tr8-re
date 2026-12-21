@@ -21,7 +21,7 @@ Last update: 2026-12-21. Update it at the end of each piece of work (section 9).
 | `work/` (extracted modules, built images), `analysis/` (Ghidra output) | git-ignored, rebuilt by the commands in DEVELOPING.md section 1 | Rebuild |
 | MIDI links on the owner's machine | TR-8 USB: `hw:4,0,1` = "TR-8 MIDI 2", the monitor's best port (2026-12-05). ESI MIDIMATE eX (DIN): `hw:2,0,0` = from the TR-8's MIDI OUT, `hw:2,0,1` = to its MIDI IN. The numbers can change (`amidi -l`). TR-8 on MIDI channel 12 | - |
 | Test firmwares given to the owner | `~/Téléchargements/tr8-tests/` on the owner's machine (`0_stock_TR8_UPD.BIN` is the stock file; `N_<label>_<patch>_TR8_UPD.BIN` are builds for hardware tests) | No: rebuild with `tools/tr8patch.py` |
-| Branches on GitHub | `main` and `beta/fxfocus` (issue #10) (2026-12-21: `beta/solo` merged for v1.8 and deleted; 2026-12-16: `beta/efx-all` merged for v1.7 and deleted; 2026-12-11: `beta/efx` merged for v1.6 and deleted; `beta/kitlink` merged for v1.5 and deleted, `beta/efx-pick` merged into `beta/efx` and deleted; 2026-12-04: local `beta/motion-fix` and `beta/midimon` merged into `main` for v1.4, then deleted; cleaned 2026-12-02: `beta/kitlock` merged then deleted, `archive/kitlock-on-kitlink` deleted, local `animated-tutorials` deleted, it was merged). The branch rules for everyone are in the README, "Branches" | Yes |
+| Branches on GitHub | `main` only (2026-12-21: `beta/fxfocus` merged for v1.9 and deleted, `beta/solo` merged for v1.8 and deleted; 2026-12-16: `beta/efx-all` merged for v1.7 and deleted; 2026-12-11: `beta/efx` merged for v1.6 and deleted; `beta/kitlink` merged for v1.5 and deleted, `beta/efx-pick` merged into `beta/efx` and deleted; 2026-12-04: local `beta/motion-fix` and `beta/midimon` merged into `main` for v1.4, then deleted; cleaned 2026-12-02: `beta/kitlock` merged then deleted, `archive/kitlock-on-kitlink` deleted, local `animated-tutorials` deleted, it was merged). The branch rules for everyone are in the README, "Branches" | Yes |
 | GitHub "About" box (description, website, topics) | Repository settings, set with `gh repo edit --description ... --homepage ... --add-topic ...`. Update the description when a feature is released | Yes |
 | Branch `poly-euclid` (WIP euclidean fill, commit `829767a`, 2026-11-19) | Local only, never pushed; set aside by the owner (2026-12-02), maybe resumed later | **No** |
 | PDF manuals (Owner's Manual e02, MIDI chart v1.11, cheatsheet, EFX list) | Owner's downloads; sources in section 7 | Download again |
@@ -46,7 +46,7 @@ Last update: 2026-12-21. Update it at the end of each piece of work (section 9).
 | Pads of your choice for the hidden delay types (`efx-pick` table) | `main` (v1.6; made on `beta/efx-pick`, then `beta/efx`) | Owner's idea (2026-12-06): the type of each DELAY pad 9-16 is chosen at build time. `efx_pick` = 8 bytes in the efx payload (32 bytes now, 200 with fxcc); `tables` in the patch spec and in `site/patches.json`; `--efx-pick` in the patcher; a list per pad under the cards in the flasher (EN/FR, kept in the browser). Effect sheets page (claude.ai, private) to collect the descriptions | Emulation (`emu_efx_pads.py --pick`, `site_check.mjs` with a table and two refusals); flasher seen in headless Firefox. Build 39 = `efx-fxcc-midimon --efx-pick 16,9,10,11,13,14,15,8` (pads 9 and 16 swapped) passed on the owner's unit 2026-12-11: table read by the monitor, pad values traced, pad 9 = type 16 and pad 16 = type 8 measured in the USB capture (EFX.md) | (owner) |
 | Solo (`solo`), issue #9 | `main` (v1.8, 2026-12-21) | Add-on: INST PLAY/REC, TAP + step 16 = SOLO mode, pads 1-11 solo, CLEAR + step 16 clears; on top of the stock mutes (docs/SOLO.md) | Builds 47, 48 and 49 passed on the unit | yesfuckingplease (issue #9) |
 | Euclidean fill (poly) | `poly-euclid` (local) | WIP, set aside by the owner (2026-12-02) | None | - |
-| Per-track live effects ("FX focus"), issue #10 | `research/fxfocus` (local) | Feasibility report only (FEASIBILITY.md section E, 2026-12-21): feasible, medium; the release detection needs a hook site (all taken) | None | yesfuckingplease (issue #10) |
+| FX focus (`fxfocus`), per-track live effects, issue #10 | `main` (v1.9, 2026-12-21) | Add-on: instrument button(s) held + REVERB/DELAY knob = those tracks in the effect on every step, the others keep their effect steps (FXFOCUS.md); 1 KB at `0x602A0388`, after solo | Emulation (`tests/emu_fxfocus.py`, `addon-fxfocus-full`); build 50 passed on the owner's unit (2026-12-21). Pushed 2026-12-21, beta page `beta/fxfocus/`. The requester has no TR-8 yet; beta link and the answers (several buttons yes, ASSIGNABLE OUTs no) posted on the issue | yesfuckingplease (issue #10) |
 
 Open requests:
 - **#5 (pattern memory).** Guntheriscariot said on 2026-12-01 that they would try the double
@@ -738,14 +738,37 @@ is the cross-cutting summary, with what each failure teaches.
 - The blocker before code: every release or tick hook site is taken (chain, cond, motion2, solo).
   Either the patcher chains two add-ons on one site, or a new periodic call must be found.
 - Report: FEASIBILITY.md section E. Reply posted on the issue (2026-12-21) with two questions; the owner then decided the first (the focus follows the knob turned, each effect turned during the hold joins it), posted as a follow-up with the report link. Left: several buttons = several tracks.
+- Development (same day, `beta/fxfocus`): the requester wants the other tracks to keep their
+  effect steps, so the sends change at each step (row forced to every step, sends = 1 for the
+  held tracks, the kit's send on the pattern's row steps, else 0). Free sites found: the
+  sequencer's clock tick call `0x600090D0` (sequencer task only: it owns the focus state and sees
+  the release), the step number call `0x60026374` (before the hits; r7 = the step, read by a naked
+  stub), the run flag call `0x600268C4` (restore at a stop) and the tail call `0x600138D8` (the
+  knob, panel). No wrapper on the 22 send set functions: a kit change during a focus is corrected
+  at the next step.
+- My mistake, caught by the test: the step argument is 0-based (bit i of the row = step i + 1);
+  the first test passed step numbers counted from 1.
+- Space: motion v2's region ended at the top of the add-on region but its payload ends at
+  `0x60298F1D`; FX focus takes 1 KB before solo's 512 bytes and motion v2's region shrinks.
+- Build 50 (every mod but motion v1, with the monitor) passed on the owner's unit the same day, as
+  a whole; no separate note on the tail after a release or on clicks (FXFOCUS.md).
 
 ### 6.25 Release v1.8 (2026-12-21)
 
 - Solo (builds 47-49, unit) and motion v2, still experimental, which had waited on `main` since
   2026-12-16. Merge of `beta/solo` with `--no-ff` in the `tr8-re-efx-all` worktree; one conflict
   here (journal entries 6.23 and 6.24, both kept). `beta/solo` deleted.
-- `beta/fxfocus` must be rebased on v1.8 (region notes at the end of 6.23); its page still
-  shows the older solo and flasher until then.
+- `beta/fxfocus` rebased on v1.8 the same day: both `SOLO_IMAGE` and `FXFOCUS_IMAGE` kept, the
+  three payloads did not change, and `addon-fxfocus-full` now holds solo too. Trap: git merged
+  fxfocus's CHANGELOG entry into the released v1.8 section without a conflict; it is back under
+  "Unreleased". After a release, check there first when a beta is rebased.
+
+### 6.26 Release v1.9 (2026-12-21)
+
+- FX focus (build 50, unit). Merge of `beta/fxfocus` with `--no-ff` in the `tr8-re-efx-all`
+  worktree, no conflict (rebased on v1.8 before). `site/beta.json` removed, branch deleted.
+- The anchor of FEASIBILITY.md section E changed with its title: the link in the first
+  follow-up on issue #10 opens the file, not the section.
 
 ## 7. External sources
 

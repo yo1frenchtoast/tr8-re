@@ -573,7 +573,8 @@ through the thunk `0x6004BB92` (`0x01006FC3`); `_SE` `0xB8`-`0xC2` -> `0x6002333
 `0x6001FFA4`, ... (stride `0x20`), parameter `0x22`-`0x2C` through `0x6004BB88` (`0x01006F71`).
 The value is the float 1.0 for 1 and 0.0 for anything else. The functions are on the main
 processor only (`appA`), where the effects run. So a patch can switch one instrument's send in the
-engine without a kit write (nothing for the store) [hyp until heard: that the engine follows].
+engine without a kit write (nothing for the store): the engine follows [unit, FX focus build 50,
+2026-12-21].
 
 **CC numbers the stock firmware ignores** [code]. The CC receive `FUN_60004966` (called once per
 Control Change at `0x600050CA`, after the channel check) sends CC 0-8, 64-67, 72-79 and
@@ -753,7 +754,12 @@ ignored (the CCs on that port are not, section 10). Checked with SCALE 1 (6 tick
 clock at 120 BPM, 48 clocks.
 
 - `FUN_6000989C`: clock tick handler. Increments +0x20; at +0x30 it advances +0x18, wraps after
-  +0x1C (`FUN_600095F0` resets), then runs the step function.
+  +0x1C (`FUN_600095F0` resets), then runs the step function. Its callers [code]: the sequencer
+  task's message loop (`0x60009084`-`0x600090D6`), which reads one MIDI real-time byte per message
+  and calls `FUN_6000989C` for `0xF8` (`bl` at `0x600090D0`), the start `FUN_6000964E` for `0xFA`
+  and `0xFB`, the stop `FUN_6000969A` for `0xFC`; and `FUN_600099B6` (TAP + START/STOP restart,
+  panel task). So the site `0x600090D0` runs in the sequencer task only (the FX focus tick,
+  [FXFOCUS.md](FXFOCUS.md)).
 - `FUN_6000981E` and `FUN_600097DA` both call `FUN_6000978E(p, step)` and the step callback.
   The code reads as "`FUN_6000981E` on even counter values, `FUN_600097DA` also on odd values
   when +0x28 is `0x32`" [code]; on the unit +0x28 is `0x32` and every counter value is a step. `FUN_6000981E` first calls `FUN_600097DA` when
@@ -841,7 +847,11 @@ written by `FUN_6000E152` and the change handlers (setters `FUN_60026AAE`... ) [
 | byte +0x1D8, s16 +0x1DA, bytes +0x1DC | held-step order: length, index (-1 = off), step list (see below) |
 
 `FUN_600262F2(P, step, flam)` plays one step. With step -1 it advances P[0x66] (if P[1]: +1, 0
-after P[3]), then applies the held-step order. It then tests the single bit `1 << step` in every
+after P[3]), then applies the held-step order. Before the hits it sends the step that plays to
+the engine (`bl 0x6004BCBE` at `0x60026374`, the step in r7, descriptor `0x60061714`) [code]; FX
+focus sets the effect sends there ([FXFOCUS.md](FXFOCUS.md)). `FUN_60026894(P, 0, run)` sends the
+run flag the same way (`bl 0x6004BCBE` at `0x600268C4`, run in r5, descriptor `0x60061744`); its
+callers are the start and the stop, from the sequencer, panel and MIDI tasks [code]. It then tests the single bit `1 << step` in every
 mask and sends the hits to the sound engine. flam != 0 (explicit step, from the delay queue at
 `0x60009A50`) also needs the flam mask. Returns bit i = instrument i fired. **[unit]**: hooking
 the calls below and swapping mask bits changes what plays (POLY.md hardware test 1).
@@ -1781,10 +1791,11 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
   is not zeroed at boot; `patches/combo/ram.c` zeroes it before calling the pool setup. Do not
   move the pool end instead: a table at `0x6007638E` lists SDRAM blocks up to `0x62000000`. The
   chain only uses the pool move to keep the pool off its image region; it needs no patch RAM.
-- **Add-on region (`efx`, `fxcc`, `motion2`, `solo`; after v1.6).** `0x60290988`-`0x602A0987`
+- **Add-on region (`efx`, `fxcc`, `motion2`, `solo`, `fxfocus`; after v1.6).** `0x60290988`-`0x602A0987`
   (64 KB) above the 64 KB, with the RTOS pool start moved to `0x602A0988`. Its parts:
   `0x60290988` efx and fxcc (256 bytes), `0x60290A88` motion v2, `0x6029FF88` solo
-  (1 KB; `SOLO_IMAGE`), `0x602A0388` free here (1.5 KB, `fxfocus` on `beta/fxfocus`). Its patches have their own hook sites
+  (1 KB; `SOLO_IMAGE`), `0x602A0388` FX focus (1 KB; `FXFOCUS_IMAGE`), `0x602A0788` free
+  (512 bytes). Its patches have their own hook sites
   and are applied after any other build (`ADDON_IMAGE` in `tools/tr8patch.py`; DEVELOPING.md,
   "Code space"); when two patches of a build move the pool start, the higher one is kept. No
   literal in the image points into `0x60290000`-`0x602A2FFF`: of the 17 aligned words with a

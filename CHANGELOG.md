@@ -8,6 +8,20 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 "Unit" means checked on a real TR-8; everything is also checked in emulation
 (`tests/run_all.sh`).
 
+## v1.9 (2026-12-21)
+
+### FX focus ([docs/FXFOCUS.md](docs/FXFOCUS.md))
+
+Idea and request by [yesfuckingplease](https://github.com/yesfuckingplease) in
+[issue #10](https://github.com/yo1frenchtoast/tr8-re/issues/10).
+
+- **New:** while the pattern plays, hold an instrument button and turn a REVERB or DELAY
+  knob: that track goes into that effect on every step, until the button is released. Turn the
+  other effect too and it goes into both; several buttons, several tracks. The other tracks keep
+  their programmed effect steps. The kit is not written and nothing is stored. An add-on: it
+  combines with every mod and with the other add-ons. Unit: 2026-12-21, with every other
+  mod at once except motion v1.
+
 ## v1.8 (2026-12-21)
 
 ### Solo ([docs/SOLO.md](docs/SOLO.md))

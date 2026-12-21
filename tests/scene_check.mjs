@@ -73,6 +73,19 @@ expect("solo: in SOLO mode, the lit instrument buttons are the green pads",
          ["BD", "SD", "LT", "MT", "HT", "RS", "HC", "CH", "OH", "CC", "RC"]
            .every((n, i) => f.lit.includes(n) === (f.pads[i] === "g")))));
 
+// FX focus (docs/FXFOCUS.md "Use")
+const fxf = SCENES.fxfocus;
+const fxFrames = (s) => s.frames.filter((f) => f.cursor >= 0);
+expect("fxfocus: without a focus, only CH on steps 5 and 13 feeds the effect",
+       [fxf[0], fxf[3]].every((s) => fxFrames(s).every((f) => f.fx.join() === ([4, 12].includes(f.cursor) ? "CH" : ""))));
+expect("fxfocus: SD held, SD feeds the effect on every step it plays, CH still on its steps",
+       [fxf[1], fxf[2]].every((s) => fxFrames(s).every((f) => f.sound.includes("SD") === f.fx.includes("SD") &&
+                                                            f.fx.includes("CH") === [4, 12].includes(f.cursor))));
+expect("fxfocus: the focus starts with SD held and DELAY turned, then REVERB",
+       fxf[1].frames.some((f) => f.held.includes("SD") && f.lit.includes("delay") && f.knobs.delay) &&
+       fxf[2].frames.some((f) => f.held.includes("SD") && f.lit.includes("reverb") && f.knobs.reverb));
+expect("fxfocus: released, nothing is held", fxFrames(fxf[3]).every((f) => !f.held.length));
+
 // Bar chain (docs/CHAIN.md "Use" and "Behaviour")
 const chain = SCENES.chain;
 const cf = chain.flatMap((s) => s.frames);

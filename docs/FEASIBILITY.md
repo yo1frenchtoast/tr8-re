@@ -90,7 +90,7 @@ with motion in `motion-poly` ([COMBO.md](COMBO.md)), works on the unit.
 | Extra MIDI CC mappings | Unknown | Receive path not traced (FINDINGS open question 8) |
 | Show values or names on the display | Easy-medium | `TR8_DISPLAY_TEXT` exists; the screen redraws over it |
 
-## E. Per-track live effects (issue #10): feasible, in development
+## E. Per-track live effects (issue #10): done
 
 Idea and request by **yesfuckingplease**
 ([issue #10](https://github.com/yo1frenchtoast/tr8-re/issues/10)): while the pattern plays, hold
@@ -100,6 +100,13 @@ released. Use: transitions
 and drops (BD fader down, hold SD, delay up until it gets chaotic, release SD, delay down, BD up).
 
 Report of 2026-12-21, from the disassembly only. Nothing is checked on a unit.
+
+**Implemented** the same day and released in v1.9: [FXFOCUS.md](FXFOCUS.md). The open points below
+were settled there: the release is read in the sequencer's clock tick (`bl` at `0x600090D0`, the
+sequencer task only), the sends change in the call that sends the step number to the engine
+(`0x60026374`, before the hits), and the knob is seen at the global control table call
+(`0x600138D8`); all three sites were free. No wrapper on the send set functions was needed: the
+sends are written at each step while a focus lasts.
 
 ### Why the stock firmware and the step lock cannot do it
 

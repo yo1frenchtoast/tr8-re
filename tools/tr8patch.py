@@ -21,7 +21,7 @@ import tr8fw
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 0x60000000
 # Release of this project (CHANGELOG.md). The web flasher shows it (site/patches.json "release").
-RELEASE = "1.8"
+RELEASE = "1.9"
 APPA_SHA256 = "3685edab8bbeaef8752df9ef08a73a9fd2a2e69ba8210016132f6d141f6b452e"  # v1.61, decompressed
 
 def thumb_bl(src, dst, link=True):
@@ -350,7 +350,8 @@ PATCHES["efx-fxcc"] = {
 # in flash at 0x3AE000. An add-on in the region after efx and fxcc: the control and step sites of
 # motion v1 (so not with "motion"), the TR-REC screen's press and release words, and the free
 # call in the screen tick. It ends where the solo add-on starts.
-SOLO_IMAGE = (ADDON_IMAGE[1] - 0xA00, ADDON_IMAGE[1] - 0x600)   # solo: 1 KB; above: fxfocus (beta)
+SOLO_IMAGE = (ADDON_IMAGE[1] - 0xA00, ADDON_IMAGE[1] - 0x600)   # solo: 1 KB
+FXFOCUS_IMAGE = (SOLO_IMAGE[1], ADDON_IMAGE[1] - 0x200)          # fxfocus: 1 KB; the last 512 bytes are free
 MOTION2_IMAGE = (EFX_IMAGE[1], SOLO_IMAGE[0])
 PATCHES["motion2"] = {
     "doc": "Motion v2: per-pattern motion in flash; TR-REC: hold a step pad and turn a control (docs/MOTION2.md)",
@@ -397,7 +398,27 @@ PATCHES["solo"] = {
         _addon_pool,
     ],
 }
-ADDONS = ("efx", "fxcc", "efx-fxcc", "motion2", "solo")
+# FX focus for issue #10 (patches/fxfocus/fxfocus.c, docs/FXFOCUS.md): while the pattern plays,
+# instrument button(s) held + a REVERB or DELAY knob moved put those instruments alone into that
+# effect on every step; the other instruments keep their programmed effect steps. The global
+# control table call (tail call at 0x600138D8) arms it, the sequencer clock tick (0x600090D0)
+# reads the held buttons, and two calls of the engine thunk send the sends at each step
+# (0x60026374, before the hits) and the stock sends back at a stop (0x600268C4). 1 KB of the
+# add-on region; nothing is stored, the kit is not written.
+PATCHES["fxfocus"] = {
+    "doc": "FX focus: hold instrument button(s) + turn REVERB or DELAY = those tracks alone in the effect (docs/FXFOCUS.md)",
+    "payload": "patches/fxfocus/payload.json",
+    "allowed": [FXFOCUS_IMAGE],
+    "keep": [],
+    "sites": [
+        (0x600138D8, thumb_bl(0x600138D8, 0x60013F6A, link=False), "b:fxf_ctl"),  # control table
+        (0x600090D0, thumb_bl(0x600090D0, 0x6000989C), "fxf_tick"),       # sequencer clock tick
+        (0x60026374, thumb_bl(0x60026374, 0x6004BCBE), "fxf_step_entry"),  # step -> engine
+        (0x600268C4, thumb_bl(0x600268C4, 0x6004BCBE), "fxf_run_entry"),   # run flag -> engine
+        _addon_pool,
+    ],
+}
+ADDONS = ("efx", "fxcc", "efx-fxcc", "motion2", "solo", "fxfocus")
 
 # Effects probe for issue #8 (patches/efx/probe.c, docs/EFX.md): pads 1..8 of DELAY play the
 # delay types 8..13, 16, 15 that the pads do not reach, and the display shows the type. The parameter-

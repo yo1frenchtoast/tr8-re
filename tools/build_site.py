@@ -229,6 +229,21 @@ SHOWN["solo"] = dict(group="addon", provides=["solo"], status="tested", doc="doc
                                  "tous les solos, ou en mode MUTE tous les mutes. Vos mutes sont gardés et reviennent quand les solos sont "
                                  "effacés."})
 
+# FX focus (docs/FXFOCUS.md, issue #10): an add-on in its own part of the add-on region, so it
+# combines with every build and with the other add-ons.
+SHOWN["fxfocus"] = dict(group="addon", provides=["fxfocus"], status="tested", doc="docs/FXFOCUS.md",
+                        title={"en": "FX focus: one track into the reverb or delay",
+                               "fr": "FX focus : une piste dans la reverb ou le delay"},
+                        text={"en": "While the pattern plays, hold an instrument button and turn REVERB or DELAY: "
+                                    "that track goes into the effect on every step, until you release the button. "
+                                    "Turn the other effect too and it goes into both; hold several buttons for "
+                                    "several tracks. The other tracks keep their programmed effect steps.",
+                              "fr": "Pendant la lecture, maintenez un bouton d'instrument et tournez REVERB ou "
+                                    "DELAY : cette piste part dans l'effet à chaque pas, jusqu'au relâchement du "
+                                    "bouton. Tournez aussi l'autre effet et elle part dans les deux ; maintenez "
+                                    "plusieurs boutons pour plusieurs pistes. Les autres pistes gardent leurs pas "
+                                    "d'effet programmés."})
+
 def main():
     out = {"app_sha256": tr8patch.APPA_SHA256, "app_name": "TR-8:Appli      18-0926_11:19:43",
            "version": "1.61", "release": tr8patch.RELEASE, "patches": {}}
