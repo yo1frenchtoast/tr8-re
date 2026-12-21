@@ -350,7 +350,7 @@ PATCHES["efx-fxcc"] = {
 # in flash at 0x3AE000. An add-on in the region after efx and fxcc: the control and step sites of
 # motion v1 (so not with "motion"), the TR-REC screen's press and release words, and the free
 # call in the screen tick. It ends where the solo add-on starts.
-SOLO_IMAGE = (ADDON_IMAGE[1] - 0x200, ADDON_IMAGE[1])   # solo: the last 512 bytes
+SOLO_IMAGE = (ADDON_IMAGE[1] - 0xA00, ADDON_IMAGE[1] - 0x600)   # solo: 1 KB; above: fxfocus (beta)
 MOTION2_IMAGE = (EFX_IMAGE[1], SOLO_IMAGE[0])
 PATCHES["motion2"] = {
     "doc": "Motion v2: per-pattern motion in flash; TR-REC: hold a step pad and turn a control (docs/MOTION2.md)",
@@ -374,7 +374,7 @@ PATCHES["motion2"] = {
 # instruments that are not soloed added to the mute mask; the stock mutes are not changed. The
 # press, release and leave words of the two screens' vtables (one handler each: the screen's
 # vtable picks the stock one), the pad colour calls of FUN_60016386 in modes 2 and 3 and the row
-# button LED call. 512 bytes at the end of the add-on region; nothing is stored.
+# button LED call. CLEAR + step 16 in MUTE mode clears the stock mutes. Nothing is stored.
 PATCHES["solo"] = {
     "doc": "Solo: INST PLAY/REC, TAP + step 16 = SOLO mode, pads 1-11 solo (docs/SOLO.md)",
     "payload": "patches/solo/payload.json",

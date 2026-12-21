@@ -52,8 +52,8 @@ step and what you heard. It is a separate patch, `motion2`, that does not combin
 
 FINDINGS.md: "The TR-REC screen: a step pad toggles on press", section 12 (add-on region).
 
-- **Space.** `patches/motion2/` in the add-on region after efx and fxcc, up to `0x602A0787` (the
-  solo add-on, [SOLO.md](SOLO.md), has the last 512 bytes): 2754 bytes of code at `0x60290A88`,
+- **Space.** `patches/motion2/` in the add-on region after efx and fxcc, up to `0x6029FF87` (the
+  solo add-on, [SOLO.md](SOLO.md), is above): 2754 bytes of code at `0x60290A88`,
   then 31185 bytes of data from `0x6029154C` (the tables `m_val[16][49][32]`, `m_mask[16][49]`,
   the 2 KB flash buffer).
 - **Press.** `m2_press` takes a bare step pad press in TR-REC mode (Setup[0] = 0) and keeps the

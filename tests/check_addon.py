@@ -42,8 +42,8 @@ expect("two add-ons together: efx-fxcc + motion2 on the fullest build", hex(pool
     "poly-chain-cond-kitlink-kitlock", "efx-fxcc", "motion2"))), hex(T.ADDON_IMAGE[1]))
 expect("every add-on together on the fullest build: efx-fxcc + motion2 + solo", hex(pool(build(
     "poly-chain-cond-kitlink-kitlock", "efx-fxcc", "motion2", "solo"))), hex(T.ADDON_IMAGE[1]))
-expect("solo: the last part of the add-on region, after motion v2",
-       (T.MOTION2_IMAGE[1] == T.SOLO_IMAGE[0], T.SOLO_IMAGE[1] == T.ADDON_IMAGE[1]), (True, True))
+expect("solo: after motion v2, inside the add-on region",
+       (T.MOTION2_IMAGE[1] == T.SOLO_IMAGE[0], T.SOLO_IMAGE[1] <= T.ADDON_IMAGE[1]), (True, True))
 try:   # before 2026-12-16 the patcher wrote fxcc over efx without a word (same free memory)
     with contextlib.redirect_stdout(io.StringIO()):
         build("efx", "fxcc")

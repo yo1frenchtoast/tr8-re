@@ -4,12 +4,13 @@
  *
  * Rules, in INST PLAY and INST REC (the screens of the stock MUTE mode):
  *   TAP held + step 16          -> SOLO mode on or off.
- *   CLEAR held + step 16        -> every solo is cleared.
+ *   CLEAR held + step 16        -> MUTE mode: every stock mute is cleared; SOLO mode: every solo
+ *                                  is; out of both: the solos if there are any, else the mutes.
  *   SOLO mode, pads 1-11 or an instrument button
  *                               -> that instrument's solo on or off.
  *   SOLO mode, step 16          -> SOLO mode off (the solos stay).
- * While at least one instrument is soloed, only the soloed instruments sound. The stock mutes
- * are not changed: a muted instrument that is soloed stays silent, and the mutes are as before
+ * While at least one instrument is soloed, only the soloed instruments sound. A solo does not
+ * change the stock mutes: a muted instrument that is soloed stays silent, and the mutes are as before
  * when the solos are cleared. Leaving the screen (another mode button) ends the SOLO mode; the
  * solos stay. Nothing is stored: the solos are lost at power off.
  *
@@ -20,8 +21,8 @@
  *
  * How: the mute gain function FUN_6000DF2A(ctx, mask) gets the mask of the stock mutes; the
  * payload adds the instruments that are not soloed. The sound is cut as the stock mute cuts it
- * (gain 0.0 in the sound engine) [hyp until the unit test: the stock mute also clears the
- * pattern's step masks]. The MIDI notes that the sequencer sends are not changed.
+ * (gain 0.0 in the sound engine) [unit, build 47]. The mutes are cleared with the stock setter,
+ * as the MUTE mode's own pads write them. The MIDI notes that the sequencer sends are not changed.
  *
  * Tasks: solo_press, solo_release, solo_exit, solo_led and solo_rows run in the panel task;
  * solo_gain in the sequencer task. solo_mask and solo_mode are written by the panel task only
@@ -50,7 +51,7 @@ static uint32_t   taken;                         /* presses the payload took: bi
 
 static __attribute__((noinline)) void repaint(void)
 {
-    *TR8_HMI_PANEL |= TR8_HMI_REPAINT_PADS | TR8_HMI_REPAINT_ROW;
+    *TR8_HMI_PANEL |= TR8_HMI_REPAINT_MUTE;     /* pads, row buttons, and 0x08 as the stock */
 }
 
 /* The stock handlers of the screen: its first word is its vtable (the factories write it). */
@@ -73,6 +74,17 @@ static uint32_t tbit(int id)
     return 0;
 }
 
+/* CLEAR + step 16. The setter writes only the mutes that are on. */
+static void clear_all(void)
+{
+    if (solo_mode || (solo_mask && !TR8_SETUP_GET(TR8_HMI_SETUP, TR8_SETUP_MUTE_MODE, 0))) {
+        solo_mask = 0;
+        return;
+    }
+    for (int i = 0; i < NINST; i++)
+        TR8_HMI_SET(TR8_HMI_SETUP, TR8_FN_MUTE_IDX(TR8_HMI_SETUP, i), 0, 0);
+}
+
 int solo_press(void *screen, int id)
 {
     /* the instrument of a pad (0..10) or an instrument button (0x21..0x2B), as the stock MUTE
@@ -88,7 +100,7 @@ int solo_press(void *screen, int id)
                 goto take;
             }
             if (clear) {
-                solo_mask = 0;
+                clear_all();
                 goto take;
             }
             if (solo_mode) {

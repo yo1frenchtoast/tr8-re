@@ -15,14 +15,16 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 Idea and request by [yesfuckingplease](https://github.com/yesfuckingplease) in
 [issue #9](https://github.com/yo1frenchtoast/tr8-re/issues/9).
 
-- **New (beta):** in INST PLAY or INST REC, TAP + step 16 opens a SOLO mode. Pads 1-11, or the
+- **New:** in INST PLAY or INST REC, TAP + step 16 opens a SOLO mode. Pads 1-11, or the
   instrument buttons, turn the solo of an instrument on or off; step 16 leaves the mode. CLEAR +
   step 16 clears every solo. While a solo is on, only the soloed instruments sound. The stock
   mutes are kept and come back when the solos are cleared. Nothing is stored. An add-on: it
-  combines with every mod and with the other add-ons. Unit: checked on a TR-8 (builds 47
-  and 48). In SOLO mode, pads 1-11 are white, green when soloed, and only the buttons of the
+  combines with every mod and with the other add-ons. Unit: 2026-12-21, with every other
+  mod at once except motion v1. In SOLO mode, pads 1-11 are white, green when soloed, and only the buttons of the
   soloed instruments are lit.
-- Motion v2 now ends at `0x602A0787`: solo has the last 512 bytes of the add-on region. The
+- CLEAR + step 16 also clears the stock mutes: in the MUTE mode, or out of both modes when no
+  solo is on. Unit: 2026-12-21.
+- Motion v2 now ends at `0x6029FF87`: solo has the 1 KB after it in the add-on region. The
   motion v2 code does not change.
 
 ### Motion v2: step locks and motion per pattern ([docs/MOTION2.md](docs/MOTION2.md))

@@ -4,7 +4,7 @@
   python3 tests/emu_solo.py work/patched_solo/appA.bin [--payload patches/solo/payload.json]
 
 Checks the hook sites in the image, then runs the payload's hooks with stubs for the firmware
-functions they call: the button state, the stock press, release and leave handlers of INST PLAY
+functions they call: the button state, the Setup getter and setter (MUTE mode, mutes), the stock press, release and leave handlers of INST PLAY
 and INST REC (picked by the screen object's vtable), the mute gain function, the pad colour
 setter, the row button LED painter and the button LED setter.
 """
@@ -38,7 +38,9 @@ PLAY_SCR, REC_SCR = 0x60149000, 0x60149100      # screen objects: word 0 = the s
 uc.mem_write(PLAY_SCR, struct.pack("<I", 0x6007C6CC))
 uc.mem_write(REC_SCR, struct.pack("<I", 0x6007BEB0))
 SCREEN = PLAY_SCR
-STUBS = {0x60013168: "held", 0x6000DF2A: "gain", 0x6001774E: "led",
+MUTES = [0x20, 0x27] + [0x2C + 5 * i for i in range(9)]   # Setup index of each mute (FUN_6001B238)
+setup = {}
+STUBS = {0x60013168: "held", 0x6001B12E: "get", 0x600186FA: "set", 0x6000DF2A: "gain", 0x6001774E: "led",
          0x60015EFA: "rows", 0x60017722: "led3",
          0x6004F21C: "play_press", 0x6004F054: "play_release", 0x6004F470: "play_exit",
          0x6004D94C: "rec_press", 0x6004D8A0: "rec_release", 0x6004DC2C: "rec_exit"}
@@ -50,6 +52,13 @@ def hook(uc, addr, size, _):
     ret = 0
     if name == "held":
         ret = int(r0 in held)
+    elif name in ("get", "set"):
+        assert r0 == SETUP_DB, hex(r0)
+        if name == "get":
+            ret = setup.get(r1, 0)
+        else:
+            assert uc.reg_read(UC_ARM_REG_R3) == 0
+            setup[r1] = uc.reg_read(UC_ARM_REG_R2)
     elif name == "rows":
         log.append(("rows",))
     elif name == "led3":
@@ -154,6 +163,27 @@ expect("out of SOLO mode, pad 3: stock, solos unchanged", (l, mask()), ([("play_
 (r, l, _), (q, lq) = tap(15, CLEAR)
 expect("CLEAR + step 16: every solo cleared, taken", (r, l, mask(), mode()), (1, [], 0, 0))
 expect("CLEAR + step 16: release taken", (q, lq), (1, []))
+
+# CLEAR + step 16 and the stock mutes (the mute index comes from the firmware's own table)
+def clear(mute_mode, solo_mode, solos, scr="play"):
+    reset(); setup.clear()
+    setup.update({m: 1 for m in MUTES}); setup[0x0D] = mute_mode; setup[0x0E] = 5
+    if solo_mode:
+        tap(15, TAP, scr=scr)
+    w16(S["solo_mask"], solos)
+    (r, l, p), (q, lq) = tap(15, CLEAR, scr=scr)
+    expect(f"  ... taken, repainted (MUTE {mute_mode}, SOLO {solo_mode}, solos {solos:#x})", (r, l, p & 0x1C, q, lq), (1, [], 0x1C, 1, []))
+    expect("  ... MUTE mode, SOLO mode and the rolls as before", (setup[0x0D], mode(), setup[0x0E]), (mute_mode, solo_mode, 5))
+    return sum(setup[m] for m in MUTES), mask(), len(setup)
+for scr in ("play", "rec"):
+    expect(f"{scr}: MUTE mode, CLEAR + step 16: the 11 mutes cleared, nothing else written", clear(1, 0, 0, scr), (0, 0, 13))
+    expect(f"{scr}: MUTE mode with solos on: only the mutes cleared", clear(1, 0, 0x401, scr), (0, 0x401, 13))
+    expect(f"{scr}: SOLO mode: only the solos cleared", clear(0, 1, 0x401, scr), (11, 0, 13))
+    expect(f"{scr}: SOLO mode without a solo: the mutes stay", clear(0, 1, 0, scr), (11, 0, 13))
+    expect(f"{scr}: SOLO mode over the MUTE mode: only the solos cleared", clear(1, 1, 0x401, scr), (11, 0, 13))
+    expect(f"{scr}: out of both modes, solos on: the solos first", clear(0, 0, 0x401, scr), (11, 0, 13))
+    expect(f"{scr}: out of both modes, no solo: the mutes", clear(0, 0, 0, scr), (0, 0, 13))
+setup.clear()
 
 # a press taken, then the screen is left before the release
 reset()

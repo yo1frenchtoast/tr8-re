@@ -1774,8 +1774,8 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
   chain only uses the pool move to keep the pool off its image region; it needs no patch RAM.
 - **Add-on region (`efx`, `fxcc`, `motion2`, `solo`; after v1.6).** `0x60290988`-`0x602A0987`
   (64 KB) above the 64 KB, with the RTOS pool start moved to `0x602A0988`. Its parts:
-  `0x60290988` efx and fxcc (256 bytes), `0x60290A88` motion v2, `0x602A0788` solo (the last
-  512 bytes; `SOLO_IMAGE`). Its patches have their own hook sites
+  `0x60290988` efx and fxcc (256 bytes), `0x60290A88` motion v2, `0x6029FF88` solo
+  (1 KB; `SOLO_IMAGE`), `0x602A0388` free here (1.5 KB, `fxfocus` on `beta/fxfocus`). Its patches have their own hook sites
   and are applied after any other build (`ADDON_IMAGE` in `tools/tr8patch.py`; DEVELOPING.md,
   "Code space"); when two patches of a build move the pool start, the higher one is kept. No
   literal in the image points into `0x60290000`-`0x602A2FFF`: of the 17 aligned words with a

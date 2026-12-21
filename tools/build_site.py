@@ -216,17 +216,17 @@ SHOWN["motion2"] = dict(group="addon", provides=["motion2"], status="experimenta
                                     "joue sur le mauvais pas ou si quelque chose ne va pas, ouvrez une issue."})
 
 # Solo (docs/SOLO.md, issue #9): an add-on at the end of the add-on region, so it combines with
-# every build and with the other add-ons. A beta until a unit test.
-SHOWN["solo"] = dict(group="addon", provides=["solo"], status="experimental", doc="docs/SOLO.md",
+# every build and with the other add-ons.
+SHOWN["solo"] = dict(group="addon", provides=["solo"], status="tested", doc="docs/SOLO.md",
                      title={"en": "Solo", "fr": "Solo"},
                      text={"en": "Play only the instruments you choose. In INST PLAY or INST REC, TAP + step 16 "
                                  "opens the SOLO mode: pads 1-11 (or the instrument buttons) turn the solo of "
-                                 "an instrument on or off (pad green, button lit); step 16 leaves. CLEAR + step 16 clears every solo. "
+                                 "an instrument on or off (pad green, button lit); step 16 leaves. CLEAR + step 16 clears every solo, or in MUTE mode every mute. "
                                  "Your mutes are kept and come back when the solos are cleared.",
                            "fr": "Ne jouez que les instruments choisis. En INST PLAY ou INST REC, TAP + pas 16 "
                                  "ouvre le mode SOLO : les pads 1-11 (ou les boutons d'instrument) activent ou "
                                  "coupent le solo d'un instrument (pad vert, bouton allumé) ; le pas 16 en sort. CLEAR + pas 16 efface "
-                                 "tous les solos. Vos mutes sont gardés et reviennent quand les solos sont "
+                                 "tous les solos, ou en mode MUTE tous les mutes. Vos mutes sont gardés et reviennent quand les solos sont "
                                  "effacés."})
 
 def main():

@@ -8,8 +8,8 @@ Idea and request by [yesfuckingplease](https://github.com/yesfuckingplease) in
 [issue #9](https://github.com/yo1frenchtoast/tr8-re/issues/9): "same as mute, but it solos the
 tracks", with the gesture TAP + MUTE (step 16) and CLEAR + MUTE to clear.
 
-Status: **beta** (`beta/solo`). Build 47 passed every check of the checklist on the owner's
-TR-8, and build 48 (new LEDs, asked by the owner) too (2026-12-21, "Hardware test"). An add-on: it combines with every build and with the other add-ons (`--patch <build>
+Status: **released in v1.8**. Every check passed on the owner's TR-8 (builds 47, 48 and 49,
+2026-12-21, "Hardware test"). An add-on: it combines with every build and with the other add-ons (`--patch <build>
 --patch solo`, or ticked with the other mods in the web flasher).
 
 ## Use
@@ -21,10 +21,12 @@ In INST PLAY or INST REC (the modes of the stock MUTE mode):
 | TAP held + step 16 | SOLO mode on or off |
 | SOLO mode: pads 1-11, or an instrument button | The solo of that instrument on or off |
 | SOLO mode: step 16 | Leave the SOLO mode; the solos stay |
-| CLEAR held + step 16 | Every solo is cleared |
+| CLEAR held + step 16, SOLO mode | Every solo is cleared |
+| CLEAR held + step 16, MUTE mode | Every stock mute is cleared; the solos stay |
+| CLEAR held + step 16, out of both modes | Every solo is cleared; if there is none, every mute |
 
 - While at least one instrument is soloed, only the soloed instruments sound.
-- The stock mutes do not change. A muted instrument that is soloed stays silent. When the solos
+- A solo does not change the stock mutes. A muted instrument that is soloed stays silent. When the solos
   are cleared, the mutes are as before.
 - In SOLO mode, pads 1-11 are green for a soloed instrument and white for the others (white is
   the MUTE mode's colour of a muted instrument), step 16 is green, and only the buttons of the
@@ -56,12 +58,16 @@ mode".
   and its release is taken too: the stock release would end a pad hit that never started. Any
   other press goes to the stock handler. Pads and instrument buttons index the instruments as the
   stock MUTE mode does (`FUN_6001B238`). Leaving the screen ends the SOLO mode.
+- **Clear.** In stock, CLEAR + step 16 toggles the MUTE mode as step 16 alone does [code]; the
+  payload takes it. The mutes are cleared with the stock setter `FUN_600186FA` (it writes only on
+  change) on the Setup index of each mute (`FUN_6001B238`), the values that the MUTE mode's pads
+  toggle.
 - **LEDs.** The four calls of the pad colour setter `FUN_6001774E` in the INST PLAY and INST REC
   cases of `FUN_60016386` go to `solo_led`, which changes the colour of pads 1-11 and step 16 as
   above. The row button LED painter `FUN_60015EFA` (one call, `0x60016C70`) goes to `solo_rows`,
   which calls it, then in SOLO mode sets the 11 instrument button LEDs (`0x0F + i`) to the solos.
-  After a change, and when the screen is left, the payload sets the repaint bits `0x04` (pads)
-  and `0x10` (row buttons) of `0x60149B8C`.
+  After a change, and when the screen is left, the payload sets the repaint bits `0x04` (pads),
+  `0x08` and `0x10` (row buttons) of `0x60149B8C`, as the stock does after a mute.
 
 | Site | Stock | Patched | Task |
 |---|---|---|---|
@@ -76,10 +82,10 @@ mode".
 | `0x60016C70` in the panel dispatcher `FUN_60016C08` (repaint bit `0x10`) | `bl FUN_60015EFA` | `bl solo_rows` | panel [code] |
 | `0x600104A8`, RTOS pool start | `0x60280988` | `0x602A0988` (the add-on region) | boot |
 
-- **Space.** `patches/solo/` in the last 512 bytes of the add-on region, `0x602A0788`-`0x602A0987`
-  (`SOLO_IMAGE`): 496 bytes of code, then 8 bytes of data from `0x602A0978` (`solo_mode`,
-  `solo_mask` and the taken-press bitmap, zeros in the image). 8 bytes are left: the region
-  below is `fxfocus` on `beta/fxfocus` (issue #10).
+- **Space.** `patches/solo/` in 1 KB of the add-on region, `0x6029FF88`-`0x602A0387`
+  (`SOLO_IMAGE`): 568 bytes of code, then 8 bytes of data from `0x602A01C0` (`solo_mode`,
+  `solo_mask` and the taken-press bitmap, zeros in the image). Above it is `fxfocus` on
+  `beta/fxfocus` (issue #10). Builds 47 and 48 had solo at `0x602A0788`, 512 bytes.
 
 ## Tasks
 
@@ -99,12 +105,13 @@ or a firmware update loses nothing, because nothing is kept.
 `tests/emu_solo.py` (job `solo`, and `addon-solo-full` on the fullest build with every add-on):
 the hook sites in the image; the stock press and release for a bare pad, step 16 alone, an
 instrument button and LAST STEP; the SOLO mode on and off; solos by pad and by button; pads
-12-15 and CLEAR + pad in SOLO mode reach the stock; CLEAR + step 16; the release of each taken
+12-15 and CLEAR + pad in SOLO mode reach the stock; CLEAR + step 16 in each mode, on the
+solos and on the mutes (with the firmware's own table of mute indexes); the release of each taken
 press is taken; leaving the screen ends the mode and a later release goes to the stock; INST REC
 on its own handlers; the gain mask with no solo, with solos, with a muted soloed instrument, and
 the mutes back after the clear; the pad colours (white and green in SOLO mode); the row button
-LEDs (stock, then only the soloed buttons lit in SOLO mode); the repaint bits. `tests/check_addon.py`: the region and every
-add-on together. `tests/scene_check.mjs`: the animated tutorial.
+LEDs (stock, then only the soloed buttons lit in SOLO mode); the repaint bits.
+`tests/check_addon.py`: the region and every add-on together. `tests/scene_check.mjs`: the animated tutorial.
 
 ## Hardware test
 
@@ -130,6 +137,15 @@ without a solo, green when soloed, and only the soloed instruments' buttons lit.
 9. Pad 1, then the CH button: pads 1 and 8 green, only the BD and CH buttons lit.
 10. Step 16: the pads and buttons are as stock again (step 16 green while a solo is on).
 11. Another mode button while in SOLO mode, then INST PLAY: pads and buttons as stock.
+
+**Build 49** (CLEAR + step 16 for the mutes, asked by the owner), same patches: passed on the
+owner's TR-8 [unit, 2026-12-21].
+12. MUTE mode, mute BD, SD and CH, CLEAR + step 16: they all play, every pad is mauve, the MUTE
+    mode is still on.
+13. Out of both modes, with mutes and solos: a first CLEAR + step 16 clears the solos, a second
+    one the mutes.
+14. SOLO mode with a muted instrument: CLEAR + step 16 clears the solos, the mute stays.
+15. INST REC: the same.
 
 ## Limitations
 

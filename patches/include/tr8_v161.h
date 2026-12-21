@@ -475,6 +475,10 @@ typedef void (*tr8_screen_fn1)(void *screen);
 #define TR8_FN_INSTREC_EXIT     ((tr8_screen_fn1)0x6004DC2D)     /* [code] FUN_6004DC2C          */
 #define TR8_FN_INSTREC_PRESS    ((tr8_screen_btn_fn)0x6004D94D)  /* [code] FUN_6004D94C          */
 #define TR8_FN_INSTREC_RELEASE  ((tr8_screen_btn_fn)0x6004D8A1)  /* [code] FUN_6004D8A0          */
+/* The Setup index of the mute (0 / 1) of instrument i, i = the pad index 0..10. */
+typedef int (*tr8_mute_idx_fn)(void *db, int i);
+#define TR8_FN_MUTE_IDX ((tr8_mute_idx_fn)0x6001B239)            /* [code] FUN_6001B238          */
+#define TR8_HMI_REPAINT_MUTE 0x1C     /* [code] what the stock sets after a mute change */
 #define TR8_SETUP_MUTE_MODE 0x0D      /* [unit] Setup index 0xD = global id 0x37: MUTE mode on  */
 /* Pad colours of these modes (FUN_60016386 cases 2 and 3): in MUTE mode 0x14 = an instrument that
  * plays (mauve) and 0x15 = a muted one (white) [unit: the owner, 2026-12-21]. */
