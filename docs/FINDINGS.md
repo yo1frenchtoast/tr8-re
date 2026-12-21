@@ -566,6 +566,15 @@ REVERB or DELAY, then the 11 instrument buttons]. They are kit data, so they cha
 not with the pattern. The `fxcc` patch sets them by MIDI CC through the stock parameter write
 (docs/FXCC.md).
 
+Each send has its own set function in the sound-driver table (`0x6007ED88`, section 10, "Knobs to
+sound-engine calls") [code]: `_GR` `0xAD`-`0xB7` -> `0x600232BE`, `0x600232C8`, ... (stride 10)
+-> `0x6001FE98`, `0x6001FEAE`, ... (stride `0x16`), which send engine parameter `0x17`-`0x21`
+through the thunk `0x6004BB92` (`0x01006FC3`); `_SE` `0xB8`-`0xC2` -> `0x60023336`, ... ->
+`0x6001FFA4`, ... (stride `0x20`), parameter `0x22`-`0x2C` through `0x6004BB88` (`0x01006F71`).
+The value is the float 1.0 for 1 and 0.0 for anything else. The functions are on the main
+processor only (`appA`), where the effects run. So a patch can switch one instrument's send in the
+engine without a kit write (nothing for the store) [hyp until heard: that the engine follows].
+
 **CC numbers the stock firmware ignores** [code]. The CC receive `FUN_60004966` (called once per
 Control Change at `0x600050CA`, after the channel check) sends CC 0-8, 64-67, 72-79 and
 92-119 to its default case, which returns (the jump tables were not decoded for the other

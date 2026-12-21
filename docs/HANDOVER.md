@@ -45,6 +45,7 @@ Last update: 2026-12-13. Update it at the end of each piece of work (section 9).
 | Hidden delay types (`efx`) and the effects probe (`efx-probe`), issue #8 | `main` (v1.6, 2026-12-11; v1.7, 2026-12-16: with every mod, in the add-on region, and REVERB pads 9-15 = hidden reverb types 8-14) | Feature `efx` (2026-12-06): DELAY step pads 9-16 select the types 8-11, 13-16 (range max of id `0x8A` 7 -> 15, callback map 12..15 -> 13..16; first in the cave, since v1.7 in the add-on region); flasher card `efx` (tested). The probe stays for research | Emulation (`tests/emu_efx_pads.py`, `tests/emu_efx.py`, `tests/emu_midimon.py`); `efx` works on the owner's unit (2026-12-06, builds 34/35; stock reflash with a hidden type not checked). Probe flashed by the owner 2026-12-06 (builds 31, 32): all 9 hidden types heard, type 16 = resonant high-pass filter on the whole mix (EFX.md, hardware test). Build 33 adds the monitor kind `stk` (call chain of a parameter write); on the unit it found the type pad handler `FUN_6004DDF0`: pads above the range max (7) are ignored (EFX.md) | h7g8yf7n6t-alt (issue #8) |
 | Pads of your choice for the hidden delay types (`efx-pick` table) | `main` (v1.6; made on `beta/efx-pick`, then `beta/efx`) | Owner's idea (2026-12-06): the type of each DELAY pad 9-16 is chosen at build time. `efx_pick` = 8 bytes in the efx payload (32 bytes now, 200 with fxcc); `tables` in the patch spec and in `site/patches.json`; `--efx-pick` in the patcher; a list per pad under the cards in the flasher (EN/FR, kept in the browser). Effect sheets page (claude.ai, private) to collect the descriptions | Emulation (`emu_efx_pads.py --pick`, `site_check.mjs` with a table and two refusals); flasher seen in headless Firefox. Build 39 = `efx-fxcc-midimon --efx-pick 16,9,10,11,13,14,15,8` (pads 9 and 16 swapped) passed on the owner's unit 2026-12-11: table read by the monitor, pad values traced, pad 9 = type 16 and pad 16 = type 8 measured in the USB capture (EFX.md) | (owner) |
 | Euclidean fill (poly) | `poly-euclid` (local) | WIP, set aside by the owner (2026-12-02) | None | - |
+| Per-track live effects ("FX focus"), issue #10 | `research/fxfocus` (local) | Feasibility report only (FEASIBILITY.md section E, 2026-12-21): feasible, medium; the release detection needs a hook site (all taken) | None | yesfuckingplease (issue #10) |
 
 Open requests:
 - **#5 (pattern memory).** Guntheriscariot said on 2026-12-01 that they would try the double
@@ -676,6 +677,18 @@ is the cross-cutting summary, with what each failure teaches.
   flasher. `apply_all` and the JS `build` now refuse overlapping payloads (DEVELOPING.md,
   pitfalls; `tests/check_addon.py`, `tests/site_check.mjs`).
 - Also fixed: the tutorials of kitlink, efx and fxcc still said "Beta" after their release.
+
+### 6.24 Per-track live effects, issue #10: feasibility (2026-12-21, `research/fxfocus`)
+
+- The owner first thought the step lock (motion v2) already did it. It does not: it locks the 49
+  panel controls, and the effect knobs are global. Which instruments feed an effect is the kit's
+  per-instrument send, on which steps the RV/EC row (one for all).
+- Found: the 22 sends have engine set functions in the sound-driver table (FINDINGS "Sends per
+  instrument"), so a patch can switch a send in the engine without a kit write. The rows can be
+  forced as MIDI notes 14/16 do, but `FUN_6000E152` sends them again at every pattern wrap.
+- The blocker before code: every release or tick hook site is taken (chain, cond, motion2, solo).
+  Either the patcher chains two add-ons on one site, or a new periodic call must be found.
+- Report: FEASIBILITY.md section E. The reply on the issue waits for the owner.
 
 ## 7. External sources
 
