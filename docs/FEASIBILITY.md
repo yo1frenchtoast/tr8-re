@@ -134,13 +134,17 @@ are controls that it records.
 
 ### Proposed design ("FX focus")
 
-1. **Focus**: one instrument or none. Effective send = kit send AND (no focus, or this
-   instrument). The 22 table entries of the sends point to wrappers that keep the kit value and
+1. **Focus**: one instrument or none, for each effect (reverb, delay). Effective send = kit send
+   AND (no focus on this effect, or this instrument). The 22 table entries of the sends point to wrappers that keep the kit value and
    send the effective value, so a kit load, the KIT menu and `fxcc` stay right during a focus.
    While a focus is on, the detours above send the RV and EC rows as every step; at the end they
    send the pattern's rows again.
 2. **Gesture**: pattern playing, instrument button held, REVERB or DELAY knob moved: focus on that
-   instrument. Button released: focus off, sends and rows back. The knob move is the trigger,
+   instrument, **for the effect of that knob only** (DELAY: the delay, REVERB: the reverb; the
+   other effect keeps the kit's sends and the pattern's row). One hand holds the button and the
+   other turns one knob at a time, so each effect turned during the hold joins the focus: hold
+   SD, turn DELAY, then REVERB, and SD goes into both. The owner's rule (2026-12-21). Button
+   released: focus off for both effects, sends and rows back. The knob move is the trigger,
    so a bare press stays stock (row select in TR-REC, mute in the MUTE mode, solo in the SOLO
    mode). After the release the effect is no longer fed and its tail goes on (delay feedback,
    reverb) [hyp until heard], which fits the issue's "then turn the delay down".
@@ -166,8 +170,8 @@ are controls that it records.
   wrapper keeps it as the kit value).
 - **Space**: the add-on region is full (motion2 and solo). The RTOS pool start moves again, as for
   the add-on region and the MIDI monitor (FINDINGS section 12).
-- **To ask the requester**: reverb only, delay only, or both (by the knob turned, or both at
-  once); several buttons held = several tracks.
+- **To ask the requester**: several buttons held = several tracks. (Which effect: decided, the
+  one whose knob is turned, see the gesture.)
 
 Estimate: medium. One add-on of a few hundred bytes, no stored data (nothing lost on a power cut
 or a reflash: the focus lives only while the button is held). A later step could lock the focus
