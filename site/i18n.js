@@ -5,7 +5,7 @@ export const FR = {
   "meta.title": "Firmware modifié pour Roland TR-8 : mods gratuits, dans le navigateur",
   "nav.github": "Source",
   "hero.kicker": "Firmware modifié non officiel · TR-8 système v1.61 · pas pour la TR-8S",
-  "hero.title": "De nouvelles fonctions pour votre Roland TR-8",
+  "hero.title": "De nouvelles fonctions pour votre Roland",
   "hero.lede": "Choisissez vos mods, déposez le fichier de mise à jour officiel de Roland, et récupérez un TR8_UPD.BIN modifié à installer avec la procédure de mise à jour habituelle. Tout se passe dans votre navigateur.",
   "mod.title": "Choisir les mods",
   "mod.all": "Cocher les compatibles",

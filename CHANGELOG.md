@@ -18,6 +18,7 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
   credits stay on the line. New buttons tick all the compatible mods, or none.
 - Web flasher: the French page has its own address (`/fr/`), the list of mods is readable without
   JavaScript, and a shared link shows a title, a description and an image.
+- Web flasher: the title no longer breaks "TR-8" over two lines.
 - Web flasher: the hidden delay type 9 (flanger) says what TIME and FEEDBACK do, as measured.
 - Space for new add-ons: motion v2's region now ends at `0x60299A87`, which leaves 25 KB free in
   the add-on region. No payload changes, and a built file is the same as with v1.9.

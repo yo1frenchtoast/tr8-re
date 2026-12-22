@@ -817,6 +817,8 @@ is the cross-cutting summary, with what each failure teaches.
 - Done: `tools/site_pages.mjs` writes the head, the static list, `site/fr/` and the sitemap
   (`run_all.sh`, "site pages"); the texts moved to `site/i18n.js`; `site/og.png` is the preview.
   A beta page keeps the stable page as its canonical address, so it is not listed twice.
+- The English title broke after the hyphen of "TR-8" (seen by the owner, 2026-12-22). `TR-8` is now a
+  `nowrap` element of its own, outside the `hero.title` text, which is plain text in both languages.
 - Left to the owner: Google Search Console and Bing Webmaster Tools (submit
   `https://yo1frenchtoast.github.io/tr8-re/sitemap.xml`), the repository's social preview image
   (upload `site/og.png`), more GitHub topics, a short video, a message to the music press. Then one
