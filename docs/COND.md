@@ -89,7 +89,7 @@ The dial keeps its value, so several steps can get the same condition one after 
   side A and the same bar on side B count separately.
 - A side or pattern with no bar sequence uses the conditions of bar 1.
 - **A new bar has no condition**, even when it plays the pattern's own steps. The bar chain's
-  expand (side + tap LAST STEP: steps or bars) and copy A to B carry the conditions with the
+  expand (side + tap LAST STEP: steps or bars) and the copy of a side to the other (both ways) carry the conditions with the
   steps.
 - Shortening a side keeps the conditions of the hidden bars, as it keeps their steps.
 - While TAP is held, the display shows the condition instead of the bar number.

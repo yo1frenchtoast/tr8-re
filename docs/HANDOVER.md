@@ -6,7 +6,7 @@ working rules the owner gave, and the successes and failures with their causes. 
 repeat the firmware facts ([FINDINGS.md](FINDINGS.md)), the developer guide
 ([DEVELOPING.md](DEVELOPING.md)) or the feature documents; it points to them.
 
-Last update: 2026-12-21. Update it at the end of each piece of work (section 9).
+Last update: 2026-12-26. Update it at the end of each piece of work (section 9).
 
 ## 1. Where things are
 
@@ -21,7 +21,7 @@ Last update: 2026-12-21. Update it at the end of each piece of work (section 9).
 | `work/` (extracted modules, built images), `analysis/` (Ghidra output) | git-ignored, rebuilt by the commands in DEVELOPING.md section 1 | Rebuild |
 | MIDI links on the owner's machine | TR-8 USB: `hw:4,0,1` = "TR-8 MIDI 2", the monitor's best port (2026-12-05). ESI MIDIMATE eX (DIN): `hw:2,0,0` = from the TR-8's MIDI OUT, `hw:2,0,1` = to its MIDI IN. The numbers can change (`amidi -l`). TR-8 on MIDI channel 12 | - |
 | Test firmwares given to the owner | `~/Téléchargements/tr8-tests/` on the owner's machine (`0_stock_TR8_UPD.BIN` is the stock file; `N_<label>_<patch>_TR8_UPD.BIN` are builds for hardware tests) | No: rebuild with `tools/tr8patch.py` |
-| Branches on GitHub | `main` only (2026-12-21: `beta/fxfocus` merged for v1.9 and deleted, `beta/solo` merged for v1.8 and deleted; 2026-12-16: `beta/efx-all` merged for v1.7 and deleted; 2026-12-11: `beta/efx` merged for v1.6 and deleted; `beta/kitlink` merged for v1.5 and deleted, `beta/efx-pick` merged into `beta/efx` and deleted; 2026-12-04: local `beta/motion-fix` and `beta/midimon` merged into `main` for v1.4, then deleted; cleaned 2026-12-02: `beta/kitlock` merged then deleted, `archive/kitlock-on-kitlink` deleted, local `animated-tutorials` deleted, it was merged). The branch rules for everyone are in the README, "Branches" | Yes |
+| Branches on GitHub | `main` only (2026-12-26: local `beta/copy-ba` merged for v1.10 and deleted; 2026-12-21: `beta/fxfocus` merged for v1.9 and deleted, `beta/solo` merged for v1.8 and deleted; 2026-12-16: `beta/efx-all` merged for v1.7 and deleted; 2026-12-11: `beta/efx` merged for v1.6 and deleted; `beta/kitlink` merged for v1.5 and deleted, `beta/efx-pick` merged into `beta/efx` and deleted; 2026-12-04: local `beta/motion-fix` and `beta/midimon` merged into `main` for v1.4, then deleted; cleaned 2026-12-02: `beta/kitlock` merged then deleted, `archive/kitlock-on-kitlink` deleted, local `animated-tutorials` deleted, it was merged). The branch rules for everyone are in the README, "Branches" | Yes |
 | GitHub "About" box (description, website, topics) | Repository settings, set with `gh repo edit --description ... --homepage ... --add-topic ...`. Update the description when a feature is released | Yes |
 | Branch `poly-euclid` (WIP euclidean fill, commit `829767a`, 2026-11-19) | Local only, never pushed; set aside by the owner (2026-12-02), maybe resumed later | **No** |
 | Branch `beta/samples` (four commits, 2026-12-03: tr8-samples by andrdobr666 integrated here, with the web flasher port `site/samples.js`) | Local only, never pushed; kept by the owner (2026-12-21), but no longer the way to start (section 6, "Contributions to tr8-samples") | **No** |
@@ -34,7 +34,7 @@ Last update: 2026-12-21. Update it at the end of each piece of work (section 9).
 | Motion recording (`motion`) | `main` | Released (v1.0) | Passed (MOTION.md) | - |
 | Per-instrument length (`poly`) | `main` | Released | Passed (POLY.md) | - |
 | Motion + poly (`motion-poly`) | `main` | Released | Passed (COMBO.md) | - |
-| Bar chain (`chain`), expand, copy A to B | `main` | Released | Passed (CHAIN.md) | andrdobr666 (author, PR #1) |
+| Bar chain (`chain`), expand, copy A to B and B to A | `main` | Released (copy B to A: v1.10, 2026-12-26) | Passed (CHAIN.md) | andrdobr666 (author, PR #1); Marizu (copy both ways, issue #6) |
 | Conditional trigs (`cond`) | `main` | Released (v1.2) | `cond` and `motion-poly-chain-cond` reported working as a whole, no result per check; the other combinations emulation only | jkanizzle (issue #4) |
 | Lock and recall (`kitlock`) | `main` (merged 2026-12-02) | Released (v1.3); validated by the owner, shown as tested in the flasher (after v1.3) | Tests 21-26 passed on the owner's TR-8 | The owner (not credited, at their request) |
 | Pattern memory (`kitlink`) | `main` (merged 2026-12-11) | Released (v1.5), with all combinations and the lock | Tests 1-20 passed on the owner's unit (build 40 on v1.4's motion, 2026-12-11, with test 16) | Guntheriscariot (issue #5) |
@@ -57,8 +57,10 @@ Open requests:
   reply that explains this, lock and recall (v1.3) and what to test was posted on 2026-12-02
   (<https://github.com/yo1frenchtoast/tr8-re/issues/5#issuecomment-7360430994>). Wait for their
   result before you change the pattern memory again.
-- **#6 (copy A to B).** Answered: it exists in the bar chain (A+B + tap LAST STEP). Open, no
-  reply from Marizu yet.
+- **#6 (copy A to B, and B to A).** Answered: A to B exists in the bar chain (A+B + tap LAST STEP).
+  B to A (LAST STEP + B held + tap A, section 6.30) passed on the owner's unit (build 52) and is
+  **released in v1.10 (2026-12-26)**, without a public beta, at the owner's request. Marizu has a
+  TR-8 and can still report on it.
 - **#7 (more drum engines).** Answered: a new synthesis engine is not possible today (the ACB
   sounds are on the DSP side; FINDINGS, "limits for new sound engines"). andrdobr666 made a
   sample-based experiment outside this repository (`github.com/andrdobr666/tr8-samples`).
@@ -823,6 +825,19 @@ is the cross-cutting summary, with what each failure teaches.
   `https://yo1frenchtoast.github.io/tr8-re/sitemap.xml`), the repository's social preview image
   (upload `site/og.png`), more GitHub topics, a short video, a message to the music press. Then one
   page per feature.
+
+### 6.30 Copy B to A, issue #6 (2026-12-26, released in v1.10)
+
+- The first reply on the issue said that "hold A, tap B" could not be used (stock A+B). The owner
+  proposed to add LAST STEP: the stock A/B branch of `FUN_6001961E` does not test LAST STEP [code],
+  and the chain only armed its gestures at the press of LAST STEP, so that order was free.
+- The copy was first planned at the release of the tapped button. It runs at the release of LAST STEP
+  instead: LAST STEP, hold A, tap B, then a pad is a way to set the last step, and the copy
+  would have overwritten a side before the pad could cancel it.
+- Lesson: "not possible" for a gesture means "not with these buttons alone"; look for a third button
+  before you answer.
+- Build 52 passed on the owner's unit the same day, as a whole. Merged with `--no-ff`; the branch was
+  never pushed, so there was no public beta. `site/beta.json` removed, branch deleted.
 
 ## 7. External sources
 

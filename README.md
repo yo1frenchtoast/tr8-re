@@ -29,6 +29,9 @@ accepts.
   ([andrdobr666](https://github.com/andrdobr666)), including the flash log, the image build that
   combines it with motion and poly, and its tests
   ([pull request #1](https://github.com/yo1frenchtoast/tr8-re/pull/1)).
+- **Copy between A and B, both ways**, in the bar chain ([docs/CHAIN.md](docs/CHAIN.md)): request by
+  [Marizu](https://github.com/Marizu): copy variation A to B or B to A, to make the sections of a
+  song without using up patterns ([issue #6](https://github.com/yo1frenchtoast/tr8-re/issues/6)).
 - **Conditional trigs** ([docs/COND.md](docs/COND.md)): idea and request by
   [jkanizzle](https://github.com/jkanizzle): Elektron-style A:B and probability per step, quick to
   set while playing ([issue #4](https://github.com/yo1frenchtoast/tr8-re/issues/4)).
@@ -112,7 +115,7 @@ instead:
 ## Branches
 
 - `main` is the stable version. The web flasher is built from it, and each release (`v1.0` to
-  `v1.9`) is a tag on it. Use it, and start your own work from it.
+  `v1.10`) is a tag on it. Use it, and start your own work from it.
 - `beta/<name>` is one feature under test, for example `beta/<feature>`. It is `main` with that feature
   on top, and it has its own web flasher at `https://yo1frenchtoast.github.io/tr8-re/beta/<name>/`,
   listed on the main page. Its history can be rewritten when `main` moves: do not start work from

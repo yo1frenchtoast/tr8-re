@@ -59,7 +59,7 @@
  *
  * Tasks (docs/DEVELOPING.md section 3): chain_var and chain_wrap run in the sequencer task (and
  * in the panel task during TAP + START/STOP, docs/CHAIN.md "Open points" 1);
- * chain_view, chain_press, chain_release (with the expand and copy A->B it runs), chain_edit,
+ * chain_view, chain_press, chain_release (with the expand and the copy it runs), chain_edit,
  * chain_led4, chain_commit and the log/store code run in the panel task. The sequencer never touches the flash: it reads a RAM copy of the bars that
  * the panel task fills (bar_ram). State has one writer: the sequencer writes chain_pos,
  * chain_side, chain_row, chain_wrapping and chain_pass; the panel writes cur_pat, cur_bar,
@@ -613,6 +613,15 @@ static void show_ab(int n)
     show4(n ? (0x204241u | ((uint32_t)('0' + n) << 24)) : 0x2D2D4241u);
 }
 
+/* "AB 4" / "BA 4": side `from` was copied to the other side, n bars. */
+static void show_copy(int from, int n)
+{
+    if (from)
+        show4(0x204142u | ((uint32_t)('0' + n) << 24));
+    else
+        show_ab(n);
+}
+
 /* The chip did not take the bar we just left (see F_BEGIN in the storage section). */
 static void show_fail(void)
 {
@@ -968,15 +977,19 @@ __attribute__((noinline)) static void chain_edit(int pad, int a, int b)
         show_fail();
 }
 
-/* ---------------------------------------------------------------- expand and copy A->B */
+/* ---------------------------------------------------------------- expand and copy a side */
 
 /* A/B + a tap of LAST STEP doubles that side, like "copy and append" on other machines: a side
  * of one bar shorter than 16 steps doubles its steps (4 -> 8 -> 16, 12 -> 16 copies steps 1-4),
  * then the bars double (1 -> 2 -> 4 -> 8, 3 -> 6, 5 -> 8 copies bars 1-3). A + B + a tap of
  * LAST STEP copies side A to side B. The tap is armed when LAST STEP goes down with A and/or B
  * held and runs when it comes up; any other press in between cancels it, so A/B + LAST STEP +
- * pad keeps its stock (last step) and poly (instrument length) meaning. Panel task only. */
-static uint8_t expand_armed;     /* panel: 1 = A, 2 = B, 3 = A + B held at the LAST STEP press */
+ * pad keeps its stock (last step) and poly (instrument length) meaning.
+ * The other order copies either way (issue #6): LAST STEP held, one variation button held, the
+ * other one tapped = copy the held side to the tapped side. It needs the first button to be still
+ * down: A then B one after the other only changes the side, as stock. It runs when LAST STEP comes
+ * up too, so that a pad after the tap still sets the last step, as stock. Panel task only. */
+static uint8_t expand_armed;     /* panel: 1 = expand A, 2 = expand B, 3 = copy A->B, 4 = copy B->A */
 static uint32_t sbuf[56], dbuf[56];
 
 #define TXT_FULL 0x4C4C5546u     /* "FULL" */
@@ -1148,29 +1161,29 @@ __attribute__((noinline)) static void chain_expand(int s)
     expand_bars(s);
 }
 
-/* Side B becomes a copy of side A: in each of A's bars the B steps and LAST_B take the A ones,
- * and B gets A's length. With no sequence on either side this is the pattern itself, through the
- * firmware's setter. B halves past A's length stay in the log, hidden, as after a shrink. */
-__attribute__((noinline)) static void chain_copy_ab(void)
+/* The other side becomes a copy of side s: in each of s's bars its steps and LAST take the ones of
+ * s, and it gets s's length. With no sequence on either side this is the pattern itself, through
+ * the firmware's setter. Halves past the new length stay in the log, hidden, as after a shrink. */
+__attribute__((noinline)) static void chain_copy(int s)
 {
     volatile uint32_t *wc = area_slot(TR8_AREA_PATTERN, 0);
-    int na = clen(0), n = na ? na : 1, k, i;
+    int d = 1 - s, ns = clen(s), n = ns ? ns : 1, k, i;
 
-    if (!na && !clen(1)) {
+    if (!ns && !clen(d)) {
         for (i = 0; i < ROWS; i++)
-            TR8_HMI_SET(TR8_HMI_PTN, 5 + 2 * i, (int)(wc[4 + 2 * i] & 0xFFFF), 0);
-        TR8_HMI_SET(TR8_HMI_PTN, 3, (int)(wc[2] & 0xFF), 0);
+            TR8_HMI_SET(TR8_HMI_PTN, 4 + 2 * i + d, (int)(wc[4 + 2 * i + s] & 0xFFFF), 0);
+        TR8_HMI_SET(TR8_HMI_PTN, 2 + d, (int)(wc[2 + s] & 0xFF), 0);
 #ifdef WITH_COND
-        cond_copy(cur_pat, 0, 0, 0, 1);
+        cond_copy(cur_pat, 0, s, 0, d);
 #endif
-        show_ab(1);
+        show_copy(s, 1);
         return;
     }
     for (k = 0; k < n; k++) {
         bar_src(k, dbuf);
-        dbuf[3] = dbuf[2];
+        dbuf[2 + d] = dbuf[2 + s];
         for (i = 0; i < ROWS; i++)
-            dbuf[5 + 2 * i] = dbuf[4 + 2 * i];
+            dbuf[4 + 2 * i + d] = dbuf[4 + 2 * i + s];
         if (!bar_store(k, dbuf)) {
             reload(0, k);
             show_fail();
@@ -1178,12 +1191,25 @@ __attribute__((noinline)) static void chain_copy_ab(void)
         }
     }
     reload(0, n);
-    set_len(1, n);
+    set_len(d, n);
 #ifdef WITH_COND
     for (k = 0; k < n; k++)
-        cond_copy(cur_pat, k, 0, k, 1);
+        cond_copy(cur_pat, k, s, k, d);
 #endif
-    show_ab(n);
+    show_copy(s, n);
+}
+
+/* What a press of `id` arms for the release of LAST STEP (see expand_armed); 0 = nothing, and
+ * the press cancels what was armed. */
+static uint8_t arm(int id)
+{
+    int a = TR8_BTN_HELD(TR8_BTN_VARI_A) == 1, b = TR8_BTN_HELD(TR8_BTN_VARI_B) == 1;
+
+    if (id == TR8_BTN_LAST_STEP)
+        return (uint8_t)(a | (b << 1));
+    if ((unsigned)(id - TR8_BTN_VARI_A) < 2 && a && b && TR8_BTN_HELD(TR8_BTN_LAST_STEP) == 1)
+        return id == TR8_BTN_VARI_B ? 3 : 4;
+    return 0;
 }
 
 /* Replaces "bl FUN_60013B34" at 0x60013842: button press, id in r0, held bit already set.
@@ -1192,10 +1218,7 @@ int chain_press(int id)
 {
     sync();                            /* every press: the panel may have switched pattern */
     text_hold = 0;                     /* a press: the FAIL was seen */
-    /* LAST STEP with A and/or B held arms the expand; any other press cancels it. */
-    expand_armed = id != TR8_BTN_LAST_STEP ? 0
-                 : (uint8_t)((TR8_BTN_HELD(TR8_BTN_VARI_A) == 1) |
-                             ((TR8_BTN_HELD(TR8_BTN_VARI_B) == 1) << 1));
+    expand_armed = arm(id);            /* the expand and copy gestures; any other press cancels */
     if ((unsigned)id < 16) {
         int a, b;
 
@@ -1227,8 +1250,8 @@ int chain_release(int id)
         int g = expand_armed;
 
         expand_armed = 0;
-        if (g == 3)
-            chain_copy_ab();
+        if (g >= 3)
+            chain_copy(g - 3);
         else
             chain_expand(g - 1);
         *TR8_HMI_PANEL |= TR8_HMI_REPAINT_PADS;

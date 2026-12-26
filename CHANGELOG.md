@@ -8,7 +8,21 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 "Unit" means checked on a real TR-8; everything is also checked in emulation
 (`tests/run_all.sh`).
 
-## Unreleased
+## v1.10 (2026-12-26)
+
+As a Christmas gift: variation B can now be copied to A, too.
+
+### Bar chain: copy B to A ([docs/CHAIN.md](docs/CHAIN.md))
+
+Request by [Marizu](https://github.com/Marizu) in
+[issue #6](https://github.com/yo1frenchtoast/tr8-re/issues/6).
+
+- **New:** hold LAST STEP and B, tap A, then release LAST STEP: side A becomes a copy of side B
+  (steps, length, bars and conditions; display `BA n`). Hold LAST STEP and A and tap B for A to B.
+  The older gesture for A to B (A + B + a tap of LAST STEP) still works. In every build with the bar
+  chain. Unit: 2026-12-26, with every other mod at once except motion v1.
+
+### Other changes
 
 - Web flasher: when two ticked mods conflict, "Keep" removes only the mods in conflict and names
   them. Before, "Keep only" removed every other ticked mod.

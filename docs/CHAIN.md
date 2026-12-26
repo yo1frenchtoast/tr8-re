@@ -2,6 +2,8 @@
 
 Designed and written by Andrei Dabrakou ([andrdobr666](https://github.com/andrdobr666)),
 [pull request #1](https://github.com/yo1frenchtoast/tr8-re/pull/1).
+The copy between A and B, both ways, was requested by [Marizu](https://github.com/Marizu)
+([issue #6](https://github.com/yo1frenchtoast/tr8-re/issues/6)).
 
 Play a pattern as **up to eight bars**, each with its **own A and B step set**. Hold VARIATION A
 and press pad 1..8 to pick a bar and its A side, hold VARIATION B and press pad 1..8 for the same
@@ -23,7 +25,8 @@ image, so the chain **combines with `motion` and `poly`** and appears in the web
 them; it also carries the review fixes described in the test history (twelfth build). The image
 build **works on a real TR-8** too: `motion-poly-chain` booted and the chain worked with motion
 and poly on the unit (see "Hardware check for the image build"). The expand and copy A to B
-gestures (fourteenth build) **work on a real TR-8** too (2026-11-15). Like the other
+gestures (fourteenth build) **work on a real TR-8** too (2026-11-15). The copy B to A and the gesture
+that starts with LAST STEP (twentieth build) **work on a real TR-8** too (2026-12-26). Like the other
 patches it is built from your own copy of Roland's v1.61 file.
 
 ## Use
@@ -59,6 +62,8 @@ poly, and the web flasher offers every combination. The `--patch` names are the 
 | Hold **A**, tap **LAST STEP** | **Expand** side A: a one-bar side shorter than 16 steps doubles its steps (display `A  8`, `A 16`); otherwise the bars double (`A b2`, `A b4`, `A b8`). See "Expand and copy A to B" |
 | Hold **B**, tap **LAST STEP** | The same for side B (`B 16`, `B b4`, ...) |
 | Hold **A + B**, tap **LAST STEP** | **Copy A to B**: in each of A's bars the B steps and LAST_B become a copy of the A ones, and B gets A's length. The display shows `AB 1`..`AB 8` |
+| Hold **LAST STEP**, hold **B**, tap **A**, release LAST STEP | **Copy B to A**: the same the other way, the side you hold goes to the side you tap. The display shows `BA 1`..`BA 8` |
+| Hold **LAST STEP**, hold **A**, tap **B**, release LAST STEP | **Copy A to B**, as A + B + tap LAST STEP |
 
 A side's length is the highest bar selected on it, so `A + pad 3` gives A three bars and `B + pad 2`
 gives B two. Selecting a lower bar again does not shrink that side; use `A + CLEAR + pad n` (or
@@ -90,7 +95,7 @@ boundary costs nothing (see Storage).
 The pads only ever choose a bar 1..8; pads 9..16 stay ordinary step pads and LAST STEP + pad
 still sets the pattern length (the poly gesture), because LAST STEP wins over A/B in the patch.
 
-### Expand and copy A to B
+### Expand and copy a side
 
 **Expand** is "copy and append": the side's content is copied after its end, so the side doubles.
 
@@ -112,8 +117,20 @@ LAST_B become a copy of the A ones (`AB 1`). With a sequence, each bar 1..Na get
 with no A sequence counts as one bar), and B gets A's length (`AB n`). B bars past Na stay in the
 log, hidden, as after a shrink.
 
-**The gesture.** LAST STEP pressed while A and/or B is held arms it; it runs when LAST STEP is
-released. Any other press in between cancels it, so **A/B + LAST STEP + pad keeps its meaning**
+**Copy B to A** is the same with the sides exchanged. Its gesture starts with LAST STEP: hold LAST
+STEP, hold the side to copy, tap the other side; the copy runs when LAST STEP is released (`BA n`,
+or `AB n` with A held and B tapped). The copied side's own length does not change.
+
+- The first variation button must still be down at the tap. A then B, one after the other, only
+  changes the side, as in stock, so looking at the two lengths with LAST STEP held copies nothing.
+- Any press after the tap cancels it: **LAST STEP + A + B + pad still sets the last step**, also
+  when A and B are released before the pad. With A+B selected the stock setter `FUN_6001B8D6` writes
+  one side only: the side being edited, or the one that plays [code]. That is why the copy waits for LAST STEP and does not
+  run when the tapped button is released.
+- The two variation presses reach the firmware, so A+B is selected after the copy.
+
+**The gesture of the expand and of A + B + LAST STEP.** LAST STEP pressed while A and/or B is held
+arms it; it runs when LAST STEP is released. Any other press in between cancels it, so **A/B + LAST STEP + pad keeps its meaning**
 (the pattern's last step, or with an instrument held the poly length). The press of LAST STEP
 still reaches the firmware, so the LAST STEP view shows as usual. Holding A, B or A+B also selects
 that variation, as it does for every A/B gesture.
@@ -125,11 +142,11 @@ pattern is marked changed and saved by the normal path: the stock commit with no
 bar doubling and a copy with a sequence write each changed bar to the log first and change the
 length only when every write was read back. A bar whose new content is the pattern's own (no
 entry, nothing to change) is not written. If the chip refuses a write the display shows `FAIL`
-and the length stays as it was; the bars already written are hidden past the length and are
-overwritten by the retry.
+and the length stays as it was. After an expand, the bars already written are hidden past the
+length; after a copy, the destination bars already written have the copy. The retry finishes both.
 
 With [conditional trigs](COND.md) in the same build, each bar has its own conditions: expand and
-copy A to B carry them with the steps ([COND.md](COND.md) "With the bar chain").
+the copy of a side carry them with the steps ([COND.md](COND.md) "With the bar chain").
 
 ## A typical session
 
@@ -256,7 +273,7 @@ The sequencer task writes `chain_pos`, `chain_side`, `chain_row`, `chain_wrappin
 `chain_pass` only (`chain_pass` last, after the row; the panel reads it first and shows the bar on
 the display from `chain_view`, so the display is written by the panel task only). The
 panel task writes `cur_pat`, `cur_bar`, `cur_side`, `wc_bar`, `chain_sel`, `chain_swallow`, `chain_jump`,
-`expand_armed`, `shown_pass`, `text_hold`, the log index and the playback cache. The expand and the copy A to B run in
+`expand_armed`, `shown_pass`, `text_hold`, the log index and the playback cache. The expand and the copy run in
 `chain_release` (panel task): their log writes, their Ptn setter calls and the side length all
 happen there, like the bar save of `chain_edit`. Each hand-off between them is one byte written last, after
 the data it describes: `chain_jump` (the bar the panel just selected) and the per-bar
@@ -441,7 +458,7 @@ dropped program before the erase leaves both copies and takes the same path.
 `sync()`, which scans on its first pass (or when the pattern changed) and then fills the playback
 cache; the sequencer never calls it. The index is 128 bytes (16 patterns x 8 bars), which
 no longer fits the developer-dump region, so it lives with the code **in the application image**
-above the firmware bss (`0x602823F8` onward, `.bss`); the image grows to cover it and the RTOS
+above the firmware bss (`0x602824B4` onward, `.bss`); the image grows to cover it and the RTOS
 pool start moves by 64 KB (see "Code space"). The image is decompressed from flash at every boot,
 so the index is in place and zeroed before `store_init` runs — there is no patch RAM and no boot
 hook for the chain.
@@ -508,7 +525,7 @@ the pattern's own steps.
 | Event | Bars in the log (`0x3DB000`-`0x3DFFFF`; the scratch block at `0x3DA000` holds their copies during a compaction) | Pattern slots (user area) | Side lengths (Ptn2 `0x138`) |
 |---|---|---|---|
 | Power cut while saving a bar | The newest save only, and only if its program was torn. Every older bar survives; a cut during compaction is finished from the scratch block on the next boot. | Unchanged | Unchanged |
-| Power cut or dropped write during an expand or a copy A to B | The bars written before it stay in the log, hidden past the old length; the next expand overwrites them | Unchanged | Unchanged: the length is set only after every bar was written |
+| Power cut or dropped write during an expand or a copy of a side | The bars written before it stay in the log, hidden past the old length; the next expand overwrites them. A copy with a sequence rewrites the destination side bar by bar: the bars done before the cut have the copy, the others keep their steps, the side that is copied is intact, and the same gesture again finishes it | Unchanged | Unchanged: the length is set only after every bar was written |
 | A program the chip drops | The bar being saved is retried by the next save. If it fails during a compaction, the compaction stops before anything is lost, the scratch block keeps the rest, saves are refused until the next boot, and that boot recovers them from it. | Unchanged | Unchanged |
 | Flash another build made by this patcher or the web flasher | **Kept**: its update ends below `0x3DA000` and never touches `0x3DA000`-`0x3DFFFF` [code; unit: hardware test below, passed]. A build that has no chain ignores the log and keeps it for the next chain build. | Unchanged | Unchanged |
 | Flash stock firmware | **Lost**: Roland's file rewrites flash `0x30000`-`0x3DFFFF`. | Pattern edits made while that pattern had a chain lived only in the log, so they revert to the last stock save; patterns with no chain were saved normally. Kits are untouched. | Kept in flash but ignored by stock firmware; they become usable again if this build is flashed back with the same data intact |
@@ -537,17 +554,17 @@ space"):
 
 | What | Where | Size |
 |---|---|---|
-| Code, `.data` | `0x60281200`-`0x602823F7` in the application image | 4598 + 2 bytes |
-| Bar index, playback cache, expand buffers and other state | `0x602823F8`-`0x60282EE3` (`.bss`, in the image) | 2796 bytes |
+| Code, `.data` | `0x60281200`-`0x602824B3` in the application image | 4786 + 2 bytes |
+| Bar index, playback cache, expand buffers and other state | `0x602824B4`-`0x60282F9F` (`.bss`, in the image) | 2796 bytes |
 
 The cache alone is 2048 bytes (`bar_ram[2][8][32]`), so the patcher reserves 8 KB for the payload
-region (`0x60281200`-`0x60283200`); the code, data and bss end at `0x60282EE4`.
+region (`0x60281200`-`0x60283200`); the code, data and bss end at `0x60282FA0`.
 
 The firmware's bss ends at `0x60280987` (the startup code zeroes it) and the RTOS pool starts at
 `0x60280988`. The zero-fill bounds are their own startup literals (`0x601264EC` at `0x6000015C`,
 size `0x15A49C` at `0x60000160`), so the pool move does not extend the zeroing over the chain. The
 patcher writes the payload at `0x60281200` and **extends the decompressed image
-to `0x60282EE4`** with zeros; the boot loader decompresses that size to `0x60000000` without a
+to `0x60282FA0`** with zeros; the boot loader decompresses that size to `0x60000000` without a
 fixed cap (it is bounded only by `destination + decompressed size`, verified in `FUN_01000B3C` /
 `0x01000C76`). The startup zero-fill still stops at `0x60280987`, so the code and its state
 survive. The patcher then moves the RTOS pool start literal (`0x600104A8`) from `0x60280988` to
@@ -644,6 +661,25 @@ writes a side length, a bar or the pattern:
    expand). With poly: LAST STEP + instrument + pad still sets the instrument length.
 6. While playing: hold A, tap LAST STEP; the new bars play from the next pass.
 7. Power off and on: the lengths and the bars are kept.
+
+## Hardware test: copy both ways (passed 2026-12-26)
+
+Build 52 (every mod but motion v1, with the monitor) on the owner's unit: reported working as a
+whole, no result per check. The checklist:
+
+1. Pattern with no sequence, different steps on A and B, A 16 steps, B 12 steps. Hold LAST STEP,
+   hold B, tap A, release A and B, then LAST STEP: the display shows `BA 1` at the release of LAST
+   STEP. A has the steps of B and 12 steps. A+B is selected.
+2. Change A. Hold LAST STEP, hold A, tap B, release all: `AB 1`, B has the steps of A.
+3. Hold LAST STEP, press and release A, then press and release B, release LAST STEP: no text, no
+   copy, only the side changes.
+4. Hold LAST STEP, hold A, tap B, release both, press pad 8, release LAST STEP: no copy, and the
+   last step of one side is 8, as in stock (the side being edited or playing).
+5. Make A two bars and B three bars, all different. Copy B to A: `BA 3`, A plays the three bars of B.
+6. The same while the pattern plays: nothing stops, the copy plays from the next pass.
+7. With conditional trigs: a condition on a B step is on the A step after the copy.
+8. A + B + tap LAST STEP: still `AB n`. A + tap LAST STEP: still the expand.
+9. Power off and on: the copies are kept.
 
 ## Open points (to do)
 
@@ -860,6 +896,12 @@ None of these has been seen as a fault on the unit. Each one is a review rule 1 
   (issue #2). Emulation: stop, pattern change to a pattern with no sequence, one request only.
   Hardware: passed (2026-11-18, `motion-poly-chain`): the normal display comes back after a change
   to a pattern with no sequence and after a stop; the bar is shown again on the chained pattern.
+- Twentieth build (2026-12-26, released in v1.10): **copy B to A** and the gesture that starts with LAST
+  STEP (issue #6). `chain_copy_ab` becomes `chain_copy(side)`; `arm` decides what a press arms.
+  188 bytes more. Emulation: 357 chain checks (376 with the conditions): both ways, with and without
+  a sequence, the order of the releases, the cases that must not copy (no overlap, a pad after the
+  tap, back to one side), a dropped write, a power cut, the conditions. Hardware: passed as a whole
+  (2026-12-26, build 52: every mod but motion v1, with the monitor).
 
 ## Hardware test (2026-11-13): the tenth build passed
 

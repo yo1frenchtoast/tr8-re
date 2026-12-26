@@ -9,6 +9,8 @@ CREDITS = [
     # feature: the web flasher card it appears on; doc: the patch document.
     {"feature": "chain", "doc": "docs/CHAIN.md", "name": "Andrei Dabrakou", "login": "andrdobr666",
      "role": {"en": "Designed and written by", "fr": "Conçu et écrit par"}},
+    {"feature": "chain", "doc": "docs/CHAIN.md", "name": "Marizu", "login": "Marizu",
+     "role": {"en": "Copy between A and B, both ways: request by", "fr": "Copie entre A et B, dans les deux sens : demande de"}},
     {"feature": "cond", "doc": "docs/COND.md", "name": "jkanizzle", "login": "jkanizzle",
      "role": {"en": "Idea and request by", "fr": "Idée et demande de"}},
     {"feature": "kitlink", "doc": "docs/KITLINK.md", "name": "Guntheriscariot", "login": "Guntheriscariot",
