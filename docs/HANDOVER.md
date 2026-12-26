@@ -61,6 +61,7 @@ Open requests:
   B to A (LAST STEP + B held + tap A, section 6.30) passed on the owner's unit (build 52) and is
   **released in v1.10 (2026-12-26)**, without a public beta, at the owner's request. Marizu has a
   TR-8 and can still report on it.
+  Release reply posted (<https://github.com/yo1frenchtoast/tr8-re/issues/6#issuecomment-8093621068>); the issue is still open.
 - **#7 (more drum engines).** Answered: a new synthesis engine is not possible today (the ACB
   sounds are on the DSP side; FINDINGS, "limits for new sound engines"). andrdobr666 made a
   sample-based experiment outside this repository (`github.com/andrdobr666/tr8-samples`).
