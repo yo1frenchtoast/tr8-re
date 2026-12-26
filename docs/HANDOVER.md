@@ -68,6 +68,12 @@ Open requests:
   wtkdwc may test it. 2026-12-14: their findings are in FINDINGS section 10 ("Sample tones and the
   wave servers", "Tone numbers: range and tables"). The owner contributes to their repository
   and does not integrate it here for now: see journal, "Contributions to tr8-samples".
+  2026-12-26: yesfuckingplease asks there for an FM engine shaped with the knobs and saved as new
+  machines. Studied the same day (FEASIBILITY section F, journal 6.32): not possible in the ACB, not
+  excluded on the ARM; the CPU time left must be measured first. Our reply of 2026-11-30 said that no
+  path from the ARM to the audio was known: the reply posted on 2026-12-26 corrects it
+  (<https://github.com/yo1frenchtoast/tr8-re/issues/7#issuecomment-8097592403>). Issue open.
+  Next: the owner decides on the test build that measures the CPU time.
 
 - **#8 (new effects, high-pass filter).** Asked by h7g8yf7n6t-alt (has a TR-8, can test). The
   stock already has filters on the effect sound (reverb 8 "High Pass", Plate and Filter, the Bit
@@ -845,6 +851,15 @@ is the cross-cutting summary, with what each failure teaches.
 - Asked by the owner. `NEWS` in `tools/build_site.py` holds the release that added a mod or its last
   function; the tag shows for three releases (`NEW_FOR`), so nobody has to remember to remove it. The
   bar chain is an old mod, so its tag names what is new (copy B to A).
+
+### 6.32 FM engine, issue #7: feasibility (2026-12-26)
+
+- The owner chose the study before the reply. No patch, nothing flashed. Results in FINDINGS
+  section 10, "The audio interrupt", and FEASIBILITY section F.
+- Found: the callers of the wave servers, marked "not found" since 2026-12-05. The first search
+  looked for pointers to the routines; they are called by a direct `bl`. **Lesson:** before you write
+  "no reference", decode the branches (`bl`, `b.w`) of the whole image, the fast code included.
+- Not found: the CPU clock (set by the ROM). It decides the answer and needs a unit.
 
 ## 7. External sources
 

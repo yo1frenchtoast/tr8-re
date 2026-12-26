@@ -244,9 +244,11 @@ facts above stop this today:
   elsewhere) is not known.
 - The format of the DSP's code is not known. One path from ARM code to the sound is known: the
   two wave servers write PCM words to DSP ports, and andrdobr666's WAV files are heard through it
-  (section 10, "Sample tones and the wave servers"). It feeds the one sample tone of each
-  instrument. Whether ARM code could compute the words in time instead of reading them from a
-  table is not known (section 13, question 11).
+  (section 10, "Sample tones and the wave servers"). It feeds the sample tones only. The servers
+  run in an interrupt, one word per voice and per call (section 10, "The audio interrupt"), so ARM
+  code could compute the word instead of reading it from a table. Whether there is enough CPU time
+  is not known (section 13, question 11). The study is in
+  [FEASIBILITY.md](FEASIBILITY.md), section F.
 - There is no FPU [code]. Plaits uses `float` and runs on a Cortex-M4F at 168 MHz, so software
   floating point on this core would be too slow [hyp]. Braids uses fixed point and ran on a
   72 MHz Cortex-M3, but the ESC2 clock and the CPU time that the RTOS tasks leave free are not
@@ -1451,7 +1453,8 @@ On the unit (2026-12-05, monitor reads only):
   `1 1 1 2 2 1 1 0 1 1 1`) [unit].
 
 So this kit's sounds do not use the sample bank of `appA`. The reason is the tones it selects, see
-the next section. What calls the stream routines is still not found.
+the next section. The routines are called by a direct `bl` from the audio interrupt (below, "The
+audio interrupt"), which is why no pointer to them exists.
 
 ### Sample tones and the wave servers
 
@@ -1481,6 +1484,57 @@ a PCM wave in the program image [unit, andrdobr666: found with square-wave build
   test above, so tone 2, not a sample tone. This explains why the `appA` state stayed zero [code
   and unit]. Not checked: the same test with BD on tone 4.
 - Writing at run time into the fast-code copy of the program froze the unit [unit, andrdobr666].
+
+### The audio interrupt
+
+Studied on 2026-12-26 for issue #7, from the code and in emulation. Nothing here was tried on a unit.
+
+**Who calls the wave servers** [code]. The DSP driver has a table of handlers per DSP core (object
+`0x20000A2C` in `appA`, `0x200005D0` in `appB`; core 0 at +0x804, core 1 at +0x844). Handler 0 is
+the audio routine:
+
+| Program | Handler (image address) | Installed by | DSP core, IRQ, NVIC priority | Calls, in order |
+|---|---|---|---|---|
+| `appA` | `0x6012B450` (run `0x01005264`) | `0x60001C9C` | 0, `0x90`, 2 | USB audio, then `0x6012F774` (`bl` at `0x6012B6A4`), then `0x6012FB04` (`b.w` at `0x6012B6AC`) |
+| `appB` | `0x60102118` (run `0x010039D8`) | `0x60001088` | 1, `0x91`, 2 | `0x60105684`, `0x601058D2` (`bl` at `0x6010211E`), `0x60105C60` |
+
+The driver sets the priorities at `0x6012C1D4` (`appA`) and `0x60104FAC` (`appB`). The
+other DSP interrupts of `appA` have 0, `0x10` or `0x14`, the timer interrupt `0x2A` has `0x14` and `0x2B` has
+`0xB0`. A lower number is more urgent, so the audio routine preempts the timers and every task. `appA` also holds
+`appB`'s versions of the servers (`0x6012F87A`, `0x6012FC08`); no direct call to them was found.
+
+**Rate.** In `appA` the routine writes 14 words to the USB audio port `0x400101B8` at each call and
+reads 4 from `0x400101F4`. The USB descriptors (`0x6007E3A2`-`0x6007E43A`) declare 14 and 4
+channels, 24 bits, 96,000 Hz only [code]. So one call is one audio frame, 96,000 times a second,
+10.4 us apart [hyp: follows from the two facts, not measured]. The same rate in `appB` is [hyp].
+
+**One word per voice, on request** [code]. A voice's flag word comes from the DSP: bit 0 = back to
+the start, bit 1 (or bit 2, a second wave) = send one word and move the counter. Without bit 1 the
+server does nothing for this voice. andrdobr666's tool converts WAV files to 44.1 kHz, below the
+rate of the interrupt, so the DSP probably asks for a word only when it needs one, and TUNE
+probably changes how often [hyp].
+
+**Format** [code]. A word goes to `0x4004056C` and is read back at `0x40040574` before it is
+written to the voice's port; the USB input takes the same way. This is a converter from integer to
+the DSP's number format [hyp]. `0x60105684` uses the other direction: it writes the DSP's flag word
+to `0x40040574` and reads an integer at `0x40040568`.
+
+**More sample voices than one per instrument** [code]. The second server of each program
+(`0x6012FB04`, `0x60105C60`) serves the ports `0x40101478` and up, with its own waves. `appB` has a
+third one, `0x60105684`: four voices at `0x40101400`-`0x4010141C`, 16-bit words packed two by two at
+`0x6003A50C`, `0x6003E50C`, `0x6004A50C` and `0x6005A50C`. They hold only 30 to 64 different values
+each, but most have a low byte that is not 0. Which tones use these voices is not known.
+
+**Load** (instructions executed in emulation; the time they take is not known):
+
+| Routine | All voices idle | All voices sending |
+|---|---|---|
+| `appA`, complete interrupt handler, no USB audio | 143 | 212 (6 voices) |
+| the same, USB audio in and out running | 365 | 434 |
+| `appB`, three servers | 53 + 81 + 98 = 232 | 113 + 176 + 189 = 478 (20 words) |
+
+**CPU clock: not known.** The PLL is set by the ROM, which is not in the update file. No SysTick
+is set up by the firmware, so the monitor cannot give it either.
 
 ### Tone numbers: range and tables
 
@@ -1844,8 +1898,8 @@ The zeros between the stock image and `0x60281200` cost 162,723 bytes of compres
    sound-engine calls") [code]. The link is serial channel 0 (`0x40029C00`) with the DMA
    `0x40003000`, and it carries parameters, not notes (same section) [code].
    Still open: how the notes reach it (DSP to DSP? [hyp]). The DSP program image was not found
-   yet. Both programs have a wave server that sends PCM samples to the DSP, for one tone of each
-   instrument (section 10, "Sample tones and the wave servers") [code; unit, andrdobr666].
+   yet. Both programs have wave servers that send PCM samples to the DSP (section 10, "Sample tones
+   and the wave servers" and "The audio interrupt") [code; unit, andrdobr666].
 9. ~~Which chip is the main processor?~~ Answered: two Roland ESC2 chips, read on the board
    (section 4, "Processor and peripherals"). [unit]
 5. LED function arguments; display text lifetime and how to keep a message visible.
@@ -1858,9 +1912,10 @@ The zeros between the stock image and `0x60281200` cost 162,723 bytes of compres
     the 0x124-byte type records hold.
 11. How does the DSP receive its code? Partly answered: ARM code can send it audio samples, the
     wave servers do (section 10, "Sample tones and the wave servers") [code; unit, andrdobr666].
-    Still open: what calls the wave servers and at what rate, how many bits the ports use, and how
-    much CPU time is left. The answers decide if a new sound engine is possible (section 4,
-    "Limits for new sound engines").
+    What calls them is known: the audio interrupt of each program, one word per voice and per call,
+    probably at 96 kHz (section 10, "The audio interrupt") [code; rate hyp]. Still open: the CPU
+    clock and the CPU time left in each chip, and whether the DSP uses all 16 bits. The CPU time
+    decides if a new sound engine is possible (section 4, "Limits for new sound engines").
 12. The SysEx `F0 00 20 7F 20 7F cc` handler (section 10, "SysEx"): which host sends it, and what
     its mode changes. Its flags (`0x6007E060`, `0x6007E064`) are both 0 at rest on the unit
     (2026-12-05) [unit].

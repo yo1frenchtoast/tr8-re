@@ -191,3 +191,59 @@ held = several tracks; **the other tracks keep their programmed effect steps**, 
 Estimate: medium. One add-on of under 1 KB, no stored data (nothing lost on a power cut
 or a reflash: the focus lives only while the button is held). A later step could lock the focus
 per step in motion v2; that needs a change of its flash record and is out of scope.
+
+## F. An FM engine computed by the ARM (issue #7): open, one measurement decides
+
+Idea and request by **yesfuckingplease**
+([issue #7](https://github.com/yo1frenchtoast/tr8-re/issues/7), 2026-12-26), after the request for
+more drum engines by **wtkdwc**, who opened the issue: an FM engine for all the instruments, shaped
+with the knobs, that can be saved as new machines next to the 808 and the 909. The way in was found
+by **andrdobr666**: the wave servers that [tr8-samples](https://github.com/andrdobr666/tr8-samples)
+uses.
+
+Report of 2026-12-26, from the code and in emulation. Nothing is checked on a unit.
+
+### Answer
+
+- **FM inside the ACB engine: no.** The ACB models run on the DSP, whose program format is not known.
+- **FM computed by the ARM, in place of an instrument's sample tone: not excluded.** The path
+  exists and is known (FINDINGS section 10, "The audio interrupt"). The CPU time left is not known.
+- **FM sounds as samples: possible today**, with tr8-samples: render the sound on a computer and load it
+  as a tone. It is experimental, and the FM itself cannot be changed on the TR-8.
+
+### Why it is not excluded
+
+- The servers send **one word per voice and per call**, and only when the DSP asks. A patch
+  would compute this word instead of reading it from the table.
+- A minimal voice (two sine operators, amplitude and FM depth envelopes, a pitch sweep, 32-bit
+  fixed point, no FPU needed) compiles to **32 instructions** for Cortex-M3.
+- Worst case, every voice at every call: 3 voices in `appA` = 96 instructions, 8 in `appB` = 256.
+  Roland's own handler in `appA` already goes from 143 to 365 instructions when USB audio runs.
+  This compares instruction counts only: multiplications and SDRAM reads take longer.
+- Tune, decay and level could stay with the DSP, if it treats these words as it treats the stock
+  samples [hyp].
+
+### What it needs
+
+1. **Two chips.** BD, SD and HC are in `appA`; the eight others are in `appB`. No patch of this
+   repository changes `appB` yet; tr8-samples does.
+2. **Controls.** Most instruments have only TUNE and DECAY. An FM voice needs at least a ratio, an FM
+   depth and a depth envelope, so a second function for the knobs, or an edit screen. The knob values
+   of the eight `appB` instruments already reach that chip (FINDINGS section 10, "Knobs to
+   sound-engine calls").
+3. **Storage.** A kit keeps the tone numbers, not the knob positions. A saved "machine" needs its
+   own record in flash, with the rules of DEVELOPING.md section 7, and a copy sent to `appB`: the
+   link carries parameter writes, so new ids or a new message are needed.
+4. **Tone numbers.** New tones go above the stock count, where the stock firmware can read a null
+   pointer after a reflash (FINDINGS, "Tone numbers: range and tables").
+
+### Next step: one measurement
+
+A small test build that turns on SysTick and keeps, for each chip, the time between two audio
+interrupts, the time spent inside and the idle time. It gives the clock and the free CPU time. For
+`appB` the result must also come back to the main processor, which no patch does yet; start with
+`appA`. If there is room, the second build is one fixed FM voice on BD's sample tone: it shows
+whether the sound is clean and whether TUNE and DECAY act on it.
+
+Estimate: the measurement is small. The complete feature (11 voices, edit controls, saved
+machines) is large, larger than motion v2.
