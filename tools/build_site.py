@@ -269,6 +269,22 @@ LINES = {
              "N'entendre que les instruments choisis"),
 }
 
+# The "New" tag in the list of the site: the release that added the mod, or its last new function,
+# which the tag then names (EN, FR). The tag goes away by itself: it shows for NEW_FOR releases.
+NEW_FOR = 3
+NEWS = {
+    "chain": ("1.10", "copy B to A", "copie B vers A"),
+    "fxfocus": ("1.9", "", ""),
+    "solo": ("1.8", "", ""),
+    "motion2": ("1.8", "", ""),
+}
+
+def news(feature, release=tr8patch.RELEASE):
+    """The text of the tag, {"en", "fr"} ("" = only the word "New"), or None: not new any more."""
+    since, en, fr = NEWS.get(feature, ("0.0", "", ""))
+    (major, minor), (now_major, now_minor) = ([int(n) for n in v.split(".")[:2]] for v in (since, release))
+    return {"en": en, "fr": fr} if major == now_major and now_minor - minor < NEW_FOR else None
+
 def main():
     out = {"app_sha256": tr8patch.APPA_SHA256, "app_name": "TR-8:Appli      18-0926_11:19:43",
            "version": "1.61", "release": tr8patch.RELEASE, "patches": {}}
@@ -285,6 +301,8 @@ def main():
         if len(meta["provides"]) == 1:
             family, en, fr = LINES[meta["provides"][0]]
             out["patches"][name].update(family=family, short={"en": en, "fr": fr})
+            if news(meta["provides"][0]):
+                out["patches"][name]["news"] = news(meta["provides"][0])
         if spec.get("tables"):
             out["patches"][name]["tables"] = spec["tables"]
     path = os.path.join(ROOT, "site", "patches.json")
