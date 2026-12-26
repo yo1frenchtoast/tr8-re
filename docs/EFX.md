@@ -31,9 +31,10 @@ a DJ-style high-pass sweep does. (The hidden delay type 16 does: see "Hardware t
 ## Why a new effect is not simple
 
 The sound is made by the DSP. The ARM code that a patch can change only selects a DSP program and
-sends parameters to it. The format of the DSP programs is not known, so a patch cannot write a
-new one today ([FINDINGS.md](FINDINGS.md), "Limits for new sound engines"). A patch can only use
-the programs and the parameters that the firmware already has.
+sends parameters to it. The format of the DSP programs is known since 2026-12-26, thanks to
+cold-inferno and enorrmann ([FINDINGS.md](FINDINGS.md), "The DSP programs"), so a new effect is
+possible in principle. No patch of this repository writes one yet: this one uses only the programs and
+the parameters that the firmware already has.
 
 ## What the code shows [code]
 

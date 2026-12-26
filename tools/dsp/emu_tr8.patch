@@ -1,0 +1,41 @@
+diff --git a/examples/from_scratch/emu/dspcore.c b/examples/from_scratch/emu/dspcore.c
+index df43f54..c83bf81 100644
+--- a/examples/from_scratch/emu/dspcore.c
++++ b/examples/from_scratch/emu/dspcore.c
+@@ -38,9 +38,14 @@ static int exec_insn(Slave *s, Dsp *d, const Prog *p, int k, int *jump)
+     double rv[64];
+     int rz[64];
+     uint32_t um = 0, uv = 0;
++    int nam = 0, nb = 0;                        /* TR-8 / BQ2 implicit flags (dsplift.md 5.1): A/M -> 1, 2; B -> 3, 4 */
+     for (int i = 0; i < in->nop; i++) {
+-        if (skip >> i & 1) continue;
+         const Op *o = &p->ops[in->op0 + i];
++        int g = 0;
++        if (o->kind == K_B) g = ++nb <= 2 ? 2 + nb : 0;
++        else if (o->kind == K_M || (o->kind == K_A && !((o->w >> 12) < 8 && (o->w >> 9 & 7) == 0 && (o->w >> 6 & 7) == 1)))
++            g = ++nam <= 2 ? nam : 0;
++        if (skip >> i & 1) continue;
+         Res res = {0, 0, 0};
+         switch (o->kind) {
+         case K_A:
+@@ -87,6 +92,7 @@ static int exec_insn(Slave *s, Dsp *d, const Prog *p, int k, int *jump)
+             }
+             rv[o->unit] = res.v, rz[o->unit] = res.z;
+             done |= 1ull << o->unit;
++            if (g) um |= 0xFu << 4 * g, uv = (uv & ~(0xFu << 4 * g)) | flag_bits(res.v, res.z) << 4 * g;
+         }
+     }
+     d->flags = (d->flags & ~d->pmask) | d->pval;
+diff --git a/examples/from_scratch/re/dsp_templates.txt b/examples/from_scratch/re/dsp_templates.txt
+index 9fb7cb8..1a4539e 100644
+--- a/examples/from_scratch/re/dsp_templates.txt
++++ b/examples/from_scratch/re/dsp_templates.txt
+@@ -85,7 +85,7 @@
+ 0x0722 13 TTTTTT??????   TTTTTTRRRRRR   e44d 8fe0 8fe2 afe4 9fe6 2fe8 0fea 8400 a400 0204 0200 8614 60e1
+ 0x04c2 12 MAATTT?????    MAATTTNRRRI    984c 3412 6d94 fe16 9fe8 a9b2 b9b3 0003 2400 0000 0000 0269
+ 0x05f2  9 AAATTT??       AAATTTRR       be49 0c07 de0a eede b9b2 1fe0 8fe2 0238 0243
+-0x0590  8 AAA????        AAACIII        b208 3c20 5044 9ee1 2620 1f40 2800 0000
++0x0590  8 AAA????        AAACCII        b208 3c20 5044 9ee1 2620 1f40 2800 0000
+ 0x0574 14 AAA?TTT??????  AAACTTTRRRIII  ae8e 7de8 5043 5050 1a23 ffe2 0fe4 2fe6 3000 0254 025a 0257 aa1d 2a00
+ 0x0130 11 MAA???????     MAANIIIIII     260b 1472 aeda 803a 0036 1999 9999 2e66 6666 03fa 0945
+ 0x0512 13 MAATTT??????   MAATTTNRRRII   a24d 79a6 ae12 8ee0 b9b2 c9b3 dfe4 7a40 0000 022e 3000 0000 0000

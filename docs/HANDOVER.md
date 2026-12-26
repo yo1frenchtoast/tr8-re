@@ -44,6 +44,7 @@ Last update: 2026-12-26. Update it at the end of each piece of work (section 9).
 | Monitor version 2: fast read (203 bytes a request) and trace (debug text, parameter writes, sound-engine writes, eight other engine calls with a change filter); region 8 KB | `main` | Merged (the local research branches are deleted) | Passed on the owner's TR-8 (MIDIMON.md, hardware tests 7-15, builds 20-30; build 20 did not boot, fixed) | The owner (not credited) |
 | Effects by MIDI CC (`fxcc`, `efx-fxcc`) | `main` (v1.6, 2026-12-11) | CC 102-104 = effect types, CC 105-115 = delay sends, CC 116-119 + 72-78 = reverb sends; hook on the CC receive call `0x600050CA`, stock parameter write; 168 bytes in the cave (docs/FXCC.md). Owner's idea (2026-12-06): full effect control by MIDI, also to measure the effects with the audio capture | Emulation (`tests/emu_fxcc.py`); builds 37/38 run on the unit; every CC writes the right parameter, out of range refused, stock CCs pass [unit] (monitor trace); sends and types heard in the USB capture [unit]; release build 41 passed 2026-12-11 (sends, types in the USB capture; owner: pads, LED, kit save); CC 104 by ear not checked | (owner) |
 | Hidden delay types (`efx`) and the effects probe (`efx-probe`), issue #8 | `main` (v1.6, 2026-12-11; v1.7, 2026-12-16: with every mod, in the add-on region, and REVERB pads 9-15 = hidden reverb types 8-14) | Feature `efx` (2026-12-06): DELAY step pads 9-16 select the types 8-11, 13-16 (range max of id `0x8A` 7 -> 15, callback map 12..15 -> 13..16; first in the cave, since v1.7 in the add-on region); flasher card `efx` (tested). The probe stays for research | Emulation (`tests/emu_efx_pads.py`, `tests/emu_efx.py`, `tests/emu_midimon.py`); `efx` works on the owner's unit (2026-12-06, builds 34/35; stock reflash with a hidden type not checked). Probe flashed by the owner 2026-12-06 (builds 31, 32): all 9 hidden types heard, type 16 = resonant high-pass filter on the whole mix (EFX.md, hardware test). Build 33 adds the monitor kind `stk` (call chain of a parameter write); on the unit it found the type pad handler `FUN_6004DDF0`: pads above the range max (7) are ignored (EFX.md) | h7g8yf7n6t-alt (issue #8) |
+| FM bass drum (`fmbd`), an experiment, issue #7 | `beta/fm-bd` (local, 2026-12-26) | BD tone 7 = our own DSP program; not in the web flasher (FMBD.md) | None yet: emulation only | wtkdwc (request), yesfuckingplease (FM idea); made possible by cold-inferno and enorrmann |
 | Pads of your choice for the hidden delay types (`efx-pick` table) | `main` (v1.6; made on `beta/efx-pick`, then `beta/efx`) | Owner's idea (2026-12-06): the type of each DELAY pad 9-16 is chosen at build time. `efx_pick` = 8 bytes in the efx payload (32 bytes now, 200 with fxcc); `tables` in the patch spec and in `site/patches.json`; `--efx-pick` in the patcher; a list per pad under the cards in the flasher (EN/FR, kept in the browser). Effect sheets page (claude.ai, private) to collect the descriptions | Emulation (`emu_efx_pads.py --pick`, `site_check.mjs` with a table and two refusals); flasher seen in headless Firefox. Build 39 = `efx-fxcc-midimon --efx-pick 16,9,10,11,13,14,15,8` (pads 9 and 16 swapped) passed on the owner's unit 2026-12-11: table read by the monitor, pad values traced, pad 9 = type 16 and pad 16 = type 8 measured in the USB capture (EFX.md) | (owner) |
 | Solo (`solo`), issue #9 | `main` (v1.8, 2026-12-21) | Add-on: INST PLAY/REC, TAP + step 16 = SOLO mode, pads 1-11 solo, CLEAR + step 16 clears; on top of the stock mutes (docs/SOLO.md) | Builds 47, 48 and 49 passed on the unit | yesfuckingplease (issue #9) |
 | Euclidean fill (poly) | `poly-euclid` (local) | WIP, set aside by the owner (2026-12-02) | None | - |
@@ -73,7 +74,13 @@ Open requests:
   excluded on the ARM; the CPU time left must be measured first. Our reply of 2026-11-30 said that no
   path from the ARM to the audio was known: the reply posted on 2026-12-26 corrects it
   (<https://github.com/yo1frenchtoast/tr8-re/issues/7#issuecomment-8097592403>). Issue open.
-  Next: the owner decides on the test build that measures the CPU time.
+  Next: run build 53 (`cpuprobe-midimon`, [CPUPROBE.md](CPUPROBE.md)) on the owner's unit and write
+  the figures in FINDINGS ("The audio interrupt") and FEASIBILITY section F.
+  **2026-12-26, later: cold-inferno answered** (<https://github.com/yo1frenchtoast/tr8-re/issues/7#issuecomment-8103032140>):
+  the DSP's program format is known (enorrmann's SYSTEM-8 / SYSTEM-1 work) and they run their own engine
+  on a TR-8. Confirmed in our image (journal 6.33), and an FM voice works in an emulator (6.34; patch `fmbd`, 6.35). The DSP is now the first way to study, so
+  build 53 is less urgent. **No reply posted yet**: it must thank them and correct our "no" for the
+  DSP. They offer to share more; ask for one minimal tone program that works.
 
 - **#8 (new effects, high-pass filter).** Asked by h7g8yf7n6t-alt (has a TR-8, can test). The
   stock already has filters on the effect sound (reverb 8 "High Pass", Plate and Filter, the Bit
@@ -860,8 +867,61 @@ is the cross-cutting summary, with what each failure teaches.
   looked for pointers to the routines; they are called by a direct `bl`. **Lesson:** before you write
   "no reference", decode the branches (`bl`, `b.w`) of the whole image, the fast code included.
 - Not found: the CPU clock (set by the ROM). It decides the answer and needs a unit.
+- Then the CPU probe (`patches/cpuprobe`, `tools/cpuprobe.py`, CPUPROBE.md): two pointers changed, no
+  instruction. **Two traps found before the unit:** clang dropped the reads of a static table that
+  nothing wrote (the timed voice was too fast: look at the section sizes), and it unrolled the idle
+  loop, so its turns had different lengths (`-fno-unroll-loops`).
+
+### 6.33 The DSP programs, issue #7 (2026-12-26)
+
+- cold-inferno's comment, checked statically: 100 programs of 100 fit the instruction length rule
+  (`tools/dspprogs.py`), 98-99% of the instructions have a documented class. Results in FINDINGS section
+  10, "The DSP programs". Their unit results (hangs, 784 instructions, their engine) are not checked here.
+- **Why we missed it:** since 2026-12-05 FINDINGS listed the area as "per-model tables, format not known",
+  and EFX.md said that each delay type loads a DSP program from `0x6008FBE4`. The two were
+  never put together, and the search was for one large image and for documents about the TR-8 or the
+  ESC2 only. **Lesson:** search for work on the sister products (SYSTEM-1, SYSTEM-8, TB-3) before
+  you write "not known", and never turn "not known" into "not possible" in a reply.
+- Then all the programs were disassembled with enorrmann's tools (97% decoded; output not kept in git) and
+  the interface of a tone was read: FINDINGS section 10, "The interface of a tone". It answers two old
+  questions: the parameter numbers traced on 2026-12-05 are DSP addresses, and the notes reach `appB`
+  from DSP to DSP. `tools/dspknobs.py` runs the stock BD knob functions; its values agree with that trace.
+- FINDINGS said in section 4 that `0x4014xxxx`-`0x4017xxxx` were only `double` constants, and used them as DSP
+  memory in section 10. Corrected. **Lesson:** when a new section contradicts an old one, fix both.
+- Next at that point: a fixed two-operator FM voice in place of BD model 6 (journal 6.34).
+
+### 6.34 An FM bass drum in the DSP emulator (2026-12-26)
+
+- Made: `patches/fmbd/fmbd.s` (the voice), `tools/dsp/emu_tr8.py` (runs it beside the stock BD model 6),
+  `tools/dsp/emu_tr8.patch` (two corrections for enorrmann's emulator, MIT). **Emulation only. Nothing was flashed.**
+- The stock tone was the reference, and at first it stayed silent after a silence. Two causes. The TR-8
+  code sets its condition flags without a transfer, as enorrmann found on the TB-03 (their `dsplift.md`,
+  section 5.1). Instruction class `0x590` has two condition words, not one. With both corrected, the
+  stock tone starts, decays with DECAY (60 / 86 / 523 ms to 10%) and follows TUNE (41.7 / 57.0 / 72.2 Hz).
+- The FM voice gives 57 / 80 / 511 ms and 42.1 / 57.2 / 72.4 Hz, with a peak level at most 2 dB
+  above the stock tone (trigger 22.1). A soft note (trigger 1) is about 5 dB lower than the stock tone.
+- It uses no condition flag and no jump, one operation per instruction, and only operation forms that
+  Roland's own TR-8 programs use. It passes enorrmann's SYSTEM-1 access rules.
+- **Pitfall:** in `ph_wrap`, `ph_abs` and `ph_tri` the middle register is a part of the operation code. Write `r3`,
+  as all of Roland's code does. The assembler accepts another register and encodes another operation without a message.
+- A new hit resets the phase, so a hit during a loud tail makes a step in the signal. Not judged by ear.
+- Not known: whether the unit runs it, the real level, and the core's free time.
+
+### 6.35 The patch `fmbd` (2026-12-26, branch `beta/fm-bd`)
+
+- The voice is written over the program of BD model 6, which is **BD tone 7** on the panel, with its length in
+  the record `0x6008F5A4`. No ARM code, no hook, no free memory: [FMBD.md](FMBD.md).
+- One change to the voice: both envelopes are limited to 1.25, because the DSP cells can hold another tone's
+  values when the tone is loaded. 60 instructions, 360 bytes with the end words.
+- The stock loader (`0x0100793A` -> image `0x6012C6B2`) sends a program with two DMA transfers, the 16-byte blocks and
+  then the rest. A test that read only the first descriptor saw 88 words of 90. **Lesson:** follow the whole transfer.
+- Passes in emulation, with the whole `run_all.sh`. **Not flashed.** Next: build 54 (`fmbd-midimon`) on the owner's unit, with the FMBD.md checklist.
 
 ## 7. External sources
+
+- enorrmann, "roland-plugout-reveng" (SYSTEM-8, SYSTEM-1; MIT): the DSP's instruction set, an assembler,
+  a disassembler and an emulator: <https://github.com/enorrmann/roland-plugout-reveng>. Read at commit
+  `83ead8f`.
 
 - Roland TR-8 Owner's Manual (e02) and MIDI Implementation Chart v1.11 (Roland support site).
   The chart: channel 10 by default, no SysEx, CC 68/69/70 received only, Program Change received

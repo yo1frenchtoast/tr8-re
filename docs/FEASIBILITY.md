@@ -192,7 +192,7 @@ Estimate: medium. One add-on of under 1 KB, no stored data (nothing lost on a po
 or a reflash: the focus lives only while the button is held). A later step could lock the focus
 per step in motion v2; that needs a change of its flash record and is out of scope.
 
-## F. An FM engine computed by the ARM (issue #7): open, one measurement decides
+## F. An FM engine (issue #7): open, on the DSP or on the ARM
 
 Idea and request by **yesfuckingplease**
 ([issue #7](https://github.com/yo1frenchtoast/tr8-re/issues/7), 2026-12-26), after the request for
@@ -205,7 +205,22 @@ Report of 2026-12-26, from the code and in emulation. Nothing is checked on a un
 
 ### Answer
 
-- **FM inside the ACB engine: no.** The ACB models run on the DSP, whose program format is not known.
+- **FM as a DSP program of its own: possible in principle** (corrected on 2026-12-26). This page said no,
+  because the format of the DSP programs was not known. **cold-inferno** showed that it is
+  ([comment](https://github.com/yo1frenchtoast/tr8-re/issues/7#issuecomment-8103032140)):
+  it is the instruction set that **enorrmann** documented for the SYSTEM-8 and the SYSTEM-1, and
+  cold-inferno runs their own Game Boy style engine on a TR-8. The format is confirmed in our image
+  (FINDINGS section 10, "The DSP programs") [code]. Nobody has run FM on a unit. This is now the first way to
+  study: the sound stays where Roland makes it, and the trigger and the knobs can keep their routines.
+  What a BD tone reads and writes is known (FINDINGS section 10, "The interface of a tone"): the trigger
+  `A100`, four parameters set by the stock knobs, the output `A107`. enorrmann's repository has
+  two-operator FM oscillators at 33 to 62 instructions per voice (tested in their emulator, not on a unit);
+  the BD tones have 90 to 170.
+  **A fixed FM voice exists and works in the emulator only** (2026-12-26): `patches/fmbd/fmbd.s`, 60
+  instructions, 360 bytes with the end words, against 90 instructions and 880 bytes for BD model 6. It has the same
+  trigger, knobs and output: TUNE and DECAY follow the stock tone, ATTACK sets the FM depth. Whether a
+  TR-8 runs it is not known. The patch `fmbd` puts it in the place of BD tone 7
+  ([FMBD.md](FMBD.md)). **Next:** the test on the unit.
 - **FM computed by the ARM, in place of an instrument's sample tone: not excluded.** The path
   exists and is known (FINDINGS section 10, "The audio interrupt"). The CPU time left is not known.
 - **FM sounds as samples: possible today**, with tr8-samples: render the sound on a computer and load it
@@ -239,10 +254,10 @@ Report of 2026-12-26, from the code and in emulation. Nothing is checked on a un
 
 ### Next step: one measurement
 
-A small test build that turns on SysTick and keeps, for each chip, the time between two audio
-interrupts, the time spent inside and the idle time. It gives the clock and the free CPU time. For
-`appB` the result must also come back to the main processor, which no patch does yet; start with
-`appA`. If there is room, the second build is one fixed FM voice on BD's sample tone: it shows
+A small test build, `cpuprobe-midimon` ([CPUPROBE.md](CPUPROBE.md)), turns on SysTick and measures the
+time between two audio interrupts, the time spent inside and the idle time in `appA`. It gives the
+clock and the free CPU time. It passes in emulation and waits for its run on a unit. For
+`appB` the result must also come back to the main processor, which no patch does yet. If there is room, the second build is one fixed FM voice on BD's sample tone: it shows
 whether the sound is clean and whether TUNE and DECAY act on it.
 
 Estimate: the measurement is small. The complete feature (11 voices, edit controls, saved

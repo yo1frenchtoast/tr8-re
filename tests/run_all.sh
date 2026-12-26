@@ -16,7 +16,7 @@
 #           ended. -j 1 runs the jobs one after the other, each line as it comes.
 #   --only LIST    only these jobs: a comma-separated list of job names, globs on job names
 #           ('kitlock-*') or sections (motion, motion2, solo, fxfocus, poly, chain, cond, kitlink, kitlock, efx,
-#           fxcc, addon, midimon, cpuprobe, combo, probe, periph, tools, credits, site)
+#           fxcc, addon, midimon, cpuprobe, fmbd, combo, probe, periph, tools, credits, site)
 #   --changed REF  only the jobs that concern the files changed since REF (commits, staged,
 #           unstaged and new files). The function changed_sections below maps a file to its
 #           sections; a file that every build uses (tr8patch.py, the header...) selects all.
@@ -233,6 +233,12 @@ j_cpuprobe_midimon() {
     also cpuprobe emu_cpuprobe.py work/patched_cpuprobe_midimon/appA.bin
 }
 job cpuprobe-midimon "cpuprobe probe midimon" j_cpuprobe_midimon
+job fmbd          "fmbd"             run fmbd patched_fmbd emu_fmbd.py work/patched_stock/appA.bin
+j_fmbd_midimon() {
+    run fmbd-midimon patched_fmbd_midimon emu_midimon.py
+    also fmbd emu_fmbd.py work/patched_fmbd_midimon/appA.bin
+}
+job fmbd-midimon  "fmbd midimon"     j_fmbd_midimon
 j_motion_poly() {
     run motion-poly patched_combo emu_combo.py
     also motion emu_motion.py work/patched_combo/appA.bin --payload patches/combo/payload.json

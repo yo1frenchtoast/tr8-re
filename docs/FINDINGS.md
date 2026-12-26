@@ -144,8 +144,9 @@ fast code (`0x01000300`-`0x0100A673`, disassembled as `thumbv7m`) and `appB`.
 
 **Vendor peripherals.** A constant counts as a register address only when the next instructions
 use it as the base of a load or a store. Many constants in `0x40000000`-`0x401FFFFF` are the
-high words of `double` values (`0x40100000` = 4.0, `0x40140000` = 5.0, `0x40160000` = 5.5): the
-blocks `0x4014xxxx`-`0x4017xxxx` that the first scan found are such constants, not peripherals.
+high words of `double` values (`0x40100000` = 4.0, `0x40140000` = 5.0, `0x40160000` = 5.5). The same
+numbers are also real addresses: the fast code writes the DSP memory at `0x4014xxxx`-`0x4017xxxx` (section 10,
+"The interface of a tone"). An earlier version of this page said that they were only constants.
 
 | Block | Role | Evidence | Tag |
 |---|---|---|---|
@@ -157,7 +158,8 @@ blocks `0x4014xxxx`-`0x4017xxxx` that the first scan found are such constants, n
 | `0x40007000`, `0x40008000`, `0x40044000` | **USB host** and its DMA | `usbh_dma_drv.cpp` (`FUN_6000075E`, `FUN_600007E6`) writes `0x40008608` and `0x40008C00`. The boot loader sends `appB` to the second processor (`FUN_01002374`) through these three blocks. Which block is the controller, the DMA or the PHY is not known. | [code] |
 | `0x40003000` | DMA controller, used as the link to the second processor [hyp] | `FUN_600002C0` waits for a free channel, writes +0x94 (length) and +0x9C (source), then sets bits 30-31 of +0xA0 (start). It sends the parameter messages (section 10, "Knobs to sound-engine calls"). A receive channel (+0x14, +0x1C, +0x20) is set up near `0x600003C4`. `appB` has 3 literals of this address. | [code]: the DMA of the link on `0x40029C00` |
 | `0x4002D000` | Memory controller (SDRAM) [hyp] | The boot loader writes +0x00-+0x30 early (`0x010004E0`), before it decompresses to SDRAM. `FUN_6001029A` writes the same offsets. | [hyp] |
-| `0x40100000`, `0x40101000` | DSP interface [hyp] | Only fast code uses them, from the `esc2_dsp_drv.cpp` paths (`FUN_6012C9EC` and others). `appB` uses them too. The scatter writes its step tables to `0x40101000` + 4 x word index, in two banks 0x400 apart (section 8, "Scatter") [code]: a DSP parameter memory [hyp]. | [hyp]; [code] for the scatter writes |
+| `0x40100000`, `0x40101000` | DSP interface [hyp] | Only fast code uses them, from the `esc2_dsp_drv.cpp` paths (`FUN_6012C9EC` and others). `appB` uses them too. The scatter writes its step tables to `0x40101000` + 4 x word index, in two banks 0x400 apart (section 8, "Scatter") [code]. `0x40101000` is the DSP's memory bank 5, words `A000` and up; +0x400 = `A100` and up (section 10, "The interface of a tone"). `0x40100000`: common control [hyp]. | [code] for `0x40101000` |
+| `0x4014C000`, `0x4016C000` | **Parameters of the DSP cores A and B** (bank 6, `C000` and up), 16 bytes each | `0x01006F70` (image `0x6012D15C`) writes +0 (mode and ramp) and +4 (value, `float`) at the block + 16 x parameter; section 10, "The interface of a tone" | [code] |
 | `0x40010000` | System control (clocks, reset) [hyp] | About 30 small read-modify-write functions, from `task_sys.cpp`, `task_dsp.cpp` and the drivers. The USB-MIDI send also writes packets to `+0x190`/`+0x194` (section 10, "USB-MIDI send"). | [hyp] |
 | `0x40001000`, `0x40002000`, `0x40012000`, `0x40017000`, `0x40023000`, `0x40030000`, `0x40040000` | Not known | Few accesses each. `0x40012000`: `esc2_dsp_drv.cpp` path. `0x40040000`: also used by `appB`. | |
 
@@ -236,13 +238,16 @@ these peripherals. Each model must come from its driver in the fast code
 
 **Limits for new sound engines.** Issue #7 (idea from wtkdwc) asks for more drum engines, for
 example ports of Mutable Instruments Plaits or Braids, or of the Sonic Potions / Erica LXR. The
-facts above stop this today:
+facts above limit this. Since 2026-12-26 the DSP is no longer a closed door (second point):
 
 - The sound is made on the DSP side, not by the code that patches change. The driver
   `esc2_dsp_drv` and the task `dsp_firm\task_dsp.cpp` (task 11, section 5) exist [code]; the
   DSP interface is probably `0x40100000`-`0x40101FFF` [hyp]. Where the DSP is (in the ESC2 or
   elsewhere) is not known.
-- The format of the DSP's code is not known. One path from ARM code to the sound is known: the
+- The DSP's programs are in the firmware and their format is known from other work (section 10, "The
+  DSP programs", found by cold-inferno) [code]. cold-inferno reports an engine of their own running on
+  their TR-8 [unit, cold-inferno]; no patch here has tried it.
+- A second path from ARM code to the sound is known: the
   two wave servers write PCM words to DSP ports, and andrdobr666's WAV files are heard through it
   (section 10, "Sample tones and the wave servers"). It feeds the sample tones only. The servers
   run in an interrupt, one word per voice and per call (section 10, "The audio interrupt"), so ARM
@@ -1427,9 +1432,11 @@ operations on the parameter areas (area, id, value; type 4 is the message of the
 processor's parameter write). **There is no note message.** So the second processor's
 instruments do not get their notes over this link [code], nor over the link's other uses; the
 main processor writes the trigger of all 11 instruments to its own DSP (LT included [unit]) and
-mutes all 11 there [unit]. The triggers probably go from DSP to DSP [hyp].
+mutes all 11 there [unit]. The triggers go from DSP to DSP, words `600E`-`6015` ("The interface of a tone"
+below) [code].
 
-**Search for the DSP program (static, 2026-12-05).** No separate DSP program image was found yet.
+**Search for the DSP program (static, 2026-12-05).** No separate DSP program image was found then: the
+programs are many small ones, found on 2026-12-26 ("The DSP programs" below).
 What the search found [code], in both programs unless stated:
 
 | Item | Where | What |
@@ -1439,7 +1446,7 @@ What the search found [code], in both programs unless stated:
 | Block write | `appA` `0x6012C48E` (fast code) | Writes words to core 0 (`0x40150000`) or core 1 (`0x40170000`) in chunks of 0x200 words. |
 | Section loader | `appA` `0x6012DA3A` (fast code, run `0x0100784E`) | Writes a list of 12-byte entries {address, length, source}. No reference to it was found (not called directly, not in a table). |
 | Development loader | `appA` `0x6001E95C` -> `0x6001E632` | Takes USB-MIDI SysEx packets (code index 4 to 7) and writes their (address, data) records into the DSP memory. A tool for the developers, not the start-up path. |
-| Per-model tables | `appA` `0x60080448`-`0x60091000` | Read by the instrument model code (`0x60021198`, `0x60021A0C`, `0x60021E1C`, `0x60022B74`, `0x60022C98`). Not ARM code; format not known. |
+| Per-model tables | `appA` `0x60080448`-`0x60091000` | Read by the instrument model code (`0x60021198`, `0x60021A0C`, `0x60021E1C`, `0x60022B74`, `0x60022C98`). DSP programs and their data: see "The DSP programs" below. |
 | **PCM samples** | `appA` `0x600910E0`-about `0x60126000` (about 600 KB) | 16-bit words, with 8-bit values in the BD, SD and HC sample tones. A fast-code routine (`appA` image `0x6012F774`, and a second one at `0x6012F87A`) reads them (`ldrh`, shift left 16) and writes them to the ports `0x40101420`-`0x4010148C`. `appB` has the same ports (`0x60105B08`...). |
 
 On the unit (2026-12-05, monitor reads only):
@@ -1455,6 +1462,106 @@ On the unit (2026-12-05, monitor reads only):
 So this kit's sounds do not use the sample bank of `appA`. The reason is the tones it selects, see
 the next section. The routines are called by a direct `bl` from the audio interrupt (below, "The
 audio interrupt"), which is why no pointer to them exists.
+
+### The DSP programs
+
+Pointed out by **cold-inferno** ([issue #7](https://github.com/yo1frenchtoast/tr8-re/issues/7#issuecomment-8103032140), 2026-12-26), with the
+instruction set documented for the SYSTEM-8 and the SYSTEM-1 by **enorrmann**
+([roland-plugout-reveng](https://github.com/enorrmann/roland-plugout-reveng), MIT). Checked here in
+the image, with enorrmann's disassembler; nothing of ours was run on a unit. "[unit, cold-inferno]" marks
+what they report.
+
+**Records** [code]. A program has a record {DSP byte address, length in bytes, pointer to the code}. The
+tone tables point to these records: BD `0x6008FC94` (11), SD `0x6008FCEC` (8), HC `0x6008FD2C` (7),
+delay types `0x6008FBE4` (17). The second table of each pair (`0x6008FCC0`, `0x6008FD0C`,
+`0x6008FD50`, `0x6008FC28`) points to records of the same form for data, not code. Many tone records
+are followed by a second one for address `0x7FF2`, 14 bytes: the "closing" that enorrmann describes on
+the SYSTEM-1.
+
+**Format** [code]. A 32-bit word holds two 16-bit words, the upper half first. The low 5 bits of an
+instruction's first word are its length in words. `tools/dspprogs.py` finds 43 programs in `appA` and 57
+in `appB`: with this rule all 100 end exactly on an instruction. As a control, 5 of 10,000 shuffled
+programs do. 98% of the instructions of `appA` and 99% of those of `appB` have a class that is in
+enorrmann's table, and their disassembler decodes 12,055 of the 12,419 instructions (97%). What each
+instruction does was measured by them on the SYSTEM-8 and the SYSTEM-1, not on the TR-8.
+
+| Program | DSP address | What | Instructions |
+|---|---|---|---|
+| `appA` | `0x0500` | BD tones | 90 to 170 |
+| `appA` | `0x2100` | SD tones | 128 to 346 |
+| `appA` | `0x3D00` | HC tones | 56 to 146 |
+| `appA` | `0x2410` | delay types (the overlap with SD means core A [hyp]) | 48 to 102 |
+| `appA` | `0x01B8` | triggers, mutes and clock (next section) | 170 |
+| `appA` | `0x0178`, `0x0A7C`, `0x109C`, `0x1630`, `0x1CE8` | one program each, not identified; `0x1CE8` writes the outputs `6000`, `6001`, `6004`, `6005` | 18 to 83 |
+| `appB` | `0x0500`, `0x2100`, `0x3D00`, `0x5900` | tones of its eight instruments, two cores with four each (next section) | 46 to 220 |
+| `appB` | `0x01D4` | sends four tones to the main processor's DSP, words `6008`, `6009`, `600C`, `600D` | 10 |
+
+BD, SD and HC run on core B of `appA` (below), so the heaviest choice of tones there is
+170 + 346 + 146 = 662 instructions per sample, without the programs of that core that are not identified.
+
+**Limits** [unit, cold-inferno], not checked here:
+
+- Combine operations in one instruction only as Roland's code does: some combinations hang the chip.
+- The reciprocal of exactly 0 hangs it; below 1/256 the result is 0.
+- The work per sample is limited. They stay below about 784 instructions, their count for the heaviest
+  combination of stock effects. enorrmann measured between 703 (runs) and 826 (hangs) on a SYSTEM-1 DSP.
+
+**Condition flags.** The TR-8 programs set them without the `X9bY` transfer of the SYSTEM-1: the result of the
+first A or MAC operation of an instruction goes to flag group 1, the second to 2, the first B operation to 3 and the
+second to 4; a register copy does not count. enorrmann read this rule in the TB-03 code (`dsplift.md` section 5.1). With it, and with two
+condition words in instruction class `0x590`, BD model 6 starts, decays and follows TUNE in the emulator;
+without it, it stays silent after a silence [hyp: emulation of one tone, not measured on a unit].
+
+### The interface of a tone
+
+Read on 2026-12-26 in the disassembled programs, for issue #7. The memory banks are those that enorrmann
+documents for the SYSTEM-1: the first hexadecimal digit of a DSP address is the bank.
+
+**From the ARM to the DSP** [code]:
+
+| DSP words | ARM address | Written by |
+|---|---|---|
+| `A000` + n | `0x40101000` + 4n | the `dsp` thunk, `0x01007752` (image `0x6012D93E`), r1 = 0; n is word 2 of the descriptor (`0x60061714` + 0x18 x i) |
+| `A100` + n | `0x40101400` + 4n | the same, r1 = 1 |
+| `C000` + n | `0x4014C000` + 16n (core A), `0x4016C000` + 16n (core B) | `0x01006F70` (image `0x6012D15C`), r1 = the core, r2 = n, r3 = the value (`float`); the stack words set the ramp |
+
+So the table "Knobs to sound-engine calls" above gives real DSP addresses: r1 = 1 for BD, SD and HC
+means that they run on **core B** [unit for the trace, code for the meaning].
+
+**Triggers** [code]. Program `0x01B8` reads two words per instrument, `A026` + 2i (sequencer) and `A027` + 2i
+(MIDI note), i in panel order. It multiplies by the mute `C03B` + i and writes the result where the tone
+reads it. This is **how the notes reach the second processor**: words `600E`-`6015` are shared by the chips.
+
+| Instrument | Trigger | Program at | Output |
+|---|---|---|---|
+| BD, SD, HC | `A100`, `A101`, `A102` | `appA` `0x0500`, `0x2100`, `0x3D00` | `A107`, `A108`, `A109` |
+| LT, HT | `600E`, `6010` | `appB` `0x0500` | `2000` |
+| MT, RS | `600F`, `6011` | `appB` `0x2100` | `2001` |
+| CH, CC | `6012`, `6014` | `appB` `0x3D00` | `2002` |
+| OH, RC | `6013`, `6015` | `appB` `0x5900` | `2003` |
+
+The two instruments of a row have the same program address, so they are on different cores: LT, MT, CH and OH
+on one, HT, RS, CC and RC on the other. Many tones of `appA` and `appB` also read `6016`, written by the
+program `0x0178` of `appA`; what it is was not read.
+
+**The shortest BD tone** [code]: model 6, code `0x6008F218`, 90 instructions, 87 decoded. It reads the trigger
+`A100` and four parameters, and writes the result to `A107`. The stock knob functions, run in emulation
+(`tools/dspknobs.py`), write:
+
+| Knob | Parameter | Value for 0, 128, 255 |
+|---|---|---|
+| TUNE | `C002` | 0.00274, 0.00374, 0.00474 |
+| ATTACK | `C003` | 0, 1.01, 4 |
+| DECAY | `C004` | 0.22, 0.15, 0.025 |
+| LEVEL | `C005` | proportional to the knob, the last multiplication of the program |
+| COMP | `C04A`, core A | 0, 0.5, 1 (outside the tone) |
+
+**The numbers depend on the model**: model 1 has the level in `C002`, the attack in `C003`, the decay in `C004` and
+the tune in `C005`. The emulated values of model 1 agree with the unit's trace of 2026-12-05 (0.9985, 1.62-1.65
+and 0.9998), except the scale of the level, which emulation does not set up.
+
+Not known: how a program starts and stops when the tone changes, what the ARM writes when a tone
+is loaded besides the knobs, and whether a longer or different program at `0x0500` runs on the unit.
 
 ### Sample tones and the wave servers
 
@@ -1897,8 +2004,8 @@ The zeros between the stock image and `0x60281200` cost 162,723 bytes of compres
    and RC, and the main processor sends it the parameter changes (section 10, "Knobs to
    sound-engine calls") [code]. The link is serial channel 0 (`0x40029C00`) with the DMA
    `0x40003000`, and it carries parameters, not notes (same section) [code].
-   Still open: how the notes reach it (DSP to DSP? [hyp]). The DSP program image was not found
-   yet. Both programs have wave servers that send PCM samples to the DSP (section 10, "Sample tones
+   The notes go from DSP to DSP, words `600E`-`6015` (section 10, "The interface of a tone") [code].
+   Both programs have wave servers that send PCM samples to the DSP (section 10, "Sample tones
    and the wave servers" and "The audio interrupt") [code; unit, andrdobr666].
 9. ~~Which chip is the main processor?~~ Answered: two Roland ESC2 chips, read on the board
    (section 4, "Processor and peripherals"). [unit]
@@ -1910,12 +2017,14 @@ The zeros between the stock image and `0x60281200` cost 162,723 bytes of compres
    as `FUN_60015906`.
 10. Effects (section 6, "Effects"): what the value -1 means; whether the setup-mode KIT button writes System id `0x16`. Scatter: what
     the 0x124-byte type records hold.
-11. How does the DSP receive its code? Partly answered: ARM code can send it audio samples, the
+11. ~~How does the DSP receive its code?~~ Answered: the ARM loads a program for each tone and delay
+    type (section 10, "The DSP programs") [code]. Open: which core runs the effects, how much of
+    each core's time is free, and whether the instructions do on the TR-8 what enorrmann measured. ARM code can also send audio samples, the
     wave servers do (section 10, "Sample tones and the wave servers") [code; unit, andrdobr666].
     What calls them is known: the audio interrupt of each program, one word per voice and per call,
     probably at 96 kHz (section 10, "The audio interrupt") [code; rate hyp]. Still open: the CPU
     clock and the CPU time left in each chip, and whether the DSP uses all 16 bits. The CPU time
-    decides if a new sound engine is possible (section 4, "Limits for new sound engines").
+    decides if an engine computed by the ARM is possible (section 4, "Limits for new sound engines").
 12. The SysEx `F0 00 20 7F 20 7F cc` handler (section 10, "SysEx"): which host sends it, and what
     its mode changes. Its flags (`0x6007E060`, `0x6007E064`) are both 0 at rest on the unit
     (2026-12-05) [unit].

@@ -58,6 +58,18 @@ accepts.
   which tone of each instrument is a PCM sample, the code that plays it on both processors, and
   the first changes to the second processor's program that run on a TR-8.
 
+- **The DSP programs** ([docs/FINDINGS.md](docs/FINDINGS.md), section 10): found by
+  [cold-inferno](https://github.com/cold-inferno), who runs their own sound engine on a TR-8 and
+  shared where the programs are, which instruction set they use and what hangs the chip
+  ([issue #7](https://github.com/yo1frenchtoast/tr8-re/issues/7)). The instruction set was documented by
+  [enorrmann](https://github.com/enorrmann) in
+  [roland-plugout-reveng](https://github.com/enorrmann/roland-plugout-reveng).
+
+- **FM bass drum** ([docs/FMBD.md](docs/FMBD.md)), an experiment that no unit has run yet: request for more drum
+  engines by [wtkdwc](https://github.com/wtkdwc), idea of an FM engine by
+  [yesfuckingplease](https://github.com/yesfuckingplease)
+  ([issue #7](https://github.com/yo1frenchtoast/tr8-re/issues/7)); made possible by cold-inferno and enorrmann (above).
+
 ## Request a feature
 
 Something you would like your TR-8 to do?
@@ -155,6 +167,7 @@ tests/run_all.sh "$F"                                # build every patch, run al
 | [docs/FXFOCUS.md](docs/FXFOCUS.md) | FX focus: gestures, how it works, tasks, hardware checklist |
 | [docs/DEVELOPING.md](docs/DEVELOPING.md) | Guide for writing new features |
 | [docs/MIDIMON.md](docs/MIDIMON.md) | MIDI monitor: read the unit's memory over MIDI, for research and unit tests |
+| [docs/CPUPROBE.md](docs/CPUPROBE.md) | CPU probe: a research build that measures the free CPU time (issue #7) |
 | [docs/FINDINGS.md](docs/FINDINGS.md) | Firmware reference: file format, boot, memory map, sequencer, controls, buttons, parameters, display, code space |
 | [docs/FEASIBILITY.md](docs/FEASIBILITY.md) | Assessment of further features |
 

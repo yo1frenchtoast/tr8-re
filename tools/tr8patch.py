@@ -449,6 +449,19 @@ PATCHES["cpuprobe"] = {
     ],
 }
 
+# FM bass drum, an experiment for issue #7 (patches/fmbd/fmbd.s, docs/FMBD.md): a DSP program written
+# over the one of BD model 6 (BD tone 7), and its length in the program record. No ARM code, no hook.
+FMBD_CODE, FMBD_RECORD, FMBD_STOCK_LEN, FMBD_LEN = 0x6008F218, 0x6008F5A4, 880, 360
+PATCHES["fmbd"] = {
+    "doc": "FM bass drum in place of BD tone 7, an experiment (docs/FMBD.md)",
+    "payload": "patches/fmbd/payload.json",
+    "allowed": [(FMBD_CODE, FMBD_CODE + FMBD_STOCK_LEN)],
+    "keep": [],
+    "sites": [
+        (FMBD_RECORD + 4, struct.pack("<I", FMBD_STOCK_LEN), struct.pack("<I", FMBD_LEN)),
+    ],
+}
+
 # MIDI monitor, a research tool (patches/midimon/midimon.c, docs/MIDIMON.md): SysEx requests
 # F0 7D 54 38 ... read the unit's memory and its trace. The stock SysEx dispatcher's first call
 # (to FUN_60007F62) goes to the payload, which passes every other message on. Three trace hooks:
