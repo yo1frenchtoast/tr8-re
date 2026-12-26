@@ -105,6 +105,10 @@ h2 { margin: 0 0 6px; display: flex; align-items: center; gap: 12px; font: 600 2
 .mod-pick input { position: absolute; opacity: 0; pointer-events: none; }
 .mod-pick:has(input:focus-visible) { outline: 2px solid var(--green); outline-offset: -2px; }
 .mod-title { font: 600 19px/1.15 "Barlow Condensed", sans-serif; letter-spacing: .03em; }
+/* a long tag goes under the title, in line with it: the tick box stands in the left padding */
+.mod-title:has(.mod-new) { flex-wrap: wrap; row-gap: 4px; padding-left: 28px; }
+.mod-title:has(.mod-new)::before { margin-left: -28px; }
+.mod-new { display: inline-block; padding: 2px 6px; vertical-align: 2px; font-size: 13px; line-height: 1.1; letter-spacing: .04em; white-space: nowrap; color: var(--bg); background: var(--yellow); border-radius: var(--radius); }
 .mod-short { color: var(--muted); font-size: 15px; line-height: 1.35; }
 .mod-toggle { min-height: 44px; padding: 0 12px; font: inherit; font-size: 14px; color: var(--green); background: none; border: 0; cursor: pointer; }
 .mod-toggle:hover { text-decoration: underline; }

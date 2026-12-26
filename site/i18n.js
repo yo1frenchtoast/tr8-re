@@ -64,6 +64,7 @@ export const FR = {
 export const MSG = {
   en: { tested: "Tested on a TR-8", experimental: "Experimental", untested: "Not tested yet",
         family: { seq: "Sequencer", kit: "Patterns and kits", fx: "Effects", live: "Live playing" },
+        isNew: (what) => (what ? `New: ${what}` : "New"),
         more: "Details", less: "Hide", count: (n, all) => `${n} of ${all} mods ticked`,
         about: { tested: "Checked on a real TR-8.", experimental: "Works in emulation, not fully checked on a TR-8. Tell us what you see.",
                  untested: "Checked in emulation only, never on a TR-8." }, doc: "How it works", loaded: "loaded", building: "Building…",
@@ -80,6 +81,7 @@ export const MSG = {
                   next: "Next step", step: "Step", hold: "HOLD" } },
   fr: { tested: "Testé sur TR-8", experimental: "Expérimental", untested: "Pas encore testé",
         family: { seq: "Séquenceur", kit: "Patterns et kits", fx: "Effets", live: "Jeu en direct" },
+        isNew: (what) => (what ? `Nouveau : ${what}` : "Nouveau"),
         more: "Détails", less: "Masquer", count: (n, all) => `${n} mod${n > 1 ? "s" : ""} coché${n > 1 ? "s" : ""} sur ${all}`,
         about: { tested: "Vérifiés sur une vraie TR-8.", experimental: "Marche en émulation, pas entièrement vérifié sur TR-8. Dites-nous ce que vous constatez.",
                  untested: "Vérifié en émulation seulement, jamais sur une TR-8." }, doc: "Fonctionnement", loaded: "chargé", building: "Construction…",

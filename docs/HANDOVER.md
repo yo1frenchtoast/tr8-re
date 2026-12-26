@@ -840,6 +840,12 @@ is the cross-cutting summary, with what each failure teaches.
 - Build 52 passed on the owner's unit the same day, as a whole. Merged with `--no-ff`; the branch was
   never pushed, so there was no public beta. `site/beta.json` removed, branch deleted.
 
+### 6.31 Web flasher: "New" tag (2026-12-26)
+
+- Asked by the owner. `NEWS` in `tools/build_site.py` holds the release that added a mod or its last
+  function; the tag shows for three releases (`NEW_FOR`), so nobody has to remember to remove it. The
+  bar chain is an old mod, so its tag names what is new (copy B to A).
+
 ## 7. External sources
 
 - Roland TR-8 Owner's Manual (e02) and MIDI Implementation Chart v1.11 (Roland support site).

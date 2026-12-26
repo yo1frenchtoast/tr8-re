@@ -535,6 +535,10 @@
    "short": {
     "en": "Up to 8 bars per side, each with its own steps",
     "fr": "Jusqu'\u00e0 8 mesures par c\u00f4t\u00e9, chacune avec ses propres pas"
+   },
+   "news": {
+    "en": "copy B to A",
+    "fr": "copie B vers A"
    }
   },
   "motion-chain": {
@@ -15723,6 +15727,10 @@
    "short": {
     "en": "Knob values per step and recorded moves, kept with each pattern",
     "fr": "Valeurs de potards par pas et mouvements enregistr\u00e9s, gard\u00e9s avec chaque pattern"
+   },
+   "news": {
+    "en": "",
+    "fr": ""
    }
   },
   "solo": {
@@ -15860,6 +15868,10 @@
    "short": {
     "en": "Hear only the instruments you choose",
     "fr": "N'entendre que les instruments choisis"
+   },
+   "news": {
+    "en": "",
+    "fr": ""
    }
   },
   "fxfocus": {
@@ -15953,6 +15965,10 @@
    "short": {
     "en": "Send one track into the reverb or delay while you hold its button",
     "fr": "Envoie une piste dans la reverb ou le delay tant que son bouton est maintenu"
+   },
+   "news": {
+    "en": "",
+    "fr": ""
    }
   }
  }

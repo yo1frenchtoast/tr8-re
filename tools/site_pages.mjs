@@ -57,7 +57,8 @@ function mods(lang) {
   const one = (p) => {
     const credits = (p.credits ?? []).map((c) =>
       `<span>${esc(c.role[lang])} <a href="https://github.com/${esc(c.login)}">${esc(c.name)}</a></span>`).join("");
-    return `<div class="mod"><div class="mod-pick"><span class="mod-title">${esc(p.title[lang])}</span>`
+    return `<div class="mod"><div class="mod-pick"><span class="mod-title">${esc(p.title[lang])}`
+      + (p.news ? ` <span class="mod-new">${esc(m.isNew(p.news[lang]))}</span>` : "") + "</span>"
       + `<span class="mod-short">${esc(p.short[lang])}</span></div><div class="mod-extra">`
       + (credits ? `<span class="mod-credit">${credits}</span>` : "")
       + `<details><summary>${esc(m.more)}</summary><p class="mod-text">${esc(p.text[lang])}</p>`

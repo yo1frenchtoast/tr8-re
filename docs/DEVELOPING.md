@@ -446,7 +446,9 @@ The beta page reads the payloads committed on the branch, so push again after ev
    one writes what search engines read: the head and the static list of `site/index.html`, the
    French page `site/fr/index.html` (never edit it: the French texts are in `site/i18n.js`) and
    `site/sitemap.xml`. `tests/run_all.sh` checks that
-   the site builds the same file as `tr8patch.py` (needs Node). Add a tutorial for a new feature
+   the site builds the same file as `tr8patch.py` (needs Node). For a new mod, or a new function of
+   an existing one, add the release to `NEWS` in `tools/build_site.py`: the list shows a "New" tag
+   for three releases, then the tag goes away by itself. Add a tutorial for a new feature
    to `site/tutorials.js` (English and French, taken from the "Use" section of its document), and
    update it when the gestures change. An animated tutorial is a scene in `site/scenes.js`, one
    per tutorial step, drawn by `site/panel.js` (our own schematic: no Roland picture or logo);

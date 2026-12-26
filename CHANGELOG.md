@@ -8,6 +8,11 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 "Unit" means checked on a real TR-8; everything is also checked in emulation
 (`tests/run_all.sh`).
 
+## Unreleased
+
+- Web flasher: a "New" tag in the list marks the mods added or extended in the last three releases
+  (bar chain, FX focus, solo, motion v2).
+
 ## v1.10 (2026-12-26)
 
 As a Christmas gift: variation B can now be copied to A, too.

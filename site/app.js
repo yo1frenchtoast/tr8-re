@@ -303,6 +303,7 @@ function modCard(p, sel) {
     refresh();
   });
   card.querySelector(".mod-title").textContent = p.title[lang];
+  if (p.news) card.querySelector(".mod-title").append(" ", el("span", "mod-new", MSG[lang].isNew(p.news[lang])));
   card.querySelector(".mod-short").textContent = p.short[lang];
   card.querySelector(".mod-text").textContent = p.text[lang];
   const more = card.querySelector(".mod-more"), toggle = card.querySelector(".mod-toggle");
