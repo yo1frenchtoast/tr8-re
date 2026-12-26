@@ -16,7 +16,7 @@
 #           ended. -j 1 runs the jobs one after the other, each line as it comes.
 #   --only LIST    only these jobs: a comma-separated list of job names, globs on job names
 #           ('kitlock-*') or sections (motion, motion2, solo, fxfocus, poly, chain, cond, kitlink, kitlock, efx,
-#           fxcc, addon, midimon, combo, probe, periph, tools, credits, site)
+#           fxcc, addon, midimon, cpuprobe, combo, probe, periph, tools, credits, site)
 #   --changed REF  only the jobs that concern the files changed since REF (commits, staged,
 #           unstaged and new files). The function changed_sections below maps a file to its
 #           sections; a file that every build uses (tr8patch.py, the header...) selects all.
@@ -227,6 +227,12 @@ j_efx_probe_midimon() {
     also efx emu_efx.py work/patched_efx_probe_midimon/appA.bin
 }
 job efx-probe-midimon "efx probe midimon" j_efx_probe_midimon
+job cpuprobe      "cpuprobe probe"   run cpuprobe patched_cpuprobe emu_cpuprobe.py
+j_cpuprobe_midimon() {
+    run cpuprobe-midimon patched_cpuprobe_midimon emu_midimon.py
+    also cpuprobe emu_cpuprobe.py work/patched_cpuprobe_midimon/appA.bin
+}
+job cpuprobe-midimon "cpuprobe probe midimon" j_cpuprobe_midimon
 j_motion_poly() {
     run motion-poly patched_combo emu_combo.py
     also motion emu_motion.py work/patched_combo/appA.bin --payload patches/combo/payload.json
@@ -341,6 +347,7 @@ changed_sections() {  # a changed file -> the sections it concerns ("all": every
         tests/emu_probe.py) echo probe ;;
         tests/emu_periph.py|tests/periph.py) echo periph ;;
         tests/emu_*.py)     f=${1#tests/emu_}; echo "${f%.py}" ;;
+        tools/cpuprobe.py)  echo cpuprobe ;;
         tests/check_addon.py) echo addon ;;
         tests/check_credits.py|tools/credits.py|*.md) echo credits ;;
         tests/check_*.py|tools/midimon.py|tools/unitcheck.py|tools/fxmeasure.py) echo tools ;;

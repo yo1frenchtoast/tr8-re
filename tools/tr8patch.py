@@ -435,6 +435,20 @@ PATCHES["efx-probe"] = {
     ],
 }
 
+# CPU probe for issue #7 (patches/cpuprobe/cpuprobe.c, docs/CPUPROBE.md): the time in the audio
+# interrupt and in the kernel's idle loop. Two pointers lead to the payload; read the result with the
+# monitor (cpuprobe-midimon, tools/cpuprobe.py). Code in the developer-dump cave; nothing is stored.
+PATCHES["cpuprobe"] = {
+    "doc": "CPU probe: measures the free CPU time, for research (docs/CPUPROBE.md)",
+    "payload": "patches/cpuprobe/payload.json",
+    "allowed": PATCHES["motion"]["allowed"],
+    "keep": PATCHES["motion"]["keep"],
+    "sites": PATCHES["motion"]["sites"][:2] + [
+        (0x60001CB8, struct.pack("<I", 0x01005265), "ptr:cp_audio"),   # audio interrupt handler
+        (0x6012AF40, struct.pack("<I", 0x01004D65), "ptr:cp_idle"),    # kernel idle routine
+    ],
+}
+
 # MIDI monitor, a research tool (patches/midimon/midimon.c, docs/MIDIMON.md): SysEx requests
 # F0 7D 54 38 ... read the unit's memory and its trace. The stock SysEx dispatcher's first call
 # (to FUN_60007F62) goes to the payload, which passes every other message on. Three trace hooks:
