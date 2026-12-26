@@ -1508,7 +1508,7 @@ call(S["chain_view"], 0x70002000)
 expect("stale bar: stock playback does not follow an old chain_row", slot_rows(0)[0][0], 0xBBBB)
 w32(RUN, 0)
 
-# --- expand (A/B + a tap of LAST STEP) and copy A->B (A + B + a tap) --------------------
+# --- expand (A/B + a tap of LAST STEP) and copy a side (A + B + a tap) --------------------
 # A side of one bar shorter than 16 steps doubles its steps (through the firmware's setter, so the
 # normal save stores it); after that the bars double. The length moves only when every bar it
 # adds is in the flash.
@@ -1639,6 +1639,99 @@ expect("copy A->B: ... each of A's bars has B = A", [bar_entry(0, k)["rows"][0] 
        [(0x0A00 + k, 0x0A00 + k) for k in range(3)])
 expect("copy A->B: ... B's hidden bar 5 is kept", bar_entry(0, 4)["rows"][0], (0x0A04, 0x0B04))
 expect("copy A->B: ... the working copy (bar 1) shows the copy", slot_rows(0)[0], (0x0A00, 0x0A00))
+
+# Copy either way with LAST STEP held first (issue #6): the held side goes to the tapped side.
+def gesture(*events):
+    """Button ids go down (positive) and up (negative), in order, with the held bits as the
+    firmware keeps them (the bit is set before chain_press, cleared before chain_release)."""
+    held.clear(); log.clear()
+    for e in events:
+        if e > 0:
+            held.add(e)
+            call(S["chain_press"], e)
+        else:
+            held.discard(-e)
+            call(S["chain_release"], -e)
+    held.clear()
+    return list(log)
+
+fresh(last_a=7, last_b=11)
+lg = gesture(LAST, B, A, -A, -B)
+expect("copy B->A: nothing happens before LAST STEP is released",
+       (texts(lg), slot_scalars(0)), ([], (7, 11)))
+w0 = flash_writes()
+lg = gesture(LAST, B, A, -A, -B, -LAST)
+expect("copy B->A: no sequence: the pattern's A steps and LAST_A take B's",
+       (texts(lg), slot_rows(0), slot_scalars(0)),
+       (["BA 1"], [(v, v) for v in PAT_B], (11, 11)))
+expect("copy B->A: ... through the setter, on A words only, no flash write, no length",
+       (sorted({(e[1], e[2] % 2) for e in lg if e[0] == "hmi_set"}), flash_writes() - w0, counts()),
+       ([(0x6007ED24, 0)], 0, (0, 0)))
+expect("copy B->A: ... A and B still reach the firmware (stock: A+B selected)",
+       [e[1] for e in lg if e[0] == "press"], [LAST, B, A])
+fresh(last_a=7, last_b=11)
+expect("copy A->B: LAST STEP first, A held, B tapped",
+       (texts(gesture(LAST, A, B, -B, -A, -LAST)), slot_rows(0), slot_scalars(0)),
+       (["AB 1"], [(v, v) for v in PAT_A], (7, 7)))
+fresh(last_a=7, last_b=11)
+expect("copy B->A: the order of the releases does not matter",
+       (texts(gesture(LAST, B, A, -LAST, -B, -A)), slot_scalars(0)), (["BA 1"], (11, 11)))
+
+def seed_bars(n, na, nb):
+    fresh(counts=(na, nb))
+    for k in range(n):
+        put_entry(k, 10 + k, 0, k, 0x0A00 + k, 0x0B00 + k)
+    cold_boot()
+    sync_panel()
+
+seed_bars(5, 5, 3)
+expect("copy B->A: with a sequence, A takes B's length",
+       (texts(gesture(LAST, B, A, -A, -B, -LAST)), counts()), (["BA 3"], (3, 3)))
+expect("copy B->A: ... each of B's bars has A = B", [bar_entry(0, k)["rows"][0] for k in range(3)],
+       [(0x0B00 + k, 0x0B00 + k) for k in range(3)])
+expect("copy B->A: ... A's hidden bar 5 is kept", bar_entry(0, 4)["rows"][0], (0x0A04, 0x0B04))
+expect("copy B->A: ... the working copy (bar 1) shows the copy", slot_rows(0)[0], (0x0B00, 0x0B00))
+fresh(counts=(2, 0))
+w32(slot_addr(0) + 4 * 5, 0x7777)                      # an unsaved edit of bar 1's B half
+expect("copy B->A: B with no sequence counts as one bar, its own length is not touched",
+       (texts(gesture(LAST, B, A, -A, -B, -LAST)), counts(), half(0, 0)[1][0]),
+       (["BA 1"], (1, 0), 0x7777))
+
+# What must not copy: a side change without overlap, and any press after the tap.
+def nothing(name, *events):
+    fresh(last_a=7, last_b=11)
+    before = (slot_rows(0), slot_scalars(0), counts(), flash_writes())
+    lg = gesture(*events)
+    expect("copy: " + name, (texts(lg), (slot_rows(0), slot_scalars(0), counts(), flash_writes())),
+           ([], before))
+    return lg
+
+nothing("LAST STEP held, A then B one after the other only changes the side",
+        LAST, A, -A, B, -B, -LAST)
+nothing("... also back to A after the tap", LAST, A, B, -B, -A, A, -A, -LAST)
+lg = nothing("LAST STEP + A + B + pad sets the length, no copy", LAST, A, B, 4, -4, -B, -A, -LAST)
+expect("copy: ... the pad goes to the firmware", ("press", 4) in lg, True)
+nothing("... also when A and B are up before the pad", LAST, A, B, -B, -A, 4, -4, -LAST)
+nothing("A+B without LAST STEP is stock", A, B, -B, -A)
+
+seed_bars(3, 1, 3)
+drop_next_program()
+expect("copy B->A: a dropped write shows FAIL and keeps the length",
+       (texts(gesture(LAST, B, A, -A, -B, -LAST)), counts()), (["FAIL"], (1, 3)))
+expect("copy B->A: ... the retry works",
+       (texts(gesture(LAST, B, A, -A, -B, -LAST)), counts(), bar_entry(0, 2)["rows"][0]),
+       (["BA 3"], (3, 3), (0x0B02, 0x0B02)))
+seed_bars(3, 1, 3)
+cut_after(0)
+gesture(LAST, B, A, -A, -B, -LAST)
+cut_after(None)
+cold_boot()
+sync_panel()
+expect("copy B->A: a power cut after the first write keeps the length and side B",
+       (counts(), [half(k, 1)[1][0] for k in range(3)]), ((1, 3), [0x0B00, 0x0B01, 0x0B02]))
+expect("copy B->A: ... the retry finishes the copy",
+       (texts(gesture(LAST, B, A, -A, -B, -LAST)), [half(k, 0)[1][0] for k in range(3)]),
+       (["BA 3"], [0x0B00, 0x0B01, 0x0B02]))
 
 # The tap is cancelled by any other press; LAST STEP alone does nothing new.
 fresh()
@@ -1965,6 +2058,12 @@ if "cond_tab" in S:
            (cond(0, 0, v=1), cond(1, 5, v=1, row=7), cond(2, 0, v=1)), (3, -2, 3))
     ticks()
     expect("cond: ... and stores them", stored(1, v=1)[7 * 16 + 5], 0xFE)
+    cond(1, 5, 6, v=1, row=7)
+    gesture(LAST, B, A, -A, -B, -LAST)
+    expect("cond: copy B->A copies every bar's conditions to its A side",
+           (cond(0, 0), cond(1, 5, row=7), cond(2, 0)), (3, 6, 3))
+    ticks()
+    expect("cond: ... and stores them", stored(1)[7 * 16 + 5], 6)
 
     # expand steps: one bar of 8 steps
     fresh(last_a=7, counts=(0, 0))

@@ -6,7 +6,7 @@ working rules the owner gave, and the successes and failures with their causes. 
 repeat the firmware facts ([FINDINGS.md](FINDINGS.md)), the developer guide
 ([DEVELOPING.md](DEVELOPING.md)) or the feature documents; it points to them.
 
-Last update: 2026-12-21. Update it at the end of each piece of work (section 9).
+Last update: 2026-12-26. Update it at the end of each piece of work (section 9).
 
 ## 1. Where things are
 
@@ -57,8 +57,11 @@ Open requests:
   reply that explains this, lock and recall (v1.3) and what to test was posted on 2026-12-02
   (<https://github.com/yo1frenchtoast/tr8-re/issues/5#issuecomment-7360430994>). Wait for their
   result before you change the pattern memory again.
-- **#6 (copy A to B).** Answered: it exists in the bar chain (A+B + tap LAST STEP). Open, no
-  reply from Marizu yet.
+- **#6 (copy A to B, and B to A).** Answered: A to B exists in the bar chain (A+B + tap LAST STEP).
+  Open, no reply from Marizu yet; they have a TR-8 and offered to test. B to A is done on the local
+  branch `beta/copy-ba` (2026-12-26, section 6.30): LAST STEP + B held + tap A. Emulation only.
+  Next: the owner's unit test, build 52 (CHAIN.md, "Hardware test: copy both ways"), then with the owner's go
+  push the beta and reply on the issue.
 - **#7 (more drum engines).** Answered: a new synthesis engine is not possible today (the ACB
   sounds are on the DSP side; FINDINGS, "limits for new sound engines"). andrdobr666 made a
   sample-based experiment outside this repository (`github.com/andrdobr666/tr8-samples`).
@@ -821,6 +824,17 @@ is the cross-cutting summary, with what each failure teaches.
   `https://yo1frenchtoast.github.io/tr8-re/sitemap.xml`), the repository's social preview image
   (upload `site/og.png`), more GitHub topics, a short video, a message to the music press. Then one
   page per feature.
+
+### 6.30 Copy B to A, issue #6 (2026-12-26, `beta/copy-ba`, local)
+
+- The first reply on the issue said that "hold A, tap B" could not be used (stock A+B). The owner
+  proposed to add LAST STEP: the stock A/B branch of `FUN_6001961E` does not test LAST STEP [code],
+  and the chain only armed its gestures at the press of LAST STEP, so that order was free.
+- The copy was first planned at the release of the tapped button. It runs at the release of LAST STEP
+  instead: LAST STEP, hold A, tap B, then a pad is a way to set the last step, and the copy
+  would have overwritten a side before the pad could cancel it.
+- Lesson: "not possible" for a gesture means "not with these buttons alone"; look for a third button
+  before you answer.
 
 ## 7. External sources
 

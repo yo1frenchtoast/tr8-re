@@ -10,6 +10,18 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 
 ## Unreleased
 
+### Bar chain: copy B to A ([docs/CHAIN.md](docs/CHAIN.md))
+
+Request by [Marizu](https://github.com/Marizu) in
+[issue #6](https://github.com/yo1frenchtoast/tr8-re/issues/6).
+
+- **New:** hold LAST STEP and B, tap A, then release LAST STEP: side A becomes a copy of side B
+  (steps, length, bars and conditions; display `BA n`). Hold LAST STEP and A and tap B for A to B.
+  The older gesture for A to B (A + B + a tap of LAST STEP) still works. In every build with the bar
+  chain. Emulation only, not tested on a unit yet.
+
+### Other changes
+
 - Web flasher: when two ticked mods conflict, "Keep" removes only the mods in conflict and names
   them. Before, "Keep only" removed every other ticked mod.
 - Web flasher: the list of mods is split by state (tested on a TR-8, experimental, not tested yet).
