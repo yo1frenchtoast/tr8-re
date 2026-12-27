@@ -438,7 +438,7 @@ PATCHES["fxfocus"] = {
         _addon_pool,
     ],
 }
-ADDONS = ("efx", "fxcc", "efx-fxcc", "motion2", "solo", "fxfocus", "usbmidi", "fmbd", "fmsd", "fmbd-fmsd", "fmrs")
+ADDONS = ("efx", "fxcc", "efx-fxcc", "motion2", "solo", "fxfocus", "usbmidi", "fmbd", "fmsd", "fmbd-fmsd", "fmrs", "fmhh", "fmrs-fmhh")
 
 # Effects probe for issue #8 (patches/efx/probe.c, docs/EFX.md): pads 1..8 of DELAY play the
 # delay types 8..13, 16, 15 that the pads do not reach, and the display shows the type. The parameter-
@@ -540,6 +540,29 @@ PATCHES["fmrs"] = {
                   (0x60006E7A, bytes.fromhex("a6484038"), "rs_kit"), (0x6000443C, *_APPB_POOL), (0x601017AC, *_APPB_POOL)],
     },
 }
+
+# FM hi-hats on CH and OH pad 6 (patches/fmhh, docs/FMHH.md, issue #7), the same way as fmrs. They use its hook sites and its memory, so "fmrs-fmhh" is a patch too.
+def _fmhh(tail, selectors, doc):
+    kit = [(at, bytes.fromhex("052c00d3"), sym) for at, sym in selectors] + \
+          [(at + 4, bytes.fromhex("0024") + ldr, bytes.fromhex("00bf") + ldr) for (at, sym), ldr in
+           zip(selectors, (bytes.fromhex(x) for x in ("b94e", "ca4d", "844e")))]
+    return {
+        "doc": doc,
+        "payload": f"patches/fmhh/payload{tail}.json",
+        "allowed": [FMRS_IMAGE],
+        "keep": [],
+        "sites": [(0x6001AB40, bytes.fromhex("50f82400"), "pad6_last"), (0x600510E4, thumb_bl(0x600510E4, 0x6000F844), "pad6_read"), _addon_pool],
+        "b": {
+            "payload": f"patches/fmhh/payload{tail}_b.json",
+            "allowed": [FMRS_B_IMAGE],
+            "keep": [],
+            "sites": kit + [(0x60006E7A, bytes.fromhex("a6484038"), "pad6_kit"), (0x6000443C, *_APPB_POOL), (0x601017AC, *_APPB_POOL)],
+        },
+    }
+_HH_SELECT = [(0x60008504, "ch_select"), (0x60008918, "oh_select")]
+PATCHES["fmhh"] = _fmhh("", _HH_SELECT, "FM closed and open hi-hat on CH and OH pad 6, an experiment (docs/FMHH.md)")
+PATCHES["fmrs-fmhh"] = _fmhh("_fmrs_fmhh", _HH_SELECT + [(0x600081AE, "rs_select")],
+                             "FM clave on RS pad 6 and FM hi-hats on CH and OH pad 6 (docs/FMHH.md)")
 
 # MIDI monitor, a research tool (patches/midimon/midimon.c, docs/MIDIMON.md): SysEx requests
 # F0 7D 54 38 ... read the unit's memory and its trace. The stock SysEx dispatcher's first call
@@ -713,7 +736,7 @@ def apply_all(app, names, tables=None):
         mine = [(r["addr"], r["addr"] + len(r["data"]) // 2) for r in load_payload(PATCHES[name])["regions"]]
         if any(lo < h and l < hi for lo, hi in mine for l, h in used):
             sys.exit(f"{name}: its code uses the same free memory as a patch before it: these patches "
-                     "cannot be combined (efx + fxcc: use efx-fxcc; fmbd + fmsd: use fmbd-fmsd)")
+                     "cannot be combined (efx + fxcc: use efx-fxcc; fmbd + fmsd: use fmbd-fmsd; fmrs + fmhh: use fmrs-fmhh)")
         used += mine
         app = apply(app, PATCHES[name], tables)
     return app

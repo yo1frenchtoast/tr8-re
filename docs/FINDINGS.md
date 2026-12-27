@@ -1714,6 +1714,19 @@ stock firmware does with that kit after a reflash.
 DECAY `0x63`, LEVEL `0x64`. For tone 3 they write `C016` (-0.5 to 1), `C017` (1.5 to -0.75; also `C015`) and `C014` (0 to 0.063). andrdobr666 found the two sites and the way to a sixth tone
 (tr8-samples); `fmrs` uses them (FMRS.md).
 
+**CH and OH on the second processor.** Five tones each [code]. Records: CH `0x60039E60` (DSP `0x3D00`, 105 to 137 instructions), OH `0x60039E88` (`0x5900`, 118 to 176). Limit checks of the tone change:
+`0x60008504` (CH), `0x60008918` (OH) (andrdobr666, tr8-samples; read again here); the kit load has the tones at `sp+0x1C` and `sp+0x20`. Knobs, tone 5, for 0, 128, 255 [code, set functions in emulation]:
+
+| Knob | CH | OH |
+|---|---|---|
+| TUNE | `C026` -0.8, 0.0015, 0.5 (also `C027`, `C028`) | `C037`, the same values (also `C038`, `C039`) |
+| DECAY | `C025` 0.99909, 0.99939, 0.99969 | `C036` 0.00042, 0.00025, 0.00003 (also `C035`) |
+| LEVEL | `C029` 0, 0.0317, 0.0631 | `C03A`, the same values |
+
+**CH cuts OH inside the OH program** [code]: all five OH programs read the trigger of CH (`6012`) beside their own (`6013`). OH tone 2 sets its output to 0 on a CH trigger; on the unit it falls to silence
+within about 10 ms, also with the CH LEVEL at 0. OH tone 1 fades out in about 150 ms after a CH [unit, 2026-12-27].
+The stock hi-hats follow the velocity much less than RS or BD: 13 to 17 dB from velocity 20 to 127, 38 dB for RS tone 3 [unit] (table in FMHH.md).
+
 ### More engine calls and effects
 
 **Effects to engine calls** [unit, 2026-12-05, `eng` and `prm` trace while the owner changed the

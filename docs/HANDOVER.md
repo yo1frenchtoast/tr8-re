@@ -6,7 +6,7 @@ working rules the owner gave, and the successes and failures with their causes. 
 repeat the firmware facts ([FINDINGS.md](FINDINGS.md)), the developer guide
 ([DEVELOPING.md](DEVELOPING.md)) or the feature documents; it points to them.
 
-Last update: 2026-12-27. Update it at the end of each piece of work (section 9).
+Last update: 2026-12-28. Update it at the end of each piece of work (section 9).
 
 ## 1. Where things are
 
@@ -47,6 +47,7 @@ Last update: 2026-12-27. Update it at the end of each piece of work (section 9).
 | FM snare drum (`fmsd`), an experiment, issue #7 | `beta/fm-bd` (2026-12-27; local `beta/fm-sd` is the same commit) | SD pad 8 = our own DSP program, stock tones kept (builds 61 to 63; journal 6.42); in the public beta (FMSD.md) | Builds 57, 58 and 60 on the unit; sound and level accepted by the owner | yesfuckingplease (FM), wtkdwc (issue #7) |
 | FM bass drum (`fmbd`), an experiment, issue #7 | `beta/fm-bd` (pushed 2026-12-27, <https://yo1frenchtoast.github.io/tr8-re/beta/fm-bd/>) | BD pad 8 = our own DSP program, stock tones kept (builds 61 to 63; journal 6.42); in the public beta (FMBD.md). BD pad 9 = industrial drum, build 64, on the unit, in the public beta (journal 6.44) | Build 56 on the unit 2026-12-27: all checks pass by measurement, 10-minute test included; the owner hears it work normally, no click | wtkdwc (request), yesfuckingplease (FM idea); made possible by cold-inferno and enorrmann |
 | FM clave and bell (`fmrs`), an experiment, issue #7 | `beta/fm-bd` (2026-12-27) | RS pad 6 = our own DSP program, a sixth tone on the second processor (FMRS.md, journal 6.45); in the public beta | Builds 65 and 66 on the unit; sound, kit change and power cycle accepted by the owner | yesfuckingplease (FM), wtkdwc (issue #7); method by andrdobr666 (tr8-samples) |
+| FM hi-hats (`fmhh`, `fmrs-fmhh`), an experiment, issue #7 | `beta/fm-sd` (local, 2026-12-27) | CH and OH pad 6 = our own DSP programs, CH cuts OH (FMHH.md, journal 6.47) | Build 67 on the unit; sound, kit change and power cycle accepted by the owner | yesfuckingplease (FM), wtkdwc (issue #7); method by andrdobr666 (tr8-samples) |
 | Pads of your choice for the hidden delay types (`efx-pick` table) | `main` (v1.6; made on `beta/efx-pick`, then `beta/efx`) | Owner's idea (2026-12-06): the type of each DELAY pad 9-16 is chosen at build time. `efx_pick` = 8 bytes in the efx payload (32 bytes now, 200 with fxcc); `tables` in the patch spec and in `site/patches.json`; `--efx-pick` in the patcher; a list per pad under the cards in the flasher (EN/FR, kept in the browser). Effect sheets page (claude.ai, private) to collect the descriptions | Emulation (`emu_efx_pads.py --pick`, `site_check.mjs` with a table and two refusals); flasher seen in headless Firefox. Build 39 = `efx-fxcc-midimon --efx-pick 16,9,10,11,13,14,15,8` (pads 9 and 16 swapped) passed on the owner's unit 2026-12-11: table read by the monitor, pad values traced, pad 9 = type 16 and pad 16 = type 8 measured in the USB capture (EFX.md) | (owner) |
 | Solo (`solo`), issue #9 | `main` (v1.8, 2026-12-21) | Add-on: INST PLAY/REC, TAP + step 16 = SOLO mode, pads 1-11 solo, CLEAR + step 16 clears; on top of the stock mutes (docs/SOLO.md) | Builds 47, 48 and 49 passed on the unit | yesfuckingplease (issue #9) |
 | Steady timing over USB (`usbmidi`) | `main` (v1.11, 2026-12-27) | Add-on without a gesture: no 200 ms waits when nobody reads the USB MIDI (USBMIDI.md) | Build 58: timing passed on the unit; DAW clock, cable and DIN open | amplogik found the cause (tr8-bridge) |
@@ -1071,6 +1072,26 @@ is the cross-cutting summary, with what each failure teaches.
 - Build 66 on the unit [unit]: weak notes within 0.7 dB of RS tone 3. Sound, kit change and power cycle accepted by the owner [unit, owner].
 - At the owner's request, the public beta has pad 9 and this sound since 2026-12-27. Announced on issue #7 the same day
   (<https://github.com/yo1frenchtoast/tr8-re/issues/7#issuecomment-8131831976>). Open: a unit with the 7X7. Next idea: CH/OH.
+
+### 6.46 FM hi-hats: feasibility (2026-12-27)
+
+- **Verdict: possible** (built: 6.47). A sixth tone for CH and for OH, with the method of 6.45, without a stock tone replaced. Facts in FINDINGS ("CH and OH on the second processor").
+- Choke: our OH program must read `6012` itself, as Roland's do. Nothing to patch on the ARM side.
+- Sound: separate FM pairs give isolated lines, so a bell. Two operators that modulate each other (depth 3), into a third at 7.3 kHz, a high-pass at 5 kHz and a low-pass at 10 kHz give a dense
+  spectrum: flatness 0.22, stock OH tones 0.22 and 0.30, but brighter above 12 kHz [numpy model, not the DSP].
+- Size estimate from `fmrs` (about 12 instructions per operator): 100 to 120 instructions; the longest stock programs have 137 (CH) and 176 (OH). To check with the real program.
+- Knobs of tone 5 for both: LEVEL has the scale of RS tone 3.
+- `fmrs` already uses the kit-load hook and the panel hook: the hi-hats need a common version of both, and patches `fmhh` and `fmrs-fmhh`.
+- Stock levels on the unit [unit], loudest 100 ms, K-weighted, knobs in the middle: CH 1 -49.9, CH 2 -52.5, OH 1 -41.5, OH 2 -47.9.
+
+### 6.47 FM hi-hats on CH and OH pad 6 (2026-12-27)
+
+- Built as 6.46 describes, after the owner accepted the sound of the model. One source for both drums (`patches/fmhh/fmhh.s`, `hh.py`). `patches/fmhh/build.py` makes `fmhh` and `fmrs-fmhh`;
+  `fmrs` alone keeps its own code, which has run on the unit.
+- **Measure the stock velocity curve before a new voice:** the first version used the curve of the clave, and its weak hits would have been 15 to 20 dB too quiet. The stock hi-hats are much flatter.
+- **Pitfall found by the test with full cells:** filters without a limit gave a burst of 19 (full scale: 1) in emulation when the memory still had another tone's values. The output is now limited.
+- **Pitfall:** the assembler refuses constants of 512 and more; use two multiplications.
+- Build 67 on the owner's unit [unit]: levels, lengths, choke, tone changes and loaded play pass (FMHH.md, "Results"). Sound, kit change and power cycle accepted by the owner [unit, owner, 2026-12-28]. Open: a unit with the 7X7; the public beta does not have the hi-hats yet.
 
 ## 7. External sources
 

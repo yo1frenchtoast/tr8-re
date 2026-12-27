@@ -16,7 +16,7 @@
 #           ended. -j 1 runs the jobs one after the other, each line as it comes.
 #   --only LIST    only these jobs: a comma-separated list of job names, globs on job names
 #           ('kitlock-*') or sections (motion, motion2, solo, fxfocus, usbmidi, poly, chain, cond, kitlink, kitlock, efx,
-#           fxcc, addon, midimon, cpuprobe, fmbd, fmsd, fmrs, combo, probe, periph, tools, credits, site)
+#           fxcc, addon, midimon, cpuprobe, fmbd, fmsd, fmrs, fmhh, combo, probe, periph, tools, credits, site)
 #   --changed REF  only the jobs that concern the files changed since REF (commits, staged,
 #           unstaged and new files). The function changed_sections below maps a file to its
 #           sections; a file that every build uses (tr8patch.py, the header...) selects all.
@@ -295,15 +295,33 @@ j_fmrs() {        # RS plays on the second processor: its image has the program 
     also "pad 6" emu_fmpad.py work/patched_fmrs/appA.bin work/patched_stock/appA.bin rs
 }
 job fmrs          "fmrs"             j_fmrs
-j_fmrs_full() {   # with every other mod, the FM drums included
-    local f=poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2__solo__fxfocus__usbmidi__fmbd_fmsd__fmrs
-    build "work/TR8_UPD_$f.BIN" "work/patched_$f" --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2 --patch solo --patch fxfocus --patch usbmidi --patch fmbd-fmsd --patch fmrs
-    printf '%-14s ' "every mod + fmrs"; $PY tests/emu_fmrs.py "work/patched_$f/appB.bin" work/patched_stock/appB.bin | show
-    printf '%-14s ' "  pads";          $PY tests/emu_fmpad.py "work/patched_$f/appA.bin" work/patched_stock/appA.bin bd sd rs | show
+j_fmhh() {        # the FM hi-hats alone, then with the clave (their code is common)
+    build work/TR8_UPD_fmhh.BIN work/patched_fmhh --patch fmhh
+    printf '%-14s ' fmhh; $PY tests/emu_fmhh.py work/patched_fmhh/appB.bin work/patched_stock/appB.bin work/patched_fmhh/appA.bin work/patched_stock/appA.bin | show
+    also "pad 6" emu_fmpad.py work/patched_fmhh/appA.bin work/patched_stock/appA.bin ch oh
 }
-job addon-fmrs-full "fmrs addon"      j_fmrs_full
+job fmhh          "fmhh"             j_fmhh
+j_fmrs_fmhh() {
+    build work/TR8_UPD_fmrs_fmhh.BIN work/patched_fmrs_fmhh --patch fmrs-fmhh
+    printf '%-14s ' fmrs-fmhh; $PY tests/emu_fmhh.py work/patched_fmrs_fmhh/appB.bin work/patched_stock/appB.bin rs work/patched_fmrs_fmhh/appA.bin work/patched_stock/appA.bin | show
+    also "pad 6" emu_fmpad.py work/patched_fmrs_fmhh/appA.bin work/patched_stock/appA.bin rs ch oh
+}
+job fmrs-fmhh     "fmrs fmhh"        j_fmrs_fmhh
+j_fmhh_full() {   # with every other mod, all the FM drums included
+    local f=poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2__solo__fxfocus__usbmidi__fmbd_fmsd__fmrs_fmhh
+    build "work/TR8_UPD_$f.BIN" "work/patched_$f" --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2 --patch solo --patch fxfocus --patch usbmidi --patch fmbd-fmsd --patch fmrs-fmhh
+    printf '%-14s ' "every mod + fmrs-fmhh"; $PY tests/emu_fmhh.py "work/patched_$f/appB.bin" work/patched_stock/appB.bin rs | show
+    printf '%-14s ' "  pads";          $PY tests/emu_fmpad.py "work/patched_$f/appA.bin" work/patched_stock/appA.bin bd sd rs ch oh | show
+}
+job addon-fmhh-full "fmrs fmhh addon"  j_fmhh_full
 site_ref work/TR8_UPD_fmrs.BIN --patch fmrs
-site_ref work/TR8_UPD_poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2__solo__fxfocus__usbmidi__fmbd_fmsd__fmrs.BIN --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2 --patch solo --patch fxfocus --patch usbmidi --patch fmbd-fmsd --patch fmrs
+site_ref work/TR8_UPD_fmhh.BIN --patch fmhh
+site_ref work/TR8_UPD_poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2__solo__fxfocus__usbmidi__fmbd_fmsd__fmrs_fmhh.BIN --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2 --patch solo --patch fxfocus --patch usbmidi --patch fmbd-fmsd --patch fmrs-fmhh
+j_fmhh_midimon() {
+    run fmrs-fmhh-midimon patched_fmrs_fmhh_midimon emu_midimon.py
+    also fmhh emu_fmhh.py work/patched_fmrs_fmhh_midimon/appB.bin work/patched_stock/appB.bin rs
+}
+job fmrs-fmhh-midimon "fmrs fmhh midimon" j_fmhh_midimon
 j_fmrs_midimon() {
     run fmrs-midimon patched_fmrs_midimon emu_midimon.py
     also fmrs emu_fmrs.py work/patched_fmrs_midimon/appB.bin work/patched_stock/appB.bin

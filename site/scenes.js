@@ -505,6 +505,9 @@ export const SCENES = {
   fmrs: fmDrum("RS", 6, "the FM clave", "la clave FM", (i) => [0, 3, 6, 10, 12].includes(i), [
     ["rsdecay", both("DECAY left: a dry clave", "DECAY à gauche : une clave sèche"), both("DECAY right: a bell", "DECAY à droite : une cloche")],
     ["rstune", ...LOW_HIGH]]),
+  fmhh: fmDrum("OH", 6, "the FM open hi-hat", "le charley ouvert FM", (i) => i % 4 === 2, [
+    ["ohdecay", both("DECAY left: short", "DECAY à gauche : court"), both("DECAY right: long", "DECAY à droite : long")],
+    ["ohtune", ...LOW_HIGH]]),
   fxfocus: [fxStart(), fxHold(), fxBoth(), fxRelease()],
   solo: [soloStart(), soloMode(), soloChoose(), soloLeave(), soloClear()],
   chain: [makeBars(), recordBars(), makeB(), playSides(), watchBars(), otherPattern()],

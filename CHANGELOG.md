@@ -44,6 +44,13 @@ found how to add a tone on the second processor (tr8-samples); [cold-inferno](ht
 - **New, experimental:** RS pad 6 selects an FM percussion: DECAY goes from a dry clave to a bell. Every original sound stays. Unit: 2026-12-27, one TR-8 without the 7X7, by measurement and by ear.
 - The patcher and the web flasher can now change the image of the second processor.
 
+### FM hi-hats, experiment ([docs/FMHH.md](docs/FMHH.md))
+
+Same idea and request ([yesfuckingplease](https://github.com/yesfuckingplease), [wtkdwc](https://github.com/wtkdwc), issue #7), with the method of [andrdobr666](https://github.com/andrdobr666)
+(Andrei Dabrakou, tr8-samples), and made possible by [cold-inferno](https://github.com/cold-inferno) and [enorrmann](https://github.com/enorrmann).
+
+- **New, experimental:** CH pad 6 and OH pad 6 select a closed and an open FM hi-hat with a metallic sound. CH cuts OH. Every original sound stays. Unit: 2026-12-27, one TR-8 without the 7X7, by measurement and by ear.
+
 ### Other changes
 
 - MIDI monitor (developer tool): press and release the panel's buttons by MIDI ([docs/MIDIMON.md](docs/MIDIMON.md)). Unit: 2026-12-27.

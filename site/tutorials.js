@@ -164,6 +164,58 @@ export const TUTORIALS = {
     },
   },
 
+  fmhh: {
+    doc: "docs/FMHH.md",
+    en: {
+      tab: "FM hi-hats",
+      intro: "CH pad 6 and OH pad 6 select two FM hi-hats that the TR-8's second sound chip calculates live.",
+      steps: [
+        "Turn your speakers down for the first try. Press [[INST]] (DRUM SELECT), then the [[OH]] button, then pad [[6]].",
+        "Do the same for CH: [[CH]], then pad [[6]].",
+        "Start a pattern with CH and OH steps: each CH step cuts the open hi-hat.",
+        "Turn [[DECAY]] for the length and [[TUNE]] for the pitch.",
+        "To go back to another sound, press [[INST]], the instrument and its pad, for example [[1]].",
+      ],
+      gestures: [
+        ["[[INST]], [[CH]], pad [[6]]", "The FM closed hi-hat"],
+        ["[[INST]], [[OH]], pad [[6]]", "The FM open hi-hat"],
+        ["[[TUNE]], [[DECAY]]", "Pitch, length"],
+        ["[[LEVEL]]", "As on the original sounds"],
+      ],
+      notes: [
+        "All the original sounds stay, with or without the 7X7 expansion. If you flash without this mod, choose another sound in the kits set to pad 6: they play sound 1.",
+        "The FM open hi-hat is cut by CH whatever the sound of CH.",
+        "Experimental: they ran on one TR-8 only, without the 7X7, and were checked by measurement and by ear.",
+        "If the sound stops or the unit hangs: hold step [[1]] at power-on and flash Roland's original file.",
+        "Tell us how they sound in issue #7.",
+      ],
+    },
+    fr: {
+      tab: "Charleys FM",
+      intro: "Le pad 6 de CH et le pad 6 de OH choisissent deux charleys FM que la seconde puce sonore de la TR-8 calcule en direct.",
+      steps: [
+        "Baissez vos enceintes pour le premier essai. Appuyez sur [[INST]] (DRUM SELECT), puis sur le bouton [[OH]], puis sur le pad [[6]].",
+        "Faites de même pour CH : [[CH]], puis le pad [[6]].",
+        "Lancez un pattern avec des pas de CH et de OH : chaque pas de CH coupe le charley ouvert.",
+        "Tournez [[DECAY]] pour la longueur et [[TUNE]] pour la hauteur.",
+        "Pour revenir à un autre son, appuyez sur [[INST]], l'instrument et son pad, par exemple [[1]].",
+      ],
+      gestures: [
+        ["[[INST]], [[CH]], pad [[6]]", "Le charley fermé FM"],
+        ["[[INST]], [[OH]], pad [[6]]", "Le charley ouvert FM"],
+        ["[[TUNE]], [[DECAY]]", "Hauteur, longueur"],
+        ["[[LEVEL]]", "Comme sur les sons d'origine"],
+      ],
+      notes: [
+        "Tous les sons d'origine restent, avec ou sans l'extension 7X7. Si vous flashez sans ce mod, choisissez un autre son dans les kits réglés sur le pad 6 : ils jouent le son 1.",
+        "Le charley ouvert FM est coupé par CH quel que soit le son de CH.",
+        "Expérimental : ils ont tourné sur une seule TR-8, sans le 7X7, vérifiés par des mesures et à l'oreille.",
+        "Si le son s'arrête ou si la machine se bloque : maintenez le pas [[1]] à l'allumage et reflashez le fichier d'origine de Roland.",
+        "Dites-nous comment ils sonnent dans l'issue #7.",
+      ],
+    },
+  },
+
   fmsd: {
     doc: "docs/FMSD.md",
     en: {
