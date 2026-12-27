@@ -1069,7 +1069,8 @@ is the cross-cutting summary, with what each failure teaches.
 - Build 65 on the owner's unit [unit]: all 11 instruments sound, levels within 1.2 dB of RS tone 3 at most settings, tone changes and play pass (FMRS.md, "Results").
 - **Pitfall:** a lower limit on the level of a hit (0.125) made the weak steps with ACCENT 0 10 dB too loud. Build 66 lowers it to 0.0078. Test strength 0.5 in the emulator before a build.
 - Build 66 on the unit [unit]: weak notes within 0.7 dB of RS tone 3. Sound, kit change and power cycle accepted by the owner [unit, owner].
-- At the owner's request, the public beta has pad 9 and this sound since 2026-12-27. Open: a unit with the 7X7; an announcement on issue #7. Next idea: CH/OH.
+- At the owner's request, the public beta has pad 9 and this sound since 2026-12-27. Announced on issue #7 the same day
+  (<https://github.com/yo1frenchtoast/tr8-re/issues/7#issuecomment-8131831976>). Open: a unit with the 7X7. Next idea: CH/OH.
 
 ## 7. External sources
 
