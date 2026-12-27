@@ -1025,7 +1025,7 @@ is the cross-cutting summary, with what each failure teaches.
   my test: use the ACCENT level (CC 71), and read the strength at P[0x4E] after each measurement, because the knob can move the value back. The stored copy of a pattern follows at the next STOP.
 - 6.41 said that such a kit plays Roland's tone 8 after a stock reflash: true with the 7X7 only; without it, tone 1.
 - Open: kit change by the owner, lights and sound by the owner, a unit with the 7X7, stock reflash.
-- Public beta updated with build 63's code and announced on issue #7, with the owner's agreement (2026-12-27).
+- Public beta updated with build 63's code and announced on issue #7 (<https://github.com/yo1frenchtoast/tr8-re/issues/7#issuecomment-8129991920>), with the owner's agreement (2026-12-27).
 
 ## 7. External sources
 
