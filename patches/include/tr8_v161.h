@@ -536,6 +536,25 @@ typedef void (*tr8_mute_gain_fn)(void *ctx, unsigned mask);
 typedef int (*tr8_void_int_fn)(void);
 #define TR8_FN_TICK_POLL ((tr8_void_int_fn)0x60008C99)           /* [code] FUN_60008C98          */
 
+/* ---------------------------------------------------------------- USB MIDI send */
+
+/* The send side of USB MIDI: a ring of 32 packets that the USB interrupt empties. The two send
+ * functions (FUN_600087C6 one packet, FUN_600087E0 several) first ask FUN_600087A4, at 0x600087CA and
+ * 0x600087E6; 0 = do not send. FINDINGS section 10, "USB-MIDI send". */
+typedef struct {
+    uint8_t  open;           /* 0 after a timeout; the USB interrupt sets it */
+    uint8_t  pad0[3];
+    uint32_t wr, rd;         /* addresses in the ring; equal = empty */
+    uint8_t  waiting;        /* 1 while a task waits because the ring is full */
+} tr8_usbmidi_ring;
+#define TR8_USBMIDI_RING ((volatile tr8_usbmidi_ring *)0x60129A34)   /* [code] */
+#define TR8_USBMIDI_RING_START 0x20004514u                           /* [code] */
+#define TR8_USBMIDI_RING_BYTES 0x80u                                 /* [code] */
+#define TR8_FN_USB_READY ((tr8_void_int_fn)0x600087A5)           /* [code] FUN_600087A4          */
+/* uITRON get_tim through its wrapper in the image: word 1 = the time in ms. */
+typedef int (*tr8_get_tim_fn)(uint32_t *systim);
+#define TR8_FN_GET_TIM ((tr8_get_tim_fn)0x6004BA2B)              /* [code]                       */
+
 /* ---------------------------------------------------------------- control ids */
 
 enum {

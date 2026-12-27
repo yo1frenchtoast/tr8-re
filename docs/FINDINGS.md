@@ -1841,13 +1841,20 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
   each port bit: bit 2 to `FUN_60006AAC` (the MIDI UART queue, the DIN jack), bits 0 and 1 to
   `FUN_600087E0`, bit 3 to `FUN_60005100`. Each send asserts (hangs) above 0x56 packets
   (`SIZE_OF_MIDI2PMIDI_BUF`, `midi_tx.cpp`).
-- **USB-MIDI send** [code]. `FUN_600087E0(any, packets, count)` returns 0 when USB is not ready.
-  Otherwise, when bit 2 of `0x40010124` (or `0x4001012C`, chosen by bits 20-21 of `0x4001017C`)
-  is set and `FUN_600521C4` returns non-zero (the ring is empty [hyp]), it writes packets directly to `0x40010190` (or `0x40010194`), as many as bits 21-29 of
-  `0x40010210` (or `0x40010218`) allow. The rest go to a ring of 32 packets at `0x20004514`
-  (`0x60129A34` holds its write and read pointers); when the ring is full it waits for a
-  semaphore, at most 200 ticks (what happens to the rest after a timeout was not read). So `0x40010000` is more than system control: a
-  USB device or a link to the second processor would fit [hyp].
+- **USB-MIDI send** [code]. `FUN_600087C6(any, packet)` sends one packet, `FUN_600087E0(any, packets, count)` several. Both return 0 when
+  USB is not ready (`FUN_600087A4`, called at `0x600087CA` and `0x600087E6`), then go to `0x60004440` and `0x600045AE`. The state is at `0x60129A34`: +0 open, +4 write and +8 read
+  address, +0xC a task waits. When bit 2 of `0x40010124` (or `0x4001012C`, chosen by bits 20-21 of `0x4001017C`) is set and the ring is
+  empty, packets go directly to `0x40010190` (or `0x40010194`), as many as bits 21-29 of `0x40010210` (or `0x40010218`) allow. The rest go
+  to a ring of 32 packets at `0x20004514`, which the USB interrupt (`0x6012EF7E`, `0x6012EFEE`) empties. When the ring is full, the send waits for a semaphore, at most 200 ticks of 1 ms.
+  After a timeout the ring is emptied (`FUN_600521D8`) and the link marked as closed (+0 = 0): the send of several packets then returns 0; the send of one packet
+  clears the FIFO, writes its packet there and lets the interrupt open the link again.
+  All callers hold the MIDI output's semaphore (`0x60280628`) meanwhile. So `0x40010000` is more than system control: it also holds the USB device.
+- **The sequencer is late when nobody reads the USB MIDI** [unit, 2026-12-27]. amplogik described the cause in
+  [tr8-bridge](https://github.com/amplogik/tr8-bridge). A pattern on the internal clock, USB connected to Linux, 12 s for each case, sound from
+  the USB audio: with a program that reads a USB MIDI port, the hits are 479-481 ms apart; with no reader, 358-684 ms. Both cases were repeated with the same result.
+  One reader on one of the two ports is enough. The longest gap is one wait of 200 ms more than the normal 480 ms. The wait above, again and again, is the cause
+  [code; emulation: 7.4 s of waits in 20 s of MIDI clock].
+  Without a patch on Linux: `amidi -p hw:CARD,0,0 -d > /dev/null`, or tr8-bridge. With one: [USBMIDI.md](USBMIDI.md).
 - **Buffers seen in TCM** [unit, 2026-12-05, with `watch`]. Two areas of USB-MIDI packets change
   with every message: the ring above (`0x20004514`-`0x20004593`) and a 4 KB ring at
   `0x200047E4`-`0x200057E3` with clock (`1F F8`), active sensing (`0F FE`) and CC packets
@@ -1983,7 +1990,7 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
 - **Add-on region (`efx`, `fxcc`, `motion2`, `solo`, `fxfocus`; after v1.6).** `0x60290988`-`0x602A0987`
   (64 KB) above the 64 KB, with the RTOS pool start moved to `0x602A0988`. Its parts:
   `0x60290988` efx and fxcc (256 bytes), `0x60290A88` motion v2 (36 KB; its payload ends at
-  `0x60298F1D`), `0x60299A88` free (25856 bytes; `ADDON_FREE`), `0x6029FF88` solo
+  `0x60298F1D`), `0x60299A88` free (25600 bytes; `ADDON_FREE`), `0x6029FE88` USB MIDI timing (256 bytes; `USBMIDI_IMAGE`), `0x6029FF88` solo
   (1 KB; `SOLO_IMAGE`), `0x602A0388` FX focus (1 KB; `FXFOCUS_IMAGE`), `0x602A0788` free
   (512 bytes). Its patches have their own hook sites
   and are applied after any other build (`ADDON_IMAGE` in `tools/tr8patch.py`; DEVELOPING.md,

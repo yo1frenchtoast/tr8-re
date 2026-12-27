@@ -1,5 +1,5 @@
 // Tutorials shown in the "Use your mods" section, one per feature (the "provides" names of
-// patches.json). Source: docs/MOTION.md, docs/MOTION2.md, docs/SOLO.md, docs/FXFOCUS.md, docs/FMBD.md, docs/POLY.md, docs/CHAIN.md, docs/COND.md ("Use"); keep
+// patches.json). Source: docs/MOTION.md, docs/MOTION2.md, docs/SOLO.md, docs/FXFOCUS.md, docs/USBMIDI.md, docs/FMBD.md, docs/FMSD.md, docs/POLY.md, docs/CHAIN.md, docs/COND.md ("Use"); keep
 // them in step.
 // Markup in the strings: [[X]] is a button or control on the TR-8, {{X}} is display text.
 
@@ -104,6 +104,84 @@ export const TUTORIALS = {
         "Expérimental : elle a tourné sur une seule TR-8, dix minutes de lecture sans problème, et a été vérifiée par des mesures et à l'oreille. Sur cette TR-8, elle tournait sans les autres mods ; les combinaisons sont vérifiées en émulation seulement.",
         "Si le son s'arrête ou si la machine se bloque : maintenez le pas [[1]] à l'allumage et reflashez le fichier d'origine de Roland.",
         "Dites-nous comment elle sonne dans l'issue #7.",
+      ],
+    },
+  },
+
+  fmsd: {
+    doc: "docs/FMSD.md",
+    en: {
+      tab: "FM snare drum",
+      intro: "SD tone 2 is an FM snare drum that the TR-8's sound chip calculates live.",
+      steps: [
+        "Turn your speakers down for the first try. Press [[INST]] (DRUM SELECT), then the [[SD]] button, then pad [[2]].",
+        "Start a pattern with some SD steps.",
+        "Turn the SD [[SNAPPY]] knob: left is the shell alone, right has the most noise.",
+        "Turn [[TUNE]] for the pitch and [[DECAY]] for the length.",
+        "To go back to another sound, press [[INST]], [[SD]] and its pad, for example [[1]].",
+      ],
+      gestures: [
+        ["[[INST]], [[SD]], pad [[2]]", "The FM snare drum"],
+        ["SD [[SNAPPY]]", "Amount of noise"],
+        ["SD [[TUNE]], [[DECAY]]", "Pitch, length"],
+        ["SD [[LEVEL]], [[COMP]]", "As on the original sounds"],
+      ],
+      notes: [
+        "It replaces the original SD tone 2. Your kits that use that tone play the FM snare while this mod is installed; the original sound comes back when you flash without it.",
+        "Its level is that of the original SD tone 2, which is about 10 dB louder than SD tone 1.",
+        "Experimental: it ran on one TR-8 only and was checked by measurement and by ear, with the FM bass drum and the steady USB timing; the other combinations are checked in emulation only.",
+        "If the sound stops or the unit hangs: hold step [[1]] at power-on and flash Roland's original file.",
+        "Tell us how it sounds in issue #7.",
+      ],
+    },
+    fr: {
+      tab: "Caisse claire FM",
+      intro: "Le son SD 2 est une caisse claire FM que la puce sonore de la TR-8 calcule en direct.",
+      steps: [
+        "Baissez vos enceintes pour le premier essai. Appuyez sur [[INST]] (DRUM SELECT), puis sur le bouton [[SD]], puis sur le pad [[2]].",
+        "Lancez un pattern qui contient des pas de SD.",
+        "Tournez le potard [[SNAPPY]] de la SD : à gauche, le fût seul ; à droite, le plus de bruit.",
+        "Tournez [[TUNE]] pour la hauteur et [[DECAY]] pour la longueur.",
+        "Pour revenir à un autre son, appuyez sur [[INST]], [[SD]] et son pad, par exemple [[1]].",
+      ],
+      gestures: [
+        ["[[INST]], [[SD]], pad [[2]]", "La caisse claire FM"],
+        ["[[SNAPPY]] de la SD", "Quantité de bruit"],
+        ["[[TUNE]], [[DECAY]] de la SD", "Hauteur, longueur"],
+        ["[[LEVEL]], [[COMP]] de la SD", "Comme sur les sons d'origine"],
+      ],
+      notes: [
+        "Elle remplace le son SD 2 d'origine. Vos kits qui utilisent ce son jouent la caisse claire FM tant que ce mod est installé ; le son d'origine revient quand vous flashez sans lui.",
+        "Son niveau est celui du son SD 2 d'origine, environ 10 dB plus fort que le son SD 1.",
+        "Expérimental : elle a tourné sur une seule TR-8, vérifiée par des mesures et à l'oreille, avec la grosse caisse FM et le rythme stable en USB ; les autres combinaisons sont vérifiées en émulation seulement.",
+        "Si le son s'arrête ou si la machine se bloque : maintenez le pas [[1]] à l'allumage et reflashez le fichier d'origine de Roland.",
+        "Dites-nous comment elle sonne dans l'issue #7.",
+      ],
+    },
+  },
+
+  usbmidi: {
+    doc: "docs/USBMIDI.md",
+    en: {
+      tab: "Steady USB timing",
+      intro: "The pattern stays even when USB is connected. There is nothing to set.",
+      steps: ["Connect the USB cable and press [[START/STOP]]. The pattern plays evenly, also when no program on the computer uses the TR-8."],
+      gestures: [["No gesture", "The mod is always active"]],
+      notes: [
+        "Without this mod, the sequencer waits up to 200 ms, again and again, when nothing on the computer reads the TR-8's MIDI.",
+        "When a program on the computer reads the MIDI, nothing changes: notes, clock and SysEx arrive as before.",
+        "A long SysEx that no program reads can still cause one wait.",
+      ],
+    },
+    fr: {
+      tab: "Rythme stable USB",
+      intro: "Le pattern reste régulier quand l'USB est branché. Il n'y a rien à régler.",
+      steps: ["Branchez le câble USB et appuyez sur [[START/STOP]]. Le pattern joue régulièrement, même si aucun programme de l'ordinateur n'utilise la TR-8."],
+      gestures: [["Aucun geste", "Le mod est toujours actif"]],
+      notes: [
+        "Sans ce mod, le séquenceur attend jusqu'à 200 ms, encore et encore, quand rien sur l'ordinateur ne lit le MIDI de la TR-8.",
+        "Quand un programme de l'ordinateur lit le MIDI, rien ne change : notes, horloge et SysEx arrivent comme avant.",
+        "Un long SysEx qu'aucun programme ne lit peut encore causer une attente.",
       ],
     },
   },

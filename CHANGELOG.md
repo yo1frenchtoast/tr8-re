@@ -20,13 +20,40 @@ Idea of an FM engine by [yesfuckingplease](https://github.com/yesfuckingplease),
 - **New, experimental:** BD tone 3 becomes a two-operator FM bass drum that the sound chip calculates live. ATTACK = amount of FM.
   It replaces the original BD tone 3. Unit: 2026-12-27, one TR-8, by measurement and by ear, without the other mods.
 
+- The bass drum's level now follows DECAY and the velocity as the original BD tone 3 does (the first beta was up to 6 dB too loud at
+  both ends of DECAY). Unit: 2026-12-27.
+
+### FM snare drum, beta ([docs/FMSD.md](docs/FMSD.md))
+
+Same idea and request ([yesfuckingplease](https://github.com/yesfuckingplease), [wtkdwc](https://github.com/wtkdwc), issue #7), made possible by
+[cold-inferno](https://github.com/cold-inferno) and [enorrmann](https://github.com/enorrmann). The recipe is that of the synthetic snare of Mutable Instruments
+Plaits by Emilie Gillet ([pichenettes](https://github.com/pichenettes)).
+
+- **New, experimental:** SD tone 2 becomes an FM snare drum. SNAPPY = noise. It replaces the original SD tone 2, at the same level. Unit:
+  2026-12-27, one TR-8, by measurement and by ear.
+
 ### Other changes
 
 - MIDI monitor (developer tool): press and release the panel's buttons by MIDI ([docs/MIDIMON.md](docs/MIDIMON.md)). Unit: 2026-12-27.
 - Web flasher: on a beta page, the links to the documents open the beta's own branch.
 
+## v1.11 (2026-12-27)
+
+The pattern now plays evenly when a computer is connected by USB.
+
+### Steady timing over USB ([docs/USBMIDI.md](docs/USBMIDI.md))
+
+Cause found by [amplogik](https://github.com/amplogik) ([tr8-bridge](https://github.com/amplogik/tr8-bridge)).
+
+- **New:** the sequencer keeps its timing when USB is connected and no program on the computer reads the TR-8's MIDI. The
+  stock firmware then waits up to 200 ms, again and again. An add-on, combines with every mod. Unit: 2026-12-27, by
+  measurement (480 ms between hits: 358-684 ms before, 479-481 ms with the mod). Not checked yet: a DAW's clock, the
+  USB cable removed while a pattern plays, DIN MIDI.
+
+### Other changes
+
 - Web flasher: a "New" tag in the list marks the mods added or extended in the last three releases
-  (bar chain, FX focus, solo, motion v2).
+  (now steady timing over USB, bar chain, FX focus).
 
 ## v1.10 (2026-12-26)
 

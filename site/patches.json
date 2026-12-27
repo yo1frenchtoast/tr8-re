@@ -2,7 +2,7 @@
  "app_sha256": "3685edab8bbeaef8752df9ef08a73a9fd2a2e69ba8210016132f6d141f6b452e",
  "app_name": "TR-8:Appli      18-0926_11:19:43",
  "version": "1.61",
- "release": "1.10",
+ "release": "1.11",
  "patches": {
   "motion": {
    "group": "cave",
@@ -15727,10 +15727,6 @@
    "short": {
     "en": "Knob values per step and recorded moves, kept with each pattern",
     "fr": "Valeurs de potards par pas et mouvements enregistr\u00e9s, gard\u00e9s avec chaque pattern"
-   },
-   "news": {
-    "en": "",
-    "fr": ""
    }
   },
   "solo": {
@@ -15868,10 +15864,6 @@
    "short": {
     "en": "Hear only the instruments you choose",
     "fr": "N'entendre que les instruments choisis"
-   },
-   "news": {
-    "en": "",
-    "fr": ""
    }
   },
   "fxfocus": {
@@ -16057,6 +16049,183 @@
    "short": {
     "en": "BD tone 3 becomes an FM drum: ATTACK = amount of FM",
     "fr": "Le son BD 3 devient une caisse FM : ATTACK = quantit\u00e9 de FM"
+   }
+  },
+  "fmsd": {
+   "group": "addon",
+   "provides": [
+    "fmsd"
+   ],
+   "status": "experimental",
+   "doc": "docs/FMSD.md",
+   "title": {
+    "en": "FM snare drum",
+    "fr": "Caisse claire FM"
+   },
+   "text": {
+    "en": "SD tone 2 becomes an FM snare drum, calculated live by the TR-8's sound chip. TUNE sets the pitch, SNAPPY the noise, DECAY the length. It replaces the original SD tone 2: a kit that uses that tone sounds different until you flash without this mod. Experimental: it ran on one TR-8 only. If the sound stops or the unit hangs, start with step [1] held and flash Roland's file again.",
+    "fr": "Le son SD 2 devient une caisse claire FM, calcul\u00e9e en direct par la puce sonore de la TR-8. TUNE r\u00e8gle la hauteur, SNAPPY le bruit, DECAY la longueur. Elle remplace le son SD 2 d'origine : un kit qui l'utilise sonne autrement tant que ce mod est install\u00e9. Exp\u00e9rimental : test\u00e9 sur une seule TR-8. Si le son s'arr\u00eate ou si la machine se bloque, allumez-la avec le pas [1] maintenu et reflashez le fichier de Roland."
+   },
+   "credits": [
+    {
+     "feature": "fmsd",
+     "doc": "docs/FMSD.md",
+     "name": "yesfuckingplease",
+     "login": "yesfuckingplease",
+     "role": {
+      "en": "Idea of an FM engine by",
+      "fr": "Id\u00e9e d'un moteur FM de"
+     }
+    },
+    {
+     "feature": "fmsd",
+     "doc": "docs/FMSD.md",
+     "name": "wtkdwc",
+     "login": "wtkdwc",
+     "role": {
+      "en": "Request for more drum engines by",
+      "fr": "Demande de nouveaux moteurs de batterie de"
+     }
+    },
+    {
+     "feature": "fmsd",
+     "doc": "docs/FMSD.md",
+     "name": "cold-inferno",
+     "login": "cold-inferno",
+     "role": {
+      "en": "DSP programs of the TR-8 found by",
+      "fr": "Programmes DSP de la TR-8 trouv\u00e9s par"
+     }
+    },
+    {
+     "feature": "fmsd",
+     "doc": "docs/FMSD.md",
+     "name": "enorrmann",
+     "login": "enorrmann",
+     "role": {
+      "en": "DSP instruction set, assembler and emulator by",
+      "fr": "Jeu d'instructions du DSP, assembleur et \u00e9mulateur de"
+     }
+    },
+    {
+     "feature": "fmsd",
+     "doc": "docs/FMSD.md",
+     "name": "Emilie Gillet",
+     "login": "pichenettes",
+     "role": {
+      "en": "Recipe of the synthetic snare (Mutable Instruments Plaits) by",
+      "fr": "Recette de la caisse claire synth\u00e9tique (Mutable Instruments Plaits) de"
+     }
+    }
+   ],
+   "sites": [
+    {
+     "addr": 1611185092,
+     "orig": "100b0000",
+     "repl": {
+      "bytes": "7c020000"
+     }
+    }
+   ],
+   "allowed": [
+    [
+     1611182216,
+     1611185048
+    ]
+   ],
+   "keep": [],
+   "regions": [
+    {
+     "section": ".dsp",
+     "addr": 1611182216,
+     "data": "71ff063ae21fe00f01a11660e02f030c04094c011e273004050852b80000b204ae47e128e08f030c030c4b014e01e03f30440409cff75313f2440508ca2e0400030c83c04d01e0cf0c0c02091080030a030a003000b01084e08f030c030c4f015201e02f9204040800c201001084030a04090000b4083044030a5839003410c1e07f030c060816c03400d275018000b8030a8b4f0280d0f1e03f030c030854010300c734c4b4041b5101e09fd0b0030a030c00345301e0bfe05f030c040956010780f07d030844dd0500475544d5041b5301e0bf50d1030a030c00345501e0df304504099a99594210c1030a030c00345a01e06fb0650409daacfa2f84e5041b5501e0df90e1030a030c00345901e0efe02f030c030a5801004290a090a4030a04090000aa0a7055050842b00500b254fc54552fe0df030c03095701004810041080030a030900300030100eb02404090000006290a0030a041b0030e0ef0284030c59016001e02f90a0030a030a0042000090a4b065040942b0aa0ab2640508552f0600030cfc545f01e0efe01f030c040913c07a007014040948e1cc2c70240308cdcc01008624e04f030c04095c018537b0740308b81e07000045e4ce020ae0cf030c030c5b015e01e07fc0750308020a0200030ce7fe5d01e0ffd49e020a501e030902090030020a01050708d09e360072149a9999439a99194301040209b2150708992536007a149a99030848e107000174e7fe020ad79e020a501e030902090030020ac1050708d09e360072149a9999439a9919430104020905040209e01f030c030c4f0117c0e04f43140209701404090000003044040308030c000018c0e07f1004030902098045030c070408a1e08f70ff031a0100f800"
+    }
+   ],
+   "symbols": {},
+   "ram": [],
+   "family": "snd",
+   "short": {
+    "en": "SD tone 2 becomes an FM snare: SNAPPY = noise",
+    "fr": "Le son SD 2 devient une caisse claire FM : SNAPPY = bruit"
+   }
+  },
+  "usbmidi": {
+   "group": "addon",
+   "provides": [
+    "usbmidi"
+   ],
+   "status": "tested",
+   "doc": "docs/USBMIDI.md",
+   "title": {
+    "en": "Steady timing over USB",
+    "fr": "Rythme stable en USB"
+   },
+   "text": {
+    "en": "When USB is connected and no program on the computer reads the TR-8's MIDI, the original firmware waits up to 200 ms, again and again, and the pattern plays unevenly. This mod removes these waits. Nothing to set. When a program reads the MIDI, nothing changes.",
+    "fr": "Quand l'USB est branch\u00e9 et qu'aucun programme de l'ordinateur ne lit le MIDI de la TR-8, le firmware d'origine attend jusqu'\u00e0 200 ms, encore et encore, et le pattern joue de fa\u00e7on irr\u00e9guli\u00e8re. Ce mod supprime ces attentes. Rien \u00e0 r\u00e9gler. Quand un programme lit le MIDI, rien ne change."
+   },
+   "credits": [
+    {
+     "feature": "usbmidi",
+     "doc": "docs/USBMIDI.md",
+     "name": "amplogik",
+     "login": "amplogik",
+     "role": {
+      "en": "Cause of the uneven timing found by",
+      "fr": "Cause du rythme irr\u00e9gulier trouv\u00e9e par"
+     }
+    }
+   ],
+   "sites": [
+    {
+     "addr": 1610647498,
+     "orig": "fff7ebff",
+     "repl": "um_ready"
+    },
+    {
+     "addr": 1610647526,
+     "orig": "fff7ddff",
+     "repl": "um_ready"
+    },
+    {
+     "addr": 1610679464,
+     "orig": "88092860",
+     "repl": {
+      "bytes": "88092a60"
+     }
+    }
+   ],
+   "allowed": [
+    [
+     1613364872,
+     1613365128
+    ]
+   ],
+   "keep": [],
+   "regions": [
+    {
+     "section": ".um_text",
+     "addr": 1613364872,
+     "data": "1cb51848804780b11749684688471748174b816842681c68a14201d18a4206d10198c3e9001001201cbd00201cbd5b68019ce31a0a2bf6d3312b02d8521a5206f1d58023eff3118283f3118883688b4205d108498160416000210173017082f31188e0e7a58700602bba0460349a126000ff296014450020"
+    },
+    {
+     "section": ".um_data",
+     "addr": 1613364992,
+     "data": "0000000000000000"
+    }
+   ],
+   "symbols": {
+    "um_ready": 1613364873
+   },
+   "ram": [],
+   "family": "live",
+   "short": {
+    "en": "The pattern stays even when a computer is connected by USB",
+    "fr": "Le pattern reste r\u00e9gulier quand un ordinateur est branch\u00e9 en USB"
+   },
+   "news": {
+    "en": "",
+    "fr": ""
    }
   }
  }

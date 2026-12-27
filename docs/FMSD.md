@@ -6,10 +6,10 @@ The second drum voice that we wrote for the DSP of the TR-8, after the [FM bass 
 [**cold-inferno**](https://github.com/cold-inferno) found the DSP programs in the firmware. [**enorrmann**](https://github.com/enorrmann) documented the
 instruction set; their assembler, emulator and drum examples ([roland-plugout-reveng](https://github.com/enorrmann/roland-plugout-reveng), MIT) made this
 voice possible. The recipe (two shell modes at 1 : 1.47, a short pitch drop, noise for the wires) is that of the synthetic snare of
-[Mutable Instruments Plaits](https://github.com/pichenettes/eurorack) by **Emilie Gillet** (MIT), read in enorrmann's port.
+[Mutable Instruments Plaits](https://github.com/pichenettes/eurorack) by **Emilie Gillet** ([pichenettes](https://github.com/pichenettes), MIT), read in enorrmann's port.
 
 **Status: runs on a TR-8** (owner's unit, build 57, 2026-12-27), checked by measurement in part (Results below). The owner likes the sound, but found it much too loud: the level is 12 dB lower since build 58, and follows the stock tone 2 since build 60 (Level, below).
-Local branch `beta/fm-sd`, not published.
+**Beta** in the web flasher, with the bass drum: <https://yo1frenchtoast.github.io/tr8-re/beta/fm-bd/>. The owner accepts the level (2026-12-27).
 
 ## What changes
 

@@ -28,6 +28,12 @@ expect("fmbd: INST, BD, pad 3 in this order", fm[0].frames.flatMap((f) => f.tap)
 expect("fmbd: only BD plays, with tone 3 selected",
        fm.every((s) => s.frames.every((f) => !f.sound.length || (f.sound.join() === "BD" && f.pads[2] === "B"))));
 
+// FM snare drum (docs/FMSD.md): the tone is chosen with INST, SD, pad 2, and only SD plays
+const fs = SCENES.fmsd;
+expect("fmsd: INST, SD, pad 2 in this order", fs[0].frames.flatMap((f) => f.tap).join() === "inst,SD,pad2");
+expect("fmsd: only SD plays, with tone 2 selected",
+       fs.every((s) => s.frames.every((f) => !f.sound.length || (f.sound.join() === "SD" && f.pads[1] === "B"))));
+
 // The gestures of the conditional trigs (docs/COND.md "Use")
 const cond = SCENES.cond;
 expect("cond: only TAP is ever held", cond.every((s) => s.frames.every((f) => f.held.every((id) => id === "tap"))));

@@ -257,6 +257,28 @@ SHOWN["fmbd"] = dict(group="addon", provides=["fmbd"], status="experimental", do
                                  "installé. Expérimental : testé sur une seule TR-8. Si le son s'arrête ou si la machine se "
                                  "bloque, allumez-la avec le pas [1] maintenu et reflashez le fichier de Roland."})
 
+# FM snare drum (docs/FMSD.md, issue #7): as the FM bass drum, in the place of SD tone 2.
+SHOWN["fmsd"] = dict(group="addon", provides=["fmsd"], status="experimental", doc="docs/FMSD.md",
+                     title={"en": "FM snare drum", "fr": "Caisse claire FM"},
+                     text={"en": "SD tone 2 becomes an FM snare drum, calculated live by the TR-8's sound chip. TUNE sets the pitch, SNAPPY the "
+                                 "noise, DECAY the length. It replaces the original SD tone 2: a kit that uses that tone sounds different "
+                                 "until you flash without this mod. Experimental: it ran on one TR-8 only. If the sound stops or the unit "
+                                 "hangs, start with step [1] held and flash Roland's file again.",
+                           "fr": "Le son SD 2 devient une caisse claire FM, calculée en direct par la puce sonore de la TR-8. TUNE règle la "
+                                 "hauteur, SNAPPY le bruit, DECAY la longueur. Elle remplace le son SD 2 d'origine : un kit qui l'utilise "
+                                 "sonne autrement tant que ce mod est installé. Expérimental : testé sur une seule TR-8. Si le son s'arrête "
+                                 "ou si la machine se bloque, allumez-la avec le pas [1] maintenu et reflashez le fichier de Roland."})
+
+# Steady timing over USB (docs/USBMIDI.md): an add-on in its own part of the add-on region, combines with every build.
+SHOWN["usbmidi"] = dict(group="addon", provides=["usbmidi"], status="tested", doc="docs/USBMIDI.md",
+                        title={"en": "Steady timing over USB", "fr": "Rythme stable en USB"},
+                        text={"en": "When USB is connected and no program on the computer reads the TR-8's MIDI, the original firmware "
+                                    "waits up to 200 ms, again and again, and the pattern plays unevenly. This mod removes these waits. "
+                                    "Nothing to set. When a program reads the MIDI, nothing changes.",
+                              "fr": "Quand l'USB est branché et qu'aucun programme de l'ordinateur ne lit le MIDI de la TR-8, le firmware "
+                                    "d'origine attend jusqu'à 200 ms, encore et encore, et le pattern joue de façon irrégulière. Ce mod "
+                                    "supprime ces attentes. Rien à régler. Quand un programme lit le MIDI, rien ne change."})
+
 # The line of each mod in the list of the site: its family (FAMILIES in site/app.js) and one
 # sentence that says what it is for. The gestures and details are in "text", which the user unfolds.
 LINES = {
@@ -284,6 +306,10 @@ LINES = {
              "N'entendre que les instruments choisis"),
     "fmbd": ("snd", "BD tone 3 becomes an FM drum: ATTACK = amount of FM",
              "Le son BD 3 devient une caisse FM : ATTACK = quantité de FM"),
+    "fmsd": ("snd", "SD tone 2 becomes an FM snare: SNAPPY = noise",
+             "Le son SD 2 devient une caisse claire FM : SNAPPY = bruit"),
+    "usbmidi": ("live", "The pattern stays even when a computer is connected by USB",
+                "Le pattern reste régulier quand un ordinateur est branché en USB"),
 }
 
 # The "New" tag in the list of the site: the release that added the mod, or its last new function,
@@ -291,6 +317,7 @@ LINES = {
 NEW_FOR = 3
 NEWS = {
     "chain": ("1.10", "copy B to A", "copie B vers A"),
+    "usbmidi": ("1.11", "", ""),
     "fxfocus": ("1.9", "", ""),
     "solo": ("1.8", "", ""),
     "motion2": ("1.8", "", ""),

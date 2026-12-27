@@ -9,7 +9,7 @@ free patcher that adds new features, and the reverse engineering behind it.
   state and come back to it in one gesture.
 - **Effects:** hidden delay and reverb types, effects by MIDI CC, FX focus (one track into the
   reverb or delay while you hold its button).
-- **Live playing:** solo.
+- **Live playing:** solo, steady timing when USB is connected.
 
 **Web flasher: <https://yo1frenchtoast.github.io/tr8-re/>**. Tick one or more mods, drop Roland's
 official update, download the patched `TR8_UPD.BIN`. Everything runs in the browser. What changed
@@ -52,6 +52,10 @@ accepts.
   the rules (the knob decides the effect, several buttons, the other tracks unchanged)
   ([issue #10](https://github.com/yo1frenchtoast/tr8-re/issues/10)).
 
+- **Steady timing over USB** ([docs/USBMIDI.md](docs/USBMIDI.md)): cause found by [amplogik](https://github.com/amplogik),
+  who described it in [tr8-bridge](https://github.com/amplogik/tr8-bridge): the sequencer is late when no program on the
+  computer reads the TR-8's USB MIDI. tr8-bridge solves it on Linux without a change of the firmware.
+
 - **Sample tones and `appB`** ([docs/FINDINGS.md](docs/FINDINGS.md), section 10): found by Andrei
   Dabrakou ([andrdobr666](https://github.com/andrdobr666)) for their own project
   [tr8-samples](https://github.com/andrdobr666/tr8-samples), which plays your WAV files as tones:
@@ -69,6 +73,11 @@ accepts.
   engines by [wtkdwc](https://github.com/wtkdwc), idea of an FM engine by
   [yesfuckingplease](https://github.com/yesfuckingplease)
   ([issue #7](https://github.com/yo1frenchtoast/tr8-re/issues/7)); made possible by cold-inferno and enorrmann (above).
+
+- **FM snare drum** ([docs/FMSD.md](docs/FMSD.md)), the second experiment, thanks to the same people: [wtkdwc](https://github.com/wtkdwc),
+  [yesfuckingplease](https://github.com/yesfuckingplease), [cold-inferno](https://github.com/cold-inferno) and
+  [enorrmann](https://github.com/enorrmann). Its recipe is that of the synthetic snare of Mutable Instruments Plaits by Emilie Gillet
+  ([pichenettes](https://github.com/pichenettes)).
 
 ## Request a feature
 
@@ -97,6 +106,8 @@ features are credited.
 | **Solo** | In INST PLAY or INST REC, TAP + step 16 opens a SOLO mode; pads 1-11 (or the instrument buttons) solo instruments; CLEAR + step 16 clears every solo, or in the MUTE mode every mute. A solo keeps the stock mutes. **Works on a real TR-8**. Combines with every mod ([docs/SOLO.md](docs/SOLO.md)) |
 | **FX focus** | While the pattern plays, hold an instrument button and turn REVERB or DELAY: that track goes into the effect on every step until you release the button; the other tracks keep their effect steps. **Works on a real TR-8**. Combines with every mod ([docs/FXFOCUS.md](docs/FXFOCUS.md)) |
 | **FM bass drum** | **Experimental, beta**: BD tone 3 becomes an FM drum calculated by the DSP; ATTACK = amount of FM. It ran on one TR-8, checked by measurement and by ear ([docs/FMBD.md](docs/FMBD.md)) |
+| **FM snare drum** | **Experimental, beta**: SD tone 2 becomes an FM snare calculated by the DSP; SNAPPY = noise. It ran on one TR-8, checked by measurement and by ear ([docs/FMSD.md](docs/FMSD.md)) |
+| **Steady timing over USB** | With USB connected and no program that reads the TR-8's MIDI, the stock sequencer is uneven (358-684 ms between hits instead of 480 ms); with this mod 479-481 ms. **Works on a real TR-8**. Combines with every mod ([docs/USBMIDI.md](docs/USBMIDI.md)) |
 | Web flasher | Same output as `tr8patch.py`, byte for byte (`tests/site_check.mjs`) |
 | Per-pattern saved motion, more than two bars | Both implemented: motion v2 ([docs/MOTION2.md](docs/MOTION2.md)) and the bar chain ([docs/CHAIN.md](docs/CHAIN.md)) |
 
@@ -128,7 +139,7 @@ instead:
 ## Branches
 
 - `main` is the stable version. The web flasher is built from it, and each release (`v1.0` to
-  `v1.10`) is a tag on it. Use it, and start your own work from it.
+  `v1.11`) is a tag on it. Use it, and start your own work from it.
 - `beta/<name>` is one feature under test, for example `beta/<feature>`. It is `main` with that feature
   on top, and it has its own web flasher at `https://yo1frenchtoast.github.io/tr8-re/beta/<name>/`,
   listed on the main page. Its history can be rewritten when `main` moves: do not start work from
@@ -166,6 +177,7 @@ tests/run_all.sh "$F"                                # build every patch, run al
 | [docs/COND.md](docs/COND.md) | Conditional trigs: use, combinations, how it works, storage, hardware checklists |
 | [docs/SOLO.md](docs/SOLO.md) | Solo: gestures, how it works, tasks, hardware checklist |
 | [docs/FXFOCUS.md](docs/FXFOCUS.md) | FX focus: gestures, how it works, tasks, hardware checklist |
+| [docs/USBMIDI.md](docs/USBMIDI.md) | Steady timing over USB: the bug, how the patch works, tasks, results on the unit |
 | [docs/DEVELOPING.md](docs/DEVELOPING.md) | Guide for writing new features |
 | [docs/MIDIMON.md](docs/MIDIMON.md) | MIDI monitor: read the unit's memory over MIDI, for research and unit tests |
 | [docs/CPUPROBE.md](docs/CPUPROBE.md) | CPU probe: a research build that measures the free CPU time (issue #7) |

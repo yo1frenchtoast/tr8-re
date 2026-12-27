@@ -6,7 +6,7 @@ we wrote? The request for more drum engines is from [**wtkdwc**](https://github.
 and what hangs the chip, and runs their own engine on a TR-8. [**enorrmann**](https://github.com/enorrmann) documented that instruction set; their
 assembler and emulator ([roland-plugout-reveng](https://github.com/enorrmann/roland-plugout-reveng), MIT) made this voice possible.
 
-**Status: runs on a TR-8** (owner's unit, build 56, 2026-12-27): the checks below pass by measurement, ten minutes of play included, and the owner hears it play normally, without a click. Only one unit ran it. **Beta** in the web flasher: <https://yo1frenchtoast.github.io/tr8-re/beta/fm-bd/>.
+**Status: runs on a TR-8** (owner's unit, build 56, 2026-12-27): the checks below pass by measurement, ten minutes of play included, and the owner hears it play normally, without a click. Only one unit ran it. Build 60 changed its level only (Level, below): measured and accepted by the owner; the ten minutes of play are those of build 56. **Beta** in the web flasher: <https://yo1frenchtoast.github.io/tr8-re/beta/fm-bd/>.
 On the unit it ran with the monitor only; with the other mods it is checked in emulation.
 
 ## What changes
