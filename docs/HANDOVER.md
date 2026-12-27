@@ -1114,7 +1114,8 @@ is the cross-cutting summary, with what each failure teaches.
 - **Pitfall:** the first sample after a tone change can read an amplitude of another tone. The limit must come after the mix, not before the amplitude.
 - With all five drums the code is 4400 bytes, so the memory pool of `appB` starts at `0x60112000` for the builds with cymbals.
 - Build 68 on the owner's unit [unit]: levels, lengths and velocities agree with the emulation within about 1 dB (FMCY.md, "Results"). Sound, kit change and power cycle accepted by the owner [unit, owner, 2026-12-28].
-  In the public beta since 2026-12-28, at the owner's request. Open: a unit with the 7X7. Next idea: FM toms.
+  In the public beta since 2026-12-28, at the owner's request. Announced on issue #7
+  (<https://github.com/yo1frenchtoast/tr8-re/issues/7#issuecomment-8133572579>). Open: a unit with the 7X7. Next idea: FM toms.
 
 ## 7. External sources
 
