@@ -87,6 +87,10 @@ accepts.
   [yesfuckingplease](https://github.com/yesfuckingplease), [wtkdwc](https://github.com/wtkdwc), [cold-inferno](https://github.com/cold-inferno) and
   [enorrmann](https://github.com/enorrmann).
 
+- **FM cymbals** ([docs/FMCY.md](docs/FMCY.md)), the fifth experiment, thanks to the same people: [andrdobr666](https://github.com/andrdobr666) (Andrei Dabrakou),
+  [yesfuckingplease](https://github.com/yesfuckingplease), [wtkdwc](https://github.com/wtkdwc), [cold-inferno](https://github.com/cold-inferno) and
+  [enorrmann](https://github.com/enorrmann).
+
 ## Request a feature
 
 Something you would like your TR-8 to do?
@@ -117,6 +121,7 @@ features are credited.
 | **FM snare drum** | **Experimental, beta**: a new sound on SD pad 8, calculated by the DSP; every stock sound stays; SNAPPY = noise. The sound ran on one TR-8, checked by measurement and by ear; pad 8 by measurement, without the 7X7 ([docs/FMSD.md](docs/FMSD.md)) |
 | **FM clave and bell** | **Experimental, beta**: a new sound on RS pad 6, checked by measurement and by ear on one TR-8, without the 7X7; DECAY = from a dry clave to a bell; every stock sound stays. The first patch of the second processor's image ([docs/FMRS.md](docs/FMRS.md)) |
 | **FM hi-hats** | **Experimental, beta**: new sounds on CH and OH pad 6, checked by measurement and by ear on one TR-8, without the 7X7; CH cuts OH; every stock sound stays ([docs/FMHH.md](docs/FMHH.md)) |
+| **FM cymbals** | **Experimental, beta**, checked by measurement and by ear on one TR-8 without the 7X7: an FM crash on CC pad 7, an FM ride on RC pad 9; every stock sound stays ([docs/FMCY.md](docs/FMCY.md)) |
 | **Steady timing over USB** | With USB connected and no program that reads the TR-8's MIDI, the stock sequencer is uneven (358-684 ms between hits instead of 480 ms); with this mod 479-481 ms. **Works on a real TR-8**. Combines with every mod ([docs/USBMIDI.md](docs/USBMIDI.md)) |
 | Web flasher | Same output as `tr8patch.py`, byte for byte (`tests/site_check.mjs`) |
 | Per-pattern saved motion, more than two bars | Both implemented: motion v2 ([docs/MOTION2.md](docs/MOTION2.md)) and the bar chain ([docs/CHAIN.md](docs/CHAIN.md)) |

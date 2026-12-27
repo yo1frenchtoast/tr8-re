@@ -216,6 +216,56 @@ export const TUTORIALS = {
     },
   },
 
+  fmcy: {
+    doc: "docs/FMCY.md",
+    en: {
+      tab: "FM cymbals",
+      intro: "CC pad 7 and RC pad 9 select an FM crash and an FM ride that the TR-8's second sound chip calculates live.",
+      steps: [
+        "Turn your speakers down for the first try. Press [[INST]] (DRUM SELECT), then the [[CC]] button, then pad [[7]].",
+        "For the ride: [[RC]], then pad [[9]].",
+        "Start a pattern: one CC step for the crash, RC steps for the ride.",
+        "Turn [[DECAY]] for the length and [[TUNE]] for the pitch.",
+        "To go back to another sound, press [[INST]], the instrument and its pad, for example [[1]].",
+      ],
+      gestures: [
+        ["[[INST]], [[CC]], pad [[7]]", "The FM crash"],
+        ["[[INST]], [[RC]], pad [[9]]", "The FM ride"],
+        ["[[TUNE]], [[DECAY]]", "Pitch, length"],
+        ["[[LEVEL]]", "As on the original sounds"],
+      ],
+      notes: [
+        "All the original sounds stay, with or without the 7X7 expansion. If you flash without this mod, choose another sound in the kits that use these pads: they play sound 1.",
+        "Experimental: they ran on one TR-8 only, without the 7X7, and were checked by measurement and by ear.",
+        "If the sound stops or the unit hangs: hold step [[1]] at power-on and flash Roland's original file.",
+        "Tell us how they sound in issue #7.",
+      ],
+    },
+    fr: {
+      tab: "Cymbales FM",
+      intro: "Le pad 7 de CC et le pad 9 de RC choisissent une crash FM et une ride FM que la seconde puce sonore de la TR-8 calcule en direct.",
+      steps: [
+        "Baissez vos enceintes pour le premier essai. Appuyez sur [[INST]] (DRUM SELECT), puis sur le bouton [[CC]], puis sur le pad [[7]].",
+        "Pour la ride : [[RC]], puis le pad [[9]].",
+        "Lancez un pattern : un pas de CC pour la crash, des pas de RC pour la ride.",
+        "Tournez [[DECAY]] pour la longueur et [[TUNE]] pour la hauteur.",
+        "Pour revenir à un autre son, appuyez sur [[INST]], l'instrument et son pad, par exemple [[1]].",
+      ],
+      gestures: [
+        ["[[INST]], [[CC]], pad [[7]]", "La crash FM"],
+        ["[[INST]], [[RC]], pad [[9]]", "La ride FM"],
+        ["[[TUNE]], [[DECAY]]", "Hauteur, longueur"],
+        ["[[LEVEL]]", "Comme sur les sons d'origine"],
+      ],
+      notes: [
+        "Tous les sons d'origine restent, avec ou sans l'extension 7X7. Si vous flashez sans ce mod, choisissez un autre son dans les kits qui utilisent ces pads : ils jouent le son 1.",
+        "Expérimental : elles ont tourné sur une seule TR-8, sans le 7X7, vérifiées par des mesures et à l'oreille.",
+        "Si le son s'arrête ou si la machine se bloque : maintenez le pas [[1]] à l'allumage et reflashez le fichier d'origine de Roland.",
+        "Dites-nous comment elles sonnent dans l'issue #7.",
+      ],
+    },
+  },
+
   fmsd: {
     doc: "docs/FMSD.md",
     en: {

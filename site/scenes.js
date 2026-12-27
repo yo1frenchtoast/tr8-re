@@ -508,6 +508,9 @@ export const SCENES = {
   fmhh: fmDrum("OH", 6, "the FM open hi-hat", "le charley ouvert FM", (i) => i % 4 === 2, [
     ["ohdecay", both("DECAY left: short", "DECAY à gauche : court"), both("DECAY right: long", "DECAY à droite : long")],
     ["ohtune", ...LOW_HIGH]]),
+  fmcy: fmDrum("CC", 7, "the FM crash", "la crash FM", (i) => i === 0, [
+    ["ccdecay", both("DECAY left: short", "DECAY à gauche : court"), both("DECAY right: long", "DECAY à droite : long")],
+    ["cctune", ...LOW_HIGH]]),
   fxfocus: [fxStart(), fxHold(), fxBoth(), fxRelease()],
   solo: [soloStart(), soloMode(), soloChoose(), soloLeave(), soloClear()],
   chain: [makeBars(), recordBars(), makeB(), playSides(), watchBars(), otherPattern()],

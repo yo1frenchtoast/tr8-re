@@ -285,6 +285,20 @@ SHOWN["fmrs-fmhh"] = dict(group="addon", provides=["fmrs", "fmhh"], status="expe
                           text={"en": "RS pad 6 selects an FM clave and bell. " + _FMHH_TEXT["en"] + _FMHH_END["en"],
                                 "fr": "Le pad 6 du RS choisit une clave et cloche FM. " + _FMHH_TEXT["fr"] + _FMHH_END["fr"]})
 
+# FM cymbals (docs/FMCY.md, issue #7): CC tone 7 and RC tone 9. They share hook sites and memory with fmrs and fmhh, so each set is a patch.
+_FMCY_TEXT = {"en": "CC pad 7 selects an FM crash and RC pad 9 an FM ride, calculated live by the TR-8's second sound chip. The crash starts bright and ends darker; the ride has a "
+                    "short ping on a metallic ring. TUNE sets the pitch, DECAY the length. All the original sounds stay. ",
+              "fr": "Le pad 7 de CC choisit une crash FM et le pad 9 de RC une ride FM, calculées en direct par la seconde puce sonore de la TR-8. La crash commence brillante et finit "
+                    "plus sombre ; la ride a un ping court sur un fond métallique. TUNE règle la hauteur, DECAY la longueur. Tous les sons d'origine restent. "}
+_FMCY_END = {"en": "Experimental: they ran on one TR-8 only. If the sound stops or the unit hangs, start with step [1] held and flash Roland's file again.",
+             "fr": "Expérimental : elles n'ont tourné que sur une seule TR-8. Si le son s'arrête ou si la machine se bloque, allumez-la avec le pas [1] maintenu et reflashez le fichier de Roland."}
+_FMRS_TEXT = {"en": "RS pad 6 selects an FM clave and bell. ", "fr": "Le pad 6 du RS choisit une clave et cloche FM. "}
+_FM2_TITLE = {"fmrs": {"en": "FM clave and bell", "fr": "Clave et cloche FM"}, "fmhh": {"en": "FM hi-hats", "fr": "Charleys FM"}, "fmcy": {"en": "FM cymbals", "fr": "Cymbales FM"}}
+for _set in (("fmcy",), ("fmrs", "fmcy"), ("fmhh", "fmcy"), ("fmrs", "fmhh", "fmcy")):
+    SHOWN["-".join(_set)] = dict(group="addon", provides=list(_set), status="experimental", doc="docs/FMCY.md",
+                                 title={k: " + ".join(_FM2_TITLE[m][k] for m in _set) for k in ("en", "fr")},
+                                 text={k: "".join({"fmrs": _FMRS_TEXT, "fmhh": _FMHH_TEXT, "fmcy": _FMCY_TEXT}[m][k] for m in _set) + _FMCY_END[k] for k in ("en", "fr")})
+
 # Steady timing over USB (docs/USBMIDI.md): an add-on in its own part of the add-on region, combines with every build.
 SHOWN["usbmidi"] = dict(group="addon", provides=["usbmidi"], status="tested", doc="docs/USBMIDI.md",
                         title={"en": "Steady timing over USB", "fr": "Rythme stable en USB"},
@@ -328,6 +342,8 @@ LINES = {
              "Un nouveau son sur le pad 6 du RS : DECAY = de la clave à la cloche"),
     "fmhh": ("snd", "New sounds on CH and OH pad 6: metallic hi-hats, CH cuts OH",
              "De nouveaux sons sur le pad 6 de CH et OH : charleys métalliques, CH coupe OH"),
+    "fmcy": ("snd", "New sounds on CC pad 7 and RC pad 9: crash and ride",
+             "De nouveaux sons sur le pad 7 de CC et le pad 9 de RC : crash et ride"),
     "usbmidi": ("live", "The pattern stays even when a computer is connected by USB",
                 "Le pattern reste régulier quand un ordinateur est branché en USB"),
 }

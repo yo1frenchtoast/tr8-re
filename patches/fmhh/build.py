@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Rebuild the payloads of the FM hi-hats, alone and with the FM clave (docs/FMHH.md), from fmhh.s, panel.s, second.s and ../fmrs/fmrs.s.
+"""Rebuild the payloads of the FM hi-hats (docs/FMHH.md) and of the FM cymbals (docs/FMCY.md), alone and with the other FM drums of the second processor,
+from fmhh.s, panel.s, second.s, ../fmrs/fmrs.s and ../fmcy/{crash,ride,panel}.s.
 
     python3 -I patches/fmhh/build.py CLONE
 
@@ -9,8 +10,9 @@ import json, os, struct, subprocess, sys, tempfile
 if len(sys.argv) != 2:
     sys.exit(__doc__)
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.join(sys.argv[1], "asm"), os.path.join(HERE, "../../tools"), HERE]
+sys.path[:0] = [os.path.join(sys.argv[1], "asm"), os.path.join(HERE, "../../tools"), HERE, os.path.join(HERE, "../fmcy")]
 import asm
+import cy
 import hh
 import tr8patch
 
@@ -52,11 +54,24 @@ def write(name, section, at, code, symbols):
     print(f"{name}: {len(code)} bytes at 0x{at:08x}")
 
 
-P = {d: program(d, hh.source(d)) for d in hh.DRUMS}
+HH = {d: program(d, hh.source(d)) for d in hh.DRUMS}
 RS = {"RS": program("RS", open(os.path.join(HERE, "../fmrs/fmrs.s")).read())}
+CY = {d: program(d, cy.source(d)) for d in cy.DRUMS}
 A, B = tr8patch.FMRS_IMAGE[0], tr8patch.FMRS_B_IMAGE[0]
-for tail, more, pads, flags in (("", {}, 1 << 7 | 1 << 8, []), ("_fmrs_fmhh", RS, 1 << 5 | 1 << 7 | 1 << 8, ["-DWITH_RS=1"])):
-    write(f"payload{tail}.json", ".fmhh", A, *link("panel.s", A, ["pad6_last", "pad6_read"], defines=[f"-DPADS={pads}"],
-                                                  extra=["--defsym=stock_read=0x6000F845"]))
-    write(f"payload{tail}_b.json", ".fmhh_b", B, *link("second.s", B, ["ch_select", "oh_select", "pad6_kit", *(["rs_select"] if more else [])],
-                                                        {**P, **more}, flags))
+READ = ["--defsym=stock_read=0x6000F845"]
+SYMBOLS = {"HH": ["ch_select", "oh_select"], "RS": ["rs_select"], "CY": ["cc_select", "rc_select"]}
+
+
+def second(path, section, **groups):
+    names = sum((SYMBOLS[g] for g in groups), [])
+    write(path, section, B, *link("second.s", B, names[:2] + ["pad6_kit"] + names[2:],
+                                  {k: v for g in groups.values() for k, v in g.items()}, [f"-DWITH_{g}=1" for g in groups]))
+
+
+for tail, pads, groups in (("", 1 << 7 | 1 << 8, dict(HH=HH)), ("_fmrs_fmhh", 1 << 5 | 1 << 7 | 1 << 8, dict(HH=HH, RS=RS))):
+    write(f"payload{tail}.json", ".fmhh", A, *link("panel.s", A, ["pad6_last", "pad6_read"], defines=[f"-DPADS={pads}"], extra=READ))
+    second(f"payload{tail}_b.json", ".fmhh_b", **groups)
+for tail, groups in (("", dict(CY=CY)), ("_fmrs_fmcy", dict(RS=RS, CY=CY)), ("_fmhh_fmcy", dict(HH=HH, CY=CY)), ("_fmrs_fmhh_fmcy", dict(HH=HH, RS=RS, CY=CY))):
+    tones = [f"-DWITH_{g}_TONE={5 if g in groups else 255}" for g in ("RS", "HH")]
+    write(f"../fmcy/payload{tail}.json", ".fmcy", A, *link("../fmcy/panel.s", A, ["fm_last", "fm_read"], defines=tones, extra=READ))
+    second(f"../fmcy/payload{tail}_b.json", ".fmcy_b", **groups)

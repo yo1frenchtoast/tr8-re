@@ -1723,6 +1723,27 @@ DECAY `0x63`, LEVEL `0x64`. For tone 3 they write `C016` (-0.5 to 1), `C017` (1.
 | DECAY | `C025` 0.99909, 0.99939, 0.99969 | `C036` 0.00042, 0.00025, 0.00003 (also `C035`) |
 | LEVEL | `C029` 0, 0.0317, 0.0631 | `C03A`, the same values |
 
+**CC and RC on the second processor.** Found with the method of andrdobr666 (tr8-samples). Records: CC `0x60039EB0`, 6 tones (DSP `0x3D00`, 117 to 220 instructions);
+RC `0x60039EE0`, 8 tones and an empty ninth entry (`0x5900`, 101 to 151) [code]. Limit checks of the tone change: `0x60008CD6` (CC, `cmp r4, #6`), `0x6000901A` (RC, `cmp r4, #9`) [code].
+Model words: `0x6003A420` (CC), `0x6003A424` (RC). The kit load has the tones at `sp+0x24` and `sp+0x28` at `0x60006E7A` [code, emulation]. Triggers `6014` (CC), `6015` (RC); outputs `2002`, `2003`.
+State cells: CC `0190`-`01E5`, RC `0226`-`0259`. Knob ids: CC `0x76`/`0x77`/`0x78`, RC `0x7B`/`0x7C`/`0x7D` (TUNE, DECAY, LEVEL).
+Knobs that suit a new voice, for 0, 128, 255 [code, set functions in emulation]:
+
+| Knob | CC tone 6 | RC tone 1 |
+|---|---|---|
+| TUNE | `C025` -0.8, 0.0015, 0.5 | `C035` -0.5, 0.003, 1 |
+| DECAY | `C024` 0.99988, 0.99997, 0.99999 | `C037` -0.0005, 0.0000006, 0.00015 |
+| LEVEL | `C02A` 0 to 0.063 | `C034` 0 to 0.063 |
+
+Stock cymbals, notes by MIDI at velocity 100, knobs in the middle [unit, 2026-12-28] (loudest 100 ms with K-weighting; time to fall by 20 dB):
+
+| Tone | Level | -20 dB, DECAY left / middle / right | Velocity 20 to 127, DECAY at 0 |
+|---|---|---|---|
+| CC 1 | -45.2 | 230 / 368 / 576 ms | 11 dB |
+| CC 2 | -47.5 | 36 / 677 / 859 ms | 17 dB |
+| RC 1 (one tone near 850 Hz) | -55.7 | 27 / 99 / 288 ms | 11 dB |
+| RC 2 | -56.1 | 37 / 595 / 946 ms | 17 dB |
+
 **CH cuts OH inside the OH program** [code]: all five OH programs read the trigger of CH (`6012`) beside their own (`6013`). OH tone 2 sets its output to 0 on a CH trigger; on the unit it falls to silence
 within about 10 ms, also with the CH LEVEL at 0. OH tone 1 fades out in about 150 ms after a CH [unit, 2026-12-27].
 The stock hi-hats follow the velocity much less than RS or BD: 13 to 17 dB from velocity 20 to 127, 38 dB for RS tone 3 [unit] (table in FMHH.md).

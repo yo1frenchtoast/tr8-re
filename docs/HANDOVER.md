@@ -48,6 +48,7 @@ Last update: 2026-12-28. Update it at the end of each piece of work (section 9).
 | FM bass drum (`fmbd`), an experiment, issue #7 | `beta/fm-bd` (pushed 2026-12-27, <https://yo1frenchtoast.github.io/tr8-re/beta/fm-bd/>) | BD pad 8 = our own DSP program, stock tones kept (builds 61 to 63; journal 6.42); in the public beta (FMBD.md). BD pad 9 = industrial drum, build 64, on the unit, in the public beta (journal 6.44) | Build 56 on the unit 2026-12-27: all checks pass by measurement, 10-minute test included; the owner hears it work normally, no click | wtkdwc (request), yesfuckingplease (FM idea); made possible by cold-inferno and enorrmann |
 | FM clave and bell (`fmrs`), an experiment, issue #7 | `beta/fm-bd` (2026-12-27) | RS pad 6 = our own DSP program, a sixth tone on the second processor (FMRS.md, journal 6.45); in the public beta | Builds 65 and 66 on the unit; sound, kit change and power cycle accepted by the owner | yesfuckingplease (FM), wtkdwc (issue #7); method by andrdobr666 (tr8-samples) |
 | FM hi-hats (`fmhh`, `fmrs-fmhh`), an experiment, issue #7 | `beta/fm-bd` (2026-12-28) | CH and OH pad 6 = our own DSP programs, CH cuts OH (FMHH.md, journal 6.47); in the public beta | Build 67 on the unit; sound, kit change and power cycle accepted by the owner | yesfuckingplease (FM), wtkdwc (issue #7); method by andrdobr666 (tr8-samples) |
+| FM cymbals (`fmcy`, and with `fmrs`, `fmhh`), an experiment, issue #7 | `beta/fm-bd` (2026-12-28) | CC pad 7, RC pad 9 = our own DSP programs (FMCY.md, journal 6.49); in the public beta | Build 68 on the unit; sound, kit change and power cycle accepted by the owner | yesfuckingplease (FM), wtkdwc (issue #7); method by andrdobr666 (tr8-samples) |
 | Pads of your choice for the hidden delay types (`efx-pick` table) | `main` (v1.6; made on `beta/efx-pick`, then `beta/efx`) | Owner's idea (2026-12-06): the type of each DELAY pad 9-16 is chosen at build time. `efx_pick` = 8 bytes in the efx payload (32 bytes now, 200 with fxcc); `tables` in the patch spec and in `site/patches.json`; `--efx-pick` in the patcher; a list per pad under the cards in the flasher (EN/FR, kept in the browser). Effect sheets page (claude.ai, private) to collect the descriptions | Emulation (`emu_efx_pads.py --pick`, `site_check.mjs` with a table and two refusals); flasher seen in headless Firefox. Build 39 = `efx-fxcc-midimon --efx-pick 16,9,10,11,13,14,15,8` (pads 9 and 16 swapped) passed on the owner's unit 2026-12-11: table read by the monitor, pad values traced, pad 9 = type 16 and pad 16 = type 8 measured in the USB capture (EFX.md) | (owner) |
 | Solo (`solo`), issue #9 | `main` (v1.8, 2026-12-21) | Add-on: INST PLAY/REC, TAP + step 16 = SOLO mode, pads 1-11 solo, CLEAR + step 16 clears; on top of the stock mutes (docs/SOLO.md) | Builds 47, 48 and 49 passed on the unit | yesfuckingplease (issue #9) |
 | Steady timing over USB (`usbmidi`) | `main` (v1.11, 2026-12-27) | Add-on without a gesture: no 200 ms waits when nobody reads the USB MIDI (USBMIDI.md) | Build 58: timing passed on the unit; DAW clock, cable and DIN open | amplogik found the cause (tr8-bridge) |
@@ -1093,6 +1094,27 @@ is the cross-cutting summary, with what each failure teaches.
 - **Pitfall:** the assembler refuses constants of 512 and more; use two multiplications.
 - Build 67 on the owner's unit [unit]: levels, lengths, choke, tone changes and loaded play pass (FMHH.md, "Results"). Sound, kit change and power cycle accepted by the owner [unit, owner, 2026-12-28]. In the public beta since 2026-12-28, at the owner's request. Announced on issue #7
   (<https://github.com/yo1frenchtoast/tr8-re/issues/7#issuecomment-8132896113>). Open: a unit with the 7X7. Next ideas: cymbals (same engine), then toms.
+
+### 6.48 FM cymbals: feasibility (2026-12-28)
+
+- **Verdict: possible** (built: 6.49). CC would get tone 7 (pad 7, knobs of tone 6) and RC tone 9 (pad 9, the empty entry, knobs of tone 1): no stock tone is replaced. Facts and stock levels: FINDINGS
+  section 10, "CC and RC on the second processor".
+- Model (not DSP code): the crash is the two cross-modulated operators of the hi-hats with two more operators, a short bright part and a long darker part. The ride is the same core with one more operator
+  and a two-operator "ping". Levels set to the stock tones (CC -46, RC -55.5).
+- **To check at the build:** the ride must fit in 151 instructions, the longest stock RC program (estimate: about 145). The pad code (`pad6_last`, `pad6_read`) knows only pad 6 and needs pads 7 and 9.
+- The measuring script must accept any panel mode and give it back: the mode word `0x60143DBC` is 0 TR-REC, 1 PTN SELECT, 2 INST PLAY, 3 INST REC, 4 KIT, 5 INST [unit for 0, 1, 2 and 5].
+- The owner accepted the sound of the model.
+
+### 6.49 FM cymbals on CC pad 7 and RC pad 9 (2026-12-28)
+
+- `patches/fmcy/`: `crash.s`, `ride.s`, `cy.py`, `panel.s`. `patches/fmhh/build.py` builds them too, for each set with the clave and the hi-hats; `second.s` is common. The payloads of `fmhh` and `fmrs-fmhh` did not change.
+- The ride had 171 instructions, over the limit of 151. A plain parabola in the place of the sine in the noisy core, and one amplitude for the metal part, made it 148.
+- **Pitfall:** `subxy r, r, #1` is 1 - r, not r - 1. With the wrong sign the DECAY of the crash did nothing.
+- **Pitfall:** the assembler accepts forms that Roland's programs never use (a register-only `max` alone, `min` with a very small constant). We compare each form with Roland's programs before a build.
+- **Pitfall:** the first sample after a tone change can read an amplitude of another tone. The limit must come after the mix, not before the amplitude.
+- With all five drums the code is 4400 bytes, so the memory pool of `appB` starts at `0x60112000` for the builds with cymbals.
+- Build 68 on the owner's unit [unit]: levels, lengths and velocities agree with the emulation within about 1 dB (FMCY.md, "Results"). Sound, kit change and power cycle accepted by the owner [unit, owner, 2026-12-28].
+  In the public beta since 2026-12-28, at the owner's request. Open: a unit with the 7X7. Next idea: FM toms.
 
 ## 7. External sources
 

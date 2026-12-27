@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Test the pads of the FM drums, BD 8 and 9 and SD 8 (docs/FMBD.md, docs/FMSD.md): the panel, the knobs and the tone change, against the stock image.
 
-  python3 tests/emu_fmpad.py work/patched_fmbd_fmsd/appA.bin work/patched_stock/appA.bin [bd] [sd] [rs] [ch] [oh]
+  python3 tests/emu_fmpad.py work/patched_fmbd_fmsd/appA.bin work/patched_stock/appA.bin [bd] [sd] [rs] [ch] [oh] [cc] [rc]
 
-bd, sd, rs, ch, oh: the drums in the build (none given: bd and sd). RS, CH and OH (docs/FMRS.md, docs/FMHH.md): the panel and the kit load only; their knobs are in tests/emu_fmrs.py and emu_fmhh.py. The firmware's own functions run in emulation."""
+bd, sd, rs, ch, oh, cc, rc: the drums in the build (none given: bd and sd). RS, CH, OH, CC and RC (docs/FMRS.md, docs/FMHH.md, docs/FMCY.md): the panel and the kit load only; their knobs are in tests/emu_fmrs.py and emu_fmhh.py. The firmware's own functions run in emulation."""
 import os, struct, sys
 from unicorn import (Uc, UcError, UC_ARCH_ARM, UC_MODE_THUMB, UC_MODE_MCLASS, UC_HOOK_CODE, UC_HOOK_MEM_WRITE)
 from unicorn.arm_const import *
@@ -16,7 +16,7 @@ drums = sys.argv[3:] or ["bd", "sd"]
 # drum: (instrument, its tone indexes, tone index whose knobs they use, code and parameter tables, entries, knobs, tone change)
 DRUM = {"bd": (0, (7, 8), 2, 0x6008FC94, 0x6008FCC0, 11, range(0x45, 0x4A), 0x60023A8C),
         "sd": (1, (7,), 1, 0x6008FCEC, 0x6008FD0C, 8, range(0x4C, 0x51), 0x60024002)}
-PANEL = {**DRUM, "rs": (5, (5,)), "ch": (7, (5,)), "oh": (8, (5,))}
+PANEL = {**DRUM, "rs": (5, (5,)), "ch": (7, (5,)), "oh": (8, (5,)), "cc": (9, (6,)), "rc": (10, (8,))}
 fails = 0
 
 

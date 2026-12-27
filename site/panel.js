@@ -27,7 +27,7 @@ const BUTTONS = {
 };
 const DIAL = [431, 55, 18];
 // Knobs a tutorial turns: id: [x, y, radius, label]. Their angle is frame.knobs[id] (degrees).
-const KNOBS = { bdtune: [80, 85, 7.5, "TUNE"], bdattack: [105.75, 85, 7.5, "ATTACK"], sdtune: [131.25, 85, 7.5, "TUNE"], sdsnappy: [157, 85, 7.5, "SNAPPY"], rstune: [INST_X[5], 85, 7.5, "TUNE"], rsdecay: [INST_X[5], 110, 7.5, "DECAY"], ohtune: [INST_X[8], 85, 7.5, "TUNE"], ohdecay: [INST_X[8], 110, 7.5, "DECAY"], reverb: [80, 52, 7.5, "REVERB"], delay: [183, 52, 7.5, "DELAY"] };
+const KNOBS = { bdtune: [80, 85, 7.5, "TUNE"], bdattack: [105.75, 85, 7.5, "ATTACK"], sdtune: [131.25, 85, 7.5, "TUNE"], sdsnappy: [157, 85, 7.5, "SNAPPY"], rstune: [INST_X[5], 85, 7.5, "TUNE"], rsdecay: [INST_X[5], 110, 7.5, "DECAY"], ohtune: [INST_X[8], 85, 7.5, "TUNE"], ohdecay: [INST_X[8], 110, 7.5, "DECAY"], cctune: [INST_X[9], 85, 7.5, "TUNE"], ccdecay: [INST_X[9], 110, 7.5, "DECAY"], reverb: [80, 52, 7.5, "REVERB"], delay: [183, 52, 7.5, "DELAY"] };
 
 export const CONTROLS = [...Object.keys(BUTTONS), "dial", ...Object.keys(KNOBS)];
 
