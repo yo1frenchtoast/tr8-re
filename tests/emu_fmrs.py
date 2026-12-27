@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""Test the FM clave and bell on RS pad 6 (patches/fmrs, docs/FMRS.md) in the second processor's image.
+
+  python3 tests/emu_fmrs.py work/patched_fmrs/appB.bin work/patched_stock/appB.bin [work/patched_fmrs/appA.bin work/patched_stock/appA.bin]
+
+The firmware's own tone change, kit load and knob functions run in emulation. The DSP is not emulated here (tools/dsp/emu_fmrs.py).
+The panel is in tests/emu_fmpad.py (rs)."""
+import json, os, struct, sys
+from unicorn import Uc, UcError, UC_ARCH_ARM, UC_MODE_THUMB, UC_MODE_MCLASS, UC_HOOK_CODE, UC_HOOK_MEM_WRITE
+from unicorn.arm_const import *
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import dspprogs, tr8patch as T
+BASE, FAST_IMG, FAST_RUN, RET = 0x60000000, 0x600FE740, 0x01000000, 0x7000F000
+TABLE, MODEL, LIKE, NEW = 0x60039E38, 0x6003A414, 2, 5
+CHANGE, KIT, LOAD, QUEUE, GET = 0x6000818C, 0x60006DBE, 0x60006AD0, 0x60006CBC, 0x60003F2A
+img, stock = (open(p, "rb").read() for p in sys.argv[1:3])
+fails = 0
+
+
+def check(name, got, want):
+    global fails
+    fails += got != want
+    print(("PASS " if got == want else "FAIL ") + name + ("" if got == want else f": got {got}, expected {want}"))
+
+
+w32 = lambda d, a: struct.unpack_from("<I", d, a - BASE)[0]
+spec = T.PATCHES["fmrs"]["b"]
+pay = json.load(open(os.path.join(ROOT, spec["payload"])))
+region = pay["regions"][0]
+code = bytes.fromhex(region["data"])
+at = region["addr"]
+record = next(at + i for i in range(0, len(code), 4) if code[i:i + 4] == struct.pack("<I", 0x2100))
+length, src = w32(img, record + 4), w32(img, record + 8)
+words = dspprogs.stream(img, src, length)
+
+# 1. The image
+check("the code is in the image", img[at - BASE:at - BASE + len(code)], code)
+check("record: the program is the rest of the payload, an even number of words", (src + length, length % 4), (at + len(code), 0))
+check("the instruction lengths end on the last word; no longer than the longest stock RS program",
+      dspprogs.count(words) <= max(dspprogs.count(dspprogs.stream(stock, w32(stock, w32(stock, TABLE + 4 * t) + 8),
+                                                                  w32(stock, w32(stock, TABLE + 4 * t) + 4))) for t in range(5)), True)
+check("start and end words of Roland's tone", (words[:4], words[-4:]), ([0x1B04, 0xFF71, 0x1FE0, 0x6011], [0x1A03, 0xFF70, 0x00F8, 1]))
+check("the program reads 6011, C014, C016, C017 and writes 2001",
+      all(w in words for w in (0x6011, 0xC014, 0xC016, 0xC017, 0x2001)), True)
+rooms = [(a, a + 4) for a, _, _ in spec["sites"]]
+check("nothing else in the stock part changes", [hex(BASE + i) for i in range(len(stock)) if img[i] != stock[i]
+      and not any(lo <= BASE + i < hi for lo, hi in rooms)], [])
+check("only zeros between the stock image and the code", any(img[len(stock):at - BASE]), False)
+check("the RTOS pool starts above the code", ([w32(img, a) for a in (0x6000443C, 0x601017AC)], T.FMRS_B_IMAGE[1] >= at + len(code)),
+      ([T.FMRS_B_IMAGE[1]] * 2, True))
+if len(sys.argv) > 4:
+    a, b = (open(p, "rb").read() for p in sys.argv[3:5])
+    lo, hi = T.FMRS_IMAGE
+    ok = [(x, x + 4) for x, _, _ in T.PATCHES["fmrs"]["sites"]] + [(lo, hi)]
+    check("main processor: only the listed sites and the pad code change", [hex(BASE + i) for i in range(len(a))
+          if a[i] != (b[i] if i < len(b) else 0) and not any(p <= BASE + i < q for p, q in ok)], [])
+
+
+def machine(image):
+    uc = Uc(UC_ARCH_ARM, UC_MODE_THUMB | UC_MODE_MCLASS)
+    for a, n in ((BASE, 0x02000000), (0x20000000, 0x20000), (FAST_RUN, 0x20000), (0x40000000, 0x200000),
+                 (0x70000000, 0x10000), (0xE0000000, 0x10000)):
+        uc.mem_map(a, n)
+    uc.mem_write(BASE, image)
+    uc.mem_write(FAST_RUN, image[FAST_IMG - BASE:FAST_IMG - BASE + 0x7000])     # the boot's copy
+    uc.mem_write(FAST_IMG, bytes(0xA000))                                       # then the bss
+    uc.mem_write(RET, b"\xfe\xe7")
+    return uc
+
+
+def call(uc, fn, *args):
+    keep = {UC_ARM_REG_R4 + i: 0x11110000 + i for i in range(8)}
+    for r, v in keep.items():
+        uc.reg_write(r, v)
+    for i, v in enumerate(args):
+        uc.reg_write(UC_ARM_REG_R0 + i, v)
+    uc.reg_write(UC_ARM_REG_SP, 0x7000E000)
+    uc.reg_write(UC_ARM_REG_LR, RET | 1)
+    try:
+        uc.emu_start(fn | 1, RET, count=400000)
+    except UcError as e:
+        return f"{e} at 0x{uc.reg_read(UC_ARM_REG_PC):08X}"
+    return (uc.reg_read(UC_ARM_REG_PC), uc.reg_read(UC_ARM_REG_SP), all(uc.reg_read(r) == v for r, v in keep.items())) \
+        == (RET, 0x7000E000, True)
+
+
+def writes(uc):
+    w = []
+    uc.hook_add(UC_HOOK_MEM_WRITE, lambda u, t, a, n, v, d: w.append((a, n, v & 0xFFFFFFFF)), begin=0x40000000, end=0x401FFFFF)
+    return w
+
+
+def back(u, value=None):
+    if value is not None:
+        u.reg_write(UC_ARM_REG_R0, value)
+    u.reg_write(UC_ARM_REG_PC, u.reg_read(UC_ARM_REG_LR))
+
+
+ours = lambda t: record if t == NEW else w32(stock, TABLE + 4 * t) if t < 5 else w32(stock, TABLE)
+
+
+# 2. The tone change: path 0 loads the program, path 1 switches the knobs. The program loader and the parameter store are replaced.
+def change(image, tones, path):
+    uc, out = machine(image), []
+    rec = []
+    uc.hook_add(UC_HOOK_CODE, lambda u, a, n, d: (rec.append(u.reg_read(UC_ARM_REG_R2)), back(u, 0)), begin=LOAD, end=LOAD)
+    for h in (0x60006B56, 0x60003EF4, GET, 0x60005994):
+        uc.hook_add(UC_HOOK_CODE, lambda u, a, n, d: back(u, 0), begin=h, end=h)
+    uc.hook_add(UC_HOOK_CODE, lambda u, a, n, d: back(u, 0), begin=FAST_RUN, end=FAST_RUN + 0x1FFFF)
+    w = writes(uc)
+    for t in tones:
+        rec.clear(), w.clear()
+        done = call(uc, CHANGE, path, t)
+        out.append((done, list(rec), struct.unpack("<I", uc.mem_read(MODEL, 4))[0], list(w)))
+    return out
+
+
+start = next(a for a in range(0x600081AE, 0x60008170, -2) if stock[a - BASE:a - BASE + 2] == b"\x2d\xe9")
+CHANGE = start
+order = (0, 5, 2, 5, 1, 2, 3, 5, 4, 0, 6, 15)
+for path in (0, 1):
+    a = change(stock, [LIKE if t == NEW else t for t in order], path)
+    b = change(img, order, path)
+    check(f"tone change, path {path}: runs to its end and keeps the registers", [x[0] for x in a + b], [True] * 2 * len(order))
+    check(f"tone change, path {path}: tones 1 to 5 and numbers out of range as stock, tone 6 with the knobs of tone 3",
+          [(x[2], x[3]) for x in b], [(x[2], x[3]) for x in a])
+    check(f"tone change, path {path}: the program of each tone, tone 3 after tone 6 included", [x[1] for x in b],
+          [[ours(t)] for t in order] if a[0][1] else [[]] * len(order))
+
+
+# 3. The kit load puts the records of all eight instruments in lists.
+def kit(image, tones):
+    uc, rec = machine(image), []
+    uc.hook_add(UC_HOOK_CODE, lambda u, a, n, d: (u.mem_write(u.reg_read(UC_ARM_REG_R2), struct.pack(
+        "<I", tones[u.reg_read(UC_ARM_REG_R1)])), back(u, 1)), begin=GET, end=GET)
+    uc.hook_add(UC_HOOK_CODE, lambda u, a, n, d: (rec.append(u.reg_read(UC_ARM_REG_R1)), back(u)), begin=QUEUE, end=QUEUE)
+    for h in (0x60003EF4, 0x60006C9C):
+        uc.hook_add(UC_HOOK_CODE, lambda u, a, n, d: back(u, 0), begin=h, end=h)
+    return call(uc, KIT), rec
+
+
+ids = [0x8E, 0x8F, 0x90, 0x91, 0x93, 0x94, 0x95, 0x96]
+for other in (0, 1, 4):
+    for t in range(6):
+        tones = {i: other for i in ids}
+        a = kit(stock, {**tones, 0x91: LIKE if t == NEW else t})
+        b = kit(img, {**tones, 0x91: t})
+        want = [record if t == NEW and r == w32(stock, TABLE + 4 * LIKE) else r for r in a[1]]
+        if (a[0], b[0]) != (True, True) or b[1] != want or (t == NEW and record not in b[1]):
+            check(f"kit load: RS tone {t + 1}, the others on tone {other + 1}", b, (True, want))
+check("kit load: RS tones 1 to 6 with three tones of the other instruments: the right records", fails, 0)
+
+# 4. The knobs of tone 3 give the parameters over the range that the program was made for.
+setters = {w32(stock, a): w32(stock, a + 4) for a in range(0x60026C00, 0x60027600, 4)
+           if w32(stock, a) < 0x100 and 0x60006000 < w32(stock, a + 4) < 0x60012000 and w32(stock, a + 4) & 1}
+for name, pid, prm, want in (("TUNE", 0x62, 0x16, (-.5, 1)), ("DECAY", 0x63, 0x17, (1.5, -.75)), ("LEVEL", 0x64, 0x14, (0, .063096))):
+    got = []
+    for v in (0, 255):
+        uc = machine(img)
+        uc.mem_write(MODEL, struct.pack("<I", LIKE))
+        w = writes(uc)
+        done = call(uc, setters[pid], 0, v)
+        got += [struct.unpack("<f", struct.pack("<I", x))[0] for a, _, x in w if a in (0x4014C004 + 16 * prm, 0x4016C004 + 16 * prm)][-1:]
+    check(f"{name} writes C0{prm:02X} over the tested range", len(got) == 2 and all(abs(g - x) < .0002 for g, x in zip(got, want)), True)
+print("ALL PASS" if not fails else f"{fails} FAILED")
+sys.exit(fails > 0)

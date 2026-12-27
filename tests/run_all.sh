@@ -16,7 +16,7 @@
 #           ended. -j 1 runs the jobs one after the other, each line as it comes.
 #   --only LIST    only these jobs: a comma-separated list of job names, globs on job names
 #           ('kitlock-*') or sections (motion, motion2, solo, fxfocus, usbmidi, poly, chain, cond, kitlink, kitlock, efx,
-#           fxcc, addon, midimon, cpuprobe, fmbd, fmsd, combo, probe, periph, tools, credits, site)
+#           fxcc, addon, midimon, cpuprobe, fmbd, fmsd, fmrs, combo, probe, periph, tools, credits, site)
 #   --changed REF  only the jobs that concern the files changed since REF (commits, staged,
 #           unstaged and new files). The function changed_sections below maps a file to its
 #           sections; a file that every build uses (tr8patch.py, the header...) selects all.
@@ -289,6 +289,26 @@ j_fmsd_midimon() {
     also fmsd emu_fmsd.py work/patched_fmsd_midimon/appA.bin
 }
 job fmsd-midimon  "fmsd midimon"     j_fmsd_midimon
+j_fmrs() {        # RS plays on the second processor: its image has the program and the selector
+    build work/TR8_UPD_fmrs.BIN work/patched_fmrs --patch fmrs
+    printf '%-14s ' fmrs; $PY tests/emu_fmrs.py work/patched_fmrs/appB.bin work/patched_stock/appB.bin work/patched_fmrs/appA.bin work/patched_stock/appA.bin | show
+    also "pad 6" emu_fmpad.py work/patched_fmrs/appA.bin work/patched_stock/appA.bin rs
+}
+job fmrs          "fmrs"             j_fmrs
+j_fmrs_full() {   # with every other mod, the FM drums included
+    local f=poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2__solo__fxfocus__usbmidi__fmbd_fmsd__fmrs
+    build "work/TR8_UPD_$f.BIN" "work/patched_$f" --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2 --patch solo --patch fxfocus --patch usbmidi --patch fmbd-fmsd --patch fmrs
+    printf '%-14s ' "every mod + fmrs"; $PY tests/emu_fmrs.py "work/patched_$f/appB.bin" work/patched_stock/appB.bin | show
+    printf '%-14s ' "  pads";          $PY tests/emu_fmpad.py "work/patched_$f/appA.bin" work/patched_stock/appA.bin bd sd rs | show
+}
+job addon-fmrs-full "fmrs addon"      j_fmrs_full
+site_ref work/TR8_UPD_fmrs.BIN --patch fmrs
+site_ref work/TR8_UPD_poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2__solo__fxfocus__usbmidi__fmbd_fmsd__fmrs.BIN --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2 --patch solo --patch fxfocus --patch usbmidi --patch fmbd-fmsd --patch fmrs
+j_fmrs_midimon() {
+    run fmrs-midimon patched_fmrs_midimon emu_midimon.py
+    also fmrs emu_fmrs.py work/patched_fmrs_midimon/appB.bin work/patched_stock/appB.bin
+}
+job fmrs-midimon  "fmrs midimon"     j_fmrs_midimon
 j_motion_poly() {
     run motion-poly patched_combo emu_combo.py
     also motion emu_motion.py work/patched_combo/appA.bin --payload patches/combo/payload.json

@@ -8,7 +8,7 @@ assembler and emulator ([roland-plugout-reveng](https://github.com/enorrmann/rol
 
 **Since build 61 the drum is on BD pad 8 and every stock tone stays.** This place runs on the owner's unit, without the 7X7 (Results, builds 61 to 63), and it is in the public beta since 2026-12-27; the first beta had it on BD tone 3.
 
-**Pad 9, the industrial drum, runs on the same TR-8** (build 64, 2026-12-27), checked by measurement (Results, build 64), and the owner accepts the sound; not in the public beta yet. The results of the other builds are those of pad 8.
+**Pad 9, the industrial drum, runs on the same TR-8** (build 64, 2026-12-27), checked by measurement (Results, build 64), and the owner accepts the sound; in the public beta since 2026-12-27. The results of the other builds are those of pad 8.
 
 **Status of the sound on pad 8: runs on a TR-8** (owner's unit, build 56, 2026-12-27): the checks below pass by measurement, ten minutes of play included, and the owner hears it play normally, without a click. Only one unit ran it. Build 60 changed its level only (Level, below): measured and accepted by the owner; the ten minutes of play are those of build 56. **Beta** in the web flasher: <https://yo1frenchtoast.github.io/tr8-re/beta/fm-bd/>.
 On the unit it ran with the monitor only; with the other mods it is checked in emulation.
@@ -184,7 +184,8 @@ The emulator gave the same levels within 0.6 dB.
 | Play | four minutes of pads 9 (BD) and 8 (SD), knob changes, reverb, delay and scatter: no hang, silence after STOP |
 | Stored kits and patterns | unchanged after the original tones were selected again |
 | Sound by ear (owner) | accepted |
-| Power cycle and kit change with pad 9, 7X7 | not reported yet |
+| Power cycle and kit change with pad 9 (owner, build 66) | Pass: the kit keeps tone 9 |
+| 7X7 | not checked yet |
 
 ### Build 61: pad 8
 

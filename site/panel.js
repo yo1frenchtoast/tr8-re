@@ -27,7 +27,7 @@ const BUTTONS = {
 };
 const DIAL = [431, 55, 18];
 // Knobs a tutorial turns: id: [x, y, radius, label]. Their angle is frame.knobs[id] (degrees).
-const KNOBS = { bdtune: [80, 85, 7.5, "TUNE"], bdattack: [105.75, 85, 7.5, "ATTACK"], sdtune: [131.25, 85, 7.5, "TUNE"], sdsnappy: [157, 85, 7.5, "SNAPPY"], reverb: [80, 52, 7.5, "REVERB"], delay: [183, 52, 7.5, "DELAY"] };
+const KNOBS = { bdtune: [80, 85, 7.5, "TUNE"], bdattack: [105.75, 85, 7.5, "ATTACK"], sdtune: [131.25, 85, 7.5, "TUNE"], sdsnappy: [157, 85, 7.5, "SNAPPY"], rstune: [INST_X[5], 85, 7.5, "TUNE"], rsdecay: [INST_X[5], 110, 7.5, "DECAY"], reverb: [80, 52, 7.5, "REVERB"], delay: [183, 52, 7.5, "DELAY"] };
 
 export const CONTROLS = [...Object.keys(BUTTONS), "dial", ...Object.keys(KNOBS)];
 
@@ -67,7 +67,7 @@ function drawPanel() {
                         [285.5, 21], [323, 45], [364, 18], [387.5, 20]]) box(x, 72, w, 4);
   for (const x of [80, 105.75, 131.25, 157, ...INST_X.slice(2)]) {
     if (!Object.values(KNOBS).some(([kx, ky]) => kx === x && ky === 85)) knob(x, 85, 7.5);
-    knob(x, 110, 7.5);
+    if (!Object.values(KNOBS).some(([kx, ky]) => kx === x && ky === 110)) knob(x, 110, 7.5);
   }
   INST_X.forEach((x) => {
     line(x, 131, x, 179, "tr-slot");

@@ -261,6 +261,16 @@ SHOWN["fmbd-fmsd"] = dict(group="addon", provides=["fmbd", "fmsd"], status="expe
                           title={"en": "FM bass drum + FM snare drum", "fr": "Grosse caisse FM + caisse claire FM"},
                           text={k: _FMBD_TEXT[k] + _FMSD_TEXT[k] + _FM_END[k] for k in _FM_END})
 
+# FM clave and bell (docs/FMRS.md, issue #7): a sixth tone for RS, which plays on the second processor. Its own code, so it combines with the two above.
+SHOWN["fmrs"] = dict(group="addon", provides=["fmrs"], status="experimental", doc="docs/FMRS.md",
+                     title={"en": "FM clave and bell", "fr": "Clave et cloche FM"},
+                     text={"en": "RS pad 6 selects an FM percussion, calculated live by the TR-8's second sound chip. DECAY goes from a dry clave to a bell, "
+                                 "TUNE sets the pitch. All the original sounds stay. Experimental: it ran on one TR-8 only. If the sound stops or the unit "
+                                 "hangs, start with step [1] held and flash Roland's file again.",
+                           "fr": "Le pad 6 du RS choisit une percussion FM, calculée en direct par la seconde puce sonore de la TR-8. DECAY va d'une clave sèche à "
+                                 "une cloche, TUNE règle la hauteur. Tous les sons d'origine restent. Expérimental : elle n'a tourné que sur une seule TR-8. Si le son "
+                                 "s'arrête ou si la machine se bloque, allumez-la avec le pas [1] maintenu et reflashez le fichier de Roland."})
+
 # Steady timing over USB (docs/USBMIDI.md): an add-on in its own part of the add-on region, combines with every build.
 SHOWN["usbmidi"] = dict(group="addon", provides=["usbmidi"], status="tested", doc="docs/USBMIDI.md",
                         title={"en": "Steady timing over USB", "fr": "Rythme stable en USB"},
@@ -300,6 +310,8 @@ LINES = {
              "De nouveaux sons sur les pads 8 et 9 de la BD : ATTACK = quantité de FM"),
     "fmsd": ("snd", "A new sound on SD pad 8: SNAPPY = noise",
              "Un nouveau son sur le pad 8 de la SD : SNAPPY = bruit"),
+    "fmrs": ("snd", "A new sound on RS pad 6: DECAY = from clave to bell",
+             "Un nouveau son sur le pad 6 du RS : DECAY = de la clave à la cloche"),
     "usbmidi": ("live", "The pattern stays even when a computer is connected by USB",
                 "Le pattern reste régulier quand un ordinateur est branché en USB"),
 }
@@ -321,19 +333,22 @@ def news(feature, release=tr8patch.RELEASE):
     (major, minor), (now_major, now_minor) = ([int(n) for n in v.split(".")[:2]] for v in (since, release))
     return {"en": en, "fr": fr} if major == now_major and now_minor - minor < NEW_FOR else None
 
+def code(spec, pay):
+    """The part of a patch that changes one image: hook sites, regions, symbols."""
+    return dict(sites=[{"addr": a, "orig": o.hex(), "repl": {"bytes": r.hex()} if isinstance(r, bytes) else r}
+                       for a, o, r in spec["sites"]],
+                allowed=spec["allowed"], keep=spec["keep"],
+                regions=pay["regions"], symbols=pay["symbols"], ram=pay.get("ram", []))
+
 def main():
-    out = {"app_sha256": tr8patch.APPA_SHA256, "app_name": "TR-8:Appli      18-0926_11:19:43",
+    out = {"app_sha256": tr8patch.APPA_SHA256, "appb_sha256": tr8patch.APPB_SHA256, "app_name": "TR-8:Appli      18-0926_11:19:43",
            "version": "1.61", "release": tr8patch.RELEASE, "patches": {}}
     for name, meta in SHOWN.items():
         spec = tr8patch.PATCHES[name]
         pay = json.load(open(os.path.join(ROOT, spec["payload"])))
-        out["patches"][name] = dict(
-            meta,
-            credits=[c for c in CREDITS if c["feature"] in meta["provides"]],
-            sites=[{"addr": a, "orig": o.hex(), "repl": {"bytes": r.hex()} if isinstance(r, bytes) else r}
-                   for a, o, r in spec["sites"]],
-            allowed=spec["allowed"], keep=spec["keep"],
-            regions=pay["regions"], symbols=pay["symbols"], ram=pay.get("ram", []))
+        out["patches"][name] = dict(meta, credits=[c for c in CREDITS if c["feature"] in meta["provides"]], **code(spec, pay))
+        if "b" in spec:                          # what changes in the second processor's image
+            out["patches"][name]["b"] = code(spec["b"], tr8patch.load_payload(spec["b"]))
         if len(meta["provides"]) == 1:
             family, en, fr = LINES[meta["provides"][0]]
             out["patches"][name].update(family=family, short={"en": en, "fr": fr})

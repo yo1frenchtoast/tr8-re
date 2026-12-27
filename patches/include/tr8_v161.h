@@ -52,7 +52,7 @@ typedef uint64_t (*tr8_step_fn)(void *p, int step);
 #define TR8_PL_RUN     1      /* [unit] != 0: a trigger with step -1 advances the position   */
 #define TR8_PL_LAST    3      /* [unit] last step index (FUN_600268F4)                       */
 #define TR8_PL_ACCENT  0x20   /* [unit] global accent mask (AC row)                          */
-#define TR8_PL_INST    0x21   /* [unit] + i: step mask of instrument i (BD SD LT MT HT RS HC CH OH CC RC) */
+#define TR8_PL_INST    0x21   /* [unit] + i: step mask of instrument i (BD SD LT MT HT HC RS CH OH CC RC: TR8_BTN_INST) */
 #define TR8_PL_ACC     0x42   /* [unit] + i: accent mask of instrument i                     */
 #define TR8_PL_FLAM    0x67   /* [code] + i: flam mask of instrument i                       */
 #define TR8_PL_POS     0x66   /* [unit] current step (0..LAST)                               */
@@ -124,8 +124,8 @@ typedef void (*tr8_btn_event_fn)(uint32_t id, uint32_t pressed);
 #define TR8_BTN_VARI_B    0x18        /* [code]                                                */
 #define TR8_BTN_CLEAR     0x1C        /* [unit]                                                */
 #define TR8_BTN_INST_FIRST 0x1D       /* [code] row buttons 0x1D..0x2B: AC RV EC SC, then 11 instruments */
-/* Button of instrument i (player order BD SD LT MT HT RS HC CH OH CC RC). The buttons are
- * 0x21..0x2B in the same order except RS and HC, which are swapped: 0x26 = HC, 0x27 = RS [unit]. */
+/* Button of instrument i of the poly player, whose order is BD SD LT MT HT HC RS CH OH CC RC. The buttons are
+ * 0x21..0x2B in the panel order, with RS before HC: 0x26 = RS, 0x27 = HC [unit, 2026-12-27]. */
 #define TR8_BTN_INST(i)   (0x21 + ((i) == 5 ? 6 : (i) == 6 ? 5 : (i)))
 #define TR8_BTN_PTN_SELECT 0x12       /* [code] held + pad selects a pattern (FUN_6004CCEC)    */
 #define TR8_BTN_TAP       0x2E        /* [unit] TAP (tap tempo; modifier of START/STOP)         */

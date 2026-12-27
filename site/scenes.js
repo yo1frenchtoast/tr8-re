@@ -502,6 +502,9 @@ export const SCENES = {
   fmsd: fmDrum("SD", 8, "the FM snare", "la caisse claire FM", (i) => i % 8 === 4, [
     ["sdsnappy", both("SNAPPY left: the shell alone", "SNAPPY à gauche : le fût seul"), both("SNAPPY right: the most noise", "SNAPPY à droite : le plus de bruit")],
     ["sdtune", ...LOW_HIGH]]),
+  fmrs: fmDrum("RS", 6, "the FM clave", "la clave FM", (i) => [0, 3, 6, 10, 12].includes(i), [
+    ["rsdecay", both("DECAY left: a dry clave", "DECAY à gauche : une clave sèche"), both("DECAY right: a bell", "DECAY à droite : une cloche")],
+    ["rstune", ...LOW_HIGH]]),
   fxfocus: [fxStart(), fxHold(), fxBoth(), fxRelease()],
   solo: [soloStart(), soloMode(), soloChoose(), soloLeave(), soloClear()],
   chain: [makeBars(), recordBars(), makeB(), playSides(), watchBars(), otherPattern()],

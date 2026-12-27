@@ -18,7 +18,7 @@ Idea of an FM engine by [yesfuckingplease](https://github.com/yesfuckingplease),
 [enorrmann](https://github.com/enorrmann), who documented their instruction set and wrote the assembler and the emulator.
 
 - **New, experimental:** BD pad 8 selects a two-operator FM bass drum that the sound chip calculates live. ATTACK = amount of FM.
-  **BD pad 9** selects a second one, hard and industrial: more FM, inharmonic, distorted. Pad 9, unit: 2026-12-27, one TR-8 without the 7X7, by measurement.
+  **BD pad 9** selects a second one, hard and industrial: more FM, inharmonic, distorted. Pad 9, unit: 2026-12-27, one TR-8 without the 7X7, by measurement and by ear.
   Every original sound stays (the first beta replaced BD tone 3): it takes the place of a sound that no pad selects. Pad 8, unit: 2026-12-27, one TR-8 without the 7X7, by measurement. The sound, unit: 2026-12-27, one TR-8, by measurement and by ear, without the other mods.
 
 - The bass drum's level now follows DECAY and the velocity as the original BD tone 3 does (the first beta was up to 6 dB too loud at
@@ -35,6 +35,14 @@ Plaits by Emilie Gillet ([pichenettes](https://github.com/pichenettes)).
 - **New, experimental:** SD pad 8 selects an FM snare drum, at the level of SD tone 2. SNAPPY = noise. Every original sound stays (the first beta
   replaced SD tone 2). Pad 8, unit: 2026-12-27, one TR-8 without the 7X7, by measurement. The sound, unit:
   2026-12-27, one TR-8, by measurement and by ear.
+
+### FM clave and bell, beta ([docs/FMRS.md](docs/FMRS.md))
+
+Same idea and request ([yesfuckingplease](https://github.com/yesfuckingplease), [wtkdwc](https://github.com/wtkdwc), issue #7). [andrdobr666](https://github.com/andrdobr666) (Andrei Dabrakou)
+found how to add a tone on the second processor (tr8-samples); [cold-inferno](https://github.com/cold-inferno) and [enorrmann](https://github.com/enorrmann) made the DSP program possible.
+
+- **New, experimental:** RS pad 6 selects an FM percussion: DECAY goes from a dry clave to a bell. Every original sound stays. Unit: 2026-12-27, one TR-8 without the 7X7, by measurement and by ear.
+- The patcher and the web flasher can now change the image of the second processor.
 
 ### Other changes
 

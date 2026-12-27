@@ -1153,8 +1153,8 @@ Press handler, INST PLAY [code] (INST REC is the same for these ids):
 - Instrument buttons 0x21-0x2B: in MUTE mode, toggle the mute of `FUN_6001B238(id - 0x21)`, the
   same table as the pads; else declined [code]. The solo add-on uses the same index with the
   gain bits of "Mute gain mask": on the unit the HC button solos HC and the RS button RS [unit,
-  build 47, 2026-12-21]. This does not agree with "0x26 = HC" in section 9 (POLY.md test 2,
-  player order): not resolved.
+  build 47, 2026-12-21]. So 0x26 = RS and 0x27 = HC: a press of 0x27, then a pad, changed the
+  tone of HC [unit, 2026-12-27]. The poly player's own order has HC before RS (POLY.md test 2).
 - Pads 12-15 (ids 11-14): the roll bits (Setup[0xE]).
 The release handler ends the pad hit of pads 1-11 [code: disassembly]. The step LEDs of these
 modes are painted by `FUN_60016386` cases 2 and 3 (section 11): in MUTE mode pads 1-11 get colour
@@ -1709,6 +1709,11 @@ number]. Range checks for every instrument and a build with only these checks ar
 Consequence for patches: a patch that lets a kit hold a higher tone number must say what the
 stock firmware does with that kit after a reflash.
 
+**RS on the second processor** [code]. Five tones, all of them selected by the panel with the 7X7. Program records: table `0x60039E38` (`appB`, five pointers, in RAM; a record is DSP address
+`0x2100`, length, program). A tone change is limited at `0x600081AE`; the kit load takes the tone at `0x60006E7A`, from `sp+0x18`. Model word `0x6003A414`. Knob functions by tone: TUNE id `0x62`,
+DECAY `0x63`, LEVEL `0x64`. For tone 3 they write `C016` (-0.5 to 1), `C017` (1.5 to -0.75; also `C015`) and `C014` (0 to 0.063). andrdobr666 found the two sites and the way to a sixth tone
+(tr8-samples); `fmrs` uses them (FMRS.md).
+
 ### More engine calls and effects
 
 **Effects to engine calls** [unit, 2026-12-05, `eng` and `prm` trace while the owner changed the
@@ -2001,7 +2006,7 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
 - **Add-on region (`efx`, `fxcc`, `motion2`, `solo`, `fxfocus`; after v1.6).** `0x60290988`-`0x602A0987`
   (64 KB) above the 64 KB, with the RTOS pool start moved to `0x602A0988`. Its parts:
   `0x60290988` efx and fxcc (256 bytes), `0x60290A88` motion v2 (36 KB; its payload ends at
-  `0x60298F1D`), `0x60299A88` free (25536 bytes; `ADDON_FREE`), `0x6029FE48` the pads of the FM drums (64 bytes; `TONEPAD_IMAGE`), `0x6029FE88` USB MIDI timing (256 bytes; `USBMIDI_IMAGE`), `0x6029FF88` solo
+  `0x60298F1D`), `0x60299A88` free (25472 bytes; `ADDON_FREE`), `0x6029FE08` the pad of the FM clave (64 bytes; `FMRS_IMAGE`), `0x6029FE48` the pads of the FM drums (64 bytes; `TONEPAD_IMAGE`), `0x6029FE88` USB MIDI timing (256 bytes; `USBMIDI_IMAGE`), `0x6029FF88` solo
   (1 KB; `SOLO_IMAGE`), `0x602A0388` FX focus (1 KB; `FXFOCUS_IMAGE`), `0x602A0788` free
   (512 bytes). Its patches have their own hook sites
   and are applied after any other build (`ADDON_IMAGE` in `tools/tr8patch.py`; DEVELOPING.md,

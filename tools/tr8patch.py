@@ -23,6 +23,7 @@ BASE = 0x60000000
 # Release of this project (CHANGELOG.md). The web flasher shows it (site/patches.json "release").
 RELEASE = "1.11"
 APPA_SHA256 = "3685edab8bbeaef8752df9ef08a73a9fd2a2e69ba8210016132f6d141f6b452e"  # v1.61, decompressed
+APPB_SHA256 = "39fb3f0ced350f223e72047ec15d42eac5b92e2da7acbd35027473a826045871"  # its second processor's image
 
 def thumb_bl(src, dst, link=True):
     """Thumb-2 BL (link=True) or B.W (link=False, a tail call) from src to dst."""
@@ -355,7 +356,8 @@ FXFOCUS_IMAGE = (SOLO_IMAGE[1], ADDON_IMAGE[1] - 0x200)          # fxfocus: 1 KB
 MOTION2_IMAGE = (EFX_IMAGE[1], EFX_IMAGE[1] + 0x9000)            # motion v2: 36 KB
 USBMIDI_IMAGE = (SOLO_IMAGE[0] - 0x100, SOLO_IMAGE[0])           # usbmidi: 256 bytes
 TONEPAD_IMAGE = (USBMIDI_IMAGE[0] - 0x40, USBMIDI_IMAGE[0])       # fmbd, fmsd: 64 bytes
-ADDON_FREE = (MOTION2_IMAGE[1], TONEPAD_IMAGE[0])                # 25536 bytes for new add-ons: take them from the top
+FMRS_IMAGE = (TONEPAD_IMAGE[0] - 0x40, TONEPAD_IMAGE[0])         # fmrs: 64 bytes
+ADDON_FREE = (MOTION2_IMAGE[1], FMRS_IMAGE[0])                   # 25472 bytes for new add-ons: take them from the top
 PATCHES["motion2"] = {
     "doc": "Motion v2: per-pattern motion in flash; TR-REC: hold a step pad and turn a control (docs/MOTION2.md)",
     "payload": "patches/motion2/payload.json",
@@ -436,7 +438,7 @@ PATCHES["fxfocus"] = {
         _addon_pool,
     ],
 }
-ADDONS = ("efx", "fxcc", "efx-fxcc", "motion2", "solo", "fxfocus", "usbmidi", "fmbd", "fmsd", "fmbd-fmsd")
+ADDONS = ("efx", "fxcc", "efx-fxcc", "motion2", "solo", "fxfocus", "usbmidi", "fmbd", "fmsd", "fmbd-fmsd", "fmrs")
 
 # Effects probe for issue #8 (patches/efx/probe.c, docs/EFX.md): pads 1..8 of DELAY play the
 # delay types 8..13, 16, 15 that the pads do not reach, and the display shows the type. The parameter-
@@ -519,6 +521,26 @@ PATCHES["fmbd-fmsd"] = {
     "sites": _fmbd_sites + _fmsd_sites + _tonepad_sites + [_addon_pool],
 }
 
+# FM clave and bell on RS pad 6 (patches/fmrs, docs/FMRS.md, issue #7): a sixth tone, so no stock tone is replaced. RS plays on the second processor:
+# "b" is what changes in its image (appB). The way to a tone above the stock ones there is andrdobr666's (tr8-samples, MIT): the selector
+# at the limit check of the tone change and at the kit load, code at 0x60110000, the start of the RTOS memory pool moved above it.
+FMRS_B_IMAGE = (0x60110000, 0x60111000)
+_APPB_POOL = (struct.pack("<I", 0x6010D760), struct.pack("<I", FMRS_B_IMAGE[1]))
+PATCHES["fmrs"] = {
+    "doc": "FM clave and bell on RS pad 6, an experiment (docs/FMRS.md)",
+    "payload": "patches/fmrs/payload.json",
+    "allowed": [FMRS_IMAGE],
+    "keep": [],
+    "sites": [(0x6001AB40, bytes.fromhex("50f82400"), "rs_last"), (0x600510E4, thumb_bl(0x600510E4, 0x6000F844), "rs_read"), _addon_pool],
+    "b": {
+        "payload": "patches/fmrs/payload_b.json",
+        "allowed": [FMRS_B_IMAGE],
+        "keep": [],
+        "sites": [(0x600081AE, bytes.fromhex("052c00d3"), "rs_select"), (0x600081B2, bytes.fromhex("0024844e"), bytes.fromhex("00bf844e")),
+                  (0x60006E7A, bytes.fromhex("a6484038"), "rs_kit"), (0x6000443C, *_APPB_POOL), (0x601017AC, *_APPB_POOL)],
+    },
+}
+
 # MIDI monitor, a research tool (patches/midimon/midimon.c, docs/MIDIMON.md): SysEx requests
 # F0 7D 54 38 ... read the unit's memory and its trace. The stock SysEx dispatcher's first call
 # (to FUN_60007F62) goes to the payload, which passes every other message on. Three trace hooks:
@@ -561,6 +583,7 @@ for _base in [n for n in list(PATCHES) if n != "midimon"]:
         # the monitor's pool move (+136 KB) replaces the build's own, if it has one
         "sites": [s for s in PATCHES[_base]["sites"] if s[0] != _POOL_SITE] + _midimon_sites,
         "tables": PATCHES[_base].get("tables", {}),
+        **({"b": PATCHES[_base]["b"]} if "b" in PATCHES[_base] else {}),
     }
 
 def load_payload(spec):
@@ -592,6 +615,14 @@ def load_app(img):
     app, used = tr8fw.lzss(m["payload"], m["dsz"])
     if hashlib.sha256(app).hexdigest() != APPA_SHA256:
         sys.exit("application does not match the known v1.61 image (already patched, or another version)")
+    return bytearray(app)
+
+def load_app_b(img):
+    """The second processor's image, which only a patch with a "b" part changes."""
+    m = tr8fw.parse(img, dict(tr8fw.MODULES)["appB"])
+    app, used = tr8fw.lzss(m["payload"], m["dsz"])
+    if not m["sum_ok"] or hashlib.sha256(app).hexdigest() != APPB_SHA256:
+        sys.exit("the second application does not match the known v1.61 image")
     return bytearray(app)
 
 # The updater erases and writes only the blocks first..last of the trailer, one 4 KB sector each
@@ -687,6 +718,21 @@ def apply_all(app, names, tables=None):
         app = apply(app, PATCHES[name], tables)
     return app
 
+def apply_all_b(img, names):
+    """The second processor's image with the "b" parts of the patches, or None when no patch has one."""
+    specs = [(name, PATCHES[name]["b"]) for name in names if "b" in PATCHES[name]]
+    if not specs:
+        return None
+    app, used = load_app_b(img), []
+    for name, spec in specs:
+        print(f"patch {name}, second processor")
+        mine = [(r["addr"], r["addr"] + len(r["data"]) // 2) for r in load_payload(spec)["regions"]]
+        if any(lo < h and l < hi for lo, hi in mine for l, h in used):
+            sys.exit(f"{name}: its code uses the same free memory of the second processor as a patch before it")
+        used += mine
+        app = apply(app, spec)
+    return app
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("input", nargs="?"); ap.add_argument("output", nargs="?")
@@ -717,7 +763,10 @@ def main():
         if not any("efx-pick" in PATCHES[n].get("tables", {}) for n in a.patch or ["motion"]):
             ap.error("--efx-pick needs a patch with the hidden delay types (efx)")
     app = apply_all(app, a.patch or ["motion"], tables)
+    app_b = apply_all_b(img, a.patch or ["motion"])
     tr8fw.pack(img, "appA", bytes(app), a.output)
+    if app_b is not None:
+        tr8fw.pack(open(a.output, "rb").read(), "appB", bytes(app_b), a.output)
     out = bytearray(open(a.output, "rb").read())
     keep_log(out)
     open(a.output, "wb").write(out)

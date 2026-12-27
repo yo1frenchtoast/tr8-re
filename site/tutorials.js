@@ -112,6 +112,58 @@ export const TUTORIALS = {
     },
   },
 
+  fmrs: {
+    doc: "docs/FMRS.md",
+    en: {
+      tab: "FM clave and bell",
+      intro: "RS pad 6 selects an FM percussion that the TR-8's second sound chip calculates live.",
+      steps: [
+        "Turn your speakers down for the first try. Press [[INST]] (DRUM SELECT), then the [[RS]] button, then pad [[6]].",
+        "Start a pattern with some RS steps.",
+        "Turn the RS [[DECAY]] knob: left is a dry clave, right is a bell.",
+        "Turn [[TUNE]] for the pitch.",
+        "To go back to another sound, press [[INST]], [[RS]] and its pad, for example [[1]].",
+      ],
+      gestures: [
+        ["[[INST]], [[RS]], pad [[6]]", "The FM clave and bell"],
+        ["RS [[DECAY]]", "From clave to bell"],
+        ["RS [[TUNE]]", "Pitch, two octaves"],
+        ["RS [[LEVEL]]", "As on the original sounds"],
+      ],
+      notes: [
+        "All the original sounds stay, with or without the 7X7 expansion. If you flash without this mod, choose another sound in the kits set to pad 6: they play sound 1.",
+        "Accents make it louder and brighter.",
+        "Experimental: it ran on one TR-8 only, without the 7X7, and was checked by measurement and by ear.",
+        "If the sound stops or the unit hangs: hold step [[1]] at power-on and flash Roland's original file.",
+        "Tell us how it sounds in issue #7.",
+      ],
+    },
+    fr: {
+      tab: "Clave et cloche FM",
+      intro: "Le pad 6 du RS choisit une percussion FM que la seconde puce sonore de la TR-8 calcule en direct.",
+      steps: [
+        "Baissez vos enceintes pour le premier essai. Appuyez sur [[INST]] (DRUM SELECT), puis sur le bouton [[RS]], puis sur le pad [[6]].",
+        "Lancez un pattern qui contient des pas de RS.",
+        "Tournez le potard [[DECAY]] du RS : à gauche, une clave sèche ; à droite, une cloche.",
+        "Tournez [[TUNE]] pour la hauteur.",
+        "Pour revenir à un autre son, appuyez sur [[INST]], [[RS]] et son pad, par exemple [[1]].",
+      ],
+      gestures: [
+        ["[[INST]], [[RS]], pad [[6]]", "La clave et cloche FM"],
+        ["[[DECAY]] du RS", "De la clave à la cloche"],
+        ["[[TUNE]] du RS", "Hauteur, deux octaves"],
+        ["[[LEVEL]] du RS", "Comme sur les sons d'origine"],
+      ],
+      notes: [
+        "Tous les sons d'origine restent, avec ou sans l'extension 7X7. Si vous flashez sans ce mod, choisissez un autre son dans les kits réglés sur le pad 6 : ils jouent le son 1.",
+        "Les accents la rendent plus forte et plus brillante.",
+        "Expérimental : elle a tourné sur une seule TR-8, sans le 7X7, vérifiée par des mesures et à l'oreille.",
+        "Si le son s'arrête ou si la machine se bloque : maintenez le pas [[1]] à l'allumage et reflashez le fichier d'origine de Roland.",
+        "Dites-nous comment elle sonne dans l'issue #7.",
+      ],
+    },
+  },
+
   fmsd: {
     doc: "docs/FMSD.md",
     en: {

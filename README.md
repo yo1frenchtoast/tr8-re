@@ -79,6 +79,10 @@ accepts.
   [enorrmann](https://github.com/enorrmann). Its recipe is that of the synthetic snare of Mutable Instruments Plaits by Emilie Gillet
   ([pichenettes](https://github.com/pichenettes)).
 
+- **FM clave and bell** ([docs/FMRS.md](docs/FMRS.md)), the third experiment: [andrdobr666](https://github.com/andrdobr666) (Andrei Dabrakou) found how to add a tone on
+  the second processor; idea and request by [yesfuckingplease](https://github.com/yesfuckingplease) and [wtkdwc](https://github.com/wtkdwc); made possible by
+  [cold-inferno](https://github.com/cold-inferno) and [enorrmann](https://github.com/enorrmann).
+
 ## Request a feature
 
 Something you would like your TR-8 to do?
@@ -105,8 +109,9 @@ features are credited.
 | **Pattern memory** | Hold PTN SELECT, press KIT: the pattern keeps the kit in use (several patterns can share a kit) and the values of the knobs and faders (all but the master volume). Changing to it loads its kit and brings each control back; a knob or fader acts again once it reaches the recalled value. A double press on a pattern pad changes without the recall; in PTN SELECT the pads of the patterns with memory are green. Combines with every other mod, and with lock and recall. Tested on one TR-8 (unit) ([docs/KITLINK.md](docs/KITLINK.md)) |
 | **Solo** | In INST PLAY or INST REC, TAP + step 16 opens a SOLO mode; pads 1-11 (or the instrument buttons) solo instruments; CLEAR + step 16 clears every solo, or in the MUTE mode every mute. A solo keeps the stock mutes. **Works on a real TR-8**. Combines with every mod ([docs/SOLO.md](docs/SOLO.md)) |
 | **FX focus** | While the pattern plays, hold an instrument button and turn REVERB or DELAY: that track goes into the effect on every step until you release the button; the other tracks keep their effect steps. **Works on a real TR-8**. Combines with every mod ([docs/FXFOCUS.md](docs/FXFOCUS.md)) |
-| **FM bass drum** | **Experimental, beta**: new sounds on BD pad 8 and, industrial, pad 9, calculated by the DSP; every stock sound stays; ATTACK = amount of FM. Pad 9 ran on one TR-8, checked by measurement only. The sound of pad 8 ran on one TR-8, checked by measurement and by ear; pad 8 by measurement, without the 7X7 ([docs/FMBD.md](docs/FMBD.md)) |
+| **FM bass drum** | **Experimental, beta**: new sounds on BD pad 8 and, industrial, pad 9, calculated by the DSP; every stock sound stays; ATTACK = amount of FM. Pad 9 ran on one TR-8, checked by measurement and by ear. The sound of pad 8 ran on one TR-8, checked by measurement and by ear; pad 8 by measurement, without the 7X7 ([docs/FMBD.md](docs/FMBD.md)) |
 | **FM snare drum** | **Experimental, beta**: a new sound on SD pad 8, calculated by the DSP; every stock sound stays; SNAPPY = noise. The sound ran on one TR-8, checked by measurement and by ear; pad 8 by measurement, without the 7X7 ([docs/FMSD.md](docs/FMSD.md)) |
+| **FM clave and bell** | **Experimental, beta**: a new sound on RS pad 6, checked by measurement and by ear on one TR-8, without the 7X7; DECAY = from a dry clave to a bell; every stock sound stays. The first patch of the second processor's image ([docs/FMRS.md](docs/FMRS.md)) |
 | **Steady timing over USB** | With USB connected and no program that reads the TR-8's MIDI, the stock sequencer is uneven (358-684 ms between hits instead of 480 ms); with this mod 479-481 ms. **Works on a real TR-8**. Combines with every mod ([docs/USBMIDI.md](docs/USBMIDI.md)) |
 | Web flasher | Same output as `tr8patch.py`, byte for byte (`tests/site_check.mjs`) |
 | Per-pattern saved motion, more than two bars | Both implemented: motion v2 ([docs/MOTION2.md](docs/MOTION2.md)) and the bar chain ([docs/CHAIN.md](docs/CHAIN.md)) |

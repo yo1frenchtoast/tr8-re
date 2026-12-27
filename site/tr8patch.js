@@ -3,7 +3,7 @@
 // supplies the official TR8_UPD.BIN (or the zip); patches.json holds only our payloads.
 
 const BASE = 0x60000000;
-const APPA = 0x30000;
+const APPA = 0x30000, APPB = 0x280000;             // main processor, second processor
 const MODULE_BASES = [0x8000, 0x30000, 0x280000]; // updater, appA, appB
 const NOP_W = [0xaf, 0xf3, 0x00, 0x80];
 // The RTOS pool start (literal at 0x600104A8, stock 0x60280988): patches that use the image above
@@ -195,27 +195,42 @@ export function applyPatch(app, spec, log, tables = {}) {
   return app;
 }
 
-export function pack(img, newApp, onProgress) {
-  const m = parseModule(img, APPA);
-  const comp = lzssCompress(newApp, onProgress);
-  const chk = lzss(comp, newApp.length);
-  if (chk.used !== comp.length || chk.out.length !== newApp.length || chk.out.some((v, k) => v !== newApp[k]))
+// Recompress one module into out (tools/tr8fw.py pack()).
+function packModule(out, base, data, onProgress) {
+  const m = parseModule(out, base);
+  const comp = lzssCompress(data, onProgress);
+  const chk = lzss(comp, data.length);
+  if (chk.used !== comp.length || chk.out.length !== data.length || chk.out.some((v, k) => v !== data[k]))
     throw new PatchError("internal error: compressor round trip failed");
-  const t = trailer(img);
-  const limit = MODULE_BASES.find((b) => b > APPA) - APPA - m.hsz;
-  if (APPA + m.hsz + comp.length > (t.last + 1) * t.bsz || comp.length > limit)
+  const t = trailer(out);
+  const limit = (MODULE_BASES.find((b) => b > base) ?? out.length - 16) - base - m.hsz;
+  if (base + m.hsz + comp.length > (t.last + 1) * t.bsz || comp.length > limit)
     throw new PatchError("patched application too big");
-  const out = Uint8Array.from(img);
-  put32(out, APPA + 0x30, comp.length);
-  put32(out, APPA + 0x34, sum32(comp));
-  put32(out, APPA + 0x3c, newApp.length);
-  const start = APPA + m.hsz, end = start + Math.max(comp.length, m.csz);
+  put32(out, base + 0x30, comp.length);
+  put32(out, base + 0x34, sum32(comp));
+  put32(out, base + 0x3c, data.length);
+  const start = base + m.hsz, end = start + Math.max(comp.length, m.csz);
   out.fill(0xff, start, end);
   out.set(comp, start);
+}
+
+export function pack(img, newApp, onProgress, newAppB = null) {
+  const out = Uint8Array.from(img), t = trailer(img);
+  packModule(out, APPA, newApp, newAppB ? (f) => onProgress?.(f / 2) : onProgress);
+  if (newAppB) packModule(out, APPB, newAppB, (f) => onProgress?.(0.5 + f / 2));
   if (out.subarray(KEEP_FROM * t.bsz, (t.last + 1) * t.bsz).some((v) => v !== 0xff))
     throw new PatchError("internal error: the blocks kept for the logs are not padding");
   put32(out, out.length - 12, KEEP_FROM - 1);
   return out;
+}
+
+// The second processor's image, which only a patch with a "b" part changes (tools/tr8patch.py load_app_b()).
+async function loadAppB(img, manifest) {
+  const m = parseModule(img, APPB);
+  const { out } = lzss(m.payload, m.dsz);
+  if (!m.sumOk || (await sha256(out)) !== manifest.appb_sha256)
+    throw new PatchError("the second application does not match the official v1.61");
+  return Uint8Array.from(out);
 }
 
 // Full build: check the input, patch, recompress, re-check the output.
@@ -237,8 +252,20 @@ export async function build(img, manifest, names, { log, progress, tables } = {}
     log?.(`patch ${name}`);
     app = applyPatch(app, spec, log, tables);
   }
-  log?.("compressing the application...");
-  const out = pack(img, app, progress);
+  let appB = null;
+  const usedB = [];
+  for (const name of names) {
+    const spec = manifest.patches[name].b;
+    if (!spec) continue;
+    const mine = spec.regions.map((r) => [r.addr, r.addr + r.data.length / 2]);
+    if (mine.some(([lo, hi]) => usedB.some(([l, h]) => lo < h && l < hi)))
+      throw new PatchError("these patches use the same free memory of the second processor and cannot be combined");
+    usedB.push(...mine);
+    log?.(`patch ${name}, second processor`);
+    appB = applyPatch(appB || (await loadAppB(img, manifest)), spec, log);
+  }
+  log?.(appB ? "compressing the two applications..." : "compressing the application...");
+  const out = pack(img, app, progress, appB);
   checkContainer(out, KEEP_FROM - 1);
   log?.("output checked: trailer and module sums OK");
   return out;

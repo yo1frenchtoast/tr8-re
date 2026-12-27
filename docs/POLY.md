@@ -293,8 +293,8 @@ CH 3 steps on its steps 1 and 2, RS 5 steps on 1 and 2, BD on 1, 5, 9, 13 (no le
   the normal play path.
 - Hardware test 2 (2026-11-12, panel gesture): checks 1, 2 and 4-8 as expected. Check 3 failed:
   LAST STEP + RS set the hand clap and LAST STEP + HC set the rim shot. Cause: the instrument
-  buttons are in the player order except RS and HC, which are swapped (button 0x26 = HC,
-  0x27 = RS). Fixed in `TR8_BTN_INST`; check 3 then passed on the unit.
+  buttons are in the player order except RS and HC, which are swapped. (Corrected 2026-12-27: it is the player that has HC
+  before RS; the buttons follow the panel, 0x26 = RS and 0x27 = HC [unit].) Fixed in `TR8_BTN_INST`; check 3 then passed on the unit.
 - Hardware test 3 (2026-11-12, step LEDs): passed with the last step in red (colour 1, confirmed
   red; 0x2A is green, 0 blinks while playing). Then simplified to the firmware's own look: all
   steps of the length green, no red step.
