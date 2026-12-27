@@ -1091,7 +1091,8 @@ is the cross-cutting summary, with what each failure teaches.
 - **Measure the stock velocity curve before a new voice:** the first version used the curve of the clave, and its weak hits would have been 15 to 20 dB too quiet. The stock hi-hats are much flatter.
 - **Pitfall found by the test with full cells:** filters without a limit gave a burst of 19 (full scale: 1) in emulation when the memory still had another tone's values. The output is now limited.
 - **Pitfall:** the assembler refuses constants of 512 and more; use two multiplications.
-- Build 67 on the owner's unit [unit]: levels, lengths, choke, tone changes and loaded play pass (FMHH.md, "Results"). Sound, kit change and power cycle accepted by the owner [unit, owner, 2026-12-28]. In the public beta since 2026-12-28, at the owner's request. Open: a unit with the 7X7. Next ideas: cymbals (same engine), then toms.
+- Build 67 on the owner's unit [unit]: levels, lengths, choke, tone changes and loaded play pass (FMHH.md, "Results"). Sound, kit change and power cycle accepted by the owner [unit, owner, 2026-12-28]. In the public beta since 2026-12-28, at the owner's request. Announced on issue #7
+  (<https://github.com/yo1frenchtoast/tr8-re/issues/7#issuecomment-8132896113>). Open: a unit with the 7X7. Next ideas: cymbals (same engine), then toms.
 
 ## 7. External sources
 
