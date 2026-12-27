@@ -985,6 +985,7 @@ is the cross-cutting summary, with what each failure teaches.
   drums already had the right level; the faults were the snare's velocity curve and the bass drum's level at both ends of DECAY. The emulator cannot give the stock levels: their output runs away with a strong trigger.
 - Both corrected in build 60 and measured [unit] (tables in FMBD.md and FMSD.md): the bass drum is within 1.5 dB of the stock tone 3 in all cases, the snare within 2 dB of the stock tone 2 except DECAY 0 (-4.8), velocity 127 (-2.6) and LEVEL max (-5.7). The owner accepts the levels by ear (2026-12-27).
 - `main` (v1.11, with the USB timing patch) is merged into the beta, and the snare is published on the same beta page as the bass drum.
+  Announced on issue #7 on 2026-12-27 (<https://github.com/yo1frenchtoast/tr8-re/issues/7#issuecomment-8128264218>). Next: wait for the testers' reports.
 
 ### 6.40 Late sequencer over USB: the cause and a patch (2026-12-27)
 
