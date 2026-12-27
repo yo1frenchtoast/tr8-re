@@ -242,14 +242,14 @@ SHOWN["fxfocus"] = dict(group="addon", provides=["fxfocus"], status="tested", do
                                     "plusieurs boutons pour plusieurs pistes. Les autres pistes gardent leurs pas "
                                     "d'effet programmés."})
 
-# FM bass drum and FM snare drum (docs/FMBD.md, docs/FMSD.md, issue #7): DSP programs on BD and SD pad 8, in the place of tones that no pad selects.
+# FM bass drum and FM snare drum (docs/FMBD.md, docs/FMSD.md, issue #7): DSP programs on BD pads 8 and 9 and SD pad 8, in the place of tones that no pad selects.
 # Add-ons; the two share the code that opens the pad, so fmbd-fmsd is a patch too.
 _FM_END = {"en": "All the original sounds stay. Experimental: the sound ran on one TR-8 only. If the sound stops or the unit hangs, start with step [1] held and flash Roland's file again.",
            "fr": "Tous les sons d'origine restent. Expérimental : le son n'a tourné que sur une seule TR-8. Si le son s'arrête ou si la machine se bloque, allumez-la avec le pas [1] maintenu et reflashez le fichier de Roland."}
 _FMBD_TEXT = {"en": "BD pad 8 selects a two-operator FM bass drum, calculated live by the TR-8's sound chip. ATTACK sets the amount of FM, TUNE the "
-                    "pitch, DECAY the length. ",
+                    "pitch, DECAY the length. BD pad 9 selects a hard, industrial one with the same knobs. ",
               "fr": "Le pad 8 de la BD choisit une grosse caisse FM à deux opérateurs, calculée en direct par la puce sonore de la TR-8. ATTACK règle la "
-                    "quantité de FM, TUNE la hauteur, DECAY la longueur. "}
+                    "quantité de FM, TUNE la hauteur, DECAY la longueur. Le pad 9 en choisit une version dure, industrielle, avec les mêmes potards. "}
 _FMSD_TEXT = {"en": "SD pad 8 selects an FM snare drum, calculated live by the TR-8's sound chip. TUNE sets the pitch, SNAPPY the noise, DECAY the length. ",
               "fr": "Le pad 8 de la SD choisit une caisse claire FM, calculée en direct par la puce sonore de la TR-8. TUNE règle la hauteur, SNAPPY le "
                     "bruit, DECAY la longueur. "}
@@ -296,8 +296,8 @@ LINES = {
                 "Envoie une piste dans la reverb ou le delay tant que son bouton est maintenu"),
     "solo": ("live", "Hear only the instruments you choose",
              "N'entendre que les instruments choisis"),
-    "fmbd": ("snd", "A new sound on BD pad 8: ATTACK = amount of FM",
-             "Un nouveau son sur le pad 8 de la BD : ATTACK = quantité de FM"),
+    "fmbd": ("snd", "New sounds on BD pads 8 and 9: ATTACK = amount of FM",
+             "De nouveaux sons sur les pads 8 et 9 de la BD : ATTACK = quantité de FM"),
     "fmsd": ("snd", "A new sound on SD pad 8: SNAPPY = noise",
              "Un nouveau son sur le pad 8 de la SD : SNAPPY = bruit"),
     "usbmidi": ("live", "The pattern stays even when a computer is connected by USB",

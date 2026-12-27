@@ -2001,7 +2001,7 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
 - **Add-on region (`efx`, `fxcc`, `motion2`, `solo`, `fxfocus`; after v1.6).** `0x60290988`-`0x602A0987`
   (64 KB) above the 64 KB, with the RTOS pool start moved to `0x602A0988`. Its parts:
   `0x60290988` efx and fxcc (256 bytes), `0x60290A88` motion v2 (36 KB; its payload ends at
-  `0x60298F1D`), `0x60299A88` free (25536 bytes; `ADDON_FREE`), `0x6029FE48` pad 8 of the FM drums (64 bytes; `TONEPAD_IMAGE`), `0x6029FE88` USB MIDI timing (256 bytes; `USBMIDI_IMAGE`), `0x6029FF88` solo
+  `0x60298F1D`), `0x60299A88` free (25536 bytes; `ADDON_FREE`), `0x6029FE48` the pads of the FM drums (64 bytes; `TONEPAD_IMAGE`), `0x6029FE88` USB MIDI timing (256 bytes; `USBMIDI_IMAGE`), `0x6029FF88` solo
   (1 KB; `SOLO_IMAGE`), `0x602A0388` FX focus (1 KB; `FXFOCUS_IMAGE`), `0x602A0788` free
   (512 bytes). Its patches have their own hook sites
   and are applied after any other build (`ADDON_IMAGE` in `tools/tr8patch.py`; DEVELOPING.md,

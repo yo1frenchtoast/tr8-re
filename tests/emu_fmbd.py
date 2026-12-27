@@ -29,25 +29,31 @@ def check(name, got, want):
 
 
 w32 = lambda d, a: struct.unpack_from("<I", d, a - BASE)[0]
-rec = w32(img, CODE_TABLE + 4 * 7)
-addr, length, src = (w32(img, rec + 4 * i) for i in range(3))
-check("BD model 7 (tone 8) uses the patched record", rec, T.FMBD_RECORD)
-check("record: DSP address, length, code", (addr, length, src), (0x500, T.FMBD_LEN, T.FMBD_CODE))
-pay = bytes.fromhex(json.load(open(os.path.join(ROOT, "patches/fmbd/payload.json")))["regions"][0]["data"])
-check("the length in the record is that of the payload", length, len(pay))
-check("the payload is in the image", img[src - BASE:src - BASE + length], pay)
-words = dspprogs.stream(img, src, length)
-check("the instruction lengths end on the last word", dspprogs.count(words), 88)
-check("start and end words of Roland's tone", (words[:4], words[-4:]),
-      ([0x1B04, 0xFF71, 0x1FE0, 0xA100], [0x1A03, 0xFF70, 0x00F8, 1]))
-check("one record only points to this code",
-      [a for a in range(BASE, BASE + len(img) - 3, 4) if src <= w32(img, a) < src + T.FMBD_STOCK_LEN
-       and a != 0x6004E180], [rec + 8])      # 0x6004E180: two instructions (movw, str) that look like an address
+# model (tone - 1): record, code, stock length, length, instructions, region of the payload
+VOICES = {7: (T.FMBD_RECORD, T.FMBD_CODE, T.FMBD_STOCK_LEN, T.FMBD_LEN, 88, 0),
+          8: (T.FMBD9_RECORD, T.FMBD9_CODE, T.FMBD9_STOCK_LEN, T.FMBD9_LEN, 117, 1)}
+regions = json.load(open(os.path.join(ROOT, "patches/fmbd/payload.json")))["regions"]
+words, rooms = {}, []
+for model, (record, src, stock_len, length, count, k) in VOICES.items():
+    name = f"tone {model + 1}"
+    rec = w32(img, CODE_TABLE + 4 * model)
+    check(f"BD {name} uses the patched record", rec, record)
+    check(f"{name} record: DSP address, length, code", tuple(w32(img, rec + 4 * i) for i in range(3)), (0x500, length, src))
+    pay = bytes.fromhex(regions[k]["data"])
+    check(f"{name}: the length in the record is that of the payload", length, len(pay))
+    check(f"{name}: the payload is in the image", img[src - BASE:src - BASE + length], pay)
+    w = words[model] = dspprogs.stream(img, src, length)
+    check(f"{name}: the instruction lengths end on the last word", dspprogs.count(w), count)
+    check(f"{name}: start and end words of Roland's tone", (w[:4], w[-4:]), ([0x1B04, 0xFF71, 0x1FE0, 0xA100], [0x1A03, 0xFF70, 0x00F8, 1]))
+    check(f"{name}: one record only points to this code",
+          [a for a in range(BASE, BASE + len(img) - 3, 4) if src <= w32(img, a) < src + stock_len
+           and a != 0x6004E180], [rec + 8])  # 0x6004E180: two instructions (movw, str) that look like an address
+    rooms.append((src, src + length))
 if stock:
     diff = [a for a in range(BASE, BASE + len(stock)) if img[a - BASE] != stock[a - BASE]]
     sites = [a for a, _, _ in T.PATCHES["fmbd"]["sites"]]
     check("nothing else in the image changes",
-          all(src <= a < src + length or any(s <= a < s + 4 for s in sites) for a in diff), True)
+          all(any(lo <= a < hi for lo, hi in rooms) or any(s <= a < s + 4 for s in sites) for a in diff), True)
     check("above the stock image: only the pad code", [hex(BASE + len(stock) + k) for k, b in enumerate(img[len(stock):])
           if b and not T.TONEPAD_IMAGE[0] <= BASE + len(stock) + k < T.TONEPAD_IMAGE[1]], [])
 
@@ -102,31 +108,32 @@ def loaded(model):
 
 
 CORE_B = 0x40170000
-for model in (7, 2, 0):
+for model in (7, 8, 2, 0):
     rec_a = w32(img, CODE_TABLE + 4 * model)
     at, n, code_a = (w32(img, rec_a + 4 * i) for i in range(3))
     done, moves, mem = loaded(model)
     n &= ~3                                    # whole 32-bit words only: the stock tone 3 (954 bytes) loses its last halfword
     check(f"BD model {model}: the stock loader sends {n} bytes to core B at 0x{at:04X}, nothing more",
           (done, mem), (True, {CORE_B + at + k: b for k, b in enumerate(img[code_a - BASE:code_a - BASE + n])}))
-check("the program is sent whole, in blocks of 16 bytes and then the rest", [m[1] for m in loaded(7)[1]], [144, 1])
+check("the programs are sent whole, in blocks of 16 bytes and then the rest", [[m[1] for m in loaded(t)[1]] for t in (7, 8)], [[144, 1], [188, 1]])
 
-# The stock knob functions still write the four parameters that the program reads.
-uc, seen = machine(), {}
-uc.hook_add(UC_HOOK_MEM_WRITE, lambda u, t, a, n, v, d: seen.__setitem__((a >> 4) & 0xFF, struct.unpack(
-    "<f", struct.pack("<I", v & 0xFFFFFFFF))[0]) if a & 15 == 4 else None, begin=0x4014C000, end=0x4016CFFF)
-uc.mem_write(MODEL, struct.pack("<I", 7))
+# The stock knob functions still write the four parameters that the programs read.
 fn = {w32(img, SETTERS + 12 * i): w32(img, SETTERS + 12 * i + 4) for i in range(206)}
-for name, pid, prm, want in (("TUNE", 0x45, 7, (-1 / 3, 1 / 3)), ("ATTACK", 0x46, 8, (.020345, .84106)),
-                             ("DECAY", 0x47, 4, (.453, .461)), ("LEVEL", 0x49, 9, (0, .063096))):
-    got = []
-    for v in (0, 255):
-        seen.clear()
-        call(uc, fn[pid], 0, v)
-        got.append(seen.get(prm))
-    check(f"{name} writes C00{prm} over the tested range",
-          None not in got and all(abs(g - x) <= .0002 for g, x in zip(got, want)), True)
-check("the program reads A100, C004, C007-C009 and writes A107",
-      all(w in words for w in (0xA100, 0xC004, 0xC007, 0xC008, 0xC009, 0xA107)), True)
+for model in VOICES:
+    uc, seen = machine(), {}
+    uc.hook_add(UC_HOOK_MEM_WRITE, lambda u, t, a, n, v, d: seen.__setitem__((a >> 4) & 0xFF, struct.unpack(
+        "<f", struct.pack("<I", v & 0xFFFFFFFF))[0]) if a & 15 == 4 else None, begin=0x4014C000, end=0x4016CFFF)
+    uc.mem_write(MODEL, struct.pack("<I", model))
+    for name, pid, prm, want in (("TUNE", 0x45, 7, (-1 / 3, 1 / 3)), ("ATTACK", 0x46, 8, (.020345, .84106)),
+                                 ("DECAY", 0x47, 4, (.453, .461)), ("LEVEL", 0x49, 9, (0, .063096))):
+        got = []
+        for v in (0, 255):
+            seen.clear()
+            call(uc, fn[pid], 0, v)
+            got.append(seen.get(prm))
+        check(f"tone {model + 1}: {name} writes C00{prm} over the tested range",
+              None not in got and all(abs(g - x) <= .0002 for g, x in zip(got, want)), True)
+    check(f"tone {model + 1}: the program reads A100, C004, C007-C009 and writes A107",
+          all(w in words[model] for w in (0xA100, 0xC004, 0xC007, 0xC008, 0xC009, 0xA107)), True)
 print("ALL PASS" if not fails else f"{fails} FAILED")
 sys.exit(fails > 0)

@@ -152,7 +152,7 @@ add-on (`--patch <build> --patch efx-fxcc`; group `"addon"` in `site/patches.jso
 moves the pool start to `0x602A0988`; when two patches of one build move it, `apply()` keeps the
 higher start (`POOL_SITE`), in either order (`tests/check_addon.py`). `efx` and `fxcc` use its
 first 256 bytes (`EFX_IMAGE`) and motion v2 the next 36 KB, up to `0x60299A87` (`MOTION2_IMAGE`).
-Then 25536 bytes are free (`ADDON_FREE`, `0x60299A88`-`0x6029FE47`), then come pad 8 of the FM drums (64 bytes, `TONEPAD_IMAGE`), USB MIDI timing (256 bytes, `USBMIDI_IMAGE`), solo (1 KB,
+Then 25536 bytes are free (`ADDON_FREE`, `0x60299A88`-`0x6029FE47`), then come the pads of the FM drums (64 bytes, `TONEPAD_IMAGE`), USB MIDI timing (256 bytes, `USBMIDI_IMAGE`), solo (1 KB,
 `SOLO_IMAGE`), FX focus (1 KB, `FXFOCUS_IMAGE`) and 512 free bytes. A new add-on takes its part from
 the top of `ADDON_FREE`, below the FM drums' part, so that motion v2 can still grow; lower the end of
 `ADDON_FREE` in the same change.

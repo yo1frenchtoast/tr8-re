@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the FM bass drum (patches/fmbd) and the stock BD model 2 in enorrmann's DSP emulator. Emulation only.
+"""Run the FM bass drums (patches/fmbd, BD tones 8 and 9) and the stock BD model 2 in enorrmann's DSP emulator. Emulation only.
 
     python3 -I tools/dsp/emu_tr8.py CLONE appA.bin [out.wav]
 
@@ -7,7 +7,8 @@ CLONE = a clone of github.com/enorrmann/roland-plugout-reveng (MIT, commit 83ead
 applied (`git apply`). The patch adds what the stock TR-8 tone needs: implicit condition flags (their
 dsplift.md section 5.1, found on the TB-03) and a second condition word in instruction class 0x590.
 appA.bin = the decoded main image (work/appA.bin); it stays out of git."""
-import ctypes, json, math, os, struct, sys, wave
+import contextlib, ctypes, io, json, math, os, struct, sys, traceback, wave
+from concurrent.futures import ProcessPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 FS = 96000
 # what the stock knob functions write for model 2 (tools/dspknobs.py), at knob 0, 64, 128, 192, 255
@@ -19,6 +20,30 @@ DECAY = ((0, .99947, .453, .3, .9992), (.72752, .99955, .454, .20978, .9991), (.
 
 
 def main(clone, image, wav=None):
+    jobs = [(clone, image, source, k, wav and (wav if not k else wav.replace('.wav', '_hard.wav')))
+            for k, source in enumerate(('fmbd.s', 'fmbd_hard.s'))]
+    with ProcessPoolExecutor(len(jobs)) as pool:
+        results = list(pool.map(run_quiet, jobs))
+    print(''.join(text for _, text in results), end='')
+    if not all(ok for ok, _ in results):
+        sys.exit('FAILED')
+    print('ALL PASS (emulation only)')
+
+
+def run_quiet(job):
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        try:
+            run(*job)
+            return True, out.getvalue()
+        except Exception:
+            traceback.print_exc(file=out)
+            return False, out.getvalue()
+
+
+def run(clone, image, source, k, wav):
+    # the hard voice changes by more than its peak from one sample to the next (FM depth, limiter): no test of the largest step
+    hard = source == 'fmbd_hard.s'
     sys.path[:0] = [os.path.join(clone, 'asm'), os.path.join(clone, 'examples/from_scratch/emu'),
                     os.path.dirname(HERE)]
     import asm, dspprogs, dspref, s1rules
@@ -50,22 +75,22 @@ def main(clone, image, wav=None):
                 self.m.end_sample()
             return out
 
-    text = open(os.path.join(HERE, '../../patches/fmbd/fmbd.s')).read()
+    text = open(os.path.join(HERE, '../../patches/fmbd', source)).read()
     r = asm.Assembler().assemble(text)
     assert r.ok, r.errors
     lines = [x for x in text.splitlines() if x.strip() and x[0] not in ';.']
-    s1rules.check('fmbd', lines)
+    s1rules.check(source[:-2], lines)
     fm = split(r.words)
     # the assembler accepts ph_* with a wrong middle register and encodes another operation
     assert all(x.split(',')[1].strip() == 'r3' for x in lines if x.startswith('ph_'))
     img = open(image, 'rb').read()
     # what the patch ships is this source, then the stock end words
-    pay = json.load(open(os.path.join(HERE, '../../patches/fmbd/payload.json')))['regions'][0]
+    pay = json.load(open(os.path.join(HERE, '../../patches/fmbd/payload.json')))['regions'][k]
     raw = bytes.fromhex(pay['data'])
     shipped = [h for (w,) in struct.iter_unpack('<I', raw) for h in (w >> 16, w & 0xFFFF)]
-    assert shipped == r.words + [0x1A03, 0xFF70, 0x00F8, 0x0001], 'payload.json is not built from fmbd.s'
+    assert shipped == r.words + [0x1A03, 0xFF70, 0x00F8, 0x0001], 'payload.json is not built from ' + source
     stock = [i for i in split(dspprogs.stream(img, 0x600871C4, 954)) if i[1:] != [0xFF70, 0x00F8]]
-    print('fmbd: %d instructions, %d bytes; stock: %d instructions' % (len(fm), 2 * len(r.words), len(stock)))
+    print('%s: %d instructions, %d bytes; stock: %d instructions' % (source, len(fm), 2 * len(r.words), len(stock)))
     peak = lambda x: max(map(abs, x))
 
     idles = []
@@ -88,7 +113,7 @@ def main(clone, image, wav=None):
     for c in cases:
         a, b = measure(stock, **c), measure(fm, **c)
         print('%-18s %.4f %5.0f %6.1f %18s %.4f %5.0f %6.1f %.4f' % (c, *a[:3], '', *b))
-        assert b[0] < .115 and b[3] < b[0] / 2
+        assert b[0] < .115 and (hard or b[3] < b[0] / 2)
     print('stock tone before its first trigger: peak %.2g' % max(idles))
     t = Tone(fm, attack=255, decay=255)                         # new hits while the last one still sounds
     t.run(.01, 0)
@@ -99,9 +124,11 @@ def main(clone, image, wav=None):
         t = Tone(fm, attack=0, decay=dec)
         t.run(.01, 0)
         x = [v for _ in range(12) for v in t.run(.125, 12.25)]
-        edge = max(abs(a - b) for a, b in zip(x, x[1:])) / peak(x)
-        print('roll every 125 ms, DECAY %d: sharpest step %.3f of the peak' % (dec, edge))
-        assert edge < .05
+        top = peak(x)
+        step = [abs(a - b) / top for a, b in zip(x, x[1:])]
+        cut = max(max(step[n - 300:n + 15]) for n in range(12000, len(x), 12000))      # where a hit cuts the tail
+        print('roll every 125 ms, DECAY %d: sharpest step %.3f of the peak, %.3f at the cuts' % (dec, max(step), cut))
+        assert cut < (.1 if hard else .05) and (hard or max(step) < .05)
     for junk in (500.0, -500.0, 37.3):                         # cells left by another tone: no loud burst, no lasting sound
         t = Tone(fm)
         for a in range(0x80, 0xB0):
@@ -118,7 +145,6 @@ def main(clone, image, wav=None):
         with wave.open(wav, 'wb') as f:
             f.setparams((1, 2, FS, 0, 'NONE', ''))
             f.writeframes(b''.join(struct.pack('<h', int(g * v)) for v in x))
-    print('ALL PASS (emulation only)')
 
 
 if __name__ == '__main__':

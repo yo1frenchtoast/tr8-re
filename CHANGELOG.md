@@ -18,6 +18,7 @@ Idea of an FM engine by [yesfuckingplease](https://github.com/yesfuckingplease),
 [enorrmann](https://github.com/enorrmann), who documented their instruction set and wrote the assembler and the emulator.
 
 - **New, experimental:** BD pad 8 selects a two-operator FM bass drum that the sound chip calculates live. ATTACK = amount of FM.
+  **BD pad 9** selects a second one, hard and industrial: more FM, inharmonic, distorted. Pad 9, unit: 2026-12-27, one TR-8 without the 7X7, by measurement.
   Every original sound stays (the first beta replaced BD tone 3): it takes the place of a sound that no pad selects. Pad 8, unit: 2026-12-27, one TR-8 without the 7X7, by measurement. The sound, unit: 2026-12-27, one TR-8, by measurement and by ear, without the other mods.
 
 - The bass drum's level now follows DECAY and the velocity as the original BD tone 3 does (the first beta was up to 6 dB too loud at

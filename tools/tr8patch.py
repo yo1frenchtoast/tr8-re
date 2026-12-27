@@ -466,48 +466,55 @@ PATCHES["cpuprobe"] = {
     ],
 }
 
-# FM bass drum and FM snare drum, experiments for issue #7 (patches/fmbd, patches/fmsd, docs/FMBD.md, docs/FMSD.md): DSP programs
-# written over those of BD tone 8 and SD tone 8, complete stock tones that no pad selects, and their length in the program record.
-# Tone 8 gets the knob functions of BD tone 3 or SD tone 2: one byte in each "tbb" table (address of the word that holds it, the word, the new byte).
-# "tone_last" at the four calls of FUN_6001AB08 lets the panel select pad 8; "tone_keep" keeps tone 8 after a kit load. The two drums share it, so there is a third patch for both.
+# FM bass drums and FM snare drum, experiments for issue #7 (patches/fmbd, patches/fmsd, docs/FMBD.md, docs/FMSD.md): DSP programs
+# written over those of BD tones 8 and 9 and SD tone 8, complete stock tones that no pad selects, and their length in the program record.
+# These tones get the knob functions of BD tone 3 or SD tone 2: one byte in each "tbb" table (address of the word that holds it, the word, the new word).
+# "tone_last" at the four calls of FUN_6001AB08 lets the panel select the pads; "tone_keep" keeps these tones after a kit load. The drums share it, so there is a third patch for all.
 FMBD_CODE, FMBD_RECORD, FMBD_STOCK_LEN, FMBD_LEN = 0x60087610, 0x600879F4, 966, 580
+FMBD9_CODE, FMBD9_RECORD, FMBD9_STOCK_LEN, FMBD9_LEN = 0x60087A68, 0x60087E70, 1004, 756
 FMSD_CODE, FMSD_RECORD, FMSD_STOCK_LEN, FMSD_LEN = 0x6008BC28, 0x6008C698, 2630, 636
-FMBD_KNOBS = [(0x6002379E, "152e2e1a", 0x0B), (0x600238FE, "152e2e1a", 0x0B), (0x60023AFC, "f4e0fbf1", 0xD9),
-              (0x60023BC0, "1b0d2229", 0x06), (0x60023DA0, "10151a1f", 0x06), (0x60023E14, "10151a1f", 0x06),
-              (0x60023E88, "10151a1f", 0x06), (0x60023EFC, "10151a1f", 0x06), (0x60023F70, "10151a1f", 0x06)]
-FMSD_KNOBS = [(0x60023810, "1f1f151a", 0x06), (0x60023970, "24151a1f", 0x06), (0x6002406E, "91a6adb4", 0x91),
+# address of the tables' word for tones 5 to 8, that word, the word for tones 9 to 11, the byte of BD tone 3
+_BD_TABLES = [(0x6002379E, "152e2e1a", "1f242900", 0x0B), (0x600238FE, "152e2e1a", "1f242900", 0x0B), (0x60023AFC, "f4e0fbf1", "f0efee00", 0xD9),
+              (0x60023BC0, "1b0d2229", "30373e00", 0x06), (0x60023DA0, "10151a1f", "24292e00", 0x06), (0x60023E14, "10151a1f", "24292e00", 0x06),
+              (0x60023E88, "10151a1f", "24292e00", 0x06), (0x60023EFC, "10151a1f", "24292e00", 0x06), (0x60023F70, "10151a1f", "24294500", 0x06)]
+FMBD_KNOBS = [(a, w, w[:6] + "%02x" % new) for a, w, _, new in _BD_TABLES]
+FMBD9_KNOBS = [(a + 4, w, "%02x" % new + w[2:]) for a, _, w, new in _BD_TABLES]
+FMSD_KNOBS = [(a, w, w[:6] + "%02x" % new) for a, w, new in (
+              (0x60023810, "1f1f151a", 0x06), (0x60023970, "24151a1f", 0x06), (0x6002406E, "91a6adb4", 0x91),
               (0x600240BA, "091e252c", 0x09), (0x6002424C, "12171c21", 0x12), (0x600242A6, "12171c21", 0x12),
-              (0x60024300, "12171c21", 0x12), (0x6002435A, "12171c21", 0x12), (0x600243B4, "12171c40", 0x12)]
+              (0x60024300, "12171c21", 0x12), (0x6002435A, "12171c21", 0x12), (0x600243B4, "12171c40", 0x12))]
 _tonepad_sites = [(a, thumb_bl(a, 0x6001AB08), "tone_last") for a in (0x60016808, 0x6001AB68, 0x6001AB9C, 0x6004DE6E)] + \
                  [(0x600510FA, thumb_bl(0x600510FA, 0x6000FA2C), "tone_keep")]
 
 
-def _tone8(record, stock_len, length, knobs):
+def _fm_tone(record, stock_len, length, knobs):
     return [(record + 4, struct.pack("<I", stock_len), struct.pack("<I", length))] + \
-           [(a, bytes.fromhex(w), bytes.fromhex(w)[:3] + bytes([new])) for a, w, new in knobs]
+           [(a, bytes.fromhex(w), bytes.fromhex(new)) for a, w, new in knobs]
 
 
-_fmbd_sites = _tone8(FMBD_RECORD, FMBD_STOCK_LEN, FMBD_LEN, FMBD_KNOBS)
-_fmsd_sites = _tone8(FMSD_RECORD, FMSD_STOCK_LEN, FMSD_LEN, FMSD_KNOBS)
-_fmbd_room, _fmsd_room = (FMBD_CODE, FMBD_CODE + FMBD_STOCK_LEN), (FMSD_CODE, FMSD_CODE + FMSD_STOCK_LEN)
+_fmbd_sites = _fm_tone(FMBD_RECORD, FMBD_STOCK_LEN, FMBD_LEN, FMBD_KNOBS) + \
+              _fm_tone(FMBD9_RECORD, FMBD9_STOCK_LEN, FMBD9_LEN, FMBD9_KNOBS)
+_fmsd_sites = _fm_tone(FMSD_RECORD, FMSD_STOCK_LEN, FMSD_LEN, FMSD_KNOBS)
+_fmbd_room = [(FMBD_CODE, FMBD_CODE + FMBD_STOCK_LEN), (FMBD9_CODE, FMBD9_CODE + FMBD9_STOCK_LEN)]
+_fmsd_room = [(FMSD_CODE, FMSD_CODE + FMSD_STOCK_LEN)]
 PATCHES["fmbd"] = {
-    "doc": "FM bass drum on BD pad 8, an experiment (docs/FMBD.md)",
+    "doc": "FM bass drums on BD pads 8 and 9, an experiment (docs/FMBD.md)",
     "payload": "patches/fmbd/payload.json",
-    "allowed": [_fmbd_room, TONEPAD_IMAGE],
+    "allowed": _fmbd_room + [TONEPAD_IMAGE],
     "keep": [],
     "sites": _fmbd_sites + _tonepad_sites + [_addon_pool],
 }
 PATCHES["fmsd"] = {
     "doc": "FM snare drum on SD pad 8, an experiment (docs/FMSD.md)",
     "payload": "patches/fmsd/payload.json",
-    "allowed": [_fmsd_room, TONEPAD_IMAGE],
+    "allowed": _fmsd_room + [TONEPAD_IMAGE],
     "keep": [],
     "sites": _fmsd_sites + _tonepad_sites + [_addon_pool],
 }
 PATCHES["fmbd-fmsd"] = {
-    "doc": "FM bass drum and FM snare drum on BD and SD pad 8 (docs/FMBD.md, docs/FMSD.md)",
+    "doc": "FM bass drums on BD pads 8 and 9, FM snare drum on SD pad 8 (docs/FMBD.md, docs/FMSD.md)",
     "payload": "patches/fmsd/payload_fmbd_fmsd.json",
-    "allowed": [_fmbd_room, _fmsd_room, TONEPAD_IMAGE],
+    "allowed": _fmbd_room + _fmsd_room + [TONEPAD_IMAGE],
     "keep": [],
     "sites": _fmbd_sites + _fmsd_sites + _tonepad_sites + [_addon_pool],
 }

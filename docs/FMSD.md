@@ -37,10 +37,10 @@ The FM depth is fixed. It is highest at the start of each hit, and an accent mak
 | four calls of `FUN_6001AB08` | last tone of the panel | `tone_last` |
 | `0x600510FA` | writes tone 1 over a tone above the limit | `tone_keep` |
 
-- **The pad:** `tone_last` (20 bytes at `0x6029FE48`, `patches/fmbd/tonepad.py`) takes the place of the four calls of `FUN_6001AB08`, the last tone that
+- **The pad:** `tone_last` (26 bytes at `0x6029FE48`, `patches/fmbd/tonepad.py`) takes the place of the four calls of `FUN_6001AB08`, the last tone that
   the panel can select: `0x60016808` (pad light), `0x6001AB68` and `0x6001AB9C` (tone group and colour), `0x6004DE6E` (pad press). It answers "tone 8" when
   tone 8 of SD is asked for, and calls the stock function in all other cases.
-- **The kit load:** `tone_keep` (24 bytes after it) takes the place of the call at `0x600510FA`. Without the 7X7, `FUN_60051098` puts every tone above the panel's limit back to
+- **The kit load:** `tone_keep` (36 bytes after it) takes the place of the call at `0x600510FA`. Without the 7X7, `FUN_60051098` puts every tone above the panel's limit back to
   tone 1 after each kit load, power-on included. `tone_keep` leaves out this write when the tone is SD 8. Build 61 did not have it: the drum was lost at the next kit load [unit].
 - **Tasks:** both functions run in the task of their stock callers. They read registers and the caller's stack only, so they share nothing with another task.
   No flash access, no variable. The stock loader sends the program to the DSP when the tone is selected.
@@ -59,7 +59,7 @@ The emulator does not model the instruction that makes the noise `6016`. On the 
 
 `python3 -I tools/tr8patch.py TR8_UPD.BIN OUT.BIN --patch fmsd-midimon` (with the monitor) or `--patch fmsd`.
 To rebuild `payload.json` after a change of `fmsd.s`: `python3 -I patches/fmsd/build.py CLONE`. It also writes `payload_fmbd_fmsd.json`, for
-both drums, with the bass drum of `patches/fmbd/payload.json`: build that one first.
+both drums, with the two bass drums of `patches/fmbd/payload.json`: build that one first.
 
 ## Tests
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Test pad 8 of the FM drums (docs/FMBD.md, docs/FMSD.md): the panel, the knobs and the tone change, against the stock image.
+"""Test the pads of the FM drums, BD 8 and 9 and SD 8 (docs/FMBD.md, docs/FMSD.md): the panel, the knobs and the tone change, against the stock image.
 
   python3 tests/emu_fmpad.py work/patched_fmbd_fmsd/appA.bin work/patched_stock/appA.bin [bd] [sd]
 
@@ -13,9 +13,9 @@ import tr8patch as T
 BASE, FAST_IMG, FAST_RUN, RET, SETTERS = 0x60000000, 0x601265EC, 0x01000400, 0x7000F000, 0x6007ED88
 img, stock = (open(p, "rb").read() for p in sys.argv[1:3])
 drums = sys.argv[3:] or ["bd", "sd"]
-# drum: (instrument, tone index whose knobs it uses, code and parameter tables, entries, knobs, tone change)
-DRUM = {"bd": (0, 2, 0x6008FC94, 0x6008FCC0, 11, range(0x45, 0x4A), 0x60023A8C),
-        "sd": (1, 1, 0x6008FCEC, 0x6008FD0C, 8, range(0x4C, 0x51), 0x60024002)}
+# drum: (instrument, its tone indexes, tone index whose knobs they use, code and parameter tables, entries, knobs, tone change)
+DRUM = {"bd": (0, (7, 8), 2, 0x6008FC94, 0x6008FCC0, 11, range(0x45, 0x4A), 0x60023A8C),
+        "sd": (1, (7,), 1, 0x6008FCEC, 0x6008FD0C, 8, range(0x4C, 0x51), 0x60024002)}
 fails = 0
 
 
@@ -72,11 +72,12 @@ def pads(image, flag):
     return out
 
 
-opened = [DRUM[d][0] for d in drums]
+opened = {DRUM[d][0]: DRUM[d][1] for d in drums}
+NAMES = " and ".join(f"{d.upper()} {'/'.join(str(t + 1) for t in DRUM[d][1])}" for d in drums)
 for flag in (0, 1):
     a, b = pads(stock, flag), pads(img, flag)
-    want = {k: v + [8] if k[0] in opened and k[1] != "colour" else v for k, v in a.items()}
-    check(f"{'with' if flag else 'without'} the 7X7: pad 8 opens for {' and '.join(drums).upper()} only, all other pads as stock", b, want)
+    want = {k: v + [t + 1 for t in opened[k[0]]] if k[0] in opened and k[1] != "colour" else v for k, v in a.items()}
+    check(f"{'with' if flag else 'without'} the 7X7: the panel opens {NAMES} only, all other pads as stock", b, want)
 
 # 2. After each kit load, power-on included, FUN_60051098 puts tones above the panel's limit back to tone 1 on a unit without the 7X7
 # (found on the unit, build 61). The parameter reads and writes are given here; everything else runs.
@@ -98,8 +99,8 @@ def kept(image, flag, tone):
 
 for flag in (0, 1):
     want = {t: kept(stock, flag, t) for t in range(16)}
-    want[7] = [7 if i in opened else v for i, v in enumerate(want[7])]
-    check(f"{'with' if flag else 'without'} the 7X7: a kit load keeps tone 8 of {' and '.join(drums).upper()}, all other tones as stock",
+    want = {t: [t if t in opened.get(i, ()) else v for i, v in enumerate(row)] for t, row in want.items()}
+    check(f"{'with' if flag else 'without'} the 7X7: a kit load keeps {NAMES}, all other tones as stock",
           {t: kept(img, flag, t) for t in range(16)}, want)
 
 # 3. The knobs and the tone change write the same DSP registers as the stock tone whose knobs the drum uses.
@@ -138,17 +139,17 @@ def change(image, fnc, path, tone):
     return call(uc, fnc, path, tone) is not None, w, rec
 
 
-for name, (inst, like, code, param, count, ids, fnc) in DRUM.items():
-    up, others = name.upper(), [t for t in range(count) if t != 7 or name not in drums]
-    if name in drums:
-        a, b = knobs(stock, inst, like, ids), knobs(img, inst, 7, ids)
-        check(f"{up} pad 8: all five knobs run and write what those of tone {like + 1} write",
+for name, (inst, mine, like, code, param, count, ids, fnc) in DRUM.items():
+    up, others = name.upper(), [t for t in range(count) if t not in mine or name not in drums]
+    for tone in mine if name in drums else ():
+        a, b = knobs(stock, inst, like, ids), knobs(img, inst, tone, ids)
+        check(f"{up} pad {tone + 1}: all five knobs run and write what those of tone {like + 1} write",
               (b == a, all(x[2] and x[3] for x in b)), (True, True))
         for path in (0, 1):
-            (ok1, w1, r1), (ok2, w2, r2) = change(stock, fnc, path, like), change(img, fnc, path, 7)
-            check(f"{up} pad 8: tone change, path {path}, as tone {like + 1}", (ok1, ok2, w1 == w2, len(w2) > 0), (True,) * 4)
-            check(f"{up} pad 8: path {path} loads the drum's records", r2,
-                  [(w32(img, code + 28), w32(img, param + 28))] if r1 else [])
+            (ok1, w1, r1), (ok2, w2, r2) = change(stock, fnc, path, like), change(img, fnc, path, tone)
+            check(f"{up} pad {tone + 1}: tone change, path {path}, as tone {like + 1}", (ok1, ok2, w1 == w2, len(w2) > 0), (True,) * 4)
+            check(f"{up} pad {tone + 1}: path {path} loads the drum's records", r2,
+                  [(w32(img, code + 4 * tone), w32(img, param + 4 * tone))] if r1 else [])
     check(f"{up}: the knobs of the other {len(others)} tones as stock",
           all(knobs(img, inst, t, ids) == knobs(stock, inst, t, ids) for t in others), True)
     check(f"{up}: programs and records of the other tones as stock", all(

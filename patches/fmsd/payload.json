@@ -8,11 +8,11 @@
   {
    "section": ".tonepad",
    "addr": 1613364808,
-   "data": "072c05d1012903d3012901d8072070477af556beddf8e8c0bcf1070f04d18d2902d38d2900d870476ff5dcbd"
+   "data": "072c08d319b1012905d1072c00e0002c01d8204670477af553beddf8e8c0bcf1070f0ad38c2904d08d2906d1bcf1070f01e0bcf1000f00d870476ff5d3bd"
   }
  ],
  "symbols": {
   "tone_last": 1613364809,
-  "tone_keep": 1613364829
+  "tone_keep": 1613364835
  }
 }
