@@ -79,8 +79,8 @@ Open requests:
   **2026-12-26, later: cold-inferno answered** (<https://github.com/yo1frenchtoast/tr8-re/issues/7#issuecomment-8103032140>):
   the DSP's program format is known (enorrmann's SYSTEM-8 / SYSTEM-1 work) and they run their own engine
   on a TR-8. Confirmed in our image (journal 6.33), and an FM voice works in an emulator (6.34; patch `fmbd`, 6.35). The DSP is now the first way to study, so
-  build 53 is less urgent. **No reply posted yet**: it must thank them and correct our "no" for the
-  DSP. They offer to share more; ask for one minimal tone program that works.
+  build 53 is less urgent. **2026-12-27:** the voice runs on the owner's unit (6.36, 6.37), and the reply
+  that thanks them and corrects our "no" is posted. Wait for their answer.
 
 - **#8 (new effects, high-pass filter).** Asked by h7g8yf7n6t-alt (has a TR-8, can test). The
   stock already has filters on the effect sound (reverb 8 "High Pass", Plate and Filter, the Bit
@@ -948,7 +948,9 @@ is the cross-cutting summary, with what each failure teaches.
   (tables in FMBD.md). The click at long DECAY is gone (57% to 0.8% of the peak); a 3% step stays with DECAY in the middle.
 - **Pitfall:** my check of the held-button bitmap expected zeros, but the bits of ids `0x10` and `0x30` are always 1. Compare with the state before the test, not with zero.
 - BD tone 1 is back in the owner's kit 1; the 16 stored kits are the same as before all the FM tests.
-- Next: the owner listens (mid DECAY rolls above all), then decides on the commit and on a reply on issue #7.
+- Reply posted on issue #7 with the owner's agreement (<https://github.com/yo1frenchtoast/tr8-re/issues/7#issuecomment-8124861439>). It asks cold-inferno which
+  instruction combinations hang the chip and where the figure of 784 instructions per sample comes from.
+- Next: the owner listens (mid DECAY rolls above all); cold-inferno's answer. The branch is not pushed.
 
 ## 7. External sources
 
