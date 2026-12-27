@@ -2,7 +2,7 @@
  "app_sha256": "3685edab8bbeaef8752df9ef08a73a9fd2a2e69ba8210016132f6d141f6b452e",
  "app_name": "TR-8:Appli      18-0926_11:19:43",
  "version": "1.61",
- "release": "1.10",
+ "release": "1.11",
  "patches": {
   "motion": {
    "group": "cave",
@@ -15727,10 +15727,6 @@
    "short": {
     "en": "Knob values per step and recorded moves, kept with each pattern",
     "fr": "Valeurs de potards par pas et mouvements enregistr\u00e9s, gard\u00e9s avec chaque pattern"
-   },
-   "news": {
-    "en": "",
-    "fr": ""
    }
   },
   "solo": {
@@ -15868,10 +15864,6 @@
    "short": {
     "en": "Hear only the instruments you choose",
     "fr": "N'entendre que les instruments choisis"
-   },
-   "news": {
-    "en": "",
-    "fr": ""
    }
   },
   "fxfocus": {

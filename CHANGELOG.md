@@ -10,6 +10,10 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 
 ## Unreleased
 
+## v1.11 (2026-12-27)
+
+The pattern now plays evenly when a computer is connected by USB.
+
 ### Steady timing over USB ([docs/USBMIDI.md](docs/USBMIDI.md))
 
 Cause found by [amplogik](https://github.com/amplogik) ([tr8-bridge](https://github.com/amplogik/tr8-bridge)).
@@ -22,7 +26,7 @@ Cause found by [amplogik](https://github.com/amplogik) ([tr8-bridge](https://git
 ### Other changes
 
 - Web flasher: a "New" tag in the list marks the mods added or extended in the last three releases
-  (bar chain, FX focus, solo, motion v2).
+  (now steady timing over USB, bar chain, FX focus).
 
 ## v1.10 (2026-12-26)
 
