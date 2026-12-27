@@ -37,7 +37,7 @@ pay = bytes.fromhex(json.load(open(os.path.join(ROOT, "patches/fmbd/payload.json
 check("the length in the record is that of the payload", length, len(pay))
 check("the payload is in the image", img[src - BASE:src - BASE + length], pay)
 words = dspprogs.stream(img, src, length)
-check("the instruction lengths end on the last word", dspprogs.count(words), 76)
+check("the instruction lengths end on the last word", dspprogs.count(words), 86)
 check("start and end words of Roland's tone", (words[:4], words[-4:]),
       ([0x1B04, 0xFF71, 0x1FE0, 0xA100], [0x1A03, 0xFF70, 0x00F8, 1]))
 check("one record only points to this code",
@@ -105,7 +105,7 @@ for model in (2, 0):
     done, moves, mem = loaded(model)
     check(f"BD model {model}: the stock loader sends all {n} bytes to core B at 0x{at:04X}, nothing more",
           (done, mem), (True, {CORE_B + at + k: b for k, b in enumerate(img[code_a - BASE:code_a - BASE + n])}))
-check("the program is sent whole, in blocks of 16 bytes and then the rest", [m[1] for m in loaded(2)[1]], [124])
+check("the program is sent whole, in blocks of 16 bytes and then the rest", [m[1] for m in loaded(2)[1]], [140, 2])
 
 # The stock knob functions still write the four parameters that the program reads.
 uc, seen = machine(), {}

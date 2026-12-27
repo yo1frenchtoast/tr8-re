@@ -452,7 +452,7 @@ PATCHES["cpuprobe"] = {
 # FM bass drum, an experiment for issue #7 (patches/fmbd/fmbd.s, docs/FMBD.md): a DSP program written
 # over the one of BD model 2 (BD tone 3: tones 4 to 7 need the 7X7), and its length in the program record.
 # No ARM code, no hook.
-FMBD_CODE, FMBD_RECORD, FMBD_STOCK_LEN, FMBD_LEN = 0x600871C4, 0x6008759C, 954, 496
+FMBD_CODE, FMBD_RECORD, FMBD_STOCK_LEN, FMBD_LEN = 0x600871C4, 0x6008759C, 954, 568
 PATCHES["fmbd"] = {
     "doc": "FM bass drum in place of BD tone 3, an experiment (docs/FMBD.md)",
     "payload": "patches/fmbd/payload.json",
@@ -460,6 +460,18 @@ PATCHES["fmbd"] = {
     "keep": [],
     "sites": [
         (FMBD_RECORD + 4, struct.pack("<I", FMBD_STOCK_LEN), struct.pack("<I", FMBD_LEN)),
+    ],
+}
+
+# FM snare drum, the same way (patches/fmsd/fmsd.s, docs/FMSD.md): over the program of SD model 1 (SD tone 2).
+FMSD_CODE, FMSD_RECORD, FMSD_STOCK_LEN, FMSD_LEN = 0x6008B088, 0x6008BBC0, 2832, 636
+PATCHES["fmsd"] = {
+    "doc": "FM snare drum in place of SD tone 2, an experiment (docs/FMSD.md)",
+    "payload": "patches/fmsd/payload.json",
+    "allowed": [(FMSD_CODE, FMSD_CODE + FMSD_STOCK_LEN)],
+    "keep": [],
+    "sites": [
+        (FMSD_RECORD + 4, struct.pack("<I", FMSD_STOCK_LEN), struct.pack("<I", FMSD_LEN)),
     ],
 }
 

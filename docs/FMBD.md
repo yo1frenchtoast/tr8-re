@@ -35,8 +35,8 @@ The modulator ratio (1.4) and the pitch sweep are fixed.
 
 | Address | Original | New |
 |---|---|---|
-| `0x600871C4` | DSP program of BD model 2, 954 bytes, 103 instructions | our program, 496 bytes, 76 instructions with the end words; the rest of the stock bytes stay, unused |
-| `0x600875A0` | its length in the program record, 954 | 496 |
+| `0x600871C4` | DSP program of BD model 2, 954 bytes, 103 instructions | our program, 568 bytes, 86 instructions with the end words; the rest of the stock bytes stay, unused |
+| `0x600875A0` | its length in the program record, 954 | 568 |
 
 - **No ARM code and no hook**, so no task, no flash access and no shared variable. The stock loader sends the program
   to the DSP when the tone is selected, and the stock knob functions write its parameters.
@@ -58,7 +58,7 @@ To rebuild `payload.json` after a change of `fmbd.s`: `python3 -I patches/fmbd/b
 ## Tests
 
 - `tests/emu_fmbd.py` (in `run_all.sh`): only the program and its length change in the image; the stock loader sends
-  exactly our 496 bytes to core B at `0x0500`; the stock knob functions write the parameters that the program reads.
+  exactly our 568 bytes to core B at `0x0500`; the stock knob functions write the parameters that the program reads.
 - `tools/dsp/emu_tr8.py`: the sound, in enorrmann's emulator, beside the stock tone (journal 6.36). It needs a
   clone of their repository with `tools/dsp/emu_tr8.patch`.
 - **Not covered:** the real DSP. The emulator follows measurements made on a SYSTEM-1 and a SYSTEM-8.
@@ -82,6 +82,21 @@ start. To undo it, select the former tone again. Turn the volume of your speaker
 8. Ten minutes of play on tone 3: no hang.
 
 If something fails, note the check number and what still answers (panel, sequencer, sound), then recover.
+
+## Level against the stock tones
+
+The loudest 100 ms with K-weighting (ITU-R BS.1770, one channel), notes by MIDI, COMP 0, the other knobs in the middle, velocity 100 unless given.
+Stock: build 59, no FM patch [unit, 2026-12-27]. FM before: build 58 [unit]. FM now: build 60 [unit, 2026-12-27].
+
+| Case | Stock tone 1 | Stock tone 2 | Stock tone 3 (replaced) | FM before | FM now |
+|---|---|---|---|---|---|
+| knobs in the middle | -42.2 | -39.6 | -41.6 | -40.8 | -41.9 |
+| DECAY 0 | -48.1 | -40.0 | -47.2 | -41.8 | -46.8 |
+| DECAY max | -41.0 | -39.1 | -40.3 | -34.1 | -41.1 |
+| velocity 60 | -50.9 | -49.2 | -50.1 | -56.2 | -51.6 |
+| velocity 127 | -39.5 | -35.1 | -39.0 | -35.8 | -39.0 |
+
+So the level now depends on DECAY (0.875 in the middle, about 0.5 at both ends) and follows the trigger as `0.144 + 0.065 x trigger`, at most 1.
 
 ## Results on the unit
 

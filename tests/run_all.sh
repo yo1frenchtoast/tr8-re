@@ -16,7 +16,7 @@
 #           ended. -j 1 runs the jobs one after the other, each line as it comes.
 #   --only LIST    only these jobs: a comma-separated list of job names, globs on job names
 #           ('kitlock-*') or sections (motion, motion2, solo, fxfocus, poly, chain, cond, kitlink, kitlock, efx,
-#           fxcc, addon, midimon, cpuprobe, fmbd, combo, probe, periph, tools, credits, site)
+#           fxcc, addon, midimon, cpuprobe, fmbd, fmsd, combo, probe, periph, tools, credits, site)
 #   --changed REF  only the jobs that concern the files changed since REF (commits, staged,
 #           unstaged and new files). The function changed_sections below maps a file to its
 #           sections; a file that every build uses (tr8patch.py, the header...) selects all.
@@ -249,6 +249,19 @@ j_fmbd_midimon() {
     also fmbd emu_fmbd.py work/patched_fmbd_midimon/appA.bin
 }
 job fmbd-midimon  "fmbd midimon"     j_fmbd_midimon
+job fmsd          "fmsd"             run fmsd patched_fmsd emu_fmsd.py work/patched_stock/appA.bin
+j_fmsd_full() {   # with every other mod, the FM bass drum included
+    local f=poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2__solo__fxfocus__fmbd__fmsd
+    build "work/TR8_UPD_$f.BIN" "work/patched_$f" --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2 --patch solo --patch fxfocus --patch fmbd --patch fmsd
+    printf '%-14s ' "every mod + fmsd"; $PY tests/emu_fmsd.py "work/patched_$f/appA.bin" | show
+    printf '%-14s ' "  fmbd";           $PY tests/emu_fmbd.py "work/patched_$f/appA.bin" | show
+}
+job addon-fmsd-full "fmsd addon"      j_fmsd_full
+j_fmsd_midimon() {
+    run fmsd-midimon patched_fmsd_midimon emu_midimon.py
+    also fmsd emu_fmsd.py work/patched_fmsd_midimon/appA.bin
+}
+job fmsd-midimon  "fmsd midimon"     j_fmsd_midimon
 j_motion_poly() {
     run motion-poly patched_combo emu_combo.py
     also motion emu_motion.py work/patched_combo/appA.bin --payload patches/combo/payload.json

@@ -6,7 +6,7 @@ working rules the owner gave, and the successes and failures with their causes. 
 repeat the firmware facts ([FINDINGS.md](FINDINGS.md)), the developer guide
 ([DEVELOPING.md](DEVELOPING.md)) or the feature documents; it points to them.
 
-Last update: 2026-12-26. Update it at the end of each piece of work (section 9).
+Last update: 2026-12-27. Update it at the end of each piece of work (section 9).
 
 ## 1. Where things are
 
@@ -44,6 +44,7 @@ Last update: 2026-12-26. Update it at the end of each piece of work (section 9).
 | Monitor version 2: fast read (203 bytes a request) and trace (debug text, parameter writes, sound-engine writes, eight other engine calls with a change filter); region 8 KB | `main` | Merged (the local research branches are deleted) | Passed on the owner's TR-8 (MIDIMON.md, hardware tests 7-15, builds 20-30; build 20 did not boot, fixed) | The owner (not credited) |
 | Effects by MIDI CC (`fxcc`, `efx-fxcc`) | `main` (v1.6, 2026-12-11) | CC 102-104 = effect types, CC 105-115 = delay sends, CC 116-119 + 72-78 = reverb sends; hook on the CC receive call `0x600050CA`, stock parameter write; 168 bytes in the cave (docs/FXCC.md). Owner's idea (2026-12-06): full effect control by MIDI, also to measure the effects with the audio capture | Emulation (`tests/emu_fxcc.py`); builds 37/38 run on the unit; every CC writes the right parameter, out of range refused, stock CCs pass [unit] (monitor trace); sends and types heard in the USB capture [unit]; release build 41 passed 2026-12-11 (sends, types in the USB capture; owner: pads, LED, kit save); CC 104 by ear not checked | (owner) |
 | Hidden delay types (`efx`) and the effects probe (`efx-probe`), issue #8 | `main` (v1.6, 2026-12-11; v1.7, 2026-12-16: with every mod, in the add-on region, and REVERB pads 9-15 = hidden reverb types 8-14) | Feature `efx` (2026-12-06): DELAY step pads 9-16 select the types 8-11, 13-16 (range max of id `0x8A` 7 -> 15, callback map 12..15 -> 13..16; first in the cave, since v1.7 in the add-on region); flasher card `efx` (tested). The probe stays for research | Emulation (`tests/emu_efx_pads.py`, `tests/emu_efx.py`, `tests/emu_midimon.py`); `efx` works on the owner's unit (2026-12-06, builds 34/35; stock reflash with a hidden type not checked). Probe flashed by the owner 2026-12-06 (builds 31, 32): all 9 hidden types heard, type 16 = resonant high-pass filter on the whole mix (EFX.md, hardware test). Build 33 adds the monitor kind `stk` (call chain of a parameter write); on the unit it found the type pad handler `FUN_6004DDF0`: pads above the range max (7) are ignored (EFX.md) | h7g8yf7n6t-alt (issue #8) |
+| FM snare drum (`fmsd`), an experiment, issue #7 | `beta/fm-sd` (local, from `beta/fm-bd`) | SD tone 2 = our own DSP program (FMSD.md) | Builds 57 and 58 on the unit 2026-12-27: all checks pass by measurement; the new level is not judged by ear yet | wtkdwc (request), yesfuckingplease (FM idea); made possible by cold-inferno and enorrmann; recipe of Mutable Instruments Plaits (Emilie Gillet, MIT) |
 | FM bass drum (`fmbd`), an experiment, issue #7 | `beta/fm-bd` (pushed 2026-12-27, <https://yo1frenchtoast.github.io/tr8-re/beta/fm-bd/>) | BD tone 3 = our own DSP program; public beta in the web flasher (FMBD.md) | Build 56 on the unit 2026-12-27: all checks pass by measurement, 10-minute test included; the owner hears it work normally, no click | wtkdwc (request), yesfuckingplease (FM idea); made possible by cold-inferno and enorrmann |
 | Pads of your choice for the hidden delay types (`efx-pick` table) | `main` (v1.6; made on `beta/efx-pick`, then `beta/efx`) | Owner's idea (2026-12-06): the type of each DELAY pad 9-16 is chosen at build time. `efx_pick` = 8 bytes in the efx payload (32 bytes now, 200 with fxcc); `tables` in the patch spec and in `site/patches.json`; `--efx-pick` in the patcher; a list per pad under the cards in the flasher (EN/FR, kept in the browser). Effect sheets page (claude.ai, private) to collect the descriptions | Emulation (`emu_efx_pads.py --pick`, `site_check.mjs` with a table and two refusals); flasher seen in headless Firefox. Build 39 = `efx-fxcc-midimon --efx-pick 16,9,10,11,13,14,15,8` (pads 9 and 16 swapped) passed on the owner's unit 2026-12-11: table read by the monitor, pad values traced, pad 9 = type 16 and pad 16 = type 8 measured in the USB capture (EFX.md) | (owner) |
 | Solo (`solo`), issue #9 | `main` (v1.8, 2026-12-21) | Add-on: INST PLAY/REC, TAP + step 16 = SOLO mode, pads 1-11 solo, CLEAR + step 16 clears; on top of the stock mutes (docs/SOLO.md) | Builds 47, 48 and 49 passed on the unit | yesfuckingplease (issue #9) |
@@ -955,6 +956,34 @@ is the cross-cutting summary, with what each failure teaches.
 - Next: cold-inferno's answer, and reports from other units.
 - **Public beta** at the owner's request (2026-12-27): card, tutorial, scene and credits; `fmbd` is built like an add-on. The document links of a beta page went to
   `main`, where a new document does not exist yet: they now go to the beta's branch.
+
+### 6.38 FM snare drum (2026-12-27)
+
+- Asked by the owner as the next voice after the bass drum, on its own branch so that `beta/fm-bd` stays as it is while it is tested.
+- `tools/dspknobs.py` now runs the SD knobs too (`sd0`-`sd7`; the decay knob of `sd0` stops on an unmapped read). SD tone 2 was chosen: with tone 1 it is the only
+  one without the 7X7, its code is used by no other tone, and it is the heaviest (346 instructions; ours has 95).
+- **Pitfall:** `subxy a, b` is b - a. The shell envelope grew to its limit until the line became an `addxy`.
+- **Pitfall:** the pitch and FM envelope must be smoothed like the level, or each hit in a roll makes a step (11% of the peak, 5.6% after).
+- **Pitfall:** the DSP parameters `C0xx` are read-only for a program. A test must set them from outside, as the ARM does.
+- The C version of the stock SD tone 2 (enorrmann's `dsplift`) does not decay in our test, so it gives no reference level. Compare with tone 1 on the unit.
+- Their `dsplift --bq2` lifts and compiles all 100 programs of the TR-8, 39 without an undecoded instruction; the sound of the lifts was not checked. Lifted
+  code comes from Roland's programs: never in git.
+- **Before a push** (only with the owner's agreement): credits in `tools/credits.py`, README, CHANGELOG and a flasher card, as for `fmbd`; Emilie Gillet too.
+- **Build 57 on the owner's unit** [unit, 2026-12-27]: runs; pitch, length and noise follow the emulator (tables in FMSD.md). Kits and knob values are as before.
+- The owner likes the sound but found it much too loud: 12 dB lower in build 58, which also holds the USB timing patch of `beta/usb-midi`.
+- Build 58 [unit]: 6 to 7 dB above tone 1, tone changes while playing and ten minutes of play pass. Open: the new level by ear.
+
+### 6.39 Levels of the FM drums against the stock tones (2026-12-27, in progress)
+
+- The owner finds the FM snare and the FM bass drum too loud and asks for the level of the stock tones.
+- Measured on the unit, build 58, loudest 100 ms with K-weighting, knobs in the middle, velocity 100 [unit]: SD tone 1 -52.6 dB, FM snare -41.4; BD tones 1, 2, FM:
+  -42.2, -39.6, -40.8. With DECAY at maximum the FM bass drum is 5 to 7 dB above both (-34.1 against -40.8 and -39.1).
+- **Peaks mislead**: the snare is 6 dB above tone 1 by its peak, 11 dB by loudness.
+- The FM snare does not follow the velocity above 60 to 100: its trigger level is limited from 15.6, notes give up to 36.5.
+- Build 59 (monitor + `usbmidi`, no FM) gave the level of the replaced stock tones [unit]: SD tone 2 -41.9, BD tone 3 -41.6 dB. So with the knobs in the middle both FM
+  drums already had the right level; the faults were the snare's velocity curve and the bass drum's level at both ends of DECAY. The emulator cannot give the stock levels: their output runs away with a strong trigger.
+- Both corrected in build 60 and measured [unit] (tables in FMBD.md and FMSD.md): the bass drum is within 1.5 dB of the stock tone 3 in all cases, the snare within 2 dB of the stock tone 2 except DECAY 0 (-4.8), velocity 127 (-2.6) and LEVEL max (-5.7). The owner accepts the levels by ear (2026-12-27).
+- The USB timing patch is on `main` (v1.11); this branch does not hold it yet.
 
 ## 7. External sources
 

@@ -1547,7 +1547,9 @@ reads it. This is **how the notes reach the second processor**: words `600E`-`60
 
 The two instruments of a row have the same program address, so they are on different cores: LT, MT, CH and OH
 on one, HT, RS, CC and RC on the other. Many tones of `appA` and `appB` also read `6016`, written by the
-program `0x0178` of `appA`; what it is was not read.
+program `0x0178` of `appA`. It is **the noise** [unit, build 57: the FM snare (FMSD.md) makes noise with it, with the level that
+white noise in -1..1 gives in emulation (above 1 kHz: -5.7 dB, emulator -6.2 dB); code: in SD model 1 it is the only source of the SNAPPY path, behind a filter that removes
+a constant [code]; it comes from the instruction `0A02 8EF0`, for which enorrmann's emulator gives a constant].
 
 **The shortest BD tone** [code]: model 6, code `0x6008F218`, 90 instructions, 87 decoded. It reads the trigger
 `A100` and four parameters, and writes the result to `A107`. The stock knob functions, run in emulation
@@ -1561,7 +1563,18 @@ program `0x0178` of `appA`; what it is was not read.
 | LEVEL | `C005` | proportional to the knob, the last multiplication of the program |
 | COMP | `C04A`, core A | 0, 0.5, 1 (outside the tone) |
 
-**The numbers depend on the model**: model 1 has the level in `C002`, the attack in `C003`, the decay in `C004` and
+**SD** [code, `tools/dspknobs.py work/appA.bin sd1`], model 1 (tone 2), values for 0, 128, 255:
+
+| Knob | Parameter | Value for 0, 128, 255 |
+|---|---|---|
+| TUNE | `C013` | 1.365, 2.091, 2.735 (`C012` and `C014` stay constant) |
+| SNAPPY | `C017` | 0, 0.857, 2.55 |
+| DECAY | `C016` | 0.000222, 0.0000368, 0.0000201 |
+| DECAY | `C015` | 0.99968, 0.99986, 0.99988 |
+| LEVEL | `C018` | 0, 0.00298, 0.00594 |
+| COMP | `C04D`, core A | 0, 0.5, 1 (outside the tone) |
+
+**The numbers depend on the model**: BD model 1 has the level in `C002`, the attack in `C003`, the decay in `C004` and
 the tune in `C005`. The emulated values of model 1 agree with the unit's trace of 2026-12-05 (0.9985, 1.62-1.65
 and 0.9998), except the scale of the level, which emulation does not set up.
 

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Emulate the stock knob functions of BD and print the DSP parameters they write.
+"""Emulate the stock knob functions of BD or SD and print the DSP parameters they write.
 
-    python3 -I tools/dspknobs.py work/appA.bin [MODEL ...]      (models 0-10, default 1 6; needs unicorn)
+    python3 -I tools/dspknobs.py work/appA.bin [MODEL ...]      (bd0-bd10, sd0-sd7; a number alone is BD; default bd1 bd6; needs unicorn)
 
 Research tool for issue #7: docs/FINDINGS.md section 10, "The interface of a tone". The firmware's own
-set functions run with the BD model number in place; the writes to the parameter blocks of the two DSP
+set functions run with the model number in place; the writes to the parameter blocks of the two DSP
 cores are recorded. Nothing initialises the engine objects, so the core shown (A or B) and the scale of
 the level are not those of the unit; the parameter numbers and the other values are.
 """
@@ -16,17 +16,17 @@ from unicorn.arm_const import UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_R0, UC_AR
 
 BASE, FAST_RUN, FAST_IMAGE = 0x60000000, 0x01000400, 0x601265EC
 SETTERS, COUNT = 0x6007ED88, 206            # {id, set, get}
-MODEL = 0x6009106C                          # BD's model number
-CODE = 0x6008FC94                           # BD's program records
 PARAMS = (0x4014C000, 0x4016C000)           # 16 bytes per parameter, the value at +4
-KNOBS = (("tune", 0x45), ("attack", 0x46), ("decay", 0x47), ("comp", 0x48), ("level", 0x49))
+# instrument: model number, program records, knobs
+INST = {"bd": (0x6009106C, 0x6008FC94, (("tune", 0x45), ("attack", 0x46), ("decay", 0x47), ("comp", 0x48), ("level", 0x49))),
+        "sd": (0x60091070, 0x6008FCEC, (("tune", 0x4C), ("snappy", 0x4D), ("decay", 0x4E), ("comp", 0x4F), ("level", 0x50)))}
 RET, STACK = 0x7000F000, 0x7000E000
 
 if len(sys.argv) < 2:
     sys.exit(__doc__)
 with open(sys.argv[1], "rb") as f:
     img = f.read()
-models = [int(a) for a in sys.argv[2:]] or [1, 6]
+models = [(a[:2], int(a[2:])) if a[:2] in INST else ("bd", int(a)) for a in sys.argv[2:]] or [("bd", 1), ("bd", 6)]
 word = lambda a: struct.unpack_from("<I", img, a - BASE)[0]
 uc = Uc(UC_ARCH_ARM, UC_MODE_THUMB)
 for addr, size in ((BASE, 0x02000000), (0x20000000, 0x20000), (0x01000000, 0x20000),
@@ -46,9 +46,10 @@ def on_write(_uc, _access, addr, _size, value, _data):
 
 uc.hook_add(UC_HOOK_MEM_WRITE, on_write, begin=0x40000000, end=0x401FFFFF)
 setters = {word(SETTERS + 12 * i): word(SETTERS + 12 * i + 4) for i in range(COUNT)}
-for model in models:
+for inst, model in models:
+    MODEL, CODE, KNOBS = INST[inst]
     uc.mem_write(MODEL, struct.pack("<I", model))
-    print("BD model %d, DSP program 0x%08X" % (model, word(word(CODE + 4 * model) + 8)))
+    print("%s model %d, DSP program 0x%08X" % (inst.upper(), model, word(word(CODE + 4 * model) + 8)))
     for name, pid in KNOBS:
         for value in (0, 64, 128, 192, 255):
             written.clear()

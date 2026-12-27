@@ -20,8 +20,11 @@ subxy r7, r7, #0.461
 mac_p1 r7, r7, #-0.0456, #-0.000047
 min r7, r7, #-0.000030517578125
 ld r3, [0086]@0
-mul r4, r0, #0.08
-min r4, r4, #1.25
+; level of the hit r4: the velocity curve of the stock tone, 0.144 + 0.065 x trigger, at most 1
+min r2, r0, #1
+mul r2, r2, #0.144
+mac_p1 r4, r0, #0.065, r2
+min r4, r4, #1
 mac_p1 r3, r3, r7, r3
 max r3, r3, r4 | st r1, [202c]@0
 min r3, r3, #1.25
@@ -90,6 +93,15 @@ ph_abs r1, r3, r0
 mac_p1 r1, r1, #3.6, #3.1
 mul r0, r0, r1
 mul r0, r0, r3
+; the level follows DECAY as the stock tone does: 0.875 in the middle, about 0.5 at both ends (u = 0.461 - C004: 0.008 to 0)
+ld r1, [c004]@0
+subxy r1, r1, #0.461
+mac_p1 r2, r1, #83, #0.5
+mac_p1 r1, r1, #-220, #2.32
+min r1, r1, #0.875
+min r2, r2, #1
+mul r2, r2, r1
+mul r0, r0, r2
 ld r7, [c009]@0
 mul r0, r0, r7
 st r0, [a107]@0
