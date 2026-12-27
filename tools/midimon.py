@@ -10,6 +10,11 @@
   midimon.py --port hw:4,0,1 watch iram tcm
   midimon.py --port hw:4,0,1 trace txt,prm,dsp
 
+  midimon.py --port hw:4,0,1 tap inst bd pad3        # DRUM SELECT INST, BASS DRUM, pad 3
+  midimon.py --port hw:4,0,1 tap clear+bd            # hold CLEAR, press BASS DRUM
+
+Version 3 can press the panel's buttons (press, release, tap). A press has every effect of a press by hand:
+it can change and store a kit or a pattern. The other commands only read.
 Version 2 of the monitor has a fast read (203 bytes a request, 7 bits packed) and a trace;
 the tool asks the version first and uses the fast read when it is there (--slow: never).
 `trace KINDS` turns the trace kinds on (txt = Roland's debug text, prm = parameter writes,
@@ -213,7 +218,7 @@ def parse_read_reply(m):
 def request(link, msg, want, match=None, timeout=0.5, tries=3):
     """Send `msg`; return the first reply whose 5th byte is `want` and that `match` accepts
     (any other SysEx if want is None). A request with no reply is sent again, up to `tries`
-    times: every request is a read, so a repeat is harmless. `link` is a Link, or any object
+    times: a repeat of any request is harmless (see button for request 06). `link` is a Link, or any object
     with send(bytes) and message(timeout)."""
     for _ in range(tries):
         link.send(msg)
@@ -235,6 +240,48 @@ def ping(link):
     v = request(link, H + [0x01, 0xF7], 0x41)[5]
     link.version = v
     return v
+
+
+# Panel buttons, request 06 (version 3). Ids: docs/FINDINGS.md section 9, "Button events".
+BUTTONS = {f"pad{i + 1}": i for i in range(16)}
+BUTTONS.update({"tr-rec": 0x11, "ptn": 0x12, "inst-play": 0x13, "inst-rec": 0x14, "kit": 0x15, "inst": 0x16, "a": 0x17,
+                "b": 0x18, "scale": 0x19, "last-step": 0x1A, "start": 0x1B, "clear": 0x1C, "ac": 0x1D, "rv": 0x1E,
+                "ec": 0x1F, "sc": 0x20, "bd": 0x21, "sd": 0x22, "lt": 0x23, "mt": 0x24, "ht": 0x25, "hc": 0x26,
+                "rs": 0x27, "ch": 0x28, "oh": 0x29, "cc": 0x2A, "rc": 0x2B, "scatter": 0x2D, "tap": 0x2E})
+
+
+def button(link, name, down):
+    """Press (down true) or release a button by name, as the switch driver does. A repeat after a lost reply is
+    harmless: the firmware ignores a press of a held button."""
+    if getattr(link, "version", 1) < 3:
+        raise MidiError("the buttons need version 3 of the monitor on the unit")
+    if name not in BUTTONS:
+        raise MidiError(f"no button {name!r}: use {' '.join(BUTTONS)}")
+    i, st = BUTTONS[name], int(bool(down))
+    request(link, H + [0x06, i, st, 0xF7], 0x46, lambda m: list(m[5:7]) == [i, st])
+
+
+def tap(link, chord, hold=0.05, gap=0.05):
+    """Press and release: "pad3", or "clear+bd" = hold CLEAR, press BD, release both. Always releases what it pressed."""
+    names, down = chord.split("+"), []
+    for n in names:                               # before the first press
+        if n not in BUTTONS:
+            raise MidiError(f"no button {n!r}: use {' '.join(BUTTONS)}")
+    try:
+        for n in names:
+            down.append(n)
+            button(link, n, True)
+            time.sleep(hold)
+    finally:
+        lost = []
+        for n in reversed(down):                  # one lost reply must not leave the others held
+            try:
+                button(link, n, False)
+            except MidiError:
+                lost.append(n)
+            time.sleep(gap)
+        if lost:
+            raise MidiError(f"no reply to the release of {', '.join(lost)}: press and release it by hand")
 
 
 def read(link, a, n):
@@ -570,7 +617,7 @@ def main():
     ap.add_argument("--slow", action="store_true", help="do not use the fast read")
     ap.add_argument("--interval", type=float, default=0.05, help="trace: seconds between polls")
     ap.add_argument("cmd", choices=["ping", "identity", "read", "dump", "snap", "diff", "watch",
-                                    "trace"])
+                                    "trace", "press", "release", "tap"])
     ap.add_argument("args", nargs="*")
     a = ap.parse_args()
     ignore = [] if a.all else list(KNOWN_NOISE)
@@ -593,6 +640,9 @@ def main():
                 link.version = 1
             if a.cmd == "ping":
                 print(f"midimon version {v}")
+            elif a.cmd in ("press", "release", "tap"):
+                for name in a.args or ap.error(f"{a.cmd} BUTTON ...: {' '.join(BUTTONS)}"):
+                    tap(link, name) if a.cmd == "tap" else button(link, name, a.cmd == "press")
             elif a.cmd == "identity":
                 print(bytes(request(link, [0xF0, 0x7E, 0x7F, 0x06, 0x01, 0xF7], None))
                       .hex(" ").upper())

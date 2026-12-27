@@ -113,6 +113,11 @@ typedef void (*tr8_ctrl_apply_fn)(int id, int value);
 typedef int (*tr8_held_fn)(unsigned id);
 #define TR8_BTN_HELD ((tr8_held_fn)0x60013169)                  /* [unit] FUN_60013168          */
 
+/* The switch driver's callback: (button id, 1 = press, 0 = release). It posts {u8 2 or 1, u8 id} to the panel FIFO,
+ * whose push has a critical section, so any task can call it; the panel task then does the press. When the FIFO is
+ * full, the caller waits. */
+typedef void (*tr8_btn_event_fn)(uint32_t id, uint32_t pressed);
+#define TR8_BTN_EVENT ((tr8_btn_event_fn)0x60001361)           /* [code] FUN_60001360          */
 #define TR8_BTN_STEP(n)   ((n) - 1)   /* [code] step buttons 1..16 = ids 0x00..0x0F            */
 #define TR8_BTN_TR_REC    0x11        /* [unit]                                                */
 #define TR8_BTN_VARI_A    0x17        /* [code] writes the panel setting VARI (+0x0C)          */

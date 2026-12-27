@@ -28,7 +28,7 @@ class FakeTR8:
         self.mem, self.drop, self.jumble, self.echo = mem, drop, jumble, echo
         self.version, self.trace = version, trace
         self.mask = M.TRACE_DEFAULT
-        self.kinds = []
+        self.kinds, self.pressed = [], []
         self.rng = random.Random(seed)
         self.out, self.held = [], []
         self.requests = 0
@@ -69,6 +69,10 @@ class FakeTR8:
         elif msg[:4] == M.H and msg[4] == 0x05 and self.trace is not None:
             self.mask = M.unaddr7(msg[5:10]) & 0x0E
             self.held.append(M.H + [0x45] + M.addr7(self.mask) + [0xF7])
+        elif msg[:4] == M.H and msg[4] == 0x06:
+            self.pressed.append(tuple(msg[5:7]))
+            if self.rng.random() >= self.drop:
+                self.held.append(M.H + [0x46] + msg[5:7] + [0xF7])
         while len(self.held) > self.jumble:
             self.out.append(self.held.pop(self.rng.randrange(len(self.held))))
         if self.tick:
@@ -278,6 +282,30 @@ except KeyboardInterrupt:
     pass
 shown = [p.split()[1] for p in printed[2:]]
 expect("watch: only the knob is shown", shown == ["01010021"], printed)
+
+# --- panel buttons (version 3)
+def presses(chord, **kw):
+    fake = FakeTR8({}, **{"version": 3, **kw})
+    try:
+        M.tap(fake, chord, 0, 0)
+        return fake.pressed, None
+    except M.MidiError as e:
+        return fake.pressed, str(e)
+expect("tap: press, then release", presses("pad3") == ([(2, 1), (2, 0)], None))
+expect("tap: a chord releases in the reverse order", presses("clear+bd") == ([(0x1C, 1), (0x21, 1), (0x21, 0), (0x1C, 0)], None))
+expect("tap: an unknown name presses nothing", presses("clear+nope")[0] == [])
+expect("tap: version 2 is refused, nothing sent", presses("pad1", version=2)[0] == [])
+class Deaf(FakeTR8):                       # answers the first press only, then no reply at all
+    def message(self, timeout):
+        return super().message(timeout) if len(self.pressed) < 2 else None
+deaf, real = Deaf({}, version=3), M.request
+M.request = lambda l, m, w, k=None: real(l, m, w, k, timeout=0)
+try:
+    M.tap(deaf, "clear+bd", 0, 0); err = ""
+except M.MidiError as e:
+    err = str(e)
+M.request = real
+expect("tap: with no reply, every pressed button is still released", {(0x21, 0), (0x1C, 0)} <= set(deaf.pressed) and "bd" in err, (deaf.pressed, err))
 
 print("FAILED" if fails else "ALL PASS")
 sys.exit(1 if fails else 0)

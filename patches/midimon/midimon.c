@@ -14,6 +14,7 @@
  *   F0 7D 54 38 03 a4..a0 n1 n0 F7           F0 7D 54 38 43 a4..a0 n1 n0 p.. F7  fast read, packed
  *   F0 7D 54 38 04 F7                        F0 7D 54 38 44 a4..a0 F7         address of the trace
  *   F0 7D 54 38 05 m4..m0 F7                 F0 7D 54 38 45 m4..m0 F7         set the trace mask
+ *   F0 7D 54 38 06 id st F7                  F0 7D 54 38 46 id st F7          panel button: st 1 = press, 0 = release
  *   (any other monitor request)              F0 7D 54 38 7F cc ee F7          error
  *
  * Address and mask: 32 bits in five 7-bit groups, a4 first (a4 = bits 31..28). Read (02):
@@ -21,6 +22,10 @@
  * the bytes go in groups of 7: one byte with their bit 7 (bit i = byte i of the group), then the
  * 7 bytes with bit 7 cleared (the last group can be shorter). Error ee: 1 = bad message,
  * 2 = address not allowed, 3 = unknown command; cc = the command byte.
+ *
+ * Button (06): id = 0..0x2E (FINDINGS section 9). The switch driver's own callback FUN_60001360 posts the press
+ * to the panel FIFO, so the panel task handles it as a press by hand, with every effect of one (a press can store
+ * a kit). The reply says that the event was posted, not that it was handled. No other write exists.
  *
  * Only these ranges can be read, because a read elsewhere can fault (MPU, unmapped addresses)
  * or change a peripheral (a FIFO register):
@@ -50,7 +55,8 @@
  * Tasks: the requests run in the MIDI assign task (the dispatcher's caller at 0x60005048). The
  * hooks run in the task (or interrupt) of the code they hook; a record is written with
  * interrupts off (a few stores), so writers from several tasks do not mix. No flash access. The
- * monitor writes only its own memory (the trace and the reply buffer); nothing is stored.
+ * monitor writes only its own memory (the trace and the reply buffer) and, for request 06, one event in the
+ * panel FIFO (its push is a critical section; when it is full, the MIDI assign task waits, as the stock posters do).
  *
  * Space: its own 8 KB at 0x602A0988 (midimon.ld), above the 64 KB that the other patches share and
  * the add-on region; the RTOS pool start moves to 0x602A2988. So "<build>-midimon" exists for
@@ -58,7 +64,8 @@
  */
 #include "tr8_v161.h"
 
-#define MM_VERSION 2
+#define MM_VERSION 3
+#define MM_MAXBTN  0x2E        /* 06: the last known button id (TAP) */
 #define MM_MAXREQ  16          /* longest request is 13 bytes */
 #define MM_MAXREAD 32          /* 02: reply 12 + 2 * 32 = 76 bytes = 26 packets */
 #define MM_MAXFAST 203         /* 03: reply 12 + 29 + 203 + 1 = 245 bytes = 82 packets; limit 0x56 */
@@ -400,6 +407,12 @@ int midimon_sysex(const void *ring)
         o = mm_put_word(5, mm_trace.mask);
         mm_out[o++] = 0xF7;
         mm_send(o);
+        return 1;
+    case 0x06:
+        if (len != 8 || m[5] > MM_MAXBTN || m[6] > 1) break;
+        TR8_BTN_EVENT(m[5], m[6]);
+        mm_out[4] = 0x46; mm_out[5] = m[5]; mm_out[6] = m[6]; mm_out[7] = 0xF7;
+        mm_send(8);
         return 1;
     default:
         mm_error(cmd, 3);

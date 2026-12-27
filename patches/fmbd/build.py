@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(sys.argv[1], "asm"))
 import asm
 
-ADDR, ROOM = 0x6008F218, 880                 # the stock program of BD model 6
+ADDR, ROOM = 0x600871C4, 954                 # the stock program of BD model 2
 END = [0x1A03, 0xFF70, 0x00F8, 0x0001]       # its end words
 r = asm.Assembler().assemble(open(os.path.join(HERE, "fmbd.s")).read())
 if r.errors:

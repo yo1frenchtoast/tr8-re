@@ -450,10 +450,11 @@ PATCHES["cpuprobe"] = {
 }
 
 # FM bass drum, an experiment for issue #7 (patches/fmbd/fmbd.s, docs/FMBD.md): a DSP program written
-# over the one of BD model 6 (BD tone 7), and its length in the program record. No ARM code, no hook.
-FMBD_CODE, FMBD_RECORD, FMBD_STOCK_LEN, FMBD_LEN = 0x6008F218, 0x6008F5A4, 880, 360
+# over the one of BD model 2 (BD tone 3: tones 4 to 7 need the 7X7), and its length in the program record.
+# No ARM code, no hook.
+FMBD_CODE, FMBD_RECORD, FMBD_STOCK_LEN, FMBD_LEN = 0x600871C4, 0x6008759C, 954, 496
 PATCHES["fmbd"] = {
-    "doc": "FM bass drum in place of BD tone 7, an experiment (docs/FMBD.md)",
+    "doc": "FM bass drum in place of BD tone 3, an experiment (docs/FMBD.md)",
     "payload": "patches/fmbd/payload.json",
     "allowed": [(FMBD_CODE, FMBD_CODE + FMBD_STOCK_LEN)],
     "keep": [],

@@ -29,19 +29,20 @@ def check(name, got, want):
 
 
 w32 = lambda d, a: struct.unpack_from("<I", d, a - BASE)[0]
-rec = w32(img, CODE_TABLE + 4 * 6)
+rec = w32(img, CODE_TABLE + 4 * 2)
 addr, length, src = (w32(img, rec + 4 * i) for i in range(3))
-check("BD model 6 uses the patched record", rec, T.FMBD_RECORD)
+check("BD model 2 uses the patched record", rec, T.FMBD_RECORD)
 check("record: DSP address, length, code", (addr, length, src), (0x500, T.FMBD_LEN, T.FMBD_CODE))
 pay = bytes.fromhex(json.load(open(os.path.join(ROOT, "patches/fmbd/payload.json")))["regions"][0]["data"])
 check("the length in the record is that of the payload", length, len(pay))
 check("the payload is in the image", img[src - BASE:src - BASE + length], pay)
 words = dspprogs.stream(img, src, length)
-check("the instruction lengths end on the last word", dspprogs.count(words), 60)
+check("the instruction lengths end on the last word", dspprogs.count(words), 76)
 check("start and end words of Roland's tone", (words[:4], words[-4:]),
       ([0x1B04, 0xFF71, 0x1FE0, 0xA100], [0x1A03, 0xFF70, 0x00F8, 1]))
 check("one record only points to this code",
-      [a for a in range(BASE, BASE + len(img) - 3, 4) if src <= w32(img, a) < src + 880], [rec + 8])
+      [a for a in range(BASE, BASE + len(img) - 3, 4) if src <= w32(img, a) < src + T.FMBD_STOCK_LEN
+       and a != 0x6004E180], [rec + 8])      # 0x6004E180: two instructions (movw, str) that look like an address
 if stock:
     diff = [a for a in range(BASE, BASE + len(stock)) if img[a - BASE] != stock[a - BASE]]
     check("nothing else in the image changes", len(img) == len(stock) and
@@ -98,30 +99,30 @@ def loaded(model):
 
 
 CORE_B = 0x40170000
-for model in (6, 0):
+for model in (2, 0):
     rec_a = w32(img, CODE_TABLE + 4 * model)
     at, n, code_a = (w32(img, rec_a + 4 * i) for i in range(3))
     done, moves, mem = loaded(model)
     check(f"BD model {model}: the stock loader sends all {n} bytes to core B at 0x{at:04X}, nothing more",
           (done, mem), (True, {CORE_B + at + k: b for k, b in enumerate(img[code_a - BASE:code_a - BASE + n])}))
-check("the program is sent in two transfers, 88 + 2 words", [m[1] for m in loaded(6)[1]], [88, 2])
+check("the program is sent whole, in blocks of 16 bytes and then the rest", [m[1] for m in loaded(2)[1]], [124])
 
 # The stock knob functions still write the four parameters that the program reads.
 uc, seen = machine(), {}
 uc.hook_add(UC_HOOK_MEM_WRITE, lambda u, t, a, n, v, d: seen.__setitem__((a >> 4) & 0xFF, struct.unpack(
     "<f", struct.pack("<I", v & 0xFFFFFFFF))[0]) if a & 15 == 4 else None, begin=0x4014C000, end=0x4016CFFF)
-uc.mem_write(MODEL, struct.pack("<I", 6))
+uc.mem_write(MODEL, struct.pack("<I", 2))
 fn = {w32(img, SETTERS + 12 * i): w32(img, SETTERS + 12 * i + 4) for i in range(206)}
-for name, pid, prm, want in (("TUNE", 0x45, 2, (.00274, .00474)), ("ATTACK", 0x46, 3, (0, 4)),
-                             ("DECAY", 0x47, 4, (.22, .025))):
+for name, pid, prm, want in (("TUNE", 0x45, 7, (-1 / 3, 1 / 3)), ("ATTACK", 0x46, 8, (.020345, .84106)),
+                             ("DECAY", 0x47, 4, (.453, .461)), ("LEVEL", 0x49, 9, (0, .063096))):
     got = []
     for v in (0, 255):
         seen.clear()
         call(uc, fn[pid], 0, v)
         got.append(seen.get(prm))
     check(f"{name} writes C00{prm} over the tested range",
-          None not in got and all(abs(g - x) <= .01 * max(abs(x), .001) for g, x in zip(got, want)), True)
-check("the program reads A100, C002-C005 and writes A107",
-      all(w in words for w in (0xA100, 0xC002, 0xC003, 0xC004, 0xC005, 0xA107)), True)
+          None not in got and all(abs(g - x) <= .0002 for g, x in zip(got, want)), True)
+check("the program reads A100, C004, C007-C009 and writes A107",
+      all(w in words for w in (0xA100, 0xC004, 0xC007, 0xC008, 0xC009, 0xA107)), True)
 print("ALL PASS" if not fails else f"{fails} FAILED")
 sys.exit(fails > 0)

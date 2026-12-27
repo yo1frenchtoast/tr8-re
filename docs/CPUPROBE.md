@@ -65,7 +65,7 @@ counts instructions, not time: its figures say nothing about the unit.
 | 2 | Stopped, no USB audio | |
 | 3 | A busy pattern with reverb, delay and scatter, no USB audio | |
 | 4 | The same, with the computer recording the 14 USB channels | |
-| 5 | The same, BD, SD and HC on their sample tone (BD 4, SD 3, HC 4) | |
+| 5 | The same, BD, SD and HC on their sample tone (BD 4, SD 3, HC 4): only on a unit with the 7X7 (FINDINGS section 10, "Tone numbers") | |
 
 How to read it: an FM engine for BD, SD and HC needs three voices per interrupt, with a margin, in
 the busiest state (4 or 5).

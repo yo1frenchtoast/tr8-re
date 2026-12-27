@@ -8,7 +8,7 @@ payload in the firmware answers them.
 
 Status: reads **work on a real TR-8** (version 1, hardware tests below). Version 2 (fast read
 and trace) **works on a real TR-8** too (hardware tests 7-11). The monitor never writes firmware
-memory or flash and stores nothing: it writes only its own trace.
+memory or flash itself: it writes only its own trace. Version 3 can also press the panel's buttons ("Panel buttons" below), and a press can store a kit or a pattern.
 
 The web flasher does not offer it, on purpose: it is useless without a MIDI interface and a
 computer, and it is not a feature for players. Build it with `tools/tr8patch.py` only
@@ -33,12 +33,28 @@ which `amidi` also uses:
 ```sh
 M="python3 -I tools/midimon.py --port hw:4,0,1"     # USB, "TR-8 MIDI 2"
 # DIN: --in = the interface port from the TR-8's MIDI OUT, --out = the port to its MIDI IN
-$M ping                               # midimon version 2
+$M ping                               # midimon version 3
 $M identity                           # the stock Identity Reply (works without the monitor)
 $M read 0x6007E100 52                 # hex dump of the sequencer state
 $M dump 0x60011488 1568 motion.bin    # save a block to a file
 $M trace txt,prm                      # print the debug text and the parameter writes, live
 ```
+
+### Panel buttons
+
+Version 3, 2026-12-27, asked for by the owner to run the hardware tests from the computer. **Runs on the owner's TR-8** (build 56) [unit]: mode buttons, instrument buttons and pads do what a press by hand does, also while a pattern plays (50 tone changes), and the held bit of each button goes on and off.
+
+```bash
+$M tap inst bd pad3                   # DRUM SELECT INST, BASS DRUM, pad 3: BD tone 3
+$M tap clear+bd                       # hold CLEAR, press BASS DRUM, release both
+$M press tap                          # hold TAP until "release tap"
+```
+
+**A press has every effect of a press by hand.** It can store a kit or change a pattern: note the state first, and put it back.
+The names are in `BUTTONS` in `tools/midimon.py`. The command calls the switch driver's own callback `FUN_60001360(id, 1 or 0)`, which posts
+`{2 or 1, id}` to the panel FIFO; the panel task then does what a press by hand does (FINDINGS section 8). The push has a critical section, so the MIDI
+assign task can post. When the FIFO is full, this task waits, as the stock posters do. The firmware ignores a second press of a held button and a
+second release, so a repeat after a lost reply does nothing. `tap` releases every button that it pressed, also after an error.
 
 ### Trace: what the firmware does
 
@@ -157,6 +173,7 @@ command byte.
 | `F0 7D 54 38 03 a4..a0 n1 n0 F7` | `F0 7D 54 38 43 a4..a0 n1 n0 p.. F7` | fast read, `n` = 1..203 (version 2) |
 | `F0 7D 54 38 04 F7` | `F0 7D 54 38 44 a4..a0 F7` | address of the trace (version 2) |
 | `F0 7D 54 38 05 m4..m0 F7` | `F0 7D 54 38 45 m4..m0 F7` | set the trace mask, reply = the mask kept (version 2) |
+| `F0 7D 54 38 06 id st F7` | `F0 7D 54 38 46 id st F7` | panel button `id` = 0..`2E`: `st` 1 = press, 0 = release (version 3) |
 | any other monitor request | `F0 7D 54 38 7F cc ee F7` | error `ee` for command `cc` |
 
 - Address and mask: 32 bits in five 7-bit groups, `a4` first (`a4` = bits 31..28, so 0..15).
@@ -259,9 +276,9 @@ ring of 4-byte USB-MIDI packets and calls the dispatcher `FUN_60007FE6`, whose f
   hook; a record is written with interrupts off, so writers in two tasks do not mix. No flash
   access. The monitor writes only its own memory: the trace (written by the hooks and by
   request 05, the mask) and the reply buffer (written by the MIDI assign task only).
-- **Space:** 1652 bytes of code and 6421 bytes of data (the trace, 5152 bytes, the `eng`
+- **Space:** 1720 bytes of code and 6421 bytes of data (the trace, 5152 bytes, the `eng`
   filter table, 1024 bytes, and the reply buffer) at `0x602A0988`, in its own 8 KB
-  (`0x602A0988`-`0x602A2987`; 119 bytes are left) above the 64 KB that the other patches share
+  (`0x602A0988`-`0x602A2987`; 51 bytes are left) above the 64 KB that the other patches share
   and the 64 KB add-on region ([FINDINGS.md](FINDINGS.md) section 12). The patcher grows the
   image to cover it, and the RTOS pool start moves to `0x602A2988`. Until v1.6 the monitor was
   at `0x60290988`-`0x60292987` (builds 20-39 on the unit); it moved up to leave that place to
@@ -379,8 +396,9 @@ To do: a `motion-midimon` build (version 2 with the motion payload) on the unit.
 
 ## Limitations
 
-- No write command. A write command would make the monitor a debugger that can break a unit;
-  it is left out on purpose. Request 05 changes only the monitor's own mask.
+- No memory write command. It would make the monitor a debugger that can break a unit; it is left out on
+  purpose. Request 05 changes only the monitor's own mask, and request 06 only presses a button.
+- The encoders and the power-on button combinations cannot be sent. The knobs and faders have their MIDI CC.
 - Up to 203 bytes per request (32 with version 1): with version 1, about 25 KB/s on USB,
   0.3 KB/s on DIN MIDI.
 - The trace keeps 160 records and the host reads it over MIDI: a burst of more than 160

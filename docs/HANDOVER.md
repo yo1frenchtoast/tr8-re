@@ -44,7 +44,7 @@ Last update: 2026-12-26. Update it at the end of each piece of work (section 9).
 | Monitor version 2: fast read (203 bytes a request) and trace (debug text, parameter writes, sound-engine writes, eight other engine calls with a change filter); region 8 KB | `main` | Merged (the local research branches are deleted) | Passed on the owner's TR-8 (MIDIMON.md, hardware tests 7-15, builds 20-30; build 20 did not boot, fixed) | The owner (not credited) |
 | Effects by MIDI CC (`fxcc`, `efx-fxcc`) | `main` (v1.6, 2026-12-11) | CC 102-104 = effect types, CC 105-115 = delay sends, CC 116-119 + 72-78 = reverb sends; hook on the CC receive call `0x600050CA`, stock parameter write; 168 bytes in the cave (docs/FXCC.md). Owner's idea (2026-12-06): full effect control by MIDI, also to measure the effects with the audio capture | Emulation (`tests/emu_fxcc.py`); builds 37/38 run on the unit; every CC writes the right parameter, out of range refused, stock CCs pass [unit] (monitor trace); sends and types heard in the USB capture [unit]; release build 41 passed 2026-12-11 (sends, types in the USB capture; owner: pads, LED, kit save); CC 104 by ear not checked | (owner) |
 | Hidden delay types (`efx`) and the effects probe (`efx-probe`), issue #8 | `main` (v1.6, 2026-12-11; v1.7, 2026-12-16: with every mod, in the add-on region, and REVERB pads 9-15 = hidden reverb types 8-14) | Feature `efx` (2026-12-06): DELAY step pads 9-16 select the types 8-11, 13-16 (range max of id `0x8A` 7 -> 15, callback map 12..15 -> 13..16; first in the cave, since v1.7 in the add-on region); flasher card `efx` (tested). The probe stays for research | Emulation (`tests/emu_efx_pads.py`, `tests/emu_efx.py`, `tests/emu_midimon.py`); `efx` works on the owner's unit (2026-12-06, builds 34/35; stock reflash with a hidden type not checked). Probe flashed by the owner 2026-12-06 (builds 31, 32): all 9 hidden types heard, type 16 = resonant high-pass filter on the whole mix (EFX.md, hardware test). Build 33 adds the monitor kind `stk` (call chain of a parameter write); on the unit it found the type pad handler `FUN_6004DDF0`: pads above the range max (7) are ignored (EFX.md) | h7g8yf7n6t-alt (issue #8) |
-| FM bass drum (`fmbd`), an experiment, issue #7 | `beta/fm-bd` (local, 2026-12-26) | BD tone 7 = our own DSP program; not in the web flasher (FMBD.md) | None yet: emulation only | wtkdwc (request), yesfuckingplease (FM idea); made possible by cold-inferno and enorrmann |
+| FM bass drum (`fmbd`), an experiment, issue #7 | `beta/fm-bd` (local, 2026-12-26) | BD tone 3 = our own DSP program; not in the web flasher (FMBD.md) | Build 56 on the unit 2026-12-27: all checks pass by measurement, 10-minute test included; not judged by ear | wtkdwc (request), yesfuckingplease (FM idea); made possible by cold-inferno and enorrmann |
 | Pads of your choice for the hidden delay types (`efx-pick` table) | `main` (v1.6; made on `beta/efx-pick`, then `beta/efx`) | Owner's idea (2026-12-06): the type of each DELAY pad 9-16 is chosen at build time. `efx_pick` = 8 bytes in the efx payload (32 bytes now, 200 with fxcc); `tables` in the patch spec and in `site/patches.json`; `--efx-pick` in the patcher; a list per pad under the cards in the flasher (EN/FR, kept in the browser). Effect sheets page (claude.ai, private) to collect the descriptions | Emulation (`emu_efx_pads.py --pick`, `site_check.mjs` with a table and two refusals); flasher seen in headless Firefox. Build 39 = `efx-fxcc-midimon --efx-pick 16,9,10,11,13,14,15,8` (pads 9 and 16 swapped) passed on the owner's unit 2026-12-11: table read by the monitor, pad values traced, pad 9 = type 16 and pad 16 = type 8 measured in the USB capture (EFX.md) | (owner) |
 | Solo (`solo`), issue #9 | `main` (v1.8, 2026-12-21) | Add-on: INST PLAY/REC, TAP + step 16 = SOLO mode, pads 1-11 solo, CLEAR + step 16 clears; on top of the stock mutes (docs/SOLO.md) | Builds 47, 48 and 49 passed on the unit | yesfuckingplease (issue #9) |
 | Euclidean fill (poly) | `poly-euclid` (local) | WIP, set aside by the owner (2026-12-02) | None | - |
@@ -915,7 +915,40 @@ is the cross-cutting summary, with what each failure teaches.
   values when the tone is loaded. 60 instructions, 360 bytes with the end words.
 - The stock loader (`0x0100793A` -> image `0x6012C6B2`) sends a program with two DMA transfers, the 16-byte blocks and
   then the rest. A test that read only the first descriptor saw 88 words of 90. **Lesson:** follow the whole transfer.
-- Passes in emulation, with the whole `run_all.sh`. **Not flashed.** Next: build 54 (`fmbd-midimon`) on the owner's unit, with the FMBD.md checklist.
+- Passes in emulation, with the whole `run_all.sh`. Build 54 was flashed on 2026-12-27, but its voice never ran: see 6.36.
+
+### 6.36 The FM voice moved to BD tone 3 (2026-12-27)
+
+- Build 54 on the owner's unit: starts, sounds as before on BD tone 2, and the monitor reads our program in place [unit].
+  **BD tone 7 cannot be selected**: it needs the 7X7 (FINDINGS section 10, "Tone numbers"). **Lesson:** I read the longer of two
+  tables as the only one. Check that the owner can select a tone before a build that replaces it.
+- The voice is now in the program of BD model 2 (BD tone 3). The knob functions of model 2 write other parameters with other
+  scales (`tools/dspknobs.py`), so the voice converts them. In the emulator: 57 to 510 ms with DECAY, 42 to 72 Hz with TUNE, as before.
+- **Pitfall:** the two immediates of a `mac_p1` can share bits. `#1, #-0.461` gave a coefficient of 1.19, without a message; DECAY then
+  did nothing. The emulator test found it.
+- Every instruction form was compared with Roland's 43 programs in `appA`. Build 54 had two forms (`max` of two registers alone) that they
+  never use, although FMBD.md said the opposite. Now a store shares those instructions, and the limits are short immediates.
+- The stock BD model 2 does not run well in the emulator (level and pitch jump with the trigger), so its level is not a reference.
+- **The panel stores the selected tone in the kit at once** [unit]: kit 1 of the owner went from BD 1 to BD 3. I had said that a power-off loses the edit: wrong.
+- **Build 55 runs on the owner's unit** [unit, 2026-12-27]: our own DSP program plays, and pitch and length are those of the emulator within 5 ms
+  and 0.3 Hz (table in FMBD.md). So enorrmann's emulator is a good guide for the TR-8 too.
+- **Defect:** a click when a hit cuts a loud tail (phase reset). Next: keep the phase, or fade the tail first; then checks 7 and 8.
+- **Method:** record the TR-8's USB audio (`arecord`, 14 channels, 96 kHz), not the Focusrite: the computer's own sound came back there and looked like a noise of the
+  unit. Only the tone selection needs the panel (DRUM SELECT INST, not INST PLAY).
+
+### 6.37 Panel buttons by MIDI, and the FM click (2026-12-27)
+
+- The owner asked for full control by MIDI, so that the tests need no hands. The stock has no MIDI message for a button or a tone. Monitor version 3
+  adds request 06 (`midimon.py press | release | tap`): it calls the switch driver's callback `FUN_60001360`. Still no memory write ([MIDIMON.md](MIDIMON.md)). 51 bytes
+  of the monitor's 8 KB are free.
+- FM voice: envelopes smoothed, no phase reset on a loud tail, 3 dB more. **Pitfall:** the first try kept the last level in `r6`, which the next lines used again: the emulator's
+  roll test (new in `emu_tr8.py`) still showed the click.
+- Still by hand: flash, power, listening, LEDs, encoders, power-on combinations.
+- **Build 56 on the owner's unit** [unit, 2026-12-27], no hand on the panel: buttons, knob sweeps, 50 tone changes while playing and ten minutes of play pass
+  (tables in FMBD.md). The click at long DECAY is gone (57% to 0.8% of the peak); a 3% step stays with DECAY in the middle.
+- **Pitfall:** my check of the held-button bitmap expected zeros, but the bits of ids `0x10` and `0x30` are always 1. Compare with the state before the test, not with zero.
+- BD tone 1 is back in the owner's kit 1; the 16 stored kits are the same as before all the FM tests.
+- Next: the owner listens (mid DECAY rolls above all), then decides on the commit and on a reply on issue #7.
 
 ## 7. External sources
 

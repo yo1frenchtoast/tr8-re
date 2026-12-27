@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the FM bass drum (patches/fmbd) and the stock BD model 6 in enorrmann's DSP emulator. Emulation only.
+"""Run the FM bass drum (patches/fmbd) and the stock BD model 2 in enorrmann's DSP emulator. Emulation only.
 
     python3 -I tools/dsp/emu_tr8.py CLONE appA.bin [out.wav]
 
@@ -10,6 +10,12 @@ appA.bin = the decoded main image (work/appA.bin); it stays out of git."""
 import ctypes, json, math, os, struct, sys, wave
 HERE = os.path.dirname(os.path.abspath(__file__))
 FS = 96000
+# what the stock knob functions write for model 2 (tools/dspknobs.py), at knob 0, 64, 128, 192, 255
+AT = (0, 64, 128, 192, 255)
+TUNE = (-1 / 3, -.16601, .0013072, .16863, 1 / 3)
+ATTACK = (.020345, .043629, .074212, .15017, .84106)
+DECAY = ((0, .99947, .453, .3, .9992), (.72752, .99955, .454, .20978, .9991), (.84227, .99963, .45502, .19004, .99819),
+         (.88901, .99971, .45804, .19506, .99729), (.91408, .99979, .461, .2, .9964))
 
 
 def main(clone, image, wav=None):
@@ -25,11 +31,12 @@ def main(clone, image, wav=None):
         return o
 
     class Tone:
-        def __init__(self, prog, tune=.0037437, attack=1.0, decay=.15, level=.0317):
+        def __init__(self, prog, tune=128, attack=128, decay=128, level=128):
             self.m = dspref.Machine()
             self.base = ctypes.addressof(self.m.mem.a)
             self.pid = self.m.add(prog)
-            for a, v in zip(range(0xC002, 0xC006), (tune, attack, decay, level)):
+            for a, v in zip(range(0xC002, 0xC00A), (*DECAY[AT.index(decay)], TUNE[AT.index(tune)],
+                                                    ATTACK[AT.index(attack)], .063096 * level / 255)):
                 self.m.mem[a] = v
 
         def run(self, secs, trig, gate=.02):
@@ -57,13 +64,17 @@ def main(clone, image, wav=None):
     raw = bytes.fromhex(pay['data'])
     shipped = [h for (w,) in struct.iter_unpack('<I', raw) for h in (w >> 16, w & 0xFFFF)]
     assert shipped == r.words + [0x1A03, 0xFF70, 0x00F8, 0x0001], 'payload.json is not built from fmbd.s'
-    stock = [i for i in split(dspprogs.stream(img, 0x6008F218, 880)) if i[1:] != [0xFF70, 0x00F8]]
+    stock = [i for i in split(dspprogs.stream(img, 0x600871C4, 954)) if i[1:] != [0xFF70, 0x00F8]]
     print('fmbd: %d instructions, %d bytes; stock: %d instructions' % (len(fm), 2 * len(r.words), len(stock)))
     peak = lambda x: max(map(abs, x))
 
+    idles = []
+
     def measure(prog, trig=12.25, secs=.6, **knobs):
         t = Tone(prog, **knobs)
-        assert peak(t.run(.03, 0)) == 0, 'sound without a trigger'
+        idle = peak(t.run(.03, 0))
+        assert prog is stock or idle == 0, 'sound without a trigger'
+        idles.append(idle)
         x = t.run(secs, trig)
         p = peak(x)
         end = max(i for i, v in enumerate(x) if abs(v) > .1 * p) / 96
@@ -71,29 +82,37 @@ def main(clone, image, wav=None):
         z = [i for i in range(1, len(s)) if s[i - 1] < 0 <= s[i]]
         return p, end, FS * (len(z) - 1) / (z[-1] - z[0]) if len(z) > 1 else 0, max(abs(a - b) for a, b in zip(x, x[1:]))
 
-    cases = [dict(trig=v) for v in (1, 12.25, 22.1, 36.5)] + [dict(tune=v) for v in (.00274, .00474)] + \
-            [dict(attack=v) for v in (0, 4)] + [dict(decay=v) for v in (.22, .025)] + [dict(level=.0631)]
+    cases = [dict(trig=v) for v in (1, 12.25, 22.1, 36.5)] + [dict(tune=v) for v in (0, 64, 192, 255)] + \
+            [dict(attack=v) for v in (0, 64, 192, 255)] + [dict(decay=v) for v in (0, 64, 192, 255)] + [dict(level=255)]
     print('%-18s %-38s %s' % ('', 'stock: peak, ms to 10%, Hz', 'FM: peak, ms to 10%, Hz, largest step'))
     for c in cases:
         a, b = measure(stock, **c), measure(fm, **c)
         print('%-18s %.4f %5.0f %6.1f %18s %.4f %5.0f %6.1f %.4f' % (c, *a[:3], '', *b))
-        assert b[0] < .08 and b[3] < b[0] / 2
-    t = Tone(fm, attack=4, decay=.025)                         # new hits while the last one still sounds
+        assert b[0] < .115 and b[3] < b[0] / 2
+    print('stock tone before its first trigger: peak %.2g' % max(idles))
+    t = Tone(fm, attack=255, decay=255)                         # new hits while the last one still sounds
     t.run(.01, 0)
     hits = [peak(t.run(.06, v)) for v in (36.5, 12.25, 36.5, 1, 36.5)]
     print('hits every 60 ms:', ['%.4f' % h for h in hits])
-    assert max(hits) < .08
+    assert max(hits) < .115
+    for dec in (128, 255):                                     # a roll: no step where a hit cuts the tail of the last one
+        t = Tone(fm, attack=0, decay=dec)
+        t.run(.01, 0)
+        x = [v for _ in range(12) for v in t.run(.125, 12.25)]
+        edge = max(abs(a - b) for a, b in zip(x, x[1:])) / peak(x)
+        print('roll every 125 ms, DECAY %d: sharpest step %.3f of the peak' % (dec, edge))
+        assert edge < .05
     for junk in (500.0, -500.0, 37.3):                         # cells left by another tone: no loud burst, no lasting sound
         t = Tone(fm)
         for a in range(0x80, 0xB0):
             t.m.mem[a] = junk
         x = t.run(.6, 0)
         print('cells full of %6.1f: peak %.4f, after 0.5 s %.1g' % (junk, peak(x), peak(x[48000:])))
-        assert peak(x) < .08 and peak(x[48000:]) < 1e-4
+        assert peak(x) < .115 and peak(x[48000:]) < 1e-4
     if wav:
         x = []
-        for k in (dict(attack=0), dict(attack=1), dict(attack=4), dict(attack=4, tune=.00474, decay=.22),
-                  dict(attack=4, decay=.025)):
+        for k in (dict(attack=0), dict(attack=128), dict(attack=255), dict(attack=255, tune=255, decay=0),
+                  dict(attack=255, decay=255)):
             x += Tone(fm, **k).run(.6, 22.1)
         g = 30000 / peak(x)
         with wave.open(wav, 'wb') as f:

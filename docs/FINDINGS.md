@@ -1081,6 +1081,10 @@ sequencer object is not known.
 
 ### Button events
 
+The switch driver calls `FUN_60001360(id, 1 = press or 0 = release)`, which posts `{u8 2 or 1, u8 id}` with `FUN_60001A2E` to the panel FIFO
+(section 8); the pop routine `0x6001406C` gives it to the functions below [code]. A repeated press or release is dropped (`FUN_600137DE`, `FUN_6001377C`
+compare the held bit) [code].
+
 The HMI dispatcher handles button press as type 5 (sets the button bit, see below) and type 6
 [hyp: release]. Panel FIFO events 1 and 2 go to `FUN_60013BC2` / `FUN_60013CE0`. The main button
 handler is `FUN_6001961E(ctx, id)`:
@@ -1104,6 +1108,7 @@ handler is `FUN_6001961E(ctx, id)`:
 `FUN_60013168(id)` returns 1 while button `id` is held. **[unit]** It reads one bit per id in a
 bitmap at `0x6014893C` (`0x60148924 + 0x18`), set by the type-5 event. The firmware uses it for
 button combinations; patches can use it the same way (the motion patch: TR-REC and CLEAR).
+The bits of ids `0x10` and `0x30`, which have no known button, read 1 all the time on the owner's unit [unit]; why is not known.
 
 ### Press and release dispatch: the screen goes first
 
@@ -1647,8 +1652,18 @@ is set up by the firmware, so the monitor cannot give it either.
 
 The kit parameter `_NUM` (ids `0x8C`-`0x96`) holds the tone number from 0. Its range record
 (`0x6005D3EC + 16 x id`) accepts 0 to 15 for every instrument. The last tone that the panel can select
-is a separate word, `0x600614D0 + 4 x instrument`, in the order BD SD LT MT HT RS HC CH OH CC RC:
-6 5 8 8 8 4 6 4 4 5 7 in the image [code]. The 7X7 adds BD 8 and SD 7 and 8 [unit, andrdobr666].
+is in one of two tables, in the order BD SD LT MT HT RS HC CH OH CC RC. `FUN_6001AB08` takes the first when
+Setup[5] is 0, else the second [code]:
+
+| Setup[5] | Table | Last tone, from 0 |
+|---|---|---|
+| 0 | `0x600614A4` | 2 1 2 2 2 2 2 1 1 1 1 |
+| not 0 | `0x600614D0` | 6 5 8 8 8 4 6 4 4 5 7 |
+
+On the owner's unit, Setup[5] is 0: BD pads 1, 2 and 3 select a tone, pad 7 does nothing [unit, 2026-12-27]. So **BD has only
+tones 1 to 3 there, and SD, CH, OH, CC and RC only 1 and 2**. The others come with the 7X7 expansion [hyp: Setup[5] tells that it is installed].
+The selection on the panel also changes the stored kit (area 3 slot *n*+1), without a kit change [unit, 2026-12-27].
+A patch for every unit must use a tone of the first table. The 7X7 adds BD 8 and SD 7 and 8 [unit, andrdobr666].
 So a kit can hold a number that the panel cannot select. What the stock code does with it [code]:
 
 | Where | Check | Table entries |

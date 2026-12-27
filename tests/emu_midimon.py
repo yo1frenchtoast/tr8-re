@@ -119,7 +119,7 @@ expect("7D but not 'T8': passed on, no reply", dispatch(H[:3] + b"\x39\x01\xF7")
 expect("7D but not 'T8': FUN_60007F62 runs", seen, ["207f"])
 
 # Ping
-expect("ping: version 2", dispatch(H + b"\x01\xF7", ports=1), [(H + b"\x41\x02\xF7", 3, 1)])
+expect("ping: version 3", dispatch(H + b"\x01\xF7", ports=1), [(H + b"\x41\x03\xF7", 3, 1)])
 expect("ping: FUN_60007F62 not called", seen, [])
 expect("ping with an extra byte", one(H + b"\x01\x00\xF7"), err(1, 1))
 
@@ -147,7 +147,33 @@ expect("read 0 bytes: error 1", one(read_req(0x60000000, 0)), err(2, 1))
 expect("read 33 bytes: error 1", one(read_req(0x60000000, 33)), err(2, 1))
 expect("read, a4 = 0x10: error 1", one(H + b"\x02\x10\x00\x00\x00\x00\x04\xF7"), err(2, 1))
 expect("read, short: error 1", one(H + b"\x02\x06\x00\x00\x00\x04\xF7"), err(2, 1))
-expect("unknown command 06: error 3", one(H + b"\x06\xF7"), err(6, 3))
+expect("unknown command 07: error 3", one(H + b"\x07\xF7"), err(7, 3))
+# Button (06): the event that the switch driver's callback posts, then the panel's own pop routine on that event
+POST, PRESS, RELEASE, POP, HMI = 0x60001A2E, 0x60013CE0, 0x60013BC2, 0x6001406C, 0x60013CBA
+def button(i, st):
+    STUBS.update({POST: 0}); reached.clear()
+    r = one(H + bytes([6, i, st]) + b"\xF7")
+    ev = [bytes(uc.mem_read(a[0], 2)) for f, a in reached if f == POST]
+    del STUBS[POST]
+    if len(ev) != 1:
+        return r, ev, None
+    STUBS.update({PRESS: 0, RELEASE: 0, HMI: 0}); reached.clear()
+    uc.mem_write(0x7000A000, ev[0] + b"\xAA\x55")
+    run(POP, 0, 0x7000A000)
+    got = [(f, a[0]) for f, a in reached if f != HMI]
+    for f in (PRESS, RELEASE, HMI):
+        del STUBS[f]
+    return r, ev, got
+for i in (0, 0x0F, 0x16, 0x21, 0x2E):
+    expect(f"button {i:#x} press: one event, and the panel's press function gets the id", button(i, 1),
+           (H + bytes([0x46, i, 1, 0xF7]), [bytes([2, i])], [(PRESS, i)]))
+    expect(f"button {i:#x} release: the same with the release function", button(i, 0),
+           (H + bytes([0x46, i, 0, 0xF7]), [bytes([1, i])], [(RELEASE, i)]))
+for bad in (b"\x06\x2F\x01", b"\x06\x7F\x01", b"\x06\x00\x02", b"\x06\x00", b"\x06\x00\x01\x00", b"\x06"):
+    STUBS[POST] = 0; reached.clear()
+    r = one(H + bad + b"\xF7")
+    expect(f"button: bad request {bad.hex()} posts nothing, error 1", (r, reached[:]), (err(6, 1), []))
+    del STUBS[POST]
 expect("no command: error 1", one(H + b"\xF7"), err(0, 1))
 expect("no F7 in 16 bytes: error 1", one(H + b"\x02" + bytes(20) + b"\xF7"), err(0, 1))
 

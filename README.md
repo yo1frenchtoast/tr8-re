@@ -65,7 +65,7 @@ accepts.
   [enorrmann](https://github.com/enorrmann) in
   [roland-plugout-reveng](https://github.com/enorrmann/roland-plugout-reveng).
 
-- **FM bass drum** ([docs/FMBD.md](docs/FMBD.md)), an experiment that no unit has run yet: request for more drum
+- **FM bass drum** ([docs/FMBD.md](docs/FMBD.md)), an experiment that runs on one TR-8: request for more drum
   engines by [wtkdwc](https://github.com/wtkdwc), idea of an FM engine by
   [yesfuckingplease](https://github.com/yesfuckingplease)
   ([issue #7](https://github.com/yo1frenchtoast/tr8-re/issues/7)); made possible by cold-inferno and enorrmann (above).

@@ -216,11 +216,11 @@ Report of 2026-12-26, from the code and in emulation. Nothing is checked on a un
   `A100`, four parameters set by the stock knobs, the output `A107`. enorrmann's repository has
   two-operator FM oscillators at 33 to 62 instructions per voice (tested in their emulator, not on a unit);
   the BD tones have 90 to 170.
-  **A fixed FM voice exists and works in the emulator only** (2026-12-26): `patches/fmbd/fmbd.s`, 60
-  instructions, 360 bytes with the end words, against 90 instructions and 880 bytes for BD model 6. It has the same
-  trigger, knobs and output: TUNE and DECAY follow the stock tone, ATTACK sets the FM depth. Whether a
-  TR-8 runs it is not known. The patch `fmbd` puts it in the place of BD tone 7
-  ([FMBD.md](FMBD.md)). **Next:** the test on the unit.
+  **A fixed FM voice runs on the owner's TR-8** [unit, 2026-12-27]: `patches/fmbd/fmbd.s`, 76
+  instructions, 496 bytes with the end words, against 103 instructions and 954 bytes for BD model 2. It has the same
+  trigger, knobs and output: TUNE and DECAY follow the stock tone, ATTACK sets the FM depth. The unit
+  gives the emulator's figures. The patch `fmbd` puts it in the place of BD tone 3
+  ([FMBD.md](FMBD.md)). Build 56 passes the ten-minute test, without the click of build 55 [unit].
 - **FM computed by the ARM, in place of an instrument's sample tone: not excluded.** The path
   exists and is known (FINDINGS section 10, "The audio interrupt"). The CPU time left is not known.
 - **FM sounds as samples: possible today**, with tr8-samples: render the sound on a computer and load it
