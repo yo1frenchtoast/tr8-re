@@ -6,7 +6,7 @@ we wrote? The request for more drum engines is from [**wtkdwc**](https://github.
 and what hangs the chip, and runs their own engine on a TR-8. [**enorrmann**](https://github.com/enorrmann) documented that instruction set; their
 assembler and emulator ([roland-plugout-reveng](https://github.com/enorrmann/roland-plugout-reveng), MIT) made this voice possible.
 
-**Status: runs on a TR-8** (owner's unit, build 56, 2026-12-27): the checks below pass by measurement, ten minutes of play included. Nobody has judged the sound by ear yet, and only one unit ran it. **Beta** in the web flasher: <https://yo1frenchtoast.github.io/tr8-re/beta/fm-bd/>.
+**Status: runs on a TR-8** (owner's unit, build 56, 2026-12-27): the checks below pass by measurement, ten minutes of play included, and the owner hears it play normally, without a click. Only one unit ran it. **Beta** in the web flasher: <https://yo1frenchtoast.github.io/tr8-re/beta/fm-bd/>.
 On the unit it ran with the monitor only; with the other mods it is checked in emulation.
 
 ## What changes
@@ -99,7 +99,7 @@ If something fails, note the check number and what still answers (panel, sequenc
 |---|---|
 | 2 | Pass: digital silence with tone 3 selected |
 | 3, 4 | Pass; no sound at level 0 |
-| 6 | Pass at maximum DECAY: sharpest step 0.8% of the peak. DECAY in the middle: 3.1%, as in build 55 (a single hit: 1.1%). Not judged by ear |
+| 6 | Pass at maximum DECAY: sharpest step 0.8% of the peak. DECAY in the middle: 3.1%, as in build 55 (a single hit: 1.1%). By ear (owner): no click |
 | 7 | Pass while playing: 50 changes between tones 1, 2 and 3, one per second. No beat of tone 3 is more than 2 dB above the loudest of the other two |
 | 8 | Pass: ten minutes of a pattern on tone 3, with TUNE, ATTACK and DECAY changed every 2.5 s, reverb, delay and scatter: no hang, peak steady within 1 dB, silence after STOP |
 

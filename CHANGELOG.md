@@ -18,7 +18,7 @@ Idea of an FM engine by [yesfuckingplease](https://github.com/yesfuckingplease),
 [enorrmann](https://github.com/enorrmann), who documented their instruction set and wrote the assembler and the emulator.
 
 - **New, experimental:** BD tone 3 becomes a two-operator FM bass drum that the sound chip calculates live. ATTACK = amount of FM.
-  It replaces the original BD tone 3. Unit: 2026-12-27, one TR-8, by measurement, without the other mods.
+  It replaces the original BD tone 3. Unit: 2026-12-27, one TR-8, by measurement and by ear, without the other mods.
 
 ### Other changes
 
