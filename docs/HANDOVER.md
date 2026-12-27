@@ -6,7 +6,7 @@ working rules the owner gave, and the successes and failures with their causes. 
 repeat the firmware facts ([FINDINGS.md](FINDINGS.md)), the developer guide
 ([DEVELOPING.md](DEVELOPING.md)) or the feature documents; it points to them.
 
-Last update: 2026-12-26. Update it at the end of each piece of work (section 9).
+Last update: 2026-12-27. Update it at the end of each piece of work (section 9).
 
 ## 1. Where things are
 
@@ -46,6 +46,7 @@ Last update: 2026-12-26. Update it at the end of each piece of work (section 9).
 | Hidden delay types (`efx`) and the effects probe (`efx-probe`), issue #8 | `main` (v1.6, 2026-12-11; v1.7, 2026-12-16: with every mod, in the add-on region, and REVERB pads 9-15 = hidden reverb types 8-14) | Feature `efx` (2026-12-06): DELAY step pads 9-16 select the types 8-11, 13-16 (range max of id `0x8A` 7 -> 15, callback map 12..15 -> 13..16; first in the cave, since v1.7 in the add-on region); flasher card `efx` (tested). The probe stays for research | Emulation (`tests/emu_efx_pads.py`, `tests/emu_efx.py`, `tests/emu_midimon.py`); `efx` works on the owner's unit (2026-12-06, builds 34/35; stock reflash with a hidden type not checked). Probe flashed by the owner 2026-12-06 (builds 31, 32): all 9 hidden types heard, type 16 = resonant high-pass filter on the whole mix (EFX.md, hardware test). Build 33 adds the monitor kind `stk` (call chain of a parameter write); on the unit it found the type pad handler `FUN_6004DDF0`: pads above the range max (7) are ignored (EFX.md) | h7g8yf7n6t-alt (issue #8) |
 | Pads of your choice for the hidden delay types (`efx-pick` table) | `main` (v1.6; made on `beta/efx-pick`, then `beta/efx`) | Owner's idea (2026-12-06): the type of each DELAY pad 9-16 is chosen at build time. `efx_pick` = 8 bytes in the efx payload (32 bytes now, 200 with fxcc); `tables` in the patch spec and in `site/patches.json`; `--efx-pick` in the patcher; a list per pad under the cards in the flasher (EN/FR, kept in the browser). Effect sheets page (claude.ai, private) to collect the descriptions | Emulation (`emu_efx_pads.py --pick`, `site_check.mjs` with a table and two refusals); flasher seen in headless Firefox. Build 39 = `efx-fxcc-midimon --efx-pick 16,9,10,11,13,14,15,8` (pads 9 and 16 swapped) passed on the owner's unit 2026-12-11: table read by the monitor, pad values traced, pad 9 = type 16 and pad 16 = type 8 measured in the USB capture (EFX.md) | (owner) |
 | Solo (`solo`), issue #9 | `main` (v1.8, 2026-12-21) | Add-on: INST PLAY/REC, TAP + step 16 = SOLO mode, pads 1-11 solo, CLEAR + step 16 clears; on top of the stock mutes (docs/SOLO.md) | Builds 47, 48 and 49 passed on the unit | yesfuckingplease (issue #9) |
+| Steady timing over USB (`usbmidi`) | `main` (2026-12-27, not in a release yet) | Add-on without a gesture: no 200 ms waits when nobody reads the USB MIDI (USBMIDI.md) | Build 58: timing passed on the unit; DAW clock, cable and DIN open | amplogik found the cause (tr8-bridge) |
 | Euclidean fill (poly) | `poly-euclid` (local) | WIP, set aside by the owner (2026-12-02) | None | - |
 | FX focus (`fxfocus`), per-track live effects, issue #10 | `main` (v1.9, 2026-12-21) | Add-on: instrument button(s) held + REVERB/DELAY knob = those tracks in the effect on every step, the others keep their effect steps (FXFOCUS.md); 1 KB at `0x602A0388`, after solo | Emulation (`tests/emu_fxfocus.py`, `addon-fxfocus-full`); build 50 passed on the owner's unit (2026-12-21). Pushed 2026-12-21, beta page `beta/fxfocus/`. The requester has no TR-8 yet; beta link and the answers (several buttons yes, ASSIGNABLE OUTs no) posted on the issue | yesfuckingplease (issue #10) |
 
@@ -860,6 +861,16 @@ is the cross-cutting summary, with what each failure teaches.
   looked for pointers to the routines; they are called by a direct `bl`. **Lesson:** before you write
   "no reference", decode the branches (`bl`, `b.w`) of the whole image, the fast code included.
 - Not found: the CPU clock (set by the ROM). It decides the answer and needs a unit.
+
+### 6.33 Late sequencer over USB: the cause and a patch (2026-12-27)
+
+- The owner's TR-8 played unevenly when USB was connected. The owner found [tr8-bridge](https://github.com/amplogik/tr8-bridge) by **amplogik** (GPL-3.0), which gives the
+  cause: no program on the computer reads the USB MIDI. Reproduced on the unit (FINDINGS section 10): 480 ms +-1 with a reader, 358 to 684 ms without.
+- Patch `usbmidi` ([USBMIDI.md](USBMIDI.md)) (made on `beta/usb-midi`): an add-on of 128 bytes. No code comes from tr8-bridge.
+- **Pitfall for measurements:** the bug hides while the monitor or any MIDI program is open. Close every MIDI port before you measure the timing.
+- **Works on the owner's unit** [unit, build 58, 2026-12-27]: 479 to 481 ms without a reader; tables in USBMIDI.md. Open: knobs by hand, a DAW's clock, the cable, DIN.
+- On `main` since 2026-12-27 at the owner's request, without a public beta and without a release tag; amplogik credited everywhere.
+- This branch has no monitor buttons (`beta/fm-bd` has them): test build 58 was made of `beta/fm-sd` and this patch.
 
 ## 7. External sources
 

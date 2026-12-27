@@ -242,6 +242,16 @@ SHOWN["fxfocus"] = dict(group="addon", provides=["fxfocus"], status="tested", do
                                     "plusieurs boutons pour plusieurs pistes. Les autres pistes gardent leurs pas "
                                     "d'effet programmés."})
 
+# Steady timing over USB (docs/USBMIDI.md): an add-on in its own part of the add-on region, combines with every build.
+SHOWN["usbmidi"] = dict(group="addon", provides=["usbmidi"], status="tested", doc="docs/USBMIDI.md",
+                        title={"en": "Steady timing over USB", "fr": "Rythme stable en USB"},
+                        text={"en": "When USB is connected and no program on the computer reads the TR-8's MIDI, the original firmware "
+                                    "waits up to 200 ms, again and again, and the pattern plays unevenly. This mod removes these waits. "
+                                    "Nothing to set. When a program reads the MIDI, nothing changes.",
+                              "fr": "Quand l'USB est branché et qu'aucun programme de l'ordinateur ne lit le MIDI de la TR-8, le firmware "
+                                    "d'origine attend jusqu'à 200 ms, encore et encore, et le pattern joue de façon irrégulière. Ce mod "
+                                    "supprime ces attentes. Rien à régler. Quand un programme lit le MIDI, rien ne change."})
+
 # The line of each mod in the list of the site: its family (FAMILIES in site/app.js) and one
 # sentence that says what it is for. The gestures and details are in "text", which the user unfolds.
 LINES = {
@@ -267,6 +277,8 @@ LINES = {
                 "Envoie une piste dans la reverb ou le delay tant que son bouton est maintenu"),
     "solo": ("live", "Hear only the instruments you choose",
              "N'entendre que les instruments choisis"),
+    "usbmidi": ("live", "The pattern stays even when a computer is connected by USB",
+                "Le pattern reste régulier quand un ordinateur est branché en USB"),
 }
 
 # The "New" tag in the list of the site: the release that added the mod, or its last new function,
@@ -274,6 +286,7 @@ LINES = {
 NEW_FOR = 3
 NEWS = {
     "chain": ("1.10", "copy B to A", "copie B vers A"),
+    "usbmidi": ("1.11", "", ""),
     "fxfocus": ("1.9", "", ""),
     "solo": ("1.8", "", ""),
     "motion2": ("1.8", "", ""),

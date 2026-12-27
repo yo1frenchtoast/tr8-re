@@ -15,7 +15,7 @@
 #           Its output is shown in the usual order, as soon as it and the jobs before it have
 #           ended. -j 1 runs the jobs one after the other, each line as it comes.
 #   --only LIST    only these jobs: a comma-separated list of job names, globs on job names
-#           ('kitlock-*') or sections (motion, motion2, solo, fxfocus, poly, chain, cond, kitlink, kitlock, efx,
+#           ('kitlock-*') or sections (motion, motion2, solo, fxfocus, usbmidi, poly, chain, cond, kitlink, kitlock, efx,
 #           fxcc, addon, midimon, combo, probe, periph, tools, credits, site)
 #   --changed REF  only the jobs that concern the files changed since REF (commits, staged,
 #           unstaged and new files). The function changed_sections below maps a file to its
@@ -221,6 +221,20 @@ j_fxfocus_full() {
 }
 job addon-fxfocus-full "fxfocus solo motion2 addon efx fxcc poly chain cond kitlink kitlock" j_fxfocus_full
 site_ref work/TR8_UPD_poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2__solo__fxfocus.BIN --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2 --patch solo --patch fxfocus
+job usbmidi       "usbmidi addon"    run usbmidi patched_usbmidi emu_usbmidi.py work/patched_stock/appA.bin
+j_usbmidi_full() {   # with every other mod: same hooks, same code
+    local f=poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2__solo__fxfocus__usbmidi
+    build "work/TR8_UPD_$f.BIN" "work/patched_$f" --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2 --patch solo --patch fxfocus --patch usbmidi
+    printf '%-14s ' "every mod + usbmidi"; $PY tests/emu_usbmidi.py "work/patched_$f/appA.bin" | show
+    printf '%-14s ' "  fxfocus";           $PY tests/emu_fxfocus.py "work/patched_$f/appA.bin" | show
+    printf '%-14s ' "  solo";              $PY tests/emu_solo.py "work/patched_$f/appA.bin" | show
+}
+job addon-usbmidi-full "usbmidi addon solo fxfocus" j_usbmidi_full
+j_usbmidi_midimon() {
+    run usbmidi-midimon patched_usbmidi_midimon emu_midimon.py
+    also usbmidi emu_usbmidi.py work/patched_usbmidi_midimon/appA.bin
+}
+job usbmidi-midimon "usbmidi midimon" j_usbmidi_midimon
 job efx-probe     "efx probe"        run efx-probe patched_efx_probe emu_efx.py
 j_efx_probe_midimon() {
     run efx-probe-midimon patched_efx_probe_midimon emu_midimon.py

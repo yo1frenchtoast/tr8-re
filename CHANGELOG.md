@@ -10,6 +10,17 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 
 ## Unreleased
 
+### Steady timing over USB ([docs/USBMIDI.md](docs/USBMIDI.md))
+
+Cause found by [amplogik](https://github.com/amplogik) ([tr8-bridge](https://github.com/amplogik/tr8-bridge)).
+
+- **New:** the sequencer keeps its timing when USB is connected and no program on the computer reads the TR-8's MIDI. The
+  stock firmware then waits up to 200 ms, again and again. An add-on, combines with every mod. Unit: 2026-12-27, by
+  measurement (480 ms between hits: 358-684 ms before, 479-481 ms with the mod). Not checked yet: a DAW's clock, the
+  USB cable removed while a pattern plays, DIN MIDI.
+
+### Other changes
+
 - Web flasher: a "New" tag in the list marks the mods added or extended in the last three releases
   (bar chain, FX focus, solo, motion v2).
 

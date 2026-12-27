@@ -21,4 +21,6 @@ CREDITS = [
      "role": {"en": "Idea and request by", "fr": "Idée et demande de"}},
     {"feature": "fxfocus", "doc": "docs/FXFOCUS.md", "name": "yesfuckingplease", "login": "yesfuckingplease",
      "role": {"en": "Idea and request by", "fr": "Idée et demande de"}},
+    {"feature": "usbmidi", "doc": "docs/USBMIDI.md", "name": "amplogik", "login": "amplogik",
+     "role": {"en": "Cause of the uneven timing found by", "fr": "Cause du rythme irrégulier trouvée par"}},
 ]

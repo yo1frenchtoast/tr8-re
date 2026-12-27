@@ -353,7 +353,8 @@ PATCHES["efx-fxcc"] = {
 SOLO_IMAGE = (ADDON_IMAGE[1] - 0xA00, ADDON_IMAGE[1] - 0x600)   # solo: 1 KB
 FXFOCUS_IMAGE = (SOLO_IMAGE[1], ADDON_IMAGE[1] - 0x200)          # fxfocus: 1 KB; the last 512 bytes are free
 MOTION2_IMAGE = (EFX_IMAGE[1], EFX_IMAGE[1] + 0x9000)            # motion v2: 36 KB
-ADDON_FREE = (MOTION2_IMAGE[1], SOLO_IMAGE[0])                   # 25856 bytes for new add-ons: take them from the top
+USBMIDI_IMAGE = (SOLO_IMAGE[0] - 0x100, SOLO_IMAGE[0])           # usbmidi: 256 bytes
+ADDON_FREE = (MOTION2_IMAGE[1], USBMIDI_IMAGE[0])                # 25600 bytes for new add-ons: take them from the top
 PATCHES["motion2"] = {
     "doc": "Motion v2: per-pattern motion in flash; TR-REC: hold a step pad and turn a control (docs/MOTION2.md)",
     "payload": "patches/motion2/payload.json",
@@ -366,6 +367,21 @@ PATCHES["motion2"] = {
         (0x6007B718, struct.pack("<I", 0x6004C2D1), "ptr:m2_press"),    # TR-REC screen: press
         (0x6007B71C, struct.pack("<I", 0x6004C21D), "ptr:m2_release"),  # TR-REC screen: release
         (0x60019F64, thumb_bl(0x60019F64, 0x60008C98), "m2_tick"),     # screen tick, every 50 ms
+        _addon_pool,
+    ],
+}
+
+# USB MIDI timing (patches/usbmidi/usbmidi.c, docs/USBMIDI.md): when no program on the computer reads
+# the USB MIDI, the stock send waits 200 ms each time its ring is full, and the sequencer is late. The
+# two "is USB ready?" calls of the send functions go to the payload, which empties a stuck ring first.
+PATCHES["usbmidi"] = {
+    "doc": "Steady timing over USB when nobody reads the MIDI (docs/USBMIDI.md)",
+    "payload": "patches/usbmidi/payload.json",
+    "allowed": [USBMIDI_IMAGE],
+    "keep": [],
+    "sites": [
+        (0x600087CA, thumb_bl(0x600087CA, 0x600087A4), "um_ready"),    # send of one packet
+        (0x600087E6, thumb_bl(0x600087E6, 0x600087A4), "um_ready"),    # send of several packets
         _addon_pool,
     ],
 }
@@ -419,7 +435,7 @@ PATCHES["fxfocus"] = {
         _addon_pool,
     ],
 }
-ADDONS = ("efx", "fxcc", "efx-fxcc", "motion2", "solo", "fxfocus")
+ADDONS = ("efx", "fxcc", "efx-fxcc", "motion2", "solo", "fxfocus", "usbmidi")
 
 # Effects probe for issue #8 (patches/efx/probe.c, docs/EFX.md): pads 1..8 of DELAY play the
 # delay types 8..13, 16, 15 that the pads do not reach, and the display shows the type. The parameter-

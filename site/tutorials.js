@@ -1,5 +1,5 @@
 // Tutorials shown in the "Use your mods" section, one per feature (the "provides" names of
-// patches.json). Source: docs/MOTION.md, docs/MOTION2.md, docs/SOLO.md, docs/FXFOCUS.md, docs/POLY.md, docs/CHAIN.md, docs/COND.md ("Use"); keep
+// patches.json). Source: docs/MOTION.md, docs/MOTION2.md, docs/SOLO.md, docs/FXFOCUS.md, docs/USBMIDI.md, docs/POLY.md, docs/CHAIN.md, docs/COND.md ("Use"); keep
 // them in step.
 // Markup in the strings: [[X]] is a button or control on the TR-8, {{X}} is display text.
 
@@ -50,6 +50,32 @@ export const TUTORIALS = {
         "Seulement pendant la lecture. Le kit ne change pas et rien n'est sauvegardé.",
         "Pas sur les ASSIGNABLE OUT : le TR-8 ajoute les effets à la MIX OUT seulement.",
         "Se combine avec tous les autres mods.",
+      ],
+    },
+  },
+
+  usbmidi: {
+    doc: "docs/USBMIDI.md",
+    en: {
+      tab: "Steady USB timing",
+      intro: "The pattern stays even when USB is connected. There is nothing to set.",
+      steps: ["Connect the USB cable and press [[START/STOP]]. The pattern plays evenly, also when no program on the computer uses the TR-8."],
+      gestures: [["No gesture", "The mod is always active"]],
+      notes: [
+        "Without this mod, the sequencer waits up to 200 ms, again and again, when nothing on the computer reads the TR-8's MIDI.",
+        "When a program on the computer reads the MIDI, nothing changes: notes, clock and SysEx arrive as before.",
+        "A long SysEx that no program reads can still cause one wait.",
+      ],
+    },
+    fr: {
+      tab: "Rythme stable USB",
+      intro: "Le pattern reste régulier quand l'USB est branché. Il n'y a rien à régler.",
+      steps: ["Branchez le câble USB et appuyez sur [[START/STOP]]. Le pattern joue régulièrement, même si aucun programme de l'ordinateur n'utilise la TR-8."],
+      gestures: [["Aucun geste", "Le mod est toujours actif"]],
+      notes: [
+        "Sans ce mod, le séquenceur attend jusqu'à 200 ms, encore et encore, quand rien sur l'ordinateur ne lit le MIDI de la TR-8.",
+        "Quand un programme de l'ordinateur lit le MIDI, rien ne change : notes, horloge et SysEx arrivent comme avant.",
+        "Un long SysEx qu'aucun programme ne lit peut encore causer une attente.",
       ],
     },
   },

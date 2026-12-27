@@ -15970,6 +15970,85 @@
     "en": "",
     "fr": ""
    }
+  },
+  "usbmidi": {
+   "group": "addon",
+   "provides": [
+    "usbmidi"
+   ],
+   "status": "tested",
+   "doc": "docs/USBMIDI.md",
+   "title": {
+    "en": "Steady timing over USB",
+    "fr": "Rythme stable en USB"
+   },
+   "text": {
+    "en": "When USB is connected and no program on the computer reads the TR-8's MIDI, the original firmware waits up to 200 ms, again and again, and the pattern plays unevenly. This mod removes these waits. Nothing to set. When a program reads the MIDI, nothing changes.",
+    "fr": "Quand l'USB est branch\u00e9 et qu'aucun programme de l'ordinateur ne lit le MIDI de la TR-8, le firmware d'origine attend jusqu'\u00e0 200 ms, encore et encore, et le pattern joue de fa\u00e7on irr\u00e9guli\u00e8re. Ce mod supprime ces attentes. Rien \u00e0 r\u00e9gler. Quand un programme lit le MIDI, rien ne change."
+   },
+   "credits": [
+    {
+     "feature": "usbmidi",
+     "doc": "docs/USBMIDI.md",
+     "name": "amplogik",
+     "login": "amplogik",
+     "role": {
+      "en": "Cause of the uneven timing found by",
+      "fr": "Cause du rythme irr\u00e9gulier trouv\u00e9e par"
+     }
+    }
+   ],
+   "sites": [
+    {
+     "addr": 1610647498,
+     "orig": "fff7ebff",
+     "repl": "um_ready"
+    },
+    {
+     "addr": 1610647526,
+     "orig": "fff7ddff",
+     "repl": "um_ready"
+    },
+    {
+     "addr": 1610679464,
+     "orig": "88092860",
+     "repl": {
+      "bytes": "88092a60"
+     }
+    }
+   ],
+   "allowed": [
+    [
+     1613364872,
+     1613365128
+    ]
+   ],
+   "keep": [],
+   "regions": [
+    {
+     "section": ".um_text",
+     "addr": 1613364872,
+     "data": "1cb51848804780b11749684688471748174b816842681c68a14201d18a4206d10198c3e9001001201cbd00201cbd5b68019ce31a0a2bf6d3312b02d8521a5206f1d58023eff3118283f3118883688b4205d108498160416000210173017082f31188e0e7a58700602bba0460349a126000ff296014450020"
+    },
+    {
+     "section": ".um_data",
+     "addr": 1613364992,
+     "data": "0000000000000000"
+    }
+   ],
+   "symbols": {
+    "um_ready": 1613364873
+   },
+   "ram": [],
+   "family": "live",
+   "short": {
+    "en": "The pattern stays even when a computer is connected by USB",
+    "fr": "Le pattern reste r\u00e9gulier quand un ordinateur est branch\u00e9 en USB"
+   },
+   "news": {
+    "en": "",
+    "fr": ""
+   }
   }
  }
 }
