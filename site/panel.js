@@ -15,6 +15,7 @@ const BUTTONS = {
   ptn: [32, 122, 21, 11, "PTN SEL"],
   instplay: [32, 157, 16, 10, "INST PLAY"],
   kit: [32, 178, 16, 10, "KIT"],
+  inst: [53, 178, 16, 10, "INST"],
   last: [32, 213, 16, 10, "LAST|STEP", "above"],
   scale: [53, 213, 16, 10, "SCALE", "above"],
   a: [32, 234, 16, 10, "A"],
@@ -26,7 +27,7 @@ const BUTTONS = {
 };
 const DIAL = [431, 55, 18];
 // Knobs a tutorial turns: id: [x, y, radius, label]. Their angle is frame.knobs[id] (degrees).
-const KNOBS = { bdtune: [80, 85, 7.5, "TUNE"], reverb: [80, 52, 7.5, "REVERB"], delay: [183, 52, 7.5, "DELAY"] };
+const KNOBS = { bdtune: [80, 85, 7.5, "TUNE"], bdattack: [105.75, 85, 7.5, "ATTACK"], reverb: [80, 52, 7.5, "REVERB"], delay: [183, 52, 7.5, "DELAY"] };
 
 export const CONTROLS = [...Object.keys(BUTTONS), "dial", ...Object.keys(KNOBS)];
 
@@ -55,7 +56,6 @@ function drawPanel() {
   knob(43, 52, 8);                                                       // volume
   root.append(text(43, 39, "VOLUME", "tr-small"));
   box(53, 157, 16, 10);                                                  // INST REC
-  box(53, 178, 16, 10);                                                  // INST
   // effects row: reverb, delay, external input
   for (const x of [80, 131, 157, 183, 234, 260, 286, 337, 363]) {
     if (!Object.values(KNOBS).some(([kx, ky]) => kx === x && ky === 52)) knob(x, 52, 7.5);

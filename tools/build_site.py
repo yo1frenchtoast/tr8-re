@@ -242,6 +242,21 @@ SHOWN["fxfocus"] = dict(group="addon", provides=["fxfocus"], status="tested", do
                                     "plusieurs boutons pour plusieurs pistes. Les autres pistes gardent leurs pas "
                                     "d'effet programmés."})
 
+# FM bass drum (docs/FMBD.md, issue #7): a DSP program in the place of the one of BD tone 3. No ARM code and no free
+# memory, so it is built like an add-on and combines with every build.
+SHOWN["fmbd"] = dict(group="addon", provides=["fmbd"], status="experimental", doc="docs/FMBD.md",
+                     title={"en": "FM bass drum", "fr": "Grosse caisse FM"},
+                     text={"en": "BD tone 3 becomes a two-operator FM bass drum, calculated live by the TR-8's sound chip. "
+                                 "ATTACK sets the amount of FM, TUNE the pitch, DECAY the length. It replaces the original "
+                                 "BD tone 3: a kit that uses that tone sounds different until you flash without this mod. "
+                                 "Experimental: it ran on one TR-8 only. If the sound stops or the unit hangs, start with step [1] held "
+                                 "and flash Roland's file again.",
+                           "fr": "Le son BD 3 devient une grosse caisse FM à deux opérateurs, calculée en direct par la puce "
+                                 "sonore de la TR-8. ATTACK règle la quantité de FM, TUNE la hauteur, DECAY la longueur. Elle "
+                                 "remplace le son BD 3 d'origine : un kit qui l'utilise sonne autrement tant que ce mod est "
+                                 "installé. Expérimental : testé sur une seule TR-8. Si le son s'arrête ou si la machine se "
+                                 "bloque, allumez-la avec le pas [1] maintenu et reflashez le fichier de Roland."})
+
 # The line of each mod in the list of the site: its family (FAMILIES in site/app.js) and one
 # sentence that says what it is for. The gestures and details are in "text", which the user unfolds.
 LINES = {
@@ -267,6 +282,8 @@ LINES = {
                 "Envoie une piste dans la reverb ou le delay tant que son bouton est maintenu"),
     "solo": ("live", "Hear only the instruments you choose",
              "N'entendre que les instruments choisis"),
+    "fmbd": ("snd", "BD tone 3 becomes an FM drum: ATTACK = amount of FM",
+             "Le son BD 3 devient une caisse FM : ATTACK = quantité de FM"),
 }
 
 # The "New" tag in the list of the site: the release that added the mod, or its last new function,

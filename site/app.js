@@ -4,7 +4,9 @@ import { createPlayer } from "./panel.js";
 import { SCENES } from "./scenes.js";
 import { FR, MSG } from "./i18n.js";
 
-const REPO = "https://github.com/yo1frenchtoast/tr8-re/blob/main/";
+// The documents of a beta are on its own branch, not on main.
+const BRANCH = /\/beta\/([a-z0-9-]+)\//.exec(location.pathname);
+const REPO = `https://github.com/yo1frenchtoast/tr8-re/blob/${BRANCH ? `beta/${BRANCH[1]}` : "main"}/`;
 
 // The delay types 0-16 for the pad picker of the hidden delay types (table "efx-pick" of the
 // efx patch, docs/EFX.md). 0-7: Roland's names; 8-16: heard on a unit, then measured from its
@@ -113,8 +115,8 @@ function showDrop() {
 
 // One card per feature (patches that give a single feature). The build uses the
 // patch whose features are exactly the checked ones (motion + poly -> motion-poly), plus the
-// add-ons (group "addon": efx, fxcc, motion2, solo, fxfocus) that give the checked add-on features: an add-on has
-// its own part of the add-on region and combines with every patch, unless it "excludes" a feature.
+// add-ons (group "addon": efx, fxcc, motion2, solo, fxfocus, fmbd) that give the checked add-on features: an add-on has
+// its own part of the add-on region (fmbd: the place of a stock sound) and combines with every patch, unless it "excludes" a feature.
 function features() {
   return Object.entries(manifest.patches).filter(([, p]) => p.provides.length === 1);
 }
@@ -126,7 +128,7 @@ function stateOf(p) {
   return STATES.includes(p.status) ? p.status : "untested";
 }
 // The families of mods, in the order of the list ("family", LINES in tools/build_site.py).
-const FAMILIES = ["seq", "kit", "fx", "live"];
+const FAMILIES = ["seq", "kit", "fx", "live", "snd"];
 function families(list) {
   return FAMILIES.map((f) => [f, list.filter(([, p]) => p.family === f)]).filter(([, l]) => l.length);
 }

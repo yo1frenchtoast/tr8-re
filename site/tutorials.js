@@ -1,5 +1,5 @@
 // Tutorials shown in the "Use your mods" section, one per feature (the "provides" names of
-// patches.json). Source: docs/MOTION.md, docs/MOTION2.md, docs/SOLO.md, docs/FXFOCUS.md, docs/POLY.md, docs/CHAIN.md, docs/COND.md ("Use"); keep
+// patches.json). Source: docs/MOTION.md, docs/MOTION2.md, docs/SOLO.md, docs/FXFOCUS.md, docs/FMBD.md, docs/POLY.md, docs/CHAIN.md, docs/COND.md ("Use"); keep
 // them in step.
 // Markup in the strings: [[X]] is a button or control on the TR-8, {{X}} is display text.
 
@@ -50,6 +50,60 @@ export const TUTORIALS = {
         "Seulement pendant la lecture. Le kit ne change pas et rien n'est sauvegardé.",
         "Pas sur les ASSIGNABLE OUT : le TR-8 ajoute les effets à la MIX OUT seulement.",
         "Se combine avec tous les autres mods.",
+      ],
+    },
+  },
+
+  fmbd: {
+    doc: "docs/FMBD.md",
+    en: {
+      tab: "FM bass drum",
+      intro: "BD tone 3 is an FM bass drum that the TR-8's sound chip calculates live.",
+      steps: [
+        "Turn your speakers down for the first try. Press [[INST]] (DRUM SELECT), then the [[BD]] button, then pad [[3]].",
+        "Start a pattern with some BD steps.",
+        "Turn the BD [[ATTACK]] knob: left is a pure tone with a pitch drop, right has the most harmonics.",
+        "Turn [[TUNE]] for the pitch and [[DECAY]] for the length.",
+        "To go back to another sound, press [[INST]], [[BD]] and its pad, for example [[1]].",
+      ],
+      gestures: [
+        ["[[INST]], [[BD]], pad [[3]]", "The FM bass drum"],
+        ["BD [[ATTACK]]", "Amount of FM"],
+        ["BD [[TUNE]], [[DECAY]]", "Pitch, length"],
+        ["BD [[LEVEL]], [[COMP]]", "As on the original sounds"],
+      ],
+      notes: [
+        "It replaces the original BD tone 3. Your kits that use that tone play the FM drum while this mod is installed; the original sound comes back when you flash without it.",
+        "The TR-8 stores the tone in the kit as soon as you press the pad.",
+        "Kits do not keep the knob positions, as on every TR-8. The pattern memory and the lock mods recall them.",
+        "Experimental: it ran on one TR-8 only, for ten minutes of play without a problem, and was checked by measurement, not by ear. On that TR-8 it ran without the other mods; the combinations are checked in emulation only.",
+        "If the sound stops or the unit hangs: hold step [[1]] at power-on and flash Roland's original file.",
+        "Tell us how it sounds in issue #7.",
+      ],
+    },
+    fr: {
+      tab: "Grosse caisse FM",
+      intro: "Le son BD 3 est une grosse caisse FM que la puce sonore de la TR-8 calcule en direct.",
+      steps: [
+        "Baissez vos enceintes pour le premier essai. Appuyez sur [[INST]] (DRUM SELECT), puis sur le bouton [[BD]], puis sur le pad [[3]].",
+        "Lancez un pattern qui contient des pas de BD.",
+        "Tournez le potard [[ATTACK]] de la BD : à gauche, un son pur dont la hauteur descend ; à droite, le plus d'harmoniques.",
+        "Tournez [[TUNE]] pour la hauteur et [[DECAY]] pour la longueur.",
+        "Pour revenir à un autre son, appuyez sur [[INST]], [[BD]] et son pad, par exemple [[1]].",
+      ],
+      gestures: [
+        ["[[INST]], [[BD]], pad [[3]]", "La grosse caisse FM"],
+        ["[[ATTACK]] de la BD", "Quantité de FM"],
+        ["[[TUNE]], [[DECAY]] de la BD", "Hauteur, longueur"],
+        ["[[LEVEL]], [[COMP]] de la BD", "Comme sur les sons d'origine"],
+      ],
+      notes: [
+        "Elle remplace le son BD 3 d'origine. Vos kits qui utilisent ce son jouent la caisse FM tant que ce mod est installé ; le son d'origine revient quand vous flashez sans lui.",
+        "La TR-8 enregistre le son dans le kit dès que vous appuyez sur le pad.",
+        "Les kits ne gardent pas la position des potards, comme sur toute TR-8. Les mods de mémoire du pattern et de verrou les rappellent.",
+        "Expérimental : elle a tourné sur une seule TR-8, dix minutes de lecture sans problème, et a été vérifiée par des mesures, pas à l'oreille. Sur cette TR-8, elle tournait sans les autres mods ; les combinaisons sont vérifiées en émulation seulement.",
+        "Si le son s'arrête ou si la machine se bloque : maintenez le pas [[1]] à l'allumage et reflashez le fichier d'origine de Roland.",
+        "Dites-nous comment elle sonne dans l'issue #7.",
       ],
     },
   },

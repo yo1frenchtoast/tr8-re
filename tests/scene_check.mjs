@@ -22,6 +22,12 @@ for (const [mod, scene] of Object.entries(SCENES)) {
   expect(`${mod}: every step has its still frame`, scene.every((s) => s.frames[s.still] && s.frames.every((f) => f.ms > 0)));
 }
 
+// FM bass drum (docs/FMBD.md): the tone is chosen with INST, BD, pad 3, and only BD plays
+const fm = SCENES.fmbd;
+expect("fmbd: INST, BD, pad 3 in this order", fm[0].frames.flatMap((f) => f.tap).join() === "inst,BD,pad3");
+expect("fmbd: only BD plays, with tone 3 selected",
+       fm.every((s) => s.frames.every((f) => !f.sound.length || (f.sound.join() === "BD" && f.pads[2] === "B"))));
+
 // The gestures of the conditional trigs (docs/COND.md "Use")
 const cond = SCENES.cond;
 expect("cond: only TAP is ever held", cond.every((s) => s.frames.every((f) => f.held.every((id) => id === "tap"))));

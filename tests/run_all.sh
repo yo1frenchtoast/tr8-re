@@ -234,6 +234,16 @@ j_cpuprobe_midimon() {
 }
 job cpuprobe-midimon "cpuprobe probe midimon" j_cpuprobe_midimon
 job fmbd          "fmbd"             run fmbd patched_fmbd emu_fmbd.py work/patched_stock/appA.bin
+site_ref work/TR8_UPD_fmbd.BIN --patch fmbd
+j_fmbd_full() {   # with every other mod: the program and its record stay as they are alone
+    local f=poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2__solo__fxfocus__fmbd
+    build "work/TR8_UPD_$f.BIN" "work/patched_$f" --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2 --patch solo --patch fxfocus --patch fmbd
+    printf '%-14s ' "every mod + fmbd"; $PY tests/emu_fmbd.py "work/patched_$f/appA.bin" | show
+    printf '%-14s ' "  solo";           $PY tests/emu_solo.py "work/patched_$f/appA.bin" | show
+    printf '%-14s ' "  fxfocus";        $PY tests/emu_fxfocus.py "work/patched_$f/appA.bin" | show
+}
+job addon-fmbd-full "fmbd addon"      j_fmbd_full
+site_ref work/TR8_UPD_poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2__solo__fxfocus__fmbd.BIN --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2 --patch solo --patch fxfocus --patch fmbd
 j_fmbd_midimon() {
     run fmbd-midimon patched_fmbd_midimon emu_midimon.py
     also fmbd emu_fmbd.py work/patched_fmbd_midimon/appA.bin

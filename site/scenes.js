@@ -471,7 +471,37 @@ function fxRelease() {
   ], 6);
 }
 
+// FM bass drum (docs/FMBD.md "Use"): DRUM SELECT INST, BD, pad 3; the chosen tone's pad blinks. Then a beat of BD.
+const TONE = (n) => set(OFF, n - 1, "B");
+const FM_LIT = ["inst", "BD", "start"];
+const fmBar = (badge, knobs) => Array.from({ length: 16 }, (_, i) => ({
+  lit: FM_LIT, pads: TONE(3), cursor: i, sound: i % 4 === 0 ? ["BD"] : [], knobs, ms: 150, ...(i === 0 ? { badge } : {}) }));
+function fmSelect() {
+  return step({}, [
+    { tap: ["inst"], lit: ["inst"], ms: 1100 },
+    { tap: ["BD"], lit: ["inst", "BD"], pads: TONE(1), badge: both("BD tone 1", "Son BD 1"), ms: 1300 },
+    { tap: ["pad3"], pads: TONE(3), badge: both("BD tone 3: the FM drum", "Son BD 3 : la caisse FM"), ms: 2000 },
+  ]);
+}
+function fmPlay() {
+  return step({ lit: ["inst", "BD"], pads: TONE(3) }, [
+    { tap: ["start"], lit: FM_LIT, ms: 300 }, ...fmBar(both("The FM drum plays", "La caisse FM joue"), {}),
+  ], 2);
+}
+function fmTurn(knob, left, right) {
+  const at = (a) => ({ [knob]: a });
+  return step({ lit: FM_LIT, pads: TONE(3), knobs: at(LEFT) }, [...fmBar(left, at(LEFT)), ...fmBar(right, at(RIGHT))], 18);
+}
+function fmBack() {
+  return step({ lit: ["inst", "BD"], pads: TONE(3) }, [
+    { tap: ["pad1"], pads: TONE(1), badge: both("BD tone 1 again", "De nouveau le son BD 1"), ms: 2000 },
+  ]);
+}
+
 export const SCENES = {
+  fmbd: [fmSelect(), fmPlay(),
+         fmTurn("bdattack", both("ATTACK left: a pure tone", "ATTACK à gauche : un son pur"), both("ATTACK right: the most FM", "ATTACK à droite : FM au maximum")),
+         fmTurn("bdtune", both("TUNE left: low", "TUNE à gauche : grave"), both("TUNE right: high", "TUNE à droite : aigu")), fmBack()],
   fxfocus: [fxStart(), fxHold(), fxBoth(), fxRelease()],
   solo: [soloStart(), soloMode(), soloChoose(), soloLeave(), soloClear()],
   chain: [makeBars(), recordBars(), makeB(), playSides(), watchBars(), otherPattern()],

@@ -10,6 +10,21 @@ v1.61 file with the [web flasher](https://yo1frenchtoast.github.io/tr8-re/) or
 
 ## Unreleased
 
+### FM bass drum, beta ([docs/FMBD.md](docs/FMBD.md))
+
+Idea of an FM engine by [yesfuckingplease](https://github.com/yesfuckingplease), request for more drum engines by
+[wtkdwc](https://github.com/wtkdwc) ([issue #7](https://github.com/yo1frenchtoast/tr8-re/issues/7)). Made possible by
+[cold-inferno](https://github.com/cold-inferno), who found the TR-8's DSP programs, and
+[enorrmann](https://github.com/enorrmann), who documented their instruction set and wrote the assembler and the emulator.
+
+- **New, experimental:** BD tone 3 becomes a two-operator FM bass drum that the sound chip calculates live. ATTACK = amount of FM.
+  It replaces the original BD tone 3. Unit: 2026-12-27, one TR-8, by measurement, without the other mods.
+
+### Other changes
+
+- MIDI monitor (developer tool): press and release the panel's buttons by MIDI ([docs/MIDIMON.md](docs/MIDIMON.md)). Unit: 2026-12-27.
+- Web flasher: on a beta page, the links to the documents open the beta's own branch.
+
 - Web flasher: a "New" tag in the list marks the mods added or extended in the last three releases
   (bar chain, FX focus, solo, motion v2).
 

@@ -21,4 +21,12 @@ CREDITS = [
      "role": {"en": "Idea and request by", "fr": "Idée et demande de"}},
     {"feature": "fxfocus", "doc": "docs/FXFOCUS.md", "name": "yesfuckingplease", "login": "yesfuckingplease",
      "role": {"en": "Idea and request by", "fr": "Idée et demande de"}},
+    {"feature": "fmbd", "doc": "docs/FMBD.md", "name": "yesfuckingplease", "login": "yesfuckingplease",
+     "role": {"en": "Idea of an FM engine by", "fr": "Idée d'un moteur FM de"}},
+    {"feature": "fmbd", "doc": "docs/FMBD.md", "name": "wtkdwc", "login": "wtkdwc",
+     "role": {"en": "Request for more drum engines by", "fr": "Demande de nouveaux moteurs de batterie de"}},
+    {"feature": "fmbd", "doc": "docs/FMBD.md", "name": "cold-inferno", "login": "cold-inferno",
+     "role": {"en": "DSP programs of the TR-8 found by", "fr": "Programmes DSP de la TR-8 trouvés par"}},
+    {"feature": "fmbd", "doc": "docs/FMBD.md", "name": "enorrmann", "login": "enorrmann",
+     "role": {"en": "DSP instruction set, assembler and emulator by", "fr": "Jeu d'instructions du DSP, assembleur et émulateur de"}},
 ]

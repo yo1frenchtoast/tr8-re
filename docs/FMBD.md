@@ -1,12 +1,13 @@
 # FM bass drum in place of BD tone 3 (experiment)
 
 A test build for [issue #7](https://github.com/yo1frenchtoast/tr8-re/issues/7): does a TR-8 run a DSP program that
-we wrote? The request for more drum engines is from **wtkdwc**, the idea of an FM engine from
-**yesfuckingplease**. **cold-inferno** found the DSP programs in the firmware, which instruction set they use
-and what hangs the chip, and runs their own engine on a TR-8. **enorrmann** documented that instruction set; their
+we wrote? The request for more drum engines is from [**wtkdwc**](https://github.com/wtkdwc), the idea of an FM engine from
+[**yesfuckingplease**](https://github.com/yesfuckingplease). [**cold-inferno**](https://github.com/cold-inferno) found the DSP programs in the firmware, which instruction set they use
+and what hangs the chip, and runs their own engine on a TR-8. [**enorrmann**](https://github.com/enorrmann) documented that instruction set; their
 assembler and emulator ([roland-plugout-reveng](https://github.com/enorrmann/roland-plugout-reveng), MIT) made this voice possible.
 
-**Status: runs on a TR-8** (owner's unit, build 56, 2026-12-27): the checks below pass by measurement, ten minutes of play included. Nobody has judged the sound by ear yet, and only one unit ran it. Not in the web flasher.
+**Status: runs on a TR-8** (owner's unit, build 56, 2026-12-27): the checks below pass by measurement, ten minutes of play included. Nobody has judged the sound by ear yet, and only one unit ran it. **Beta** in the web flasher: <https://yo1frenchtoast.github.io/tr8-re/beta/fm-bd/>.
+On the unit it ran with the monitor only; with the other mods it is checked in emulation.
 
 ## What changes
 
@@ -21,6 +22,14 @@ Nothing else changes. The first version (build 54) used BD tone 7, which only a 
 | LEVEL, COMP | as stock |
 
 The modulator ratio (1.4) and the pitch sweep are fixed.
+
+## Use
+
+1. Turn your speakers down. Press INST (DRUM SELECT), the BASS DRUM button, then pad 3.
+2. Start a pattern with some BD steps.
+3. Turn ATTACK: more or less FM.
+4. Turn TUNE (pitch) and DECAY (length).
+5. To go back, press INST, BASS DRUM and another pad. The kit stores each choice at once.
 
 ## How it works
 
