@@ -951,6 +951,7 @@ is the cross-cutting summary, with what each failure teaches.
 - Reply posted on issue #7 with the owner's agreement (<https://github.com/yo1frenchtoast/tr8-re/issues/7#issuecomment-8124861439>). It asks cold-inferno which
   instruction combinations hang the chip and where the figure of 784 instructions per sample comes from.
 - The owner listened (2026-12-27): it works normally, no click [unit]. So the 3% step with DECAY in the middle needs no change.
+- Beta announced on issue #7 (<https://github.com/yo1frenchtoast/tr8-re/issues/7#issuecomment-8125168629>): yesfuckingplease and wtkdwc are asked to test. Do not change the beta while they test it.
 - Next: cold-inferno's answer, and reports from other units.
 - **Public beta** at the owner's request (2026-12-27): card, tutorial, scene and credits; `fmbd` is built like an add-on. The document links of a beta page went to
   `main`, where a new document does not exist yet: they now go to the beta's branch.
