@@ -1024,8 +1024,24 @@ is the cross-cutting summary, with what each failure teaches.
 - **Pitfalls:** the words P[0x42 + i] of the stopped player are not the pattern's weak steps: read the stored words (area 4, `ACC_<inst>`). A note 12 or 19 did not change the accent of the steps in
   my test: use the ACCENT level (CC 71), and read the strength at P[0x4E] after each measurement, because the knob can move the value back. The stored copy of a pattern follows at the next STOP.
 - 6.41 said that such a kit plays Roland's tone 8 after a stock reflash: true with the 7X7 only; without it, tone 1.
-- Open: kit change by the owner, lights and sound by the owner, a unit with the 7X7, stock reflash.
+- Kit change and return with build 63: the FM drums stay [unit, owner].
+- Open: lights and sound by the owner, a unit with the 7X7, stock reflash.
 - Public beta updated with build 63's code and announced on issue #7 (<https://github.com/yo1frenchtoast/tr8-re/issues/7#issuecomment-8129991920>), with the owner's agreement (2026-12-27).
+
+### 6.43 FM toms: feasibility (2026-12-27)
+
+- The owner asks for FM synthesis on the toms. **Possible in the code, on pad 10 of LT, MT and HT, without the loss of a stock tone.** Nothing is built, nothing ran on the unit.
+- The toms run on the second processor, `appB`, and have nine tones; the 7X7 uses all nine, so there is no hidden tone to replace as for BD and SD. A tenth tone on the toms is
+  **andrdobr666's** work: [tr8-samples](https://github.com/andrdobr666/tr8-samples) adds sample tones 10 and up there, and they ran them on their TR-8 with the 7X7.
+- Their hooks fit a DSP program too [code]: the limit check of the live tone change (`0x60007420`, `0x60007892`, `0x60007D1E`) and the kit load (`0x60006E7A`). The program tables of `appB`
+  (LT `0x60039D60`, MT `0x60039DA8`, HT `0x60039DF0`) are in RAM. So a selector writes our record over the entry of a stock tone when tone 10 is asked for, the stock record otherwise, and
+  goes on with that tone's number: the knob functions then need no change.
+- Mock-up [emulation]: tone 10 loads our record, then tone 3 loads the stock record again; tones 1 to 9 and numbers out of range load what they load in stock. The runs stop later, in the
+  knob update, in stock too, because the engine objects are not initialised in this emulation. The kit load is not emulated.
+- Three programs are needed: LT reads trigger `600E` and `C005`-`C00B`, writes `2000`; MT `600F`, `C015`-`C01B`, `2001`; HT `6010`, `C004`-`C00A`, `2000`. Knobs: TUNE, DECAY and LEVEL only, so the FM
+  depth is fixed or follows the hit.
+- To do: patcher and flasher must write `appB` (it exists on `beta/samples`: keep andrdobr666's credit), pad 10 in `tone_last` and `tone_keep`, the knob values with initialised objects, the
+  sound, the level against the stock toms. The monitor reads `appA` only. Not combinable with tr8-samples on the same toms without more work.
 
 ## 7. External sources
 
