@@ -1676,7 +1676,14 @@ Setup[5] is 0, else the second [code]:
 On the owner's unit, Setup[5] is 0: BD pads 1, 2 and 3 select a tone, pad 7 does nothing [unit, 2026-12-27]. So **BD has only
 tones 1 to 3 there, and SD, CH, OH, CC and RC only 1 and 2**. The others come with the 7X7 expansion [hyp: Setup[5] tells that it is installed].
 The selection on the panel also changes the stored kit (area 3 slot *n*+1), without a kit change [unit, 2026-12-27].
-A patch for every unit must use a tone of the first table. The 7X7 adds BD 8 and SD 7 and 8 [unit, andrdobr666].
+A patch for every unit must use a tone of the first table, or open a pad (below). tr8-samples counts BD 8 and SD 7 and 8 as 7X7 tones, but the
+second table ends at BD 7 and SD 6 [code]: not checked on a unit with the 7X7.
+
+**Complete tones that no pad selects** [code]: **BD 8 to 11 and SD 7 and 8**. They have a program, a knob set and a table entry, and the kit load accepts them.
+andrdobr666 selected and played BD 9 to 11 with their own sounds, after a change of the table [unit, andrdobr666].
+Four calls of `FUN_6001AB08` decide what a pad may select: `0x60016808` (pad light), `0x6001AB68` and `0x6001AB9C` (tone group and colour), `0x6004DE6E` (pad press). At
+all four, `r4` holds the tone, and the next instruction compares it with the result. So one small function in their place can open a single pad.
+The knob set is chosen by `tbb` tables, one byte per tone: 10 tables for BD and 10 for SD between `0x60022900` and `0x60024A00`.
 So a kit can hold a number that the panel cannot select. What the stock code does with it [code]:
 
 | Where | Check | Table entries |

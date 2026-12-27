@@ -997,6 +997,15 @@ is the cross-cutting summary, with what each failure teaches.
 - On `main` since 2026-12-27 at the owner's request, without a public beta; **released in v1.11** the same day; amplogik credited everywhere.
 - This branch has no monitor buttons (`beta/fm-bd` has them): test build 58 was made of `beta/fm-sd` and this patch.
 
+### 6.41 FM drums on their own pads: feasibility (2026-12-27)
+
+- The owner wants the FM drums without the loss of a stock tone. **Possible in emulation**: FM bass drum on BD pad 8, FM snare on SD pad 8, for units with and without the 7X7.
+- Mock-up (scratch only, not in git): our programs in the place of those of BD tone 8 and SD tone 8, which no pad selects; in the `tbb` tables the byte of tone 8 = that of BD tone 3 / SD
+  tone 2; a function of about 20 bytes at the four calls of `FUN_6001AB08` (FINDINGS section 10, "Tone numbers"). 18 table bytes change.
+- Results [emulation]: only pad 8 of BD and SD opens; knobs and tone change write the same registers as the voices that run on the unit; tones 1 to 7 and their programs stay as stock.
+- A kit that holds tone 8 on the stock firmware plays Roland's own tone 8, a complete tone [code]: no null pointer. No pad is lit then.
+- Open: a unit test (selection, kit save, power cycle, stock reflash), a unit with the 7X7, and the move of the public beta (kits set to BD 3 / SD 2 get the stock sound back).
+
 ## 7. External sources
 
 - enorrmann, "roland-plugout-reveng" (SYSTEM-8, SYSTEM-1; MIT): the DSP's instruction set, an assembler,
