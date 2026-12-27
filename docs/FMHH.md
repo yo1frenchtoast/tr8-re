@@ -9,6 +9,7 @@ A closed and an open hi-hat with FM synthesis, on the second processor of the TR
 instruction set and wrote the assembler and the emulator ([roland-plugout-reveng](https://github.com/enorrmann/roland-plugout-reveng), MIT).
 
 **Status: runs on a TR-8** (owner's unit, build 67, 2026-12-27, without the 7X7), checked by measurement (Results, below). The owner accepts the sound.
+**Beta** in the web flasher, with the other FM drums: <https://yo1frenchtoast.github.io/tr8-re/beta/fm-bd/>.
 
 ## What changes
 
