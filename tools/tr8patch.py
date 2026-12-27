@@ -354,7 +354,8 @@ SOLO_IMAGE = (ADDON_IMAGE[1] - 0xA00, ADDON_IMAGE[1] - 0x600)   # solo: 1 KB
 FXFOCUS_IMAGE = (SOLO_IMAGE[1], ADDON_IMAGE[1] - 0x200)          # fxfocus: 1 KB; the last 512 bytes are free
 MOTION2_IMAGE = (EFX_IMAGE[1], EFX_IMAGE[1] + 0x9000)            # motion v2: 36 KB
 USBMIDI_IMAGE = (SOLO_IMAGE[0] - 0x100, SOLO_IMAGE[0])           # usbmidi: 256 bytes
-ADDON_FREE = (MOTION2_IMAGE[1], USBMIDI_IMAGE[0])                # 25600 bytes for new add-ons: take them from the top
+TONEPAD_IMAGE = (USBMIDI_IMAGE[0] - 0x40, USBMIDI_IMAGE[0])       # fmbd, fmsd: 64 bytes
+ADDON_FREE = (MOTION2_IMAGE[1], TONEPAD_IMAGE[0])                # 25536 bytes for new add-ons: take them from the top
 PATCHES["motion2"] = {
     "doc": "Motion v2: per-pattern motion in flash; TR-REC: hold a step pad and turn a control (docs/MOTION2.md)",
     "payload": "patches/motion2/payload.json",
@@ -435,7 +436,7 @@ PATCHES["fxfocus"] = {
         _addon_pool,
     ],
 }
-ADDONS = ("efx", "fxcc", "efx-fxcc", "motion2", "solo", "fxfocus", "usbmidi")
+ADDONS = ("efx", "fxcc", "efx-fxcc", "motion2", "solo", "fxfocus", "usbmidi", "fmbd", "fmsd", "fmbd-fmsd")
 
 # Effects probe for issue #8 (patches/efx/probe.c, docs/EFX.md): pads 1..8 of DELAY play the
 # delay types 8..13, 16, 15 that the pads do not reach, and the display shows the type. The parameter-
@@ -465,30 +466,50 @@ PATCHES["cpuprobe"] = {
     ],
 }
 
-# FM bass drum, an experiment for issue #7 (patches/fmbd/fmbd.s, docs/FMBD.md): a DSP program written
-# over the one of BD model 2 (BD tone 3: tones 4 to 7 need the 7X7), and its length in the program record.
-# No ARM code, no hook.
-FMBD_CODE, FMBD_RECORD, FMBD_STOCK_LEN, FMBD_LEN = 0x600871C4, 0x6008759C, 954, 568
-PATCHES["fmbd"] = {
-    "doc": "FM bass drum in place of BD tone 3, an experiment (docs/FMBD.md)",
-    "payload": "patches/fmbd/payload.json",
-    "allowed": [(FMBD_CODE, FMBD_CODE + FMBD_STOCK_LEN)],
-    "keep": [],
-    "sites": [
-        (FMBD_RECORD + 4, struct.pack("<I", FMBD_STOCK_LEN), struct.pack("<I", FMBD_LEN)),
-    ],
-}
+# FM bass drum and FM snare drum, experiments for issue #7 (patches/fmbd, patches/fmsd, docs/FMBD.md, docs/FMSD.md): DSP programs
+# written over those of BD tone 8 and SD tone 8, complete stock tones that no pad selects, and their length in the program record.
+# Tone 8 gets the knob functions of BD tone 3 or SD tone 2: one byte in each "tbb" table (address of the word that holds it, the word, the new byte).
+# "tone_last" at the four calls of FUN_6001AB08 lets the panel select pad 8; "tone_keep" keeps tone 8 after a kit load. The two drums share it, so there is a third patch for both.
+FMBD_CODE, FMBD_RECORD, FMBD_STOCK_LEN, FMBD_LEN = 0x60087610, 0x600879F4, 966, 580
+FMSD_CODE, FMSD_RECORD, FMSD_STOCK_LEN, FMSD_LEN = 0x6008BC28, 0x6008C698, 2630, 636
+FMBD_KNOBS = [(0x6002379E, "152e2e1a", 0x0B), (0x600238FE, "152e2e1a", 0x0B), (0x60023AFC, "f4e0fbf1", 0xD9),
+              (0x60023BC0, "1b0d2229", 0x06), (0x60023DA0, "10151a1f", 0x06), (0x60023E14, "10151a1f", 0x06),
+              (0x60023E88, "10151a1f", 0x06), (0x60023EFC, "10151a1f", 0x06), (0x60023F70, "10151a1f", 0x06)]
+FMSD_KNOBS = [(0x60023810, "1f1f151a", 0x06), (0x60023970, "24151a1f", 0x06), (0x6002406E, "91a6adb4", 0x91),
+              (0x600240BA, "091e252c", 0x09), (0x6002424C, "12171c21", 0x12), (0x600242A6, "12171c21", 0x12),
+              (0x60024300, "12171c21", 0x12), (0x6002435A, "12171c21", 0x12), (0x600243B4, "12171c40", 0x12)]
+_tonepad_sites = [(a, thumb_bl(a, 0x6001AB08), "tone_last") for a in (0x60016808, 0x6001AB68, 0x6001AB9C, 0x6004DE6E)] + \
+                 [(0x600510FA, thumb_bl(0x600510FA, 0x6000FA2C), "tone_keep")]
 
-# FM snare drum, the same way (patches/fmsd/fmsd.s, docs/FMSD.md): over the program of SD model 1 (SD tone 2).
-FMSD_CODE, FMSD_RECORD, FMSD_STOCK_LEN, FMSD_LEN = 0x6008B088, 0x6008BBC0, 2832, 636
-PATCHES["fmsd"] = {
-    "doc": "FM snare drum in place of SD tone 2, an experiment (docs/FMSD.md)",
-    "payload": "patches/fmsd/payload.json",
-    "allowed": [(FMSD_CODE, FMSD_CODE + FMSD_STOCK_LEN)],
+
+def _tone8(record, stock_len, length, knobs):
+    return [(record + 4, struct.pack("<I", stock_len), struct.pack("<I", length))] + \
+           [(a, bytes.fromhex(w), bytes.fromhex(w)[:3] + bytes([new])) for a, w, new in knobs]
+
+
+_fmbd_sites = _tone8(FMBD_RECORD, FMBD_STOCK_LEN, FMBD_LEN, FMBD_KNOBS)
+_fmsd_sites = _tone8(FMSD_RECORD, FMSD_STOCK_LEN, FMSD_LEN, FMSD_KNOBS)
+_fmbd_room, _fmsd_room = (FMBD_CODE, FMBD_CODE + FMBD_STOCK_LEN), (FMSD_CODE, FMSD_CODE + FMSD_STOCK_LEN)
+PATCHES["fmbd"] = {
+    "doc": "FM bass drum on BD pad 8, an experiment (docs/FMBD.md)",
+    "payload": "patches/fmbd/payload.json",
+    "allowed": [_fmbd_room, TONEPAD_IMAGE],
     "keep": [],
-    "sites": [
-        (FMSD_RECORD + 4, struct.pack("<I", FMSD_STOCK_LEN), struct.pack("<I", FMSD_LEN)),
-    ],
+    "sites": _fmbd_sites + _tonepad_sites + [_addon_pool],
+}
+PATCHES["fmsd"] = {
+    "doc": "FM snare drum on SD pad 8, an experiment (docs/FMSD.md)",
+    "payload": "patches/fmsd/payload.json",
+    "allowed": [_fmsd_room, TONEPAD_IMAGE],
+    "keep": [],
+    "sites": _fmsd_sites + _tonepad_sites + [_addon_pool],
+}
+PATCHES["fmbd-fmsd"] = {
+    "doc": "FM bass drum and FM snare drum on BD and SD pad 8 (docs/FMBD.md, docs/FMSD.md)",
+    "payload": "patches/fmsd/payload_fmbd_fmsd.json",
+    "allowed": [_fmbd_room, _fmsd_room, TONEPAD_IMAGE],
+    "keep": [],
+    "sites": _fmbd_sites + _fmsd_sites + _tonepad_sites + [_addon_pool],
 }
 
 # MIDI monitor, a research tool (patches/midimon/midimon.c, docs/MIDIMON.md): SysEx requests
@@ -654,7 +675,7 @@ def apply_all(app, names, tables=None):
         mine = [(r["addr"], r["addr"] + len(r["data"]) // 2) for r in load_payload(PATCHES[name])["regions"]]
         if any(lo < h and l < hi for lo, hi in mine for l, h in used):
             sys.exit(f"{name}: its code uses the same free memory as a patch before it: these patches "
-                     "cannot be combined (efx + fxcc: use efx-fxcc)")
+                     "cannot be combined (efx + fxcc: use efx-fxcc; fmbd + fmsd: use fmbd-fmsd)")
         used += mine
         app = apply(app, PATCHES[name], tables)
     return app

@@ -496,10 +496,10 @@ function fmDrum(inst, tone, en, fr, beat, turns) {
 const LOW_HIGH = [both("TUNE left: low", "TUNE à gauche : grave"), both("TUNE right: high", "TUNE à droite : aigu")];
 
 export const SCENES = {
-  fmbd: fmDrum("BD", 3, "the FM drum", "la caisse FM", (i) => i % 4 === 0, [
+  fmbd: fmDrum("BD", 8, "the FM drum", "la caisse FM", (i) => i % 4 === 0, [
     ["bdattack", both("ATTACK left: a pure tone", "ATTACK à gauche : un son pur"), both("ATTACK right: the most FM", "ATTACK à droite : FM au maximum")],
     ["bdtune", ...LOW_HIGH]]),
-  fmsd: fmDrum("SD", 2, "the FM snare", "la caisse claire FM", (i) => i % 8 === 4, [
+  fmsd: fmDrum("SD", 8, "the FM snare", "la caisse claire FM", (i) => i % 8 === 4, [
     ["sdsnappy", both("SNAPPY left: the shell alone", "SNAPPY à gauche : le fût seul"), both("SNAPPY right: the most noise", "SNAPPY à droite : le plus de bruit")],
     ["sdtune", ...LOW_HIGH]]),
   fxfocus: [fxStart(), fxHold(), fxBoth(), fxRelease()],

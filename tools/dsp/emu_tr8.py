@@ -82,7 +82,7 @@ def main(clone, image, wav=None):
         z = [i for i in range(1, len(s)) if s[i - 1] < 0 <= s[i]]
         return p, end, FS * (len(z) - 1) / (z[-1] - z[0]) if len(z) > 1 else 0, max(abs(a - b) for a, b in zip(x, x[1:]))
 
-    cases = [dict(trig=v) for v in (1, 12.25, 22.1, 36.5)] + [dict(tune=v) for v in (0, 64, 192, 255)] + \
+    cases = [dict(trig=v) for v in (.5, 1, 1.4, 4, 9, 12.25, 22.1, 36.5)] + [dict(tune=v) for v in (0, 64, 192, 255)] + \
             [dict(attack=v) for v in (0, 64, 192, 255)] + [dict(decay=v) for v in (0, 64, 192, 255)] + [dict(level=255)]
     print('%-18s %-38s %s' % ('', 'stock: peak, ms to 10%, Hz', 'FM: peak, ms to 10%, Hz, largest step'))
     for c in cases:

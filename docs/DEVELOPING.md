@@ -152,9 +152,9 @@ add-on (`--patch <build> --patch efx-fxcc`; group `"addon"` in `site/patches.jso
 moves the pool start to `0x602A0988`; when two patches of one build move it, `apply()` keeps the
 higher start (`POOL_SITE`), in either order (`tests/check_addon.py`). `efx` and `fxcc` use its
 first 256 bytes (`EFX_IMAGE`) and motion v2 the next 36 KB, up to `0x60299A87` (`MOTION2_IMAGE`).
-Then 25600 bytes are free (`ADDON_FREE`, `0x60299A88`-`0x6029FE87`), then come USB MIDI timing (256 bytes, `USBMIDI_IMAGE`), solo (1 KB,
+Then 25536 bytes are free (`ADDON_FREE`, `0x60299A88`-`0x6029FE47`), then come pad 8 of the FM drums (64 bytes, `TONEPAD_IMAGE`), USB MIDI timing (256 bytes, `USBMIDI_IMAGE`), solo (1 KB,
 `SOLO_IMAGE`), FX focus (1 KB, `FXFOCUS_IMAGE`) and 512 free bytes. A new add-on takes its part from
-the top of `ADDON_FREE`, below USB MIDI timing, so that motion v2 can still grow; lower the end of
+the top of `ADDON_FREE`, below the FM drums' part, so that motion v2 can still grow; lower the end of
 `ADDON_FREE` in the same change.
 
 Data that must survive power off can go in unused pattern parameters, as the poly patch does
@@ -418,6 +418,11 @@ The beta page reads the payloads committed on the branch, so push again after ev
   can still hold the caller's own arguments. The monitor's first `prm` hook kept r0 only, and the
   unit did not boot (MIDIMON.md, History). Test: an emulation test that stubs the callee checks
   r0-r3 and sp at its entry against the stock values (`tests/emu_midimon.py`, "kind 2").
+- A value that the stock panel cannot give (a tone number, an effect type) can be put back to the default by
+  the kit load. A limit table can exist twice: search the image for its values, not only for its address. Test: load a kit that holds the
+  value, in emulation; on the unit, change the kit and turn the power off and on. (FM drums, build 61: `FUN_60051098`.)
+- A drum voice gets other trigger strengths from the sequencer than from MIDI notes. Test: normal, accented and weak steps of a
+  pattern, with ACCENT at both ends, against the stock tone. (FM bass drum, build 62; found by cold-inferno.)
 - Two patches applied one after the other must not write the same free memory. The add-ons
   (group `"addon"`) combine with each other, so each one needs its own part of the add-on region
   (efx and fxcc share one part: they combine only as `efx-fxcc`). Until 2026-12-16 the patcher

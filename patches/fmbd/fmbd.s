@@ -20,11 +20,14 @@ subxy r7, r7, #0.461
 mac_p1 r7, r7, #-0.0456, #-0.000047
 min r7, r7, #-0.000030517578125
 ld r3, [0086]@0
-; level of the hit r4: the velocity curve of the stock tone, 0.144 + 0.065 x trigger, at most 1
-min r2, r0, #1
-mul r2, r2, #0.144
-mac_p1 r4, r0, #0.065, r2
+; level of the hit r4: the velocity curve of the stock tone, 0.144 + 0.065 x trigger, at least 0.28125 (a weak step of the
+; sequencer gives 0.5 to 4), at most 1; r2 = 1 on a hit, else 0
+mul r2, r0, #8@0:16
+min r2, r2, #1
+mac_p1 r4, r0, #0.065, #0.144
+max r4, r4, #0.28125
 min r4, r4, #1
+mul r4, r4, r2
 mac_p1 r3, r3, r7, r3
 max r3, r3, r4 | st r1, [202c]@0
 min r3, r3, #1.25

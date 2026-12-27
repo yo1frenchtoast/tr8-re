@@ -3,7 +3,7 @@
 
   python3 -I tests/check_addon.py TR8_UPD.BIN
 
-An add-on (efx, fxcc, efx-fxcc, motion2, solo, fxfocus, usbmidi) is applied after another build: the RTOS pool start goes to the
+An add-on (efx, fxcc, efx-fxcc, motion2, solo, fxfocus, usbmidi, fmbd, fmsd, fmbd-fmsd) is applied after another build: the RTOS pool start goes to the
 higher of the two moves, the order of the patches does not change the image, the add-on's code
 is above every other payload and below the pool, and a pool start that is not a known move is
 refused.
@@ -40,12 +40,12 @@ for base in ("motion", "motion-poly", "chain", "motion-poly-chain-cond-kitlink-k
 expect("add-on alone moves the pool start", hex(pool(build("efx"))), hex(T.ADDON_IMAGE[1]))
 expect("two add-ons together: efx-fxcc + motion2 on the fullest build", hex(pool(build(
     "poly-chain-cond-kitlink-kitlock", "efx-fxcc", "motion2"))), hex(T.ADDON_IMAGE[1]))
-expect("every add-on together on the fullest build: efx-fxcc + motion2 + solo + fxfocus + usbmidi", hex(pool(build(
-    "poly-chain-cond-kitlink-kitlock", "efx-fxcc", "motion2", "solo", "fxfocus", "usbmidi"))), hex(T.ADDON_IMAGE[1]))
-expect("usbmidi, then solo: after motion v2 and the free space, inside the add-on region",
-       (T.MOTION2_IMAGE[1] == T.ADDON_FREE[0] <= T.ADDON_FREE[1] == T.USBMIDI_IMAGE[0] < T.USBMIDI_IMAGE[1] == T.SOLO_IMAGE[0],
+expect("every add-on together on the fullest build: efx-fxcc + motion2 + solo + fxfocus + usbmidi + fmbd-fmsd", hex(pool(build(
+    "poly-chain-cond-kitlink-kitlock", "efx-fxcc", "motion2", "solo", "fxfocus", "usbmidi", "fmbd-fmsd"))), hex(T.ADDON_IMAGE[1]))
+expect("the FM drums' pad code, usbmidi, then solo: after motion v2 and the free space, inside the add-on region",
+       (T.MOTION2_IMAGE[1] == T.ADDON_FREE[0] <= T.ADDON_FREE[1] == T.TONEPAD_IMAGE[0] < T.TONEPAD_IMAGE[1] == T.USBMIDI_IMAGE[0] < T.USBMIDI_IMAGE[1] == T.SOLO_IMAGE[0],
         T.SOLO_IMAGE[1] <= T.ADDON_IMAGE[1]), (True, True))
-full = build("poly-chain-cond-kitlink-kitlock", "efx-fxcc", "motion2", "solo", "fxfocus", "usbmidi")
+full = build("poly-chain-cond-kitlink-kitlock", "efx-fxcc", "motion2", "solo", "fxfocus", "usbmidi", "fmbd-fmsd")
 expect("the free space of the add-on region is empty in the fullest build",
        any(full[T.ADDON_FREE[0] - T.BASE:T.ADDON_FREE[1] - T.BASE]), False)
 expect("no add-on may use the free space",
@@ -58,6 +58,12 @@ try:   # before 2026-12-16 the patcher wrote fxcc over efx without a word (same 
     expect("efx + fxcc as two patches is refused (same free memory)", "accepted", "refused")
 except SystemExit:
     expect("efx + fxcc as two patches is refused (same free memory)", "refused", "refused")
+try:
+    with contextlib.redirect_stdout(io.StringIO()):
+        build("fmbd", "fmsd")
+    expect("fmbd + fmsd as two patches is refused (same pad code)", "accepted", "refused")
+except SystemExit:
+    expect("fmbd + fmsd as two patches is refused (same pad code)", "refused", "refused")
 try:
     with contextlib.redirect_stdout(io.StringIO()):
         build("motion", "motion2")
@@ -75,8 +81,8 @@ for n in T.ADDONS:
     pay = T.load_payload(T.PATCHES[n])
     end = max(r["addr"] + len(r["data"]) // 2 for r in pay["regions"])
     lo, hi = {"motion2": T.MOTION2_IMAGE, "solo": T.SOLO_IMAGE, "fxfocus": T.FXFOCUS_IMAGE,
-              "usbmidi": T.USBMIDI_IMAGE}.get(n, T.EFX_IMAGE)
-    expect(f"{n}: payload inside its part of the region", (min(r["addr"] for r in pay["regions"]) >= lo,
+              "usbmidi": T.USBMIDI_IMAGE, "fmbd": T.TONEPAD_IMAGE, "fmsd": T.TONEPAD_IMAGE, "fmbd-fmsd": T.TONEPAD_IMAGE}.get(n, T.EFX_IMAGE)
+    expect(f"{n}: payload inside its part of the region", (min(r["addr"] for r in pay["regions"] if ".dsp" not in r["section"]) >= lo,
                                                           end <= hi), (True, True))
 bad = bytearray(stock); struct.pack_into("<I", bad, T.POOL_SITE - T.BASE, 0x60000000)
 try:

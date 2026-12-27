@@ -15975,8 +15975,8 @@
     "fr": "Grosse caisse FM"
    },
    "text": {
-    "en": "BD tone 3 becomes a two-operator FM bass drum, calculated live by the TR-8's sound chip. ATTACK sets the amount of FM, TUNE the pitch, DECAY the length. It replaces the original BD tone 3: a kit that uses that tone sounds different until you flash without this mod. Experimental: it ran on one TR-8 only. If the sound stops or the unit hangs, start with step [1] held and flash Roland's file again.",
-    "fr": "Le son BD 3 devient une grosse caisse FM \u00e0 deux op\u00e9rateurs, calcul\u00e9e en direct par la puce sonore de la TR-8. ATTACK r\u00e8gle la quantit\u00e9 de FM, TUNE la hauteur, DECAY la longueur. Elle remplace le son BD 3 d'origine : un kit qui l'utilise sonne autrement tant que ce mod est install\u00e9. Exp\u00e9rimental : test\u00e9 sur une seule TR-8. Si le son s'arr\u00eate ou si la machine se bloque, allumez-la avec le pas [1] maintenu et reflashez le fichier de Roland."
+    "en": "BD pad 8 selects a two-operator FM bass drum, calculated live by the TR-8's sound chip. ATTACK sets the amount of FM, TUNE the pitch, DECAY the length. All the original sounds stay. Experimental: the sound ran on one TR-8 only. If the sound stops or the unit hangs, start with step [1] held and flash Roland's file again.",
+    "fr": "Le pad 8 de la BD choisit une grosse caisse FM \u00e0 deux op\u00e9rateurs, calcul\u00e9e en direct par la puce sonore de la TR-8. ATTACK r\u00e8gle la quantit\u00e9 de FM, TUNE la hauteur, DECAY la longueur. Tous les sons d'origine restent. Exp\u00e9rimental : le son n'a tourn\u00e9 que sur une seule TR-8. Si le son s'arr\u00eate ou si la machine se bloque, allumez-la avec le pas [1] maintenu et reflashez le fichier de Roland."
    },
    "credits": [
     {
@@ -16022,33 +16022,140 @@
    ],
    "sites": [
     {
-     "addr": 1611167136,
-     "orig": "ba030000",
+     "addr": 1611168248,
+     "orig": "c6030000",
      "repl": {
-      "bytes": "38020000"
+      "bytes": "44020000"
+     }
+    },
+    {
+     "addr": 1610758046,
+     "orig": "152e2e1a",
+     "repl": {
+      "bytes": "152e2e0b"
+     }
+    },
+    {
+     "addr": 1610758398,
+     "orig": "152e2e1a",
+     "repl": {
+      "bytes": "152e2e0b"
+     }
+    },
+    {
+     "addr": 1610758908,
+     "orig": "f4e0fbf1",
+     "repl": {
+      "bytes": "f4e0fbd9"
+     }
+    },
+    {
+     "addr": 1610759104,
+     "orig": "1b0d2229",
+     "repl": {
+      "bytes": "1b0d2206"
+     }
+    },
+    {
+     "addr": 1610759584,
+     "orig": "10151a1f",
+     "repl": {
+      "bytes": "10151a06"
+     }
+    },
+    {
+     "addr": 1610759700,
+     "orig": "10151a1f",
+     "repl": {
+      "bytes": "10151a06"
+     }
+    },
+    {
+     "addr": 1610759816,
+     "orig": "10151a1f",
+     "repl": {
+      "bytes": "10151a06"
+     }
+    },
+    {
+     "addr": 1610759932,
+     "orig": "10151a1f",
+     "repl": {
+      "bytes": "10151a06"
+     }
+    },
+    {
+     "addr": 1610760048,
+     "orig": "10151a1f",
+     "repl": {
+      "bytes": "10151a06"
+     }
+    },
+    {
+     "addr": 1610704904,
+     "orig": "04f07ef9",
+     "repl": "tone_last"
+    },
+    {
+     "addr": 1610722152,
+     "orig": "fff7ceff",
+     "repl": "tone_last"
+    },
+    {
+     "addr": 1610722204,
+     "orig": "fff7b4ff",
+     "repl": "tone_last"
+    },
+    {
+     "addr": 1610931822,
+     "orig": "ccf74bfe",
+     "repl": "tone_last"
+    },
+    {
+     "addr": 1610944762,
+     "orig": "bef797fc",
+     "repl": "tone_keep"
+    },
+    {
+     "addr": 1610679464,
+     "orig": "88092860",
+     "repl": {
+      "bytes": "88092a60"
      }
     }
    ],
    "allowed": [
     [
-     1611166148,
-     1611167102
+     1611167248,
+     1611168214
+    ],
+    [
+     1613364808,
+     1613364872
     ]
    ],
    "keep": [],
    "regions": [
     {
      "section": ".dsp",
-     "addr": 1611166148,
-     "data": "71ff041b00a1e01fe02f030c0408840001009204030a00c200001084e07f030c040904c06027f07f070889413600f2750d71ac8b87140380d0f1030a030c02808600e03f10a0030a040900304d22b0240508f2d2020032440ad7a31010c1030a030800300300c734c4b4041b2c20e09fd0b0030a030c00348500e0bfe02f030c030a8e00004290a090a4030a04090000a105f0340408c1ca03009234030cc02f8d00e0bfe05f030c040988000044f065030800000500465544d5041b8300e09f50d1030a0409003400483004030a000000301080100e0309040900300062b024030a0000003090a00284041b8700e0dfe01f030c070807c0360072145b423e00f2d24d00702404090000003885240308030c01009000e04f10c1030a030a0042000010c5705504090000000412550408c02f0500e0df030c030c8f008a00e06fb07404096666663680650308020a0700030ce6ee8900e0efe07f030c03088c000200c075e7fe020ae0ff030c020a8b000309d69e0030501e81050209d09e020a721407089943360019439a9902099a99030c010408c0e01f72140708994536002f9d9a99030aa01a000050945090030a020900380308451407000174e7fe020ad79e020a501e030902090030020ac1050708d09e360072149a9999439a9919430104020903040209e01f030c040904c06027701e05088941140052240028306552140608c0ed340085eb51425090030a030a002e003090a08124020902040209e07f030c020909c0030c070407a1e08f70ff031a0100f800"
+     "addr": 1611167248,
+     "data": "71ff041b00a1e01fe02f030c0408840001009204030a00c200001084e07f030c040904c06027f07f070889413600f2750d71ac8b87140380d0f1030a030c02808600e03f10240309030a0048003090a032440708a31036004d220ad7030af2d2802410c510c1030a02090030030802450300c734c4b4041b2c20e09fd0b0030a030c00348500e0bfe02f030c030a8e00004290a090a4030a04090000a105f0340408c1ca03009234030cc02f8d00e0bfe05f030c040988000044f065030800000500465544d5041b8300e09f50d1030a0409003400483004030a000000301080100e0309040900300062b024030a0000003090a00284041b8700e0dfe01f030c070807c0360072145b423e00f2d24d00702404090000003885240308030c01009000e04f10c1030a030a0042000010c5705504090000000412550408c02f0500e0df030c030c8f008a00e06fb07404096666663680650308020a0700030ce6ee8900e0efe07f030c03088c000200c075e7fe020ae0ff030c020a8b000309d69e0030501e81050209d09e020a721407089943360019439a9902099a99030c010408c0e01f72140708994536002f9d9a99030aa01a000050945090030a020900380308451407000174e7fe020ad79e020a501e030902090030020ac1050708d09e360072149a9999439a9919430104020903040209e01f030c040904c06027701e05088941140052240028306552140608c0ed340085eb51425090030a030a002e003090a08124020902040209e07f030c020909c0030c070407a1e08f70ff031a0100f800"
+    },
+    {
+     "section": ".tonepad",
+     "addr": 1613364808,
+     "data": "072c05d1002903d3002901d8072070477af556beddf8e8c0bcf1070f04d18c2902d38c2900d870476ff5dcbd"
     }
    ],
-   "symbols": {},
+   "symbols": {
+    "tone_last": 1613364809,
+    "tone_keep": 1613364829
+   },
    "ram": [],
    "family": "snd",
    "short": {
-    "en": "BD tone 3 becomes an FM drum: ATTACK = amount of FM",
-    "fr": "Le son BD 3 devient une caisse FM : ATTACK = quantit\u00e9 de FM"
+    "en": "A new sound on BD pad 8: ATTACK = amount of FM",
+    "fr": "Un nouveau son sur le pad 8 de la BD : ATTACK = quantit\u00e9 de FM"
    }
   },
   "fmsd": {
@@ -16063,8 +16170,8 @@
     "fr": "Caisse claire FM"
    },
    "text": {
-    "en": "SD tone 2 becomes an FM snare drum, calculated live by the TR-8's sound chip. TUNE sets the pitch, SNAPPY the noise, DECAY the length. It replaces the original SD tone 2: a kit that uses that tone sounds different until you flash without this mod. Experimental: it ran on one TR-8 only. If the sound stops or the unit hangs, start with step [1] held and flash Roland's file again.",
-    "fr": "Le son SD 2 devient une caisse claire FM, calcul\u00e9e en direct par la puce sonore de la TR-8. TUNE r\u00e8gle la hauteur, SNAPPY le bruit, DECAY la longueur. Elle remplace le son SD 2 d'origine : un kit qui l'utilise sonne autrement tant que ce mod est install\u00e9. Exp\u00e9rimental : test\u00e9 sur une seule TR-8. Si le son s'arr\u00eate ou si la machine se bloque, allumez-la avec le pas [1] maintenu et reflashez le fichier de Roland."
+    "en": "SD pad 8 selects an FM snare drum, calculated live by the TR-8's sound chip. TUNE sets the pitch, SNAPPY the noise, DECAY the length. All the original sounds stay. Experimental: the sound ran on one TR-8 only. If the sound stops or the unit hangs, start with step [1] held and flash Roland's file again.",
+    "fr": "Le pad 8 de la SD choisit une caisse claire FM, calcul\u00e9e en direct par la puce sonore de la TR-8. TUNE r\u00e8gle la hauteur, SNAPPY le bruit, DECAY la longueur. Tous les sons d'origine restent. Exp\u00e9rimental : le son n'a tourn\u00e9 que sur une seule TR-8. Si le son s'arr\u00eate ou si la machine se bloque, allumez-la avec le pas [1] maintenu et reflashez le fichier de Roland."
    },
    "credits": [
     {
@@ -16120,34 +16227,461 @@
    ],
    "sites": [
     {
-     "addr": 1611185092,
-     "orig": "100b0000",
+     "addr": 1611187868,
+     "orig": "460a0000",
      "repl": {
       "bytes": "7c020000"
+     }
+    },
+    {
+     "addr": 1610758160,
+     "orig": "1f1f151a",
+     "repl": {
+      "bytes": "1f1f1506"
+     }
+    },
+    {
+     "addr": 1610758512,
+     "orig": "24151a1f",
+     "repl": {
+      "bytes": "24151a06"
+     }
+    },
+    {
+     "addr": 1610760302,
+     "orig": "91a6adb4",
+     "repl": {
+      "bytes": "91a6ad91"
+     }
+    },
+    {
+     "addr": 1610760378,
+     "orig": "091e252c",
+     "repl": {
+      "bytes": "091e2509"
+     }
+    },
+    {
+     "addr": 1610760780,
+     "orig": "12171c21",
+     "repl": {
+      "bytes": "12171c12"
+     }
+    },
+    {
+     "addr": 1610760870,
+     "orig": "12171c21",
+     "repl": {
+      "bytes": "12171c12"
+     }
+    },
+    {
+     "addr": 1610760960,
+     "orig": "12171c21",
+     "repl": {
+      "bytes": "12171c12"
+     }
+    },
+    {
+     "addr": 1610761050,
+     "orig": "12171c21",
+     "repl": {
+      "bytes": "12171c12"
+     }
+    },
+    {
+     "addr": 1610761140,
+     "orig": "12171c40",
+     "repl": {
+      "bytes": "12171c12"
+     }
+    },
+    {
+     "addr": 1610704904,
+     "orig": "04f07ef9",
+     "repl": "tone_last"
+    },
+    {
+     "addr": 1610722152,
+     "orig": "fff7ceff",
+     "repl": "tone_last"
+    },
+    {
+     "addr": 1610722204,
+     "orig": "fff7b4ff",
+     "repl": "tone_last"
+    },
+    {
+     "addr": 1610931822,
+     "orig": "ccf74bfe",
+     "repl": "tone_last"
+    },
+    {
+     "addr": 1610944762,
+     "orig": "bef797fc",
+     "repl": "tone_keep"
+    },
+    {
+     "addr": 1610679464,
+     "orig": "88092860",
+     "repl": {
+      "bytes": "88092a60"
      }
     }
    ],
    "allowed": [
     [
-     1611182216,
-     1611185048
+     1611185192,
+     1611187822
+    ],
+    [
+     1613364808,
+     1613364872
     ]
    ],
    "keep": [],
    "regions": [
     {
      "section": ".dsp",
-     "addr": 1611182216,
+     "addr": 1611185192,
      "data": "71ff063ae21fe00f01a11660e02f030c04094c011e273004050852b80000b204ae47e128e08f030c030c4b014e01e03f30440409cff75313f2440508ca2e0400030c83c04d01e0cf0c0c02091080030a030a003000b01084e08f030c030c4f015201e02f9204040800c201001084030a04090000b4083044030a5839003410c1e07f030c060816c03400d275018000b8030a8b4f0280d0f1e03f030c030854010300c734c4b4041b5101e09fd0b0030a030c00345301e0bfe05f030c040956010780f07d030844dd0500475544d5041b5301e0bf50d1030a030c00345501e0df304504099a99594210c1030a030c00345a01e06fb0650409daacfa2f84e5041b5501e0df90e1030a030c00345901e0efe02f030c030a5801004290a090a4030a04090000aa0a7055050842b00500b254fc54552fe0df030c03095701004810041080030a030900300030100eb02404090000006290a0030a041b0030e0ef0284030c59016001e02f90a0030a030a0042000090a4b065040942b0aa0ab2640508552f0600030cfc545f01e0efe01f030c040913c07a007014040948e1cc2c70240308cdcc01008624e04f030c04095c018537b0740308b81e07000045e4ce020ae0cf030c030c5b015e01e07fc0750308020a0200030ce7fe5d01e0ffd49e020a501e030902090030020a01050708d09e360072149a9999439a99194301040209b2150708992536007a149a99030848e107000174e7fe020ad79e020a501e030902090030020ac1050708d09e360072149a9999439a9919430104020905040209e01f030c030c4f0117c0e04f43140209701404090000003044040308030c000018c0e07f1004030902098045030c070408a1e08f70ff031a0100f800"
+    },
+    {
+     "section": ".tonepad",
+     "addr": 1613364808,
+     "data": "072c05d1012903d3012901d8072070477af556beddf8e8c0bcf1070f04d18d2902d38d2900d870476ff5dcbd"
     }
    ],
-   "symbols": {},
+   "symbols": {
+    "tone_last": 1613364809,
+    "tone_keep": 1613364829
+   },
    "ram": [],
    "family": "snd",
    "short": {
-    "en": "SD tone 2 becomes an FM snare: SNAPPY = noise",
-    "fr": "Le son SD 2 devient une caisse claire FM : SNAPPY = bruit"
+    "en": "A new sound on SD pad 8: SNAPPY = noise",
+    "fr": "Un nouveau son sur le pad 8 de la SD : SNAPPY = bruit"
    }
+  },
+  "fmbd-fmsd": {
+   "group": "addon",
+   "provides": [
+    "fmbd",
+    "fmsd"
+   ],
+   "status": "experimental",
+   "doc": "docs/FMSD.md",
+   "title": {
+    "en": "FM bass drum + FM snare drum",
+    "fr": "Grosse caisse FM + caisse claire FM"
+   },
+   "text": {
+    "en": "BD pad 8 selects a two-operator FM bass drum, calculated live by the TR-8's sound chip. ATTACK sets the amount of FM, TUNE the pitch, DECAY the length. SD pad 8 selects an FM snare drum, calculated live by the TR-8's sound chip. TUNE sets the pitch, SNAPPY the noise, DECAY the length. All the original sounds stay. Experimental: the sound ran on one TR-8 only. If the sound stops or the unit hangs, start with step [1] held and flash Roland's file again.",
+    "fr": "Le pad 8 de la BD choisit une grosse caisse FM \u00e0 deux op\u00e9rateurs, calcul\u00e9e en direct par la puce sonore de la TR-8. ATTACK r\u00e8gle la quantit\u00e9 de FM, TUNE la hauteur, DECAY la longueur. Le pad 8 de la SD choisit une caisse claire FM, calcul\u00e9e en direct par la puce sonore de la TR-8. TUNE r\u00e8gle la hauteur, SNAPPY le bruit, DECAY la longueur. Tous les sons d'origine restent. Exp\u00e9rimental : le son n'a tourn\u00e9 que sur une seule TR-8. Si le son s'arr\u00eate ou si la machine se bloque, allumez-la avec le pas [1] maintenu et reflashez le fichier de Roland."
+   },
+   "credits": [
+    {
+     "feature": "fmbd",
+     "doc": "docs/FMBD.md",
+     "name": "yesfuckingplease",
+     "login": "yesfuckingplease",
+     "role": {
+      "en": "Idea of an FM engine by",
+      "fr": "Id\u00e9e d'un moteur FM de"
+     }
+    },
+    {
+     "feature": "fmbd",
+     "doc": "docs/FMBD.md",
+     "name": "wtkdwc",
+     "login": "wtkdwc",
+     "role": {
+      "en": "Request for more drum engines by",
+      "fr": "Demande de nouveaux moteurs de batterie de"
+     }
+    },
+    {
+     "feature": "fmbd",
+     "doc": "docs/FMBD.md",
+     "name": "cold-inferno",
+     "login": "cold-inferno",
+     "role": {
+      "en": "DSP programs of the TR-8 found by",
+      "fr": "Programmes DSP de la TR-8 trouv\u00e9s par"
+     }
+    },
+    {
+     "feature": "fmbd",
+     "doc": "docs/FMBD.md",
+     "name": "enorrmann",
+     "login": "enorrmann",
+     "role": {
+      "en": "DSP instruction set, assembler and emulator by",
+      "fr": "Jeu d'instructions du DSP, assembleur et \u00e9mulateur de"
+     }
+    },
+    {
+     "feature": "fmsd",
+     "doc": "docs/FMSD.md",
+     "name": "yesfuckingplease",
+     "login": "yesfuckingplease",
+     "role": {
+      "en": "Idea of an FM engine by",
+      "fr": "Id\u00e9e d'un moteur FM de"
+     }
+    },
+    {
+     "feature": "fmsd",
+     "doc": "docs/FMSD.md",
+     "name": "wtkdwc",
+     "login": "wtkdwc",
+     "role": {
+      "en": "Request for more drum engines by",
+      "fr": "Demande de nouveaux moteurs de batterie de"
+     }
+    },
+    {
+     "feature": "fmsd",
+     "doc": "docs/FMSD.md",
+     "name": "cold-inferno",
+     "login": "cold-inferno",
+     "role": {
+      "en": "DSP programs of the TR-8 found by",
+      "fr": "Programmes DSP de la TR-8 trouv\u00e9s par"
+     }
+    },
+    {
+     "feature": "fmsd",
+     "doc": "docs/FMSD.md",
+     "name": "enorrmann",
+     "login": "enorrmann",
+     "role": {
+      "en": "DSP instruction set, assembler and emulator by",
+      "fr": "Jeu d'instructions du DSP, assembleur et \u00e9mulateur de"
+     }
+    },
+    {
+     "feature": "fmsd",
+     "doc": "docs/FMSD.md",
+     "name": "Emilie Gillet",
+     "login": "pichenettes",
+     "role": {
+      "en": "Recipe of the synthetic snare (Mutable Instruments Plaits) by",
+      "fr": "Recette de la caisse claire synth\u00e9tique (Mutable Instruments Plaits) de"
+     }
+    }
+   ],
+   "sites": [
+    {
+     "addr": 1611168248,
+     "orig": "c6030000",
+     "repl": {
+      "bytes": "44020000"
+     }
+    },
+    {
+     "addr": 1610758046,
+     "orig": "152e2e1a",
+     "repl": {
+      "bytes": "152e2e0b"
+     }
+    },
+    {
+     "addr": 1610758398,
+     "orig": "152e2e1a",
+     "repl": {
+      "bytes": "152e2e0b"
+     }
+    },
+    {
+     "addr": 1610758908,
+     "orig": "f4e0fbf1",
+     "repl": {
+      "bytes": "f4e0fbd9"
+     }
+    },
+    {
+     "addr": 1610759104,
+     "orig": "1b0d2229",
+     "repl": {
+      "bytes": "1b0d2206"
+     }
+    },
+    {
+     "addr": 1610759584,
+     "orig": "10151a1f",
+     "repl": {
+      "bytes": "10151a06"
+     }
+    },
+    {
+     "addr": 1610759700,
+     "orig": "10151a1f",
+     "repl": {
+      "bytes": "10151a06"
+     }
+    },
+    {
+     "addr": 1610759816,
+     "orig": "10151a1f",
+     "repl": {
+      "bytes": "10151a06"
+     }
+    },
+    {
+     "addr": 1610759932,
+     "orig": "10151a1f",
+     "repl": {
+      "bytes": "10151a06"
+     }
+    },
+    {
+     "addr": 1610760048,
+     "orig": "10151a1f",
+     "repl": {
+      "bytes": "10151a06"
+     }
+    },
+    {
+     "addr": 1611187868,
+     "orig": "460a0000",
+     "repl": {
+      "bytes": "7c020000"
+     }
+    },
+    {
+     "addr": 1610758160,
+     "orig": "1f1f151a",
+     "repl": {
+      "bytes": "1f1f1506"
+     }
+    },
+    {
+     "addr": 1610758512,
+     "orig": "24151a1f",
+     "repl": {
+      "bytes": "24151a06"
+     }
+    },
+    {
+     "addr": 1610760302,
+     "orig": "91a6adb4",
+     "repl": {
+      "bytes": "91a6ad91"
+     }
+    },
+    {
+     "addr": 1610760378,
+     "orig": "091e252c",
+     "repl": {
+      "bytes": "091e2509"
+     }
+    },
+    {
+     "addr": 1610760780,
+     "orig": "12171c21",
+     "repl": {
+      "bytes": "12171c12"
+     }
+    },
+    {
+     "addr": 1610760870,
+     "orig": "12171c21",
+     "repl": {
+      "bytes": "12171c12"
+     }
+    },
+    {
+     "addr": 1610760960,
+     "orig": "12171c21",
+     "repl": {
+      "bytes": "12171c12"
+     }
+    },
+    {
+     "addr": 1610761050,
+     "orig": "12171c21",
+     "repl": {
+      "bytes": "12171c12"
+     }
+    },
+    {
+     "addr": 1610761140,
+     "orig": "12171c40",
+     "repl": {
+      "bytes": "12171c12"
+     }
+    },
+    {
+     "addr": 1610704904,
+     "orig": "04f07ef9",
+     "repl": "tone_last"
+    },
+    {
+     "addr": 1610722152,
+     "orig": "fff7ceff",
+     "repl": "tone_last"
+    },
+    {
+     "addr": 1610722204,
+     "orig": "fff7b4ff",
+     "repl": "tone_last"
+    },
+    {
+     "addr": 1610931822,
+     "orig": "ccf74bfe",
+     "repl": "tone_last"
+    },
+    {
+     "addr": 1610944762,
+     "orig": "bef797fc",
+     "repl": "tone_keep"
+    },
+    {
+     "addr": 1610679464,
+     "orig": "88092860",
+     "repl": {
+      "bytes": "88092a60"
+     }
+    }
+   ],
+   "allowed": [
+    [
+     1611167248,
+     1611168214
+    ],
+    [
+     1611185192,
+     1611187822
+    ],
+    [
+     1613364808,
+     1613364872
+    ]
+   ],
+   "keep": [],
+   "regions": [
+    {
+     "section": ".dsp",
+     "addr": 1611167248,
+     "data": "71ff041b00a1e01fe02f030c0408840001009204030a00c200001084e07f030c040904c06027f07f070889413600f2750d71ac8b87140380d0f1030a030c02808600e03f10240309030a0048003090a032440708a31036004d220ad7030af2d2802410c510c1030a02090030030802450300c734c4b4041b2c20e09fd0b0030a030c00348500e0bfe02f030c030a8e00004290a090a4030a04090000a105f0340408c1ca03009234030cc02f8d00e0bfe05f030c040988000044f065030800000500465544d5041b8300e09f50d1030a0409003400483004030a000000301080100e0309040900300062b024030a0000003090a00284041b8700e0dfe01f030c070807c0360072145b423e00f2d24d00702404090000003885240308030c01009000e04f10c1030a030a0042000010c5705504090000000412550408c02f0500e0df030c030c8f008a00e06fb07404096666663680650308020a0700030ce6ee8900e0efe07f030c03088c000200c075e7fe020ae0ff030c020a8b000309d69e0030501e81050209d09e020a721407089943360019439a9902099a99030c010408c0e01f72140708994536002f9d9a99030aa01a000050945090030a020900380308451407000174e7fe020ad79e020a501e030902090030020ac1050708d09e360072149a9999439a9919430104020903040209e01f030c040904c06027701e05088941140052240028306552140608c0ed340085eb51425090030a030a002e003090a08124020902040209e07f030c020909c0030c070407a1e08f70ff031a0100f800"
+    },
+    {
+     "section": ".dsp_sd",
+     "addr": 1611185192,
+     "data": "71ff063ae21fe00f01a11660e02f030c04094c011e273004050852b80000b204ae47e128e08f030c030c4b014e01e03f30440409cff75313f2440508ca2e0400030c83c04d01e0cf0c0c02091080030a030a003000b01084e08f030c030c4f015201e02f9204040800c201001084030a04090000b4083044030a5839003410c1e07f030c060816c03400d275018000b8030a8b4f0280d0f1e03f030c030854010300c734c4b4041b5101e09fd0b0030a030c00345301e0bfe05f030c040956010780f07d030844dd0500475544d5041b5301e0bf50d1030a030c00345501e0df304504099a99594210c1030a030c00345a01e06fb0650409daacfa2f84e5041b5501e0df90e1030a030c00345901e0efe02f030c030a5801004290a090a4030a04090000aa0a7055050842b00500b254fc54552fe0df030c03095701004810041080030a030900300030100eb02404090000006290a0030a041b0030e0ef0284030c59016001e02f90a0030a030a0042000090a4b065040942b0aa0ab2640508552f0600030cfc545f01e0efe01f030c040913c07a007014040948e1cc2c70240308cdcc01008624e04f030c04095c018537b0740308b81e07000045e4ce020ae0cf030c030c5b015e01e07fc0750308020a0200030ce7fe5d01e0ffd49e020a501e030902090030020a01050708d09e360072149a9999439a99194301040209b2150708992536007a149a99030848e107000174e7fe020ad79e020a501e030902090030020ac1050708d09e360072149a9999439a9919430104020905040209e01f030c030c4f0117c0e04f43140209701404090000003044040308030c000018c0e07f1004030902098045030c070408a1e08f70ff031a0100f800"
+    },
+    {
+     "section": ".tonepad",
+     "addr": 1613364808,
+     "data": "072c05d1002903d3012901d8072070477af556beddf8e8c0bcf1070f04d18c2902d38d2900d870476ff5dcbd"
+    }
+   ],
+   "symbols": {
+    "tone_last": 1613364809,
+    "tone_keep": 1613364829
+   },
+   "ram": []
   },
   "usbmidi": {
    "group": "addon",

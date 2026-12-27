@@ -242,32 +242,24 @@ SHOWN["fxfocus"] = dict(group="addon", provides=["fxfocus"], status="tested", do
                                     "plusieurs boutons pour plusieurs pistes. Les autres pistes gardent leurs pas "
                                     "d'effet programmés."})
 
-# FM bass drum (docs/FMBD.md, issue #7): a DSP program in the place of the one of BD tone 3. No ARM code and no free
-# memory, so it is built like an add-on and combines with every build.
+# FM bass drum and FM snare drum (docs/FMBD.md, docs/FMSD.md, issue #7): DSP programs on BD and SD pad 8, in the place of tones that no pad selects.
+# Add-ons; the two share the code that opens the pad, so fmbd-fmsd is a patch too.
+_FM_END = {"en": "All the original sounds stay. Experimental: the sound ran on one TR-8 only. If the sound stops or the unit hangs, start with step [1] held and flash Roland's file again.",
+           "fr": "Tous les sons d'origine restent. Expérimental : le son n'a tourné que sur une seule TR-8. Si le son s'arrête ou si la machine se bloque, allumez-la avec le pas [1] maintenu et reflashez le fichier de Roland."}
+_FMBD_TEXT = {"en": "BD pad 8 selects a two-operator FM bass drum, calculated live by the TR-8's sound chip. ATTACK sets the amount of FM, TUNE the "
+                    "pitch, DECAY the length. ",
+              "fr": "Le pad 8 de la BD choisit une grosse caisse FM à deux opérateurs, calculée en direct par la puce sonore de la TR-8. ATTACK règle la "
+                    "quantité de FM, TUNE la hauteur, DECAY la longueur. "}
+_FMSD_TEXT = {"en": "SD pad 8 selects an FM snare drum, calculated live by the TR-8's sound chip. TUNE sets the pitch, SNAPPY the noise, DECAY the length. ",
+              "fr": "Le pad 8 de la SD choisit une caisse claire FM, calculée en direct par la puce sonore de la TR-8. TUNE règle la hauteur, SNAPPY le "
+                    "bruit, DECAY la longueur. "}
 SHOWN["fmbd"] = dict(group="addon", provides=["fmbd"], status="experimental", doc="docs/FMBD.md",
-                     title={"en": "FM bass drum", "fr": "Grosse caisse FM"},
-                     text={"en": "BD tone 3 becomes a two-operator FM bass drum, calculated live by the TR-8's sound chip. "
-                                 "ATTACK sets the amount of FM, TUNE the pitch, DECAY the length. It replaces the original "
-                                 "BD tone 3: a kit that uses that tone sounds different until you flash without this mod. "
-                                 "Experimental: it ran on one TR-8 only. If the sound stops or the unit hangs, start with step [1] held "
-                                 "and flash Roland's file again.",
-                           "fr": "Le son BD 3 devient une grosse caisse FM à deux opérateurs, calculée en direct par la puce "
-                                 "sonore de la TR-8. ATTACK règle la quantité de FM, TUNE la hauteur, DECAY la longueur. Elle "
-                                 "remplace le son BD 3 d'origine : un kit qui l'utilise sonne autrement tant que ce mod est "
-                                 "installé. Expérimental : testé sur une seule TR-8. Si le son s'arrête ou si la machine se "
-                                 "bloque, allumez-la avec le pas [1] maintenu et reflashez le fichier de Roland."})
-
-# FM snare drum (docs/FMSD.md, issue #7): as the FM bass drum, in the place of SD tone 2.
+                     title={"en": "FM bass drum", "fr": "Grosse caisse FM"}, text={k: _FMBD_TEXT[k] + _FM_END[k] for k in _FM_END})
 SHOWN["fmsd"] = dict(group="addon", provides=["fmsd"], status="experimental", doc="docs/FMSD.md",
-                     title={"en": "FM snare drum", "fr": "Caisse claire FM"},
-                     text={"en": "SD tone 2 becomes an FM snare drum, calculated live by the TR-8's sound chip. TUNE sets the pitch, SNAPPY the "
-                                 "noise, DECAY the length. It replaces the original SD tone 2: a kit that uses that tone sounds different "
-                                 "until you flash without this mod. Experimental: it ran on one TR-8 only. If the sound stops or the unit "
-                                 "hangs, start with step [1] held and flash Roland's file again.",
-                           "fr": "Le son SD 2 devient une caisse claire FM, calculée en direct par la puce sonore de la TR-8. TUNE règle la "
-                                 "hauteur, SNAPPY le bruit, DECAY la longueur. Elle remplace le son SD 2 d'origine : un kit qui l'utilise "
-                                 "sonne autrement tant que ce mod est installé. Expérimental : testé sur une seule TR-8. Si le son s'arrête "
-                                 "ou si la machine se bloque, allumez-la avec le pas [1] maintenu et reflashez le fichier de Roland."})
+                     title={"en": "FM snare drum", "fr": "Caisse claire FM"}, text={k: _FMSD_TEXT[k] + _FM_END[k] for k in _FM_END})
+SHOWN["fmbd-fmsd"] = dict(group="addon", provides=["fmbd", "fmsd"], status="experimental", doc="docs/FMSD.md",
+                          title={"en": "FM bass drum + FM snare drum", "fr": "Grosse caisse FM + caisse claire FM"},
+                          text={k: _FMBD_TEXT[k] + _FMSD_TEXT[k] + _FM_END[k] for k in _FM_END})
 
 # Steady timing over USB (docs/USBMIDI.md): an add-on in its own part of the add-on region, combines with every build.
 SHOWN["usbmidi"] = dict(group="addon", provides=["usbmidi"], status="tested", doc="docs/USBMIDI.md",
@@ -304,10 +296,10 @@ LINES = {
                 "Envoie une piste dans la reverb ou le delay tant que son bouton est maintenu"),
     "solo": ("live", "Hear only the instruments you choose",
              "N'entendre que les instruments choisis"),
-    "fmbd": ("snd", "BD tone 3 becomes an FM drum: ATTACK = amount of FM",
-             "Le son BD 3 devient une caisse FM : ATTACK = quantité de FM"),
-    "fmsd": ("snd", "SD tone 2 becomes an FM snare: SNAPPY = noise",
-             "Le son SD 2 devient une caisse claire FM : SNAPPY = bruit"),
+    "fmbd": ("snd", "A new sound on BD pad 8: ATTACK = amount of FM",
+             "Un nouveau son sur le pad 8 de la BD : ATTACK = quantité de FM"),
+    "fmsd": ("snd", "A new sound on SD pad 8: SNAPPY = noise",
+             "Un nouveau son sur le pad 8 de la SD : SNAPPY = bruit"),
     "usbmidi": ("live", "The pattern stays even when a computer is connected by USB",
                 "Le pattern reste régulier quand un ordinateur est branché en USB"),
 }

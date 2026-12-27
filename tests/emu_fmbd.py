@@ -29,15 +29,15 @@ def check(name, got, want):
 
 
 w32 = lambda d, a: struct.unpack_from("<I", d, a - BASE)[0]
-rec = w32(img, CODE_TABLE + 4 * 2)
+rec = w32(img, CODE_TABLE + 4 * 7)
 addr, length, src = (w32(img, rec + 4 * i) for i in range(3))
-check("BD model 2 uses the patched record", rec, T.FMBD_RECORD)
+check("BD model 7 (tone 8) uses the patched record", rec, T.FMBD_RECORD)
 check("record: DSP address, length, code", (addr, length, src), (0x500, T.FMBD_LEN, T.FMBD_CODE))
 pay = bytes.fromhex(json.load(open(os.path.join(ROOT, "patches/fmbd/payload.json")))["regions"][0]["data"])
 check("the length in the record is that of the payload", length, len(pay))
 check("the payload is in the image", img[src - BASE:src - BASE + length], pay)
 words = dspprogs.stream(img, src, length)
-check("the instruction lengths end on the last word", dspprogs.count(words), 86)
+check("the instruction lengths end on the last word", dspprogs.count(words), 88)
 check("start and end words of Roland's tone", (words[:4], words[-4:]),
       ([0x1B04, 0xFF71, 0x1FE0, 0xA100], [0x1A03, 0xFF70, 0x00F8, 1]))
 check("one record only points to this code",
@@ -45,8 +45,11 @@ check("one record only points to this code",
        and a != 0x6004E180], [rec + 8])      # 0x6004E180: two instructions (movw, str) that look like an address
 if stock:
     diff = [a for a in range(BASE, BASE + len(stock)) if img[a - BASE] != stock[a - BASE]]
-    check("nothing else in the image changes", len(img) == len(stock) and
-          all(src <= a < src + length or rec + 4 <= a < rec + 8 for a in diff), True)
+    sites = [a for a, _, _ in T.PATCHES["fmbd"]["sites"]]
+    check("nothing else in the image changes",
+          all(src <= a < src + length or any(s <= a < s + 4 for s in sites) for a in diff), True)
+    check("above the stock image: only the pad code", [hex(BASE + len(stock) + k) for k, b in enumerate(img[len(stock):])
+          if b and not T.TONEPAD_IMAGE[0] <= BASE + len(stock) + k < T.TONEPAD_IMAGE[1]], [])
 
 
 def machine():
@@ -99,19 +102,20 @@ def loaded(model):
 
 
 CORE_B = 0x40170000
-for model in (2, 0):
+for model in (7, 2, 0):
     rec_a = w32(img, CODE_TABLE + 4 * model)
     at, n, code_a = (w32(img, rec_a + 4 * i) for i in range(3))
     done, moves, mem = loaded(model)
-    check(f"BD model {model}: the stock loader sends all {n} bytes to core B at 0x{at:04X}, nothing more",
+    n &= ~3                                    # whole 32-bit words only: the stock tone 3 (954 bytes) loses its last halfword
+    check(f"BD model {model}: the stock loader sends {n} bytes to core B at 0x{at:04X}, nothing more",
           (done, mem), (True, {CORE_B + at + k: b for k, b in enumerate(img[code_a - BASE:code_a - BASE + n])}))
-check("the program is sent whole, in blocks of 16 bytes and then the rest", [m[1] for m in loaded(2)[1]], [140, 2])
+check("the program is sent whole, in blocks of 16 bytes and then the rest", [m[1] for m in loaded(7)[1]], [144, 1])
 
 # The stock knob functions still write the four parameters that the program reads.
 uc, seen = machine(), {}
 uc.hook_add(UC_HOOK_MEM_WRITE, lambda u, t, a, n, v, d: seen.__setitem__((a >> 4) & 0xFF, struct.unpack(
     "<f", struct.pack("<I", v & 0xFFFFFFFF))[0]) if a & 15 == 4 else None, begin=0x4014C000, end=0x4016CFFF)
-uc.mem_write(MODEL, struct.pack("<I", 2))
+uc.mem_write(MODEL, struct.pack("<I", 7))
 fn = {w32(img, SETTERS + 12 * i): w32(img, SETTERS + 12 * i + 4) for i in range(206)}
 for name, pid, prm, want in (("TUNE", 0x45, 7, (-1 / 3, 1 / 3)), ("ATTACK", 0x46, 8, (.020345, .84106)),
                              ("DECAY", 0x47, 4, (.453, .461)), ("LEVEL", 0x49, 9, (0, .063096))):

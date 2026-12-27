@@ -17,11 +17,13 @@ Idea of an FM engine by [yesfuckingplease](https://github.com/yesfuckingplease),
 [cold-inferno](https://github.com/cold-inferno), who found the TR-8's DSP programs, and
 [enorrmann](https://github.com/enorrmann), who documented their instruction set and wrote the assembler and the emulator.
 
-- **New, experimental:** BD tone 3 becomes a two-operator FM bass drum that the sound chip calculates live. ATTACK = amount of FM.
-  It replaces the original BD tone 3. Unit: 2026-12-27, one TR-8, by measurement and by ear, without the other mods.
+- **New, experimental:** BD pad 8 selects a two-operator FM bass drum that the sound chip calculates live. ATTACK = amount of FM.
+  Every original sound stays (the first beta replaced BD tone 3): it takes the place of a sound that no pad selects. Pad 8, unit: 2026-12-27, one TR-8 without the 7X7, by measurement. The sound, unit: 2026-12-27, one TR-8, by measurement and by ear, without the other mods.
 
 - The bass drum's level now follows DECAY and the velocity as the original BD tone 3 does (the first beta was up to 6 dB too loud at
   both ends of DECAY). Unit: 2026-12-27.
+
+- Weak steps of the bass drum are as loud as those of the original BD tone 3. Unit: 2026-12-27. [cold-inferno](https://github.com/cold-inferno) told us to test them.
 
 ### FM snare drum, beta ([docs/FMSD.md](docs/FMSD.md))
 
@@ -29,7 +31,8 @@ Same idea and request ([yesfuckingplease](https://github.com/yesfuckingplease), 
 [cold-inferno](https://github.com/cold-inferno) and [enorrmann](https://github.com/enorrmann). The recipe is that of the synthetic snare of Mutable Instruments
 Plaits by Emilie Gillet ([pichenettes](https://github.com/pichenettes)).
 
-- **New, experimental:** SD tone 2 becomes an FM snare drum. SNAPPY = noise. It replaces the original SD tone 2, at the same level. Unit:
+- **New, experimental:** SD pad 8 selects an FM snare drum, at the level of SD tone 2. SNAPPY = noise. Every original sound stays (the first beta
+  replaced SD tone 2). Pad 8, unit: 2026-12-27, one TR-8 without the 7X7, by measurement. The sound, unit:
   2026-12-27, one TR-8, by measurement and by ear.
 
 ### Other changes

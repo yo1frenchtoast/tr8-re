@@ -247,7 +247,11 @@ j_cpuprobe_midimon() {
     also cpuprobe emu_cpuprobe.py work/patched_cpuprobe_midimon/appA.bin
 }
 job cpuprobe-midimon "cpuprobe probe midimon" j_cpuprobe_midimon
-job fmbd          "fmbd"             run fmbd patched_fmbd emu_fmbd.py work/patched_stock/appA.bin
+j_fmbd() {
+    run fmbd patched_fmbd emu_fmbd.py work/patched_stock/appA.bin
+    also "pad 8" emu_fmpad.py work/patched_fmbd/appA.bin work/patched_stock/appA.bin bd
+}
+job fmbd          "fmbd"             j_fmbd
 site_ref work/TR8_UPD_fmbd.BIN --patch fmbd
 j_fmbd_full() {   # with every other mod: the program and its record stay as they are alone
     local f=poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2__solo__fxfocus__fmbd
@@ -263,18 +267,23 @@ j_fmbd_midimon() {
     also fmbd emu_fmbd.py work/patched_fmbd_midimon/appA.bin
 }
 job fmbd-midimon  "fmbd midimon"     j_fmbd_midimon
-job fmsd          "fmsd"             run fmsd patched_fmsd emu_fmsd.py work/patched_stock/appA.bin
+j_fmsd() {
+    run fmsd patched_fmsd emu_fmsd.py work/patched_stock/appA.bin
+    also "pad 8" emu_fmpad.py work/patched_fmsd/appA.bin work/patched_stock/appA.bin sd
+}
+job fmsd          "fmsd"             j_fmsd
 j_fmsd_full() {   # with every other mod, the FM bass drum included
-    local f=poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2__solo__fxfocus__usbmidi__fmbd__fmsd
-    build "work/TR8_UPD_$f.BIN" "work/patched_$f" --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2 --patch solo --patch fxfocus --patch usbmidi --patch fmbd --patch fmsd
-    printf '%-14s ' "every mod + fmsd"; $PY tests/emu_fmsd.py "work/patched_$f/appA.bin" | show
+    local f=poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2__solo__fxfocus__usbmidi__fmbd_fmsd
+    build "work/TR8_UPD_$f.BIN" "work/patched_$f" --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2 --patch solo --patch fxfocus --patch usbmidi --patch fmbd-fmsd
+    printf '%-14s ' "every mod + fmbd-fmsd"; $PY tests/emu_fmsd.py "work/patched_$f/appA.bin" | show
     printf '%-14s ' "  usbmidi";        $PY tests/emu_usbmidi.py "work/patched_$f/appA.bin" | show
     printf '%-14s ' "  fmbd";           $PY tests/emu_fmbd.py "work/patched_$f/appA.bin" | show
+    printf '%-14s ' "  pad 8";          $PY tests/emu_fmpad.py "work/patched_$f/appA.bin" work/patched_stock/appA.bin | show
 }
 job addon-fmsd-full "fmsd addon"      j_fmsd_full
 site_ref work/TR8_UPD_fmsd.BIN --patch fmsd
 site_ref work/TR8_UPD_usbmidi.BIN --patch usbmidi
-site_ref work/TR8_UPD_poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2__solo__fxfocus__usbmidi__fmbd__fmsd.BIN --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2 --patch solo --patch fxfocus --patch usbmidi --patch fmbd --patch fmsd
+site_ref work/TR8_UPD_poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2__solo__fxfocus__usbmidi__fmbd_fmsd.BIN --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2 --patch solo --patch fxfocus --patch usbmidi --patch fmbd-fmsd
 j_fmsd_midimon() {
     run fmsd-midimon patched_fmsd_midimon emu_midimon.py
     also fmsd emu_fmsd.py work/patched_fmsd_midimon/appA.bin
