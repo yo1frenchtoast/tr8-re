@@ -1330,7 +1330,8 @@ the other instruments had no step in it].
 `0x600618AC + 0x30 * i` (written by the sequencer) and `0x600618C4 + 0x30 * i` (written by a MIDI
 note). The Note On value was 22.1 for eight instruments and 9 for CH, MT and HT at velocity 100.
 It grows with the velocity, but not in proportion (velocity 1, 32, 64, 100, 127): BD 0.08, 2.56,
-7.85, 22.1, 36.5; CH 0.01, 0.32, 2.13, 9, 16.31. Linear up to 32, steeper after: a curve or a
+7.85, 22.1, 36.5; CH 0.01, 0.32, 2.13, 9, 16.31. (On 2026-12-28 LT, MT and HT got the same strength from a note: about 12.25 at velocity 100, 5.8 at 80, 2.6 at 60, 22.5 at
+127, from the level of the FM toms [unit]. So the factor per instrument is not fixed; its cause is not known.) Linear up to 32, steeper after: a curve or a
 table, with a factor per instrument. Not the level knob [unit]: BD level (CC 24) at 127, 64, 0 and
 CH level (CC 63) at 127, 64 left the Note On value at 22.1 and 9, and a level change wrote nothing
 through the thunk (the level goes to the engine another way).
@@ -1734,6 +1735,27 @@ DECAY `0x63`, LEVEL `0x64`. For tone 3 they write `C016` (-0.5 to 1), `C017` (1.
 | DECAY | `C025` 0.99909, 0.99939, 0.99969 | `C036` 0.00042, 0.00025, 0.00003 (also `C035`) |
 | LEVEL | `C029` 0, 0.0317, 0.0631 | `C03A`, the same values |
 
+**LT, MT and HT on the second processor.** Nine tones each. Tone 9 has the simplest knobs: each writes one or two parameters, linear or nearly so. For 0, 128, 255 [code, set functions in emulation]:
+
+| Knob | LT | MT | HT |
+|---|---|---|---|
+| TUNE | `C005` 0.00439, 0.0059, 0.00739 | `C015` 0.00681, 0.00832, 0.00981 | `C004` 0.0119, 0.0134, 0.0149 |
+| DECAY | `C006` 0.063, 0.043, 0.023; `C007` 0.999858, 0.999909, 0.999958 | `C016`, `C017`, the same values | `C005`, `C006`, the same values |
+| LEVEL | `C008` 0, 0.0317, 0.0631 | `C018`, the same values | `C007`, the same values |
+
+Stock levels, loudest 100 ms with K-weighting, velocity 100, LEVEL in the middle; frequency = strongest line from 50 to 300 ms [unit, 2026-12-28]:
+
+| Tone | Knobs in the middle | DECAY 0 / max | -20 dB, DECAY 0 / middle / max | TUNE 0 / middle / max | Velocity 20 / 60 / 127, DECAY 0 |
+|---|---|---|---|---|---|
+| LT 1 | -41.6 | -44.1 / -39.6 | 94 / 188 / 372 ms | 84 / 93 / 107 Hz | -82.2 / -61.7 / -36.9 |
+| LT 2 | -44.3 | -45.6 / -44.1 | 155 / 263 / 332 ms | 58 / 86 / 115 Hz | -64.9 / -54.3 / -41.8 |
+| MT 1 | -42.5 | -45.3 / -40.0 | 61 / 121 / 238 ms | 125 / 135 / 152 Hz | -80.2 / -61.9 / -39.0 |
+| MT 2 | -44.7 | -46.8 / -44.2 | 94 / 185 / 225 ms | 78 / 114 / 150 Hz | -65.5 / -55.1 / -42.7 |
+| HT 1 | -41.5 | -44.6 / -38.8 | 47 / 94 / 188 ms | 166 / 183 / 208 Hz | -78.2 / -60.8 / -37.6 |
+| HT 2 | -44.3 | -45.6 / -44.0 | 103 / 182 / 230 ms | 101 / 145 / 193 Hz | -64.2 / -54.2 / -41.7 |
+
+So a tom's velocity covers 22 dB (tone 2) to 45 dB (tone 1), more than a hi-hat.
+
 **CC and RC on the second processor.** Found with the method of andrdobr666 (tr8-samples). Records: CC `0x60039EB0`, 6 tones (DSP `0x3D00`, 117 to 220 instructions);
 RC `0x60039EE0`, 8 tones and an empty ninth entry (`0x5900`, 101 to 151) [code]. Limit checks of the tone change: `0x60008CD6` (CC, `cmp r4, #6`), `0x6000901A` (RC, `cmp r4, #9`) [code].
 Model words: `0x6003A420` (CC), `0x6003A424` (RC). The kit load has the tones at `sp+0x24` and `sp+0x28` at `0x60006E7A` [code, emulation]. Triggers `6014` (CC), `6015` (RC); outputs `2002`, `2003`.
@@ -2075,8 +2097,12 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
 ### Space of the second processor (2026-12-28)
 
 The image of `appB` ends at `0x6010662C`. Its RTOS memory pool starts at `0x6010D760` (words `0x6000443C` and `0x601017AC`); the word before the first one is `0x60800000`, the end of the pool [hyp], so about 7 MB.
-andrdobr666 found that the start can move and put code at `0x60110000` (tr8-samples). Our patches do the same: the pool starts at `0x60111000`, or `0x60112000` with the FM cymbals (4400 bytes of code with all five drums).
-Four minutes of play with the higher start and all these drums pass [unit, build 68].
+andrdobr666 found that the start can move and put code at `0x60110000` (tr8-samples). Our patches do the same: the pool starts at `0x60111000`, `0x60112000` with the FM cymbals (4400 bytes of code with all five drums), or
+`0x60113000` with the FM toms (at most 8528 bytes).
+Four minutes of play with all these drums pass with `0x60112000` [unit, build 68] and with `0x60113000` [unit, build 69].
+
+**After the nine tones of a tom.** The tables of LT, MT and HT (`0x60039D60`, `0x60039DA8`, `0x60039DF0`) have nine program records, then nine records of 8 bytes of data, one for each tone. So a tone
+number 10 or 11 that nothing checks reads the data record of tone 1 or 2 in the place of a program [code].
 
 ### Space budget (2026-12-21)
 

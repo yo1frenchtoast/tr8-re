@@ -49,7 +49,7 @@ Second processor (`appB`):
   these table entries [code]. No flash access.
 - **Stored data:** none. A kit stores the tone number, now 7 or 9. Without the 7X7, another build or the stock firmware plays tone 1. **With the 7X7, choose another tone in these kits before you flash a build without this patch:** nothing checks the number there, and
   the stock firmware loads a wrong program or an empty address (FMDRUMS.md, "Going back"). A power cut loses nothing.
-- **Combines** with every other build. With the FM clave and the FM hi-hats, use one patch: `fmrs-fmcy`, `fmhh-fmcy` or `fmrs-fmhh-fmcy`. It does not combine with tr8-samples (same memory).
+- **Combines** with every other build. With the FM clave and the FM hi-hats, use one patch: `fmrs-fmcy`, `fmhh-fmcy` or `fmrs-fmhh-fmcy`; add `-fmtom` for the FM toms (FMTOM.md). It does not combine with tr8-samples (same memory).
 
 ## Build
 

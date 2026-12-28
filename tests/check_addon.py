@@ -3,7 +3,7 @@
 
   python3 -I tests/check_addon.py TR8_UPD.BIN
 
-An add-on (efx, fxcc, efx-fxcc, motion2, solo, fxfocus, usbmidi, fmbd, fmsd, fmbd-fmsd, fmrs, fmhh, fmrs-fmhh, and fmcy alone or with them) is applied after another build: the RTOS pool start goes to the
+An add-on (efx, fxcc, efx-fxcc, motion2, solo, fxfocus, usbmidi, fmbd, fmsd, fmbd-fmsd, fmrs, fmhh, fmrs-fmhh, and fmcy and fmtom alone or with them) is applied after another build: the RTOS pool start goes to the
 higher of the two moves, the order of the patches does not change the image, the add-on's code
 is above every other payload and below the pool, and a pool start that is not a known move is
 refused.
@@ -40,12 +40,12 @@ for base in ("motion", "motion-poly", "chain", "motion-poly-chain-cond-kitlink-k
 expect("add-on alone moves the pool start", hex(pool(build("efx"))), hex(T.ADDON_IMAGE[1]))
 expect("two add-ons together: efx-fxcc + motion2 on the fullest build", hex(pool(build(
     "poly-chain-cond-kitlink-kitlock", "efx-fxcc", "motion2"))), hex(T.ADDON_IMAGE[1]))
-expect("every add-on together on the fullest build: efx-fxcc + motion2 + solo + fxfocus + usbmidi + fmbd-fmsd + fmrs-fmhh-fmcy", hex(pool(build(
-    "poly-chain-cond-kitlink-kitlock", "efx-fxcc", "motion2", "solo", "fxfocus", "usbmidi", "fmbd-fmsd", "fmrs-fmhh-fmcy"))), hex(T.ADDON_IMAGE[1]))
+expect("every add-on together on the fullest build: efx-fxcc + motion2 + solo + fxfocus + usbmidi + fmbd-fmsd + fmrs-fmhh-fmcy-fmtom", hex(pool(build(
+    "poly-chain-cond-kitlink-kitlock", "efx-fxcc", "motion2", "solo", "fxfocus", "usbmidi", "fmbd-fmsd", "fmrs-fmhh-fmcy-fmtom"))), hex(T.ADDON_IMAGE[1]))
 expect("the pad code of fmrs and of the FM drums, usbmidi, then solo: after motion v2 and the free space, inside the add-on region",
-       (T.MOTION2_IMAGE[1] == T.ADDON_FREE[0] <= T.ADDON_FREE[1] == T.FMRS_IMAGE[0] < T.FMRS_IMAGE[1] == T.TONEPAD_IMAGE[0] < T.TONEPAD_IMAGE[1] == T.USBMIDI_IMAGE[0] < T.USBMIDI_IMAGE[1] == T.SOLO_IMAGE[0],
+       (T.MOTION2_IMAGE[1] == T.ADDON_FREE[0] <= T.ADDON_FREE[1] == T.FMTOM_IMAGE[0] < T.FMRS_IMAGE[0] < T.FMRS_IMAGE[1] == T.FMTOM_IMAGE[1] == T.TONEPAD_IMAGE[0] < T.TONEPAD_IMAGE[1] == T.USBMIDI_IMAGE[0] < T.USBMIDI_IMAGE[1] == T.SOLO_IMAGE[0],
         T.SOLO_IMAGE[1] <= T.ADDON_IMAGE[1]), (True, True))
-full = build("poly-chain-cond-kitlink-kitlock", "efx-fxcc", "motion2", "solo", "fxfocus", "usbmidi", "fmbd-fmsd", "fmrs-fmhh-fmcy")
+full = build("poly-chain-cond-kitlink-kitlock", "efx-fxcc", "motion2", "solo", "fxfocus", "usbmidi", "fmbd-fmsd", "fmrs-fmhh-fmcy-fmtom")
 expect("the free space of the add-on region is empty in the fullest build",
        any(full[T.ADDON_FREE[0] - T.BASE:T.ADDON_FREE[1] - T.BASE]), False)
 expect("no add-on may use the free space",
@@ -78,6 +78,12 @@ except SystemExit:
     expect("fmhh + fmcy as two patches is refused (same pad code)", "refused", "refused")
 try:
     with contextlib.redirect_stdout(io.StringIO()):
+        build("fmcy", "fmtom")
+    expect("fmcy + fmtom as two patches is refused (same hooks)", "accepted", "refused")
+except SystemExit:
+    expect("fmcy + fmtom as two patches is refused (same hooks)", "refused", "refused")
+try:
+    with contextlib.redirect_stdout(io.StringIO()):
         build("motion", "motion2")
     expect("motion v1 + motion v2 is refused (same sites)", "accepted", "refused")
 except SystemExit:
@@ -94,7 +100,7 @@ for n in T.ADDONS:
     end = max(r["addr"] + len(r["data"]) // 2 for r in pay["regions"])
     lo, hi = {"motion2": T.MOTION2_IMAGE, "solo": T.SOLO_IMAGE, "fxfocus": T.FXFOCUS_IMAGE,
               "usbmidi": T.USBMIDI_IMAGE, "fmbd": T.TONEPAD_IMAGE, "fmsd": T.TONEPAD_IMAGE, "fmbd-fmsd": T.TONEPAD_IMAGE, "fmrs": T.FMRS_IMAGE, "fmhh": T.FMRS_IMAGE, "fmrs-fmhh": T.FMRS_IMAGE, "fmcy": T.FMRS_IMAGE, "fmrs-fmcy": T.FMRS_IMAGE, "fmhh-fmcy": T.FMRS_IMAGE,
-              "fmrs-fmhh-fmcy": T.FMRS_IMAGE}.get(n, T.EFX_IMAGE)
+              "fmrs-fmhh-fmcy": T.FMRS_IMAGE}.get(n, T.FMTOM_IMAGE if n.endswith("fmtom") else T.EFX_IMAGE)
     expect(f"{n}: payload inside its part of the region", (min(r["addr"] for r in pay["regions"] if ".dsp" not in r["section"]) >= lo,
                                                           end <= hi), (True, True))
 bad = bytearray(stock); struct.pack_into("<I", bad, T.POOL_SITE - T.BASE, 0x60000000)

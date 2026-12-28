@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""The FM drums with the tones of the 7X7 (docs/FMDRUMS.md "The 7X7 in emulation"): both processors, against the stock image.
+"""The FM drums, the toms (docs/FMTOM.md) included, with the tones of the 7X7 (docs/FMDRUMS.md "The 7X7 in emulation"): both processors, against the stock image.
 
-  python3 tests/emu_fm7x7.py work/patched_X/appA.bin work/patched_X/appB.bin work/patched_stock/appA.bin work/patched_stock/appB.bin
+  python3 tests/emu_fm7x7.py work/patched_X/appA.bin work/patched_X/appB.bin work/patched_stock/appA.bin work/patched_stock/appB.bin [fmbd-fmsd] [fmrs-fmhh-fmcy-fmtom]
 
-For a build with all eight FM drums. Setup[5] (1 = with the 7X7) is given to the stock functions; nothing changes it in an image. Each machine keeps its
+The last arguments are the FM patches in the build (none given: all). Setup[5] (1 = with the 7X7) is given to the stock functions; nothing changes it in an image. Each machine keeps its
 memory from one event to the next: the selectors of the second processor write in a table in RAM, so the order of the events counts.
 In stock, the tone whose knobs an FM drum uses takes the place of its number. The DSP is not emulated here."""
 import itertools, os, random, struct, sys
@@ -15,7 +15,11 @@ import dspprogs
 BASE, RET = 0x60000000, 0x7000F000
 NAMES = "BD SD LT MT HT RS HC CH OH CC RC".split()
 LAST7 = 0x600614D0                                             # last tone of the panel with the 7X7, from 0
-FM = {"BD": {7: 2, 8: 2}, "SD": {7: 1}, "RS": {5: 2}, "CH": {5: 4}, "OH": {5: 4}, "CC": {6: 5}, "RC": {8: 0}}   # our tone: the tone whose knobs it uses
+FM = {"BD": {7: 2, 8: 2}, "SD": {7: 1}, "RS": {5: 2}, "CH": {5: 4}, "OH": {5: 4}, "CC": {6: 5}, "RC": {8: 0},
+      "LT": {9: 8, 10: 8}, "MT": {9: 8, 10: 8}, "HT": {9: 8, 10: 8}}   # our tone: the tone whose knobs it uses
+PARTS = {"fmbd": ["BD"], "fmsd": ["SD"], "fmrs": ["RS"], "fmhh": ["CH", "OH"], "fmcy": ["CC", "RC"], "fmtom": ["LT", "MT", "HT"]}
+if len(sys.argv) > 5:
+    FM = {n: FM[n] for a in sys.argv[5:] for p in a.split("-") for n in PARTS[p]}
 imgA, imgB, stockA, stockB = (open(p, "rb").read() for p in sys.argv[1:5])
 w32 = lambda d, a: struct.unpack_from("<I", d, a - BASE)[0]
 LAST = {n: w32(stockA, LAST7 + 4 * i) for i, n in enumerate(NAMES)}
@@ -92,7 +96,8 @@ SIDE = {n: n not in ("BD", "SD", "HC") for n in NAMES}         # True: second pr
 like = lambda n, t: FM.get(n, {}).get(t, t)
 pairs = {False: (stockA, imgA), True: (stockB, imgB)}
 spec = {"RS": (0x60039E38, 0x2100, 0x6011), "CH": (0x60039E60, 0x3D00, 0x6012), "OH": (0x60039E88, 0x5900, 0x6013),
-        "CC": (0x60039EB0, 0x3D00, 0x6014), "RC": (0x60039EE0, 0x5900, 0x6015)}
+        "CC": (0x60039EB0, 0x3D00, 0x6014), "RC": (0x60039EE0, 0x5900, 0x6015),
+        "LT": (0x60039D60, 0x0500, 0x600E), "MT": (0x60039DA8, 0x2100, 0x600F), "HT": (0x60039DF0, 0x0500, 0x6010)}
 valid = lambda d, r, dsp=None: BASE < r < BASE + len(d) - 12 and (dsp is None or w32(d, r) == dsp) and BASE < w32(d, r + 8) < BASE + len(d) \
     and dspprogs.count(dspprogs.stream(d, w32(d, r + 8), w32(d, r + 4))) is not None
 
@@ -118,7 +123,16 @@ for n, tones in FM.items():
         words = dspprogs.stream(d, w32(d, r + 8), w32(d, r + 4)) if valid(d, r) else []
         trigger = spec[n][2] if n in spec else {"BD": 0xA100, "SD": 0xA101}[n]
         check(f"{n} {t + 1}: loads a complete program that reads the trigger of {n}", trigger in words)
-check("eight FM drums, each with its own record", len(set(ours.values())), 8)
+        if n in spec:
+            table, dsp, _ = spec[n]
+            stock = [w32(stockB, table + 4 * i) for i in range(LAST[n] + 1)]
+            longest = max(dspprogs.count(dspprogs.stream(stockB, w32(stockB, r0 + 8), w32(stockB, r0 + 4))) for r0 in stock)
+            check(f"{n} {t + 1}: DSP address, end words, not longer than the longest stock program ({dspprogs.count(words)} of {longest})",
+                  (w32(d, r), words[-4:], dspprogs.count(words) <= longest), (dsp, [0x1A03, 0xFF70, 0x00F8, 1], True))
+check("each FM drum has its own record", len(set(ours.values())), sum(map(len, FM.values())))
+spans = sorted((w32(imgB, r + 8), w32(imgB, r + 8) + w32(imgB, r + 4)) for (n, _), r in ours.items() if SIDE[n])
+check("second processor: the programs do not overlap and end below the memory pool",
+      all(a[1] <= b[0] for a, b in zip(spans, spans[1:])) and (not spans or spans[-1][1] <= w32(imgB, 0x6000443C) == w32(imgB, 0x601017AC)))
 
 # 2. Tone changes: every tone after every other one, on one machine
 def fields(m):
@@ -136,7 +150,7 @@ for n in NAMES:
                 x, y = a.change(n, like(n, t), path), b.change(n, t, path)
                 count += 1
                 loaded += bool(y[1])
-                same = fields(a) == fields(b) or n in ("BD", "SD") and t in FM[n]    # BD and SD keep their own number, with the same knobs
+                same = fields(a) == fields(b) or n in ("BD", "SD") and t in FM.get(n, ())    # BD and SD keep their own number, with the same knobs
                 if x[0] is not True or y[0] is not True or y[2] != x[2] or y[1] != expected(n, x[1], t, ours) or not same:
                     bad.append((before + 1, after + 1, t + 1, path, x[0], y[0], [hex(r) for r in y[1]]))
     check(f"{n}: every order of its {len(TONES[n])} tones ({count} calls, {loaded} programs loaded), as stock except ours", (bad, loaded > 0), ([], True))
@@ -177,7 +191,7 @@ for second in (False, True):
     check(f"kit load, {'second' if second else 'main'} processor: {len(kits)} kits that mix the tones of the 7X7 and the FM drums", bad[:2], [])
 
 # 4. A long session: kit loads, tone changes and knobs in any order, without a restart
-KNOBS = {"BD": range(0x45, 0x4A), "SD": range(0x4C, 0x51), "RS": range(0x62, 0x65), "CH": range(0x6C, 0x6F), "OH": range(0x71, 0x74), "CC": range(0x76, 0x79), "RC": range(0x7B, 0x7E)}
+KNOBS = {"LT": range(0x53, 0x56), "MT": range(0x58, 0x5B), "HT": range(0x5D, 0x60), "BD": range(0x45, 0x4A), "SD": range(0x4C, 0x51), "RS": range(0x62, 0x65), "CH": range(0x6C, 0x6F), "OH": range(0x71, 0x74), "CC": range(0x76, 0x79), "RC": range(0x7B, 0x7E)}
 for second in (False, True):
     a, b = (Machine(d, second) for d in pairs[second])
     names, bad, n_events, ours_seen = [n for n in NAMES if SIDE[n] == second], [], [0, 0, 0], 0
@@ -209,11 +223,11 @@ for second in (False, True):
         else:
             pid, v = rng.choice(KNOBS[n]), rng.randrange(256)
             x, y = a.call(a.fn[pid], 0, v, knob=True), b.call(b.fn[pid], 0, v, knob=True)
-            ours_seen += live[n] in FM[n]
+            ours_seen += live[n] in FM.get(n, ())
             if x[0] is not True or x[0] != y[0] or x[2] != y[2] or not y[2]:
                 bad.append(("knob", n, live[n] + 1, hex(pid), v))
     check(f"session, {'second' if second else 'main'} processor: {n_events[0]} kits, {n_events[1]} tone changes, {n_events[2]} knobs ({ours_seen} on an FM drum)",
-          (len(bad), bad[:2], ours_seen > 200), (0, [], True))
+          (len(bad), bad[:2], ours_seen > 100 or not set(names) & set(FM)), (0, [], True))
 
 print("ALL PASS" if not fails else f"{fails} FAILED")
 sys.exit(fails > 0)

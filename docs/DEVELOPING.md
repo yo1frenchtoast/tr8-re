@@ -159,8 +159,8 @@ the top of `ADDON_FREE`, below the FM clave's part, so that motion v2 can still 
 
 **The second processor.** LT, MT, HT, RS, CH, OH, CC and RC play on it, from its own image (`appB`). A patch that changes it has a `"b"` part in its spec, with its own payload, `sites`, `allowed`
 and `keep`; the patcher and the flasher then recompress both modules (`apply_all_b`, `site/tr8patch.js`). The method and the memory (code from `0x60110000`, the two words of the pool start moved
-above it) are andrdobr666's, from tr8-samples. Never write the image's copy of the fast code (`0x600FE740`): the boot has copied it, and the RAM behind it is in use. `fmrs`, `fmhh` and
-`fmcy` do this (FMRS.md, FMHH.md, FMCY.md). They share the kit-load hook, the pad code and the memory, so each set of them is one patch (`_fm2` in `tools/tr8patch.py`; `patches/fmhh/build.py` builds all sets).
+above it) are andrdobr666's, from tr8-samples. Never write the image's copy of the fast code (`0x600FE740`): the boot has copied it, and the RAM behind it is in use. `fmrs`, `fmhh`,
+`fmcy` and `fmtom` do this (FMRS.md, FMHH.md, FMCY.md, FMTOM.md). They share the kit-load hook, the pad code and the memory, so each set of them is one patch (`_fm2` in `tools/tr8patch.py`; `patches/fmhh/build.py` builds all sets).
 
 Data that must survive power off can go in unused pattern parameters, as the poly patch does
 ([POLY.md](POLY.md) "Storage"). A feature that needs neither method can use a new free region

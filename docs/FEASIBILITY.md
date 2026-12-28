@@ -242,7 +242,7 @@ Report of 2026-12-26, from the code and in emulation. **Result (2026-12-28): the
 ### What it needs
 
 1. **Two chips.** BD, SD and HC are in `appA`; the eight others are in `appB`. tr8-samples changes `appB`, and since
-   2026-12-27 `fmrs`, `fmhh` and `fmcy` do it too, with andrdobr666's method.
+   2026-12-27 `fmrs`, `fmhh` and `fmcy`, then `fmtom`, do it too, with andrdobr666's method.
 2. **Controls.** Most instruments have only TUNE and DECAY. An FM voice needs at least a ratio, an FM
    depth and a depth envelope, so a second function for the knobs, or an edit screen. The knob values
    of the eight `appB` instruments already reach that chip (FINDINGS section 10, "Knobs to

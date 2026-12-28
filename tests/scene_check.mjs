@@ -52,6 +52,12 @@ expect("fmcy: INST, CC, pad 7 in this order", fc[0].frames.flatMap((f) => f.tap)
 expect("fmcy: only CC plays, with tone 7 selected",
        fc.every((s) => s.frames.every((f) => !f.sound.length || (f.sound.join() === "CC" && f.pads[6] === "B"))));
 
+// FM toms (docs/FMTOM.md): the scene shows LT, chosen with INST, LT, pad 10
+const ft = SCENES.fmtom;
+expect("fmtom: INST, LT, pad 10 in this order", ft[0].frames.flatMap((f) => f.tap).join() === "inst,LT,pad10");
+expect("fmtom: only LT plays, with tone 10 selected",
+       ft.every((s) => s.frames.every((f) => !f.sound.length || (f.sound.join() === "LT" && f.pads[9] === "B"))));
+
 // The gestures of the conditional trigs (docs/COND.md "Use")
 const cond = SCENES.cond;
 expect("cond: only TAP is ever held", cond.every((s) => s.frames.every((f) => f.held.every((id) => id === "tap"))));

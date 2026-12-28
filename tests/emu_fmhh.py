@@ -4,7 +4,7 @@ second processor's image.
 
   python3 tests/emu_fmhh.py work/patched_fmhh/appB.bin work/patched_stock/appB.bin [fmrs-fmhh] [work/patched_fmhh/appA.bin work/patched_stock/appA.bin]
 
-fmrs-fmhh, fmcy, fmrs-fmcy, fmhh-fmcy, fmrs-fmhh-fmcy: the patch in the build (none given: fmhh). The firmware's own tone change, kit load and knob functions run in emulation. The DSP is not emulated here
+fmrs-fmhh, fmcy, fmrs-fmcy, fmhh-fmcy, fmrs-fmhh-fmcy, or with fmtom (the toms themselves: tests/emu_fm7x7.py): the patch in the build (none given: fmhh). The firmware's own tone change, kit load and knob functions run in emulation. The DSP is not emulated here
 (tools/dsp/emu_fmhh.py, emu_fmcy.py). The panel is in tests/emu_fmpad.py (ch, oh, rs, cc, rc)."""
 import json, os, struct, sys
 from unicorn import Uc, UcError, UC_ARCH_ARM, UC_MODE_THUMB, UC_MODE_MCLASS, UC_HOOK_CODE, UC_HOOK_MEM_WRITE
@@ -73,7 +73,7 @@ check("the RTOS pool starts above the code", ([w32(img, a) for a in (0x6000443C,
       ([spec["allowed"][0][1]] * 2, True))
 if len(args) > 2:
     a, b = (open(p, "rb").read() for p in args[2:4])
-    lo, hi = T.FMRS_IMAGE
+    lo, hi = T.PATCHES[name]["allowed"][0]
     ok = [(x, x + 4) for x, _, _ in T.PATCHES[name]["sites"]] + [(lo, hi)]
     check("main processor: only the listed sites and the pad code change", [hex(BASE + i) for i in range(len(a))
           if a[i] != (b[i] if i < len(b) else 0) and not any(p <= BASE + i < q for p, q in ok)], [])

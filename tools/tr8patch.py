@@ -357,7 +357,8 @@ MOTION2_IMAGE = (EFX_IMAGE[1], EFX_IMAGE[1] + 0x9000)            # motion v2: 36
 USBMIDI_IMAGE = (SOLO_IMAGE[0] - 0x100, SOLO_IMAGE[0])           # usbmidi: 256 bytes
 TONEPAD_IMAGE = (USBMIDI_IMAGE[0] - 0x40, USBMIDI_IMAGE[0])       # fmbd, fmsd: 64 bytes
 FMRS_IMAGE = (TONEPAD_IMAGE[0] - 0x40, TONEPAD_IMAGE[0])         # fmrs: 64 bytes
-ADDON_FREE = (MOTION2_IMAGE[1], FMRS_IMAGE[0])                   # 25472 bytes for new add-ons: take them from the top
+FMTOM_IMAGE = (FMRS_IMAGE[0] - 0x40, FMRS_IMAGE[1])               # fmtom, alone or with fmrs, fmhh, fmcy: 128 bytes
+ADDON_FREE = (MOTION2_IMAGE[1], FMTOM_IMAGE[0])                  # 25408 bytes for new add-ons: take them from the top
 PATCHES["motion2"] = {
     "doc": "Motion v2: per-pattern motion in flash; TR-REC: hold a step pad and turn a control (docs/MOTION2.md)",
     "payload": "patches/motion2/payload.json",
@@ -439,7 +440,8 @@ PATCHES["fxfocus"] = {
     ],
 }
 ADDONS = ("efx", "fxcc", "efx-fxcc", "motion2", "solo", "fxfocus", "usbmidi", "fmbd", "fmsd", "fmbd-fmsd", "fmrs", "fmhh", "fmrs-fmhh",
-          "fmcy", "fmrs-fmcy", "fmhh-fmcy", "fmrs-fmhh-fmcy")
+          "fmcy", "fmrs-fmcy", "fmhh-fmcy", "fmrs-fmhh-fmcy", "fmtom", "fmrs-fmtom", "fmhh-fmtom", "fmcy-fmtom", "fmrs-fmhh-fmtom",
+          "fmrs-fmcy-fmtom", "fmhh-fmcy-fmtom", "fmrs-fmhh-fmcy-fmtom")
 
 # Effects probe for issue #8 (patches/efx/probe.c, docs/EFX.md): pads 1..8 of DELAY play the
 # delay types 8..13, 16, 15 that the pads do not reach, and the display shows the type. The parameter-
@@ -548,14 +550,15 @@ FMCY_B_IMAGE = (FMRS_B_IMAGE[0], 0x60112000)
 # drum: limit check of its tone change on the second processor, the eight stock bytes there, selector
 _FM2 = {"fmhh": [(0x60008504, "052c00d30024b94e", "ch_select"), (0x60008918, "052c00d30024ca4d", "oh_select")],
         "fmrs": [(0x600081AE, "052c00d30024844e", "rs_select")],
-        "fmcy": [(0x60008CD6, "062c00d30024e64e", "cc_select"), (0x6000901A, "092c00d30024154e", "rc_select")]}
-def _fm2(path, drums, last, read, room, doc):
+        "fmcy": [(0x60008CD6, "062c00d30024e64e", "cc_select"), (0x6000901A, "092c00d30024154e", "rc_select")],
+        "fmtom": [(0x60007420, "092c00d30024a04e", "lt_select"), (0x60007892, "092c00d30024974e", "mt_select"), (0x60007D1E, "092c00d300248c4e", "ht_select")]}
+def _fm2(path, drums, last, read, room, doc, pads=FMRS_IMAGE):
     checks = [(at, bytes.fromhex(b), sym) for d in drums for at, b, sym in _FM2[d]]
     pool = (0x6010D760).to_bytes(4, "little"), room[1].to_bytes(4, "little")
     return {
         "doc": doc,
         "payload": f"patches/{path}.json",
-        "allowed": [FMRS_IMAGE],
+        "allowed": [pads],
         "keep": [],
         "sites": [(0x6001AB40, bytes.fromhex("50f82400"), last), (0x600510E4, thumb_bl(0x600510E4, 0x6000F844), read), _addon_pool],
         "b": {
@@ -576,6 +579,13 @@ for _drums, _doc in ((("fmcy",), "FM crash on CC pad 7 and FM ride on RC pad 9, 
                      (("fmrs", "fmhh", "fmcy"), "all FM drums of the second processor: clave, hi-hats, cymbals (docs/FMCY.md)")):
     _tail = "" if len(_drums) == 1 else "_" + "_".join(_drums)
     PATCHES["-".join(_drums)] = _fm2("fmcy/payload" + _tail, _drums, "fm_last", "fm_read", FMCY_B_IMAGE, _doc)
+# FM toms on pads 10 and 11 of LT, MT and HT (patches/fmtom, docs/FMTOM.md): the same again, with every set of the drums above.
+FMTOM_B_IMAGE = (FMRS_B_IMAGE[0], 0x60113000)
+for _name in (n for n in ADDONS if n.endswith("fmtom")):
+    _drums = _name.split("-")
+    _tail = "" if len(_drums) == 1 else "_" + "_".join(_drums)
+    PATCHES[_name] = _fm2("fmtom/payload" + _tail, _drums, "tom_last", "tom_read", FMTOM_B_IMAGE, "FM toms on LT, MT and HT pads 10 and 11" + (
+        ", an experiment" if len(_drums) == 1 else ", with " + ", ".join({"fmrs": "FM clave", "fmhh": "FM hi-hats", "fmcy": "FM cymbals"}[d] for d in _drums[:-1])) + " (docs/FMTOM.md)", FMTOM_IMAGE)
 
 # MIDI monitor, a research tool (patches/midimon/midimon.c, docs/MIDIMON.md): SysEx requests
 # F0 7D 54 38 ... read the unit's memory and its trace. The stock SysEx dispatcher's first call
@@ -749,7 +759,7 @@ def apply_all(app, names, tables=None):
         mine = [(r["addr"], r["addr"] + len(r["data"]) // 2) for r in load_payload(PATCHES[name])["regions"]]
         if any(lo < h and l < hi for lo, hi in mine for l, h in used):
             sys.exit(f"{name}: its code uses the same free memory as a patch before it: these patches "
-                     "cannot be combined (efx + fxcc: use efx-fxcc; fmbd + fmsd: use fmbd-fmsd; fmrs, fmhh, fmcy: one patch with these names in this order, as fmrs-fmhh)")
+                     "cannot be combined (efx + fxcc: use efx-fxcc; fmbd + fmsd: use fmbd-fmsd; fmrs, fmhh, fmcy, fmtom: one patch with these names in this order, as fmrs-fmhh)")
         used += mine
         app = apply(app, PATCHES[name], tables)
     return app
