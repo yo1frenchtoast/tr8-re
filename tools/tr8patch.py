@@ -579,12 +579,12 @@ for _drums, _doc in ((("fmcy",), "FM crash on CC pad 7 and FM ride on RC pad 9, 
                      (("fmrs", "fmhh", "fmcy"), "all FM drums of the second processor: clave, hi-hats, cymbals (docs/FMCY.md)")):
     _tail = "" if len(_drums) == 1 else "_" + "_".join(_drums)
     PATCHES["-".join(_drums)] = _fm2("fmcy/payload" + _tail, _drums, "fm_last", "fm_read", FMCY_B_IMAGE, _doc)
-# FM toms on pads 10 and 11 of LT, MT and HT (patches/fmtom, docs/FMTOM.md): the same again, with every set of the drums above.
-FMTOM_B_IMAGE = (FMRS_B_IMAGE[0], 0x60113000)
+# FM toms on pads 10 and 11 of LT, MT and HT, FM zaps on pads 12 and 13 (patches/fmtom, docs/FMTOM.md): the same again, with every set of the drums above.
+FMTOM_B_IMAGE = (FMRS_B_IMAGE[0], 0x60114000)
 for _name in (n for n in ADDONS if n.endswith("fmtom")):
     _drums = _name.split("-")
     _tail = "" if len(_drums) == 1 else "_" + "_".join(_drums)
-    PATCHES[_name] = _fm2("fmtom/payload" + _tail, _drums, "tom_last", "tom_read", FMTOM_B_IMAGE, "FM toms on LT, MT and HT pads 10 and 11" + (
+    PATCHES[_name] = _fm2("fmtom/payload" + _tail, _drums, "tom_last", "tom_read", FMTOM_B_IMAGE, "FM toms and zaps on LT, MT and HT pads 10 to 13" + (
         ", an experiment" if len(_drums) == 1 else ", with " + ", ".join({"fmrs": "FM clave", "fmhh": "FM hi-hats", "fmcy": "FM cymbals"}[d] for d in _drums[:-1])) + " (docs/FMTOM.md)", FMTOM_IMAGE)
 
 # MIDI monitor, a research tool (patches/midimon/midimon.c, docs/MIDIMON.md): SysEx requests

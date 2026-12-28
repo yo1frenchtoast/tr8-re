@@ -16,7 +16,7 @@ drums = sys.argv[3:] or ["bd", "sd"]
 # drum: (instrument, its tone indexes, tone index whose knobs they use, code and parameter tables, entries, knobs, tone change)
 DRUM = {"bd": (0, (7, 8), 2, 0x6008FC94, 0x6008FCC0, 11, range(0x45, 0x4A), 0x60023A8C),
         "sd": (1, (7,), 1, 0x6008FCEC, 0x6008FD0C, 8, range(0x4C, 0x51), 0x60024002)}
-PANEL = {**DRUM, "rs": (5, (5,)), "ch": (7, (5,)), "oh": (8, (5,)), "cc": (9, (6,)), "rc": (10, (8,)), "lt": (2, (9, 10)), "mt": (3, (9, 10)), "ht": (4, (9, 10))}
+PANEL = {**DRUM, "rs": (5, (5,)), "ch": (7, (5,)), "oh": (8, (5,)), "cc": (9, (6,)), "rc": (10, (8,)), "lt": (2, (9, 10, 11, 12)), "mt": (3, (9, 10, 11, 12)), "ht": (4, (9, 10, 11, 12))}
 fails = 0
 
 

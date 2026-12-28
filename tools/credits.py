@@ -72,7 +72,7 @@ CREDITS = [
     {"feature": "fmcy", "doc": "docs/FMCY.md", "name": "enorrmann", "login": "enorrmann",
      "role": {"en": "DSP instruction set, assembler and emulator by", "fr": "Jeu d'instructions du DSP, assembleur et émulateur de"}},
     {"feature": "fmtom", "doc": "docs/FMTOM.md", "name": "h7g8yf7n6t-alt", "login": "h7g8yf7n6t-alt",
-     "role": {"en": "Request for a sine FM tom with sub bass by", "fr": "Demande d'un tom FM en sinus avec du sub de"}},
+     "role": {"en": "Request for a sine FM tom with sub bass, and for a zap, by", "fr": "Demande d'un tom FM en sinus avec du sub, et d'un zap, de"}},
     {"feature": "fmtom", "doc": "docs/FMTOM.md", "name": "yesfuckingplease", "login": "yesfuckingplease",
      "role": {"en": "Idea of an FM engine by", "fr": "Idée d'un moteur FM de"}},
     {"feature": "fmtom", "doc": "docs/FMTOM.md", "name": "wtkdwc", "login": "wtkdwc",

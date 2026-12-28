@@ -21,6 +21,7 @@ STOCK = 210                     # the longest stock program of each tom, in inst
 HZ = {'LT': (45, 62.5, 80), 'MT': (68, 91.5, 115), 'HT': (100, 135, 170)}
 V100 = 12.25                    # trigger of a MIDI note at velocity 100, and of a step with full accent
 VOICES = [(d, v) for d in tom.DRUMS for v in 'AB']
+ALL = [(d, v) for d in tom.DRUMS for v in 'ABCD']  # C and D: emu_fmzap.py
 peak = lambda x: float(np.abs(x).max()) if len(x) else 0.
 
 
@@ -32,7 +33,7 @@ def split(w):
     return o
 
 
-SOURCE = {k: asm.Assembler().assemble(tom.source(*k)) for k in VOICES}
+SOURCE = {k: asm.Assembler().assemble(tom.source(*k)) for k in ALL}
 for r in SOURCE.values():
     assert r.ok, r.errors
 PROGRAM = {k: split(r.words) for k, r in SOURCE.items()}

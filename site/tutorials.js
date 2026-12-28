@@ -269,11 +269,11 @@ export const TUTORIALS = {
   fmtom: {
     doc: "docs/FMTOM.md",
     en: {
-      tab: "FM toms",
-      intro: "Pads 10 and 11 of LT, MT and HT select two FM toms that the TR-8's second sound chip calculates live.",
+      tab: "FM toms and zaps",
+      intro: "Pads 10 to 13 of LT, MT and HT select two FM toms and two zaps that the TR-8's second sound chip calculates live.",
       steps: [
-        "Turn your speakers down: these toms go lower than the original ones. Press [[INST]] (DRUM SELECT), then the [[LT]] button, then pad [[10]] for the round sine with sub bass.",
-        "For the FM attack, press pad [[11]]. Do the same for [[MT]] and [[HT]]: each tom has its own choice.",
+        "Turn your speakers down: the toms go lower than the original ones, and the zaps start high. Press [[INST]] (DRUM SELECT), then the [[LT]] button, then pad [[10]] for the round sine with sub bass.",
+        "For the FM attack, press pad [[11]]. For a zap, pad [[12]] (sine) or [[13]] (laser). Do the same for [[MT]] and [[HT]]: each tom has its own choice.",
         "Start a pattern with some tom steps.",
         "Turn [[DECAY]] for the length and [[TUNE]] for the pitch.",
         "To go back to another sound, press [[INST]], the instrument and its pad, for example [[1]].",
@@ -281,22 +281,24 @@ export const TUTORIALS = {
       gestures: [
         ["[[INST]], [[LT]], pad [[10]]", "The sine with sub bass (also [[MT]], [[HT]])"],
         ["[[INST]], [[LT]], pad [[11]]", "The same with an FM attack (also [[MT]], [[HT]])"],
-        ["[[TUNE]], [[DECAY]]", "Pitch, length"],
+        ["[[INST]], [[LT]], pad [[12]]", "Zap: a sine that falls fast; higher on [[MT]], highest on [[HT]]"],
+        ["[[INST]], [[LT]], pad [[13]]", "Laser: the same with FM"],
+        ["[[TUNE]], [[DECAY]]", "Pitch, length; on a zap, the start of the fall and its time"],
         ["[[LEVEL]]", "As on the original sounds"],
       ],
       notes: [
-        "All the original sounds stay, with or without the 7X7 expansion. Before you flash without this mod, choose another sound in the kits set to pad 10 or 11. Without the 7X7 they would play sound 1; with the 7X7 the original firmware does not check this number and the sound can stop.",
+        "All the original sounds stay, with or without the 7X7 expansion. Before you flash without this mod, choose another sound in the kits set to pads 10 to 13. Without the 7X7 they would play sound 1; with the 7X7 the original firmware does not check this number and the sound can stop.",
         "Experimental. If the sound stops or the unit hangs: hold step [[1]] at power-on and flash Roland's original file.",
         "Small speakers do not play the lowest notes: use headphones or turn [[TUNE]] up.",
         "Tell us how they sound in issue #7.",
       ],
     },
     fr: {
-      tab: "Toms FM",
-      intro: "Les pads 10 et 11 de LT, MT et HT choisissent deux toms FM que la seconde puce sonore de la TR-8 calcule en direct.",
+      tab: "Toms et zaps FM",
+      intro: "Les pads 10 à 13 de LT, MT et HT choisissent deux toms FM et deux zaps que la seconde puce sonore de la TR-8 calcule en direct.",
       steps: [
-        "Baissez vos enceintes : ces toms descendent plus bas que ceux d'origine. Appuyez sur [[INST]] (DRUM SELECT), puis sur le bouton [[LT]], puis sur le pad [[10]] pour le sinus rond avec du sub.",
-        "Pour l'attaque FM, appuyez sur le pad [[11]]. Faites de même pour [[MT]] et [[HT]] : chaque tom a son propre choix.",
+        "Baissez vos enceintes : les toms descendent plus bas que ceux d'origine, et les zaps partent des aigus. Appuyez sur [[INST]] (DRUM SELECT), puis sur le bouton [[LT]], puis sur le pad [[10]] pour le sinus rond avec du sub.",
+        "Pour l'attaque FM, appuyez sur le pad [[11]]. Pour un zap, pad [[12]] (sinus) ou [[13]] (laser). Faites de même pour [[MT]] et [[HT]] : chaque tom a son propre choix.",
         "Lancez un pattern avec quelques pas de tom.",
         "Tournez [[DECAY]] pour la longueur et [[TUNE]] pour la hauteur.",
         "Pour revenir à un autre son, appuyez sur [[INST]], l'instrument et son pad, par exemple [[1]].",
@@ -304,11 +306,13 @@ export const TUTORIALS = {
       gestures: [
         ["[[INST]], [[LT]], pad [[10]]", "Le sinus avec du sub (aussi [[MT]], [[HT]])"],
         ["[[INST]], [[LT]], pad [[11]]", "Le même avec une attaque FM (aussi [[MT]], [[HT]])"],
-        ["[[TUNE]], [[DECAY]]", "Hauteur, longueur"],
+        ["[[INST]], [[LT]], pad [[12]]", "Zap : un sinus qui chute très vite ; plus aigu sur [[MT]], encore plus sur [[HT]]"],
+        ["[[INST]], [[LT]], pad [[13]]", "Laser : le même avec de la FM"],
+        ["[[TUNE]], [[DECAY]]", "Hauteur, longueur ; sur un zap, le départ de la chute et sa durée"],
         ["[[LEVEL]]", "Comme sur les sons d'origine"],
       ],
       notes: [
-        "Tous les sons d'origine restent, avec ou sans l'extension 7X7. Avant de flasher sans ce mod, choisissez un autre son dans les kits réglés sur le pad 10 ou 11. Sans le 7X7, ils joueraient le son 1 ; avec le 7X7, le firmware d'origine ne vérifie pas ce numéro et le son peut s'arrêter.",
+        "Tous les sons d'origine restent, avec ou sans l'extension 7X7. Avant de flasher sans ce mod, choisissez un autre son dans les kits réglés sur les pads 10 à 13. Sans le 7X7, ils joueraient le son 1 ; avec le 7X7, le firmware d'origine ne vérifie pas ce numéro et le son peut s'arrêter.",
         "Expérimental. Si le son s'arrête ou si la machine se bloque : maintenez le pas [[1]] à l'allumage et reflashez le fichier d'origine de Roland.",
         "Les petits haut-parleurs ne jouent pas les notes les plus graves : prenez un casque ou montez [[TUNE]].",
         "Dites-nous comment ils sonnent dans l'issue #7.",

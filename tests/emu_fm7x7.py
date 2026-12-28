@@ -16,7 +16,7 @@ BASE, RET = 0x60000000, 0x7000F000
 NAMES = "BD SD LT MT HT RS HC CH OH CC RC".split()
 LAST7 = 0x600614D0                                             # last tone of the panel with the 7X7, from 0
 FM = {"BD": {7: 2, 8: 2}, "SD": {7: 1}, "RS": {5: 2}, "CH": {5: 4}, "OH": {5: 4}, "CC": {6: 5}, "RC": {8: 0},
-      "LT": {9: 8, 10: 8}, "MT": {9: 8, 10: 8}, "HT": {9: 8, 10: 8}}   # our tone: the tone whose knobs it uses
+      "LT": {9: 8, 10: 8, 11: 8, 12: 8}, "MT": {9: 8, 10: 8, 11: 8, 12: 8}, "HT": {9: 8, 10: 8, 11: 8, 12: 8}}   # our tone: the tone whose knobs it uses
 PARTS = {"fmbd": ["BD"], "fmsd": ["SD"], "fmrs": ["RS"], "fmhh": ["CH", "OH"], "fmcy": ["CC", "RC"], "fmtom": ["LT", "MT", "HT"]}
 if len(sys.argv) > 5:
     FM = {n: FM[n] for a in sys.argv[5:] for p in a.split("-") for n in PARTS[p]}

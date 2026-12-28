@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Rebuild the payloads of the FM hi-hats (docs/FMHH.md), of the FM cymbals (docs/FMCY.md) and of the FM toms (docs/FMTOM.md), alone and with the other FM drums of the second processor,
-from fmhh.s, panel.s, second.s, ../fmrs/fmrs.s, ../fmcy/{crash,ride,panel}.s and ../fmtom/{fmtom,panel}.s.
+from fmhh.s, panel.s, second.s, ../fmrs/fmrs.s, ../fmcy/{crash,ride,panel}.s and ../fmtom/{fmtom,zap,panel}.s.
 
     python3 -I patches/fmhh/build.py CLONE
 
@@ -58,7 +58,7 @@ def write(name, section, at, code, symbols):
 HH = {d: program(d, hh.source(d)) for d in hh.DRUMS}
 RS = {"RS": program("RS", open(os.path.join(HERE, "../fmrs/fmrs.s")).read())}
 CY = {d: program(d, cy.source(d)) for d in cy.DRUMS}
-TM = {d + v: program(d + v, tom.source(d, v)) for d in tom.DRUMS for v in "AB"}
+TM = {d + v: program(d + v, tom.source(d, v)) for d in tom.DRUMS for v in "ABCD"}
 A, B = tr8patch.FMRS_IMAGE[0], tr8patch.FMRS_B_IMAGE[0]
 READ = ["--defsym=stock_read=0x6000F845"]
 SYMBOLS = {"HH": ["ch_select", "oh_select"], "RS": ["rs_select"], "CY": ["cc_select", "rc_select"], "TM": ["lt_select", "mt_select", "ht_select"]}

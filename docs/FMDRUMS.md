@@ -1,13 +1,13 @@
 # The FM drums: overview and test record
 
-Fourteen FM sounds on ten instruments, calculated live by the DSP of the TR-8, for [issue #7](https://github.com/yo1frenchtoast/tr8-re/issues/7).
+Twenty FM sounds on ten instruments, calculated live by the DSP of the TR-8, for [issue #7](https://github.com/yo1frenchtoast/tr8-re/issues/7).
 [**wtkdwc**](https://github.com/wtkdwc) asked for more drum engines, and [**yesfuckingplease**](https://github.com/yesfuckingplease) had the idea of an FM engine.
 [**cold-inferno**](https://github.com/cold-inferno) found the DSP programs in the firmware and told us how the sequencer triggers a voice.
 [**enorrmann**](https://github.com/enorrmann) documented the instruction set and wrote the assembler and the emulator
 ([roland-plugout-reveng](https://github.com/enorrmann/roland-plugout-reveng), MIT). **Andrei Dabrakou** ([**andrdobr666**](https://github.com/andrdobr666)) found how to
-add a tone on the second processor ([tr8-samples](https://github.com/andrdobr666/tr8-samples), MIT). [**h7g8yf7n6t-alt**](https://github.com/h7g8yf7n6t-alt) asked for the sine tom with sub bass.
+add a tone on the second processor ([tr8-samples](https://github.com/andrdobr666/tr8-samples), MIT). [**h7g8yf7n6t-alt**](https://github.com/h7g8yf7n6t-alt) asked for the sine tom with sub bass and for the zap.
 
-**Status (2026-12-28): experimental, in the public beta** <https://yo1frenchtoast.github.io/tr8-re/beta/fm-bd/>, not in `main`. All fourteen run on one TR-8, the owner's, without the 7X7.
+**Status (2026-12-28): experimental, in the public beta** <https://yo1frenchtoast.github.io/tr8-re/beta/fm-bd/>, not in `main`. All run on one TR-8, the owner's, without the 7X7.
 
 ## The sounds
 
@@ -25,6 +25,8 @@ No stock tone is replaced. Choose a sound with INST, the instrument, the pad.
 | Ride | RC 9 | `fmcy` | 1 | 148 (151) | [FMCY.md](FMCY.md) |
 | Toms, sine with sub bass | LT, MT, HT 10 | `fmtom` | 9 | 92 (210) | [FMTOM.md](FMTOM.md) |
 | Toms, FM attack | LT, MT, HT 11 | `fmtom` | 9 | 111 (210) | [FMTOM.md](FMTOM.md) |
+| Zaps, sine | LT, MT, HT 12 | `fmtom` | 9 | 90 (210) | [FMTOM.md](FMTOM.md) |
+| Zaps, laser | LT, MT, HT 13 | `fmtom` | 9 | 111 (210) | [FMTOM.md](FMTOM.md) |
 
 HC has no FM sound.
 
@@ -56,6 +58,7 @@ Each result has its table in the document of the sound. All on the owner's unit,
 | 68 | 2026-12-28 | cymbals | passes, accepted |
 | 69 | 2026-12-28 | toms on pads 10 and 11 | passes, but LT 4 dB too quiet, MT and HT 2.5 dB too loud |
 | 70 | 2026-12-28 | one velocity curve for the toms | passes, accepted |
+| 71 | 2026-12-28 | zaps on pads 12 and 13 | passes, accepted |
 
 What each sound passed:
 
@@ -105,7 +108,7 @@ A kit keeps the number of the tone after a flash. **Before you flash a build wit
 |---|---|---|
 | BD 8, BD 9, SD 8 | tone 1 | Roland's own hidden tone, a complete one |
 | RS 6, CH 6, OH 6, CC 7 | tone 1 | the kit load reads the next table: the program of another instrument |
-| LT, MT, HT 10 and 11 | tone 1 | the kit load reads the next table: a block of 8 bytes of data of the same tom's tone 1 or 2, not a program |
+| LT, MT, HT 10 to 13 | tone 1 | the kit load reads the next table: a block of 8 bytes of data of one of the same tom's tones 1 to 4, not a program |
 | RC 9 | tone 1 | the kit load reads an empty address |
 
 The last three rows are not tried on a unit. The sound can stop, or the unit can hang. andrdobr666 saw hangs with numbers above the tables (FINDINGS section 10, "Tone numbers"). To repair it: start with step [1] held, flash

@@ -49,7 +49,7 @@ Last update: 2026-12-28. Update it at the end of each piece of work (section 9).
 | FM clave and bell (`fmrs`), an experiment, issue #7 | `beta/fm-bd` (2026-12-27) | RS pad 6 = our own DSP program, a sixth tone on the second processor (FMRS.md, journal 6.45); in the public beta | Builds 65 and 66 on the unit; sound, kit change and power cycle accepted by the owner | yesfuckingplease (FM), wtkdwc (issue #7); method by andrdobr666 (tr8-samples) |
 | FM hi-hats (`fmhh`, `fmrs-fmhh`), an experiment, issue #7 | `beta/fm-bd` (2026-12-28) | CH and OH pad 6 = our own DSP programs, CH cuts OH (FMHH.md, journal 6.47); in the public beta | Build 67 on the unit; sound, kit change and power cycle accepted by the owner | yesfuckingplease (FM), wtkdwc (issue #7); method by andrdobr666 (tr8-samples) |
 | FM cymbals (`fmcy`, and with `fmrs`, `fmhh`), an experiment, issue #7 | `beta/fm-bd` (2026-12-28) | CC pad 7, RC pad 9 = our own DSP programs (FMCY.md, journal 6.49); in the public beta | Build 68 on the unit; sound, kit change and power cycle accepted by the owner | yesfuckingplease (FM), wtkdwc (issue #7); method by andrdobr666 (tr8-samples) |
-| FM toms (`fmtom`, and with `fmrs`, `fmhh`, `fmcy`), an experiment, issue #7 | `beta/fm-bd` (2026-12-28) | LT, MT, HT pads 10 and 11 = our own DSP programs (FMTOM.md, journal 6.53); in the public beta | Build 70 on the owner's unit: levels, sound, kit change and power cycle pass; no unit with the 7X7 yet |
+| FM toms (`fmtom`, and with `fmrs`, `fmhh`, `fmcy`), an experiment, issue #7 | `beta/fm-bd` (2026-12-28) | LT, MT, HT pads 10 and 11 = toms, 12 and 13 = zaps, our own DSP programs (FMTOM.md, journal 6.53 and 6.55); in the public beta | Builds 70 and 71 on the owner's unit: levels, sound, kit change and power cycle pass; no unit with the 7X7 yet |
 | Pads of your choice for the hidden delay types (`efx-pick` table) | `main` (v1.6; made on `beta/efx-pick`, then `beta/efx`) | Owner's idea (2026-12-06): the type of each DELAY pad 9-16 is chosen at build time. `efx_pick` = 8 bytes in the efx payload (32 bytes now, 200 with fxcc); `tables` in the patch spec and in `site/patches.json`; `--efx-pick` in the patcher; a list per pad under the cards in the flasher (EN/FR, kept in the browser). Effect sheets page (claude.ai, private) to collect the descriptions | Emulation (`emu_efx_pads.py --pick`, `site_check.mjs` with a table and two refusals); flasher seen in headless Firefox. Build 39 = `efx-fxcc-midimon --efx-pick 16,9,10,11,13,14,15,8` (pads 9 and 16 swapped) passed on the owner's unit 2026-12-11: table read by the monitor, pad values traced, pad 9 = type 16 and pad 16 = type 8 measured in the USB capture (EFX.md) | (owner) |
 | Solo (`solo`), issue #9 | `main` (v1.8, 2026-12-21) | Add-on: INST PLAY/REC, TAP + step 16 = SOLO mode, pads 1-11 solo, CLEAR + step 16 clears; on top of the stock mutes (docs/SOLO.md) | Builds 47, 48 and 49 passed on the unit | yesfuckingplease (issue #9) |
 | Steady timing over USB (`usbmidi`) | `main` (v1.11, 2026-12-27) | Add-on without a gesture: no 200 ms waits when nobody reads the USB MIDI (USBMIDI.md) | Build 58: timing passed on the unit; DAW clock, cable and DIN open | amplogik found the cause (tr8-bridge) |
@@ -69,8 +69,8 @@ Open requests:
   **released in v1.10 (2026-12-26)**, without a public beta, at the owner's request. Marizu has a
   TR-8 and can still report on it.
   Release reply posted (<https://github.com/yo1frenchtoast/tr8-re/issues/6#issuecomment-8093621068>); issue closed 2026-12-26.
-- **#7 (more drum engines).** **State (2026-12-28): fourteen FM sounds on ten instruments, in the public beta `beta/fm-bd`** ([FMDRUMS.md](FMDRUMS.md): sounds, test record, what is not known).
-  Last announcement: the toms (journal 6.53). Waiting for a report from a unit with the 7X7. History: our first answer was that a new synthesis engine is not possible (the ACB
+- **#7 (more drum engines).** **State (2026-12-28): twenty FM sounds on ten instruments, in the public beta `beta/fm-bd`** ([FMDRUMS.md](FMDRUMS.md): sounds, test record, what is not known).
+  Last announcement: the zaps (journal 6.55). Waiting for a report from a unit with the 7X7. History: our first answer was that a new synthesis engine is not possible (the ACB
   sounds are on the DSP side; FINDINGS, "limits for new sound engines"). andrdobr666 made a
   sample-based experiment outside this repository (`github.com/andrdobr666/tr8-samples`).
   wtkdwc may test it. 2026-12-14: their findings are in FINDINGS section 10 ("Sample tones and the
@@ -123,10 +123,10 @@ Open requests:
 ## 3. Next steps, in order
 
 **FM drums (issue #7), 2026-12-28:**
-1. Requests of [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt) on issue #7 (2026-12-28): a "zap", an FM or noise shaker. Credit them if one is built. Their sine FM tom with sub bass is done (`fmtom`, 6.53).
+1. Requests of [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt) on issue #7 (2026-12-28): an FM or noise shaker (credit them if it is built). Their sine FM tom with sub bass and their zap are done (`fmtom`, 6.53 and 6.55).
 2. A report from a unit with the 7X7, before a release. Think about a check of the tone numbers in every build, as proposed in tr8-samples pull request 1.
 3. On the owner's unit, not done yet: Roland's file over a kit with an FM tone; the sequencer's own weak and accented steps on RS, CH, OH, CC and RC.
-4. New sounds, if the owner wants them: the zap and the shaker (not studied), then a clap (HC, not studied).
+4. New sounds, if the owner wants them: the shaker (not studied), then a clap (HC, not studied).
 5. The measuring scripts for the unit are not in the repository, only their method (DEVELOPING.md section 5, "Voices for the DSP").
 
 **Older items:**
@@ -1161,6 +1161,34 @@ is the cross-cutting summary, with what each failure teaches.
 - **Pitfall:** I took the strength of a MIDI note from a measurement of 2026-12-05 (22.1 on LT, 9 on MT and HT). Now a note gives the three toms the same strength, about 12.25 at velocity 100. Measure it again on the day.
 - Build 70, one curve for the three toms: levels within 0.6 dB of the emulator [unit] (FMTOM.md, "Results on the unit"). The owner accepts the sound, the kit change and the power cycle: into the public beta.
 - Pushed to `beta/fm-bd` (commit `2ee7a1b`), online, and announced on issue #7: <https://github.com/yo1frenchtoast/tr8-re/issues/7#issuecomment-8153492405>.
+
+### 6.54 FM zap: study and model (2026-12-28)
+
+- Request of [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt) on issue #7 ("a ZAP style sound", as in Kraftwerk's music). Study and model only; nothing is built.
+- **The pitch drop is simple for the DSP:** the same number of octaves per second is one multiplication per sample, as in our envelopes. The voice is `fmtom.s` with another pitch envelope; about 95 instructions
+  without FM and 115 with it [hyp].
+- **Places that keep all stock tones** [code]:
+
+| Place | Longest stock program | For and against |
+|---|---|---|
+| LT, MT, HT pad 12 | 210 | room for the voice, three pitches, each tom has its own choice; the selectors and the pad code of `fmtom` need a third tone |
+| BD pad 10 | 169 | a complete hidden tone, the least work; but then the kit has no bass drum |
+| RS pad 7 | 120 | too close to the limit with FM; the kit has no rim shot |
+| HC pad 8 | 146 | the tone tables have two null words (tones 8 and 9) that could hold our records; its knob functions are not studied |
+
+- Proposal: the toms, pad 12. The memory is enough: 8528 bytes now, about 11 KB of 12 KB (`0x60110000` to `0x60113000`) with three more programs [hyp].
+- Model (not DSP code), TUNE left to right, start to end of the drop: LT 900-40 to 2600-90 Hz, MT 1800-60 to 5000-150 Hz, HT 3500-90 to 9000-260 Hz. DECAY: a drop of 50 to 600 ms. Version A has no FM, version B has
+  FM at 1.41 that ends with the drop. Version B at the highest TUNE of HT has energy above 48 kHz (-34 dB in total), so it needs less depth or a lower start there. The owner chooses.
+
+### 6.55 FM zaps on pads 12 and 13 (2026-12-28)
+
+- The owner chose both versions, on the toms. They are a part of `fmtom` (`patches/fmtom/zap.s`, voices C and D), not a new patch: that would double the number of sets. 90 and 111 instructions.
+- The selector takes four tones now (`SELECT4`). With all the FM drums the code is 12428 bytes, more than the 11 KB of the study, so the memory pool of `appB` starts at `0x60114000`. The payloads of the other patches did not change.
+- The curve of TUNE is a parabola through three pitches. The amplitude envelope also sets the FM depth, which goes down where the pitch is high.
+- The scratch folder was emptied during this work: the measuring scripts for the unit are now one file, `work/unit/unit.py`, outside git.
+- Build 71 on the owner's unit: pads, pitch, time, level and velocity agree with the emulator, and four minutes of play pass [unit] (FMTOM.md, "Results on the unit"). The owner accepts the sound, the kit change and the power cycle: into the public beta.
+- **Pitfall:** in the first measurement the toms went silent. Not the build: the script pressed pads 1 to 16, and pad 16 in INST steps a stored value that switches the sound off at 2 (FINDINGS section 10, "Pad 16 in INST").
+  The earlier tests did the same press and left the value 1 or 2 on the toms of kit 8 and 1 on BD and SD of kit 1. The toms of kit 8 are at 0 again (the factory value is -1).
 
 ## 7. External sources
 

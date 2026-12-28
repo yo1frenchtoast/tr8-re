@@ -1,5 +1,5 @@
 @ Main processor (appA): open the pads of the FM drums of the second processor when the toms are among them. docs/FMTOM.md, "How it works".
-@ The same sites as patches/fmcy/panel.s, with a set of tones for each instrument (table `open`), because a tom has two.
+@ The same sites as patches/fmcy/panel.s, with a set of tones for each instrument (table `open`), because a tom has four.
 @ Defines: WITH_RS, WITH_HH, WITH_CY = 1 when the build has the clave, the hi-hats, the cymbals, else 0.
 .syntax unified
 .thumb
@@ -42,4 +42,4 @@ tom_read:
     .balign 4
 @ BD SD LT MT HT RS HC CH OH CC RC, and 11, which the stock check lets through: bit n = tone n + 1 opens
 open:
-    .short  0, 0, 3 << 9, 3 << 9, 3 << 9, WITH_RS << 5, 0, WITH_HH << 5, WITH_HH << 5, WITH_CY << 6, WITH_CY << 8, 0
+    .short  0, 0, 15 << 9, 15 << 9, 15 << 9, WITH_RS << 5, 0, WITH_HH << 5, WITH_HH << 5, WITH_CY << 6, WITH_CY << 8, 0

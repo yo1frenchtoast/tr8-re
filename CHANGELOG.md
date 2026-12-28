@@ -58,12 +58,13 @@ Same idea and request ([yesfuckingplease](https://github.com/yesfuckingplease), 
 
 - **New, experimental:** CC pad 7 selects an FM crash, RC pad 9 an FM ride. Every original sound stays. Unit: 2026-12-28, one TR-8 without the 7X7, by measurement and by ear.
 
-### FM toms, beta ([docs/FMTOM.md](docs/FMTOM.md))
+### FM toms and zaps, beta ([docs/FMTOM.md](docs/FMTOM.md))
 
 Request by [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt) (issue #7). Same idea and request for an FM engine ([yesfuckingplease](https://github.com/yesfuckingplease), [wtkdwc](https://github.com/wtkdwc)), with the method of
 [andrdobr666](https://github.com/andrdobr666) (Andrei Dabrakou, tr8-samples), and made possible by [cold-inferno](https://github.com/cold-inferno) and [enorrmann](https://github.com/enorrmann).
 
 - **New, experimental:** LT, MT and HT pad 10 select a sine tom with sub bass, pad 11 the same with an FM attack. Every original sound stays. Unit: 2026-12-28, one TR-8 without the 7X7, by measurement and by ear.
+- **New, experimental:** LT, MT and HT pad 12 select a zap, a sine that falls fast, and pad 13 the same with FM, like a laser. Unit: 2026-12-28, one TR-8 without the 7X7, by measurement and by ear.
 
 ### Other changes
 

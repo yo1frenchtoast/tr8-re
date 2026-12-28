@@ -364,7 +364,7 @@ Parameter areas (`prm_mgr`; area table `0x6005EB0C`, 16 bytes each: first id, co
 | 2 | 0x89-0x8B | Efx: effect types (section "Effects") | `0x60143F38`, 17 slots | `0x600556E4` |
 | 3 | 0x8C-0xC2 | Kit | `0x60144004`, 17 slots | `0x60055864` |
 | 4 | 0xC3-0xFA | Ptn | `0x60144EA0`, 17 slots | `0x600581A4` |
-| 5 | 0xFB-0x126 | Levels, 0x106-0x11B per-instrument values, 0x11C-0x126 unused (range -1) | `0x60145D80`, 17 slots | `0x60059DA4` |
+| 5 | 0xFB-0x126 | Levels, 0x106-0x110 output of each instrument ("Pad 16 in INST", section 10), 0x111-0x11B per-instrument values, 0x11C-0x126 unused (range -1) | `0x60145D80`, 17 slots | `0x60059DA4` |
 | 6 | 0x127-0x14E | Ptn2: weak accent, flams, 16 unnamed ids | `0x60146930`, 17 slots | `0x6005BEA4` |
 
 Bank table `0x6005D2A4` (bank x 0x40 + area x 8: base, slots). A value is a 32-bit word at
@@ -1680,6 +1680,10 @@ The selection on the panel also changes the stored kit (area 3 slot *n*+1), with
 A patch for every unit must use a tone of the first table, or open a pad (below). tr8-samples counts BD 8 and SD 7 and 8 as 7X7 tones, but the
 second table ends at BD 7 and SD 6 [code]: not checked on a unit with the 7X7.
 
+**Pad 16 in INST** (`0x6004DEDC`) steps a value of the selected instrument: ids `0x106`-`0x110`, order BD to RC, range 0 to 2, factory value -1, stored with the kit (area 5) [code; toms on the unit, 2026-12-28].
+At 2 the instrument's bit in the mute gain mask is set and it makes no sound; the mute setting itself stays 0, so the MUTE mode does not bring it back [unit]. The code gives two flags for each value: 0 = sound only, 1 = sound and
+a second function, 2 = the second function only (`0x6000B0AA`) [code]; the second function is not known. A value of -1 sets nothing [code]. **A test that presses all 16 pads changes the kit:** use pads 1 to 15.
+
 **Complete tones that no pad selects** [code]: **BD 8 to 11 and SD 7 and 8**. They have a program, a knob set and a table entry, and the kit load accepts them.
 andrdobr666 selected and played BD 9 to 11 with their own sounds, after a change of the table [unit, andrdobr666].
 Four calls of `FUN_6001AB08` decide what a pad may select: `0x60016808` (pad light), `0x6001AB68` and `0x6001AB9C` (tone group and colour), `0x6004DE6E` (pad press). At
@@ -2098,11 +2102,11 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
 
 The image of `appB` ends at `0x6010662C`. Its RTOS memory pool starts at `0x6010D760` (words `0x6000443C` and `0x601017AC`); the word before the first one is `0x60800000`, the end of the pool [hyp], so about 7 MB.
 andrdobr666 found that the start can move and put code at `0x60110000` (tr8-samples). Our patches do the same: the pool starts at `0x60111000`, `0x60112000` with the FM cymbals (4400 bytes of code with all five drums), or
-`0x60113000` with the FM toms (at most 8528 bytes).
+`0x60114000` with the FM toms and zaps (at most 12428 bytes; `0x60113000` before the zaps).
 Four minutes of play with all these drums pass with `0x60112000` [unit, build 68] and with `0x60113000` [unit, build 69].
 
 **After the nine tones of a tom.** The tables of LT, MT and HT (`0x60039D60`, `0x60039DA8`, `0x60039DF0`) have nine program records, then nine records of 8 bytes of data, one for each tone. So a tone
-number 10 or 11 that nothing checks reads the data record of tone 1 or 2 in the place of a program [code].
+number 10 to 13 that nothing checks reads the data record of tone 1 to 4 in the place of a program [code].
 
 ### Space budget (2026-12-21)
 

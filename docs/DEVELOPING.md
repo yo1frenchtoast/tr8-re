@@ -477,6 +477,7 @@ the way to add a tone on the second processor is [andrdobr666](https://github.co
 
 - Read the panel mode (`0x60143DBC`), the kit and the pattern before a measurement, and give all of them back after it. Accept every mode: one script refused to start because the unit was in INST PLAY.
 - Read the tone word after each pad press; do not trust the press.
+- Never press pad 16 in INST: it steps a stored value of the instrument, and the third press can switch its sound off (FINDINGS section 10, "Pad 16 in INST"). Compare area 5 too when you check that the kit is unchanged.
 - A note needs a gate of 20 ms. Record the TR-8's own USB audio, with the other instruments, reverb and delay at 0.
 - The levels of the emulator and of the unit agree within about 1 dB for our voices. For some stock tones they do not: measure the stock on the unit.
 - A test from the computer does not find a fault of the kit load at power-on. Ask for the power cycle.

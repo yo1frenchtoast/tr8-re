@@ -1,5 +1,5 @@
-@ Second processor (appB): one more tone for RS (WITH_RS: tone 6), CH and OH (WITH_HH: tone 6), CC and RC (WITH_CY: tones 7 and 9), two for LT, MT and HT (WITH_TM: tones
-@ 10 and 11). docs/FMHH.md, docs/FMCY.md and docs/FMTOM.md, "How it works".
+@ Second processor (appB): one more tone for RS (WITH_RS: tone 6), CH and OH (WITH_HH: tone 6), CC and RC (WITH_CY: tones 7 and 9), four for LT, MT and HT (WITH_TM: tones
+@ 10 to 13). docs/FMHH.md, docs/FMCY.md and docs/FMTOM.md, "How it works".
 @ The method (a selector at the limit check of the tone change, called by the kit load too) is andrdobr666's, from tr8-samples (MIT).
 .syntax unified
 .thumb
@@ -25,8 +25,8 @@
     bx      lr
 .endm
 #ifdef WITH_TM
-@ The same for two tones, new and new + 1.
-.macro SELECT2 name, entry, new, like, stock, first, second
+@ The same for four tones, new to new + 3, whose records follow each other (12 bytes each) from `first`.
+.macro SELECT4 name, entry, new, like, stock, first
 .global \name
 .thumb_func
 \name:
@@ -35,13 +35,12 @@
     ldr     r1, =\stock
     cmp     r4, #\new
     blo     3f
-    beq     1f
-    cmp     r4, #\new + 1
-    bne     2f
-    ldr     r1, =\second
-    movs    r4, #\like
-    b       3f
-1:  ldr     r1, =\first
+    subs    r4, #\new
+    cmp     r4, #3
+    bhi     2f
+    ldr     r1, =\first
+    add.w   r4, r4, r4, lsl #1
+    add.w   r1, r1, r4, lsl #2
     movs    r4, #\like
     b       3f
 2:  movs    r4, #0
@@ -49,9 +48,9 @@
     pop     {r0, r1}
     bx      lr
 .endm
-    SELECT2 lt_select, 0x60039D80, 9, 8, 0x60037C40, lt_a, lt_b
-    SELECT2 mt_select, 0x60039DC8, 9, 8, 0x60038190, mt_a, mt_b
-    SELECT2 ht_select, 0x60039E10, 9, 8, 0x600386E0, ht_a, ht_b
+    SELECT4 lt_select, 0x60039D80, 9, 8, 0x60037C40, lt_a
+    SELECT4 mt_select, 0x60039DC8, 9, 8, 0x60038190, mt_a
+    SELECT4 ht_select, 0x60039E10, 9, 8, 0x600386E0, ht_a
 #endif
 #ifdef WITH_HH
     SELECT  ch_select, 0x60039E70, 5, 4, 0x60038C24, ch_record
@@ -129,8 +128,14 @@ pad6_kit:
 #ifdef WITH_TM
     RECORD  lt_a, 0x0500, LTA_BYTES, LTA_FILE
     RECORD  lt_b, 0x0500, LTB_BYTES, LTB_FILE
+    RECORD  lt_c, 0x0500, LTC_BYTES, LTC_FILE
+    RECORD  lt_d, 0x0500, LTD_BYTES, LTD_FILE
     RECORD  mt_a, 0x2100, MTA_BYTES, MTA_FILE
     RECORD  mt_b, 0x2100, MTB_BYTES, MTB_FILE
+    RECORD  mt_c, 0x2100, MTC_BYTES, MTC_FILE
+    RECORD  mt_d, 0x2100, MTD_BYTES, MTD_FILE
     RECORD  ht_a, 0x0500, HTA_BYTES, HTA_FILE
     RECORD  ht_b, 0x0500, HTB_BYTES, HTB_FILE
+    RECORD  ht_c, 0x0500, HTC_BYTES, HTC_FILE
+    RECORD  ht_d, 0x0500, HTD_BYTES, HTD_FILE
 #endif

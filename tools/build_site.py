@@ -300,11 +300,11 @@ for _set in (("fmcy",), ("fmrs", "fmcy"), ("fmhh", "fmcy"), ("fmrs", "fmhh", "fm
                                  text={k: "".join({"fmrs": _FMRS_TEXT, "fmhh": _FMHH_TEXT, "fmcy": _FMCY_TEXT}[m][k] for m in _set) + _FMCY_END[k] for k in ("en", "fr")})
 
 # FM toms (docs/FMTOM.md, issue #7): two more tones for LT, MT and HT, again a patch for each set.
-_FMTOM_TEXT = {"en": "Two new sounds for LT, MT and HT, calculated live by the TR-8's second sound chip. Pad 10: a round sine with sub bass. Pad 11: the same low end with an FM attack. "
-                     "TUNE sets the pitch, DECAY the length. They go lower than the original toms: turn your speakers down first. All the original sounds stay. ",
-               "fr": "Deux nouveaux sons pour LT, MT et HT, calculés en direct par la seconde puce sonore de la TR-8. Pad 10 : un sinus rond avec du sub. Pad 11 : le même grave avec une attaque FM. "
-                     "TUNE règle la hauteur, DECAY la longueur. Ils descendent plus bas que les toms d'origine : baissez d'abord vos enceintes. Tous les sons d'origine restent. "}
-_FM2_TITLE["fmtom"] = {"en": "FM toms", "fr": "Toms FM"}
+_FMTOM_TEXT = {"en": "Four new sounds for LT, MT and HT, calculated live by the TR-8's second sound chip. Pad 10: a round sine with sub bass. Pad 11: the same low end with an FM attack. Pad 12: a zap, a sine that falls fast. Pad 13: the same with FM, like a laser. "
+                     "TUNE sets the pitch, DECAY the length. The toms go lower than the original ones and the zaps start high: turn your speakers down first. All the original sounds stay. ",
+               "fr": "Quatre nouveaux sons pour LT, MT et HT, calculés en direct par la seconde puce sonore de la TR-8. Pad 10 : un sinus rond avec du sub. Pad 11 : le même grave avec une attaque FM. Pad 12 : un zap, un sinus qui chute très vite. Pad 13 : le même avec de la FM, façon laser. "
+                     "TUNE règle la hauteur, DECAY la longueur. Les toms descendent plus bas que ceux d'origine et les zaps partent des aigus : baissez d'abord vos enceintes. Tous les sons d'origine restent. "}
+_FM2_TITLE["fmtom"] = {"en": "FM toms and zaps", "fr": "Toms et zaps FM"}
 for _name in (n for n in tr8patch.ADDONS if n.endswith("fmtom")):
     _set = _name.split("-")
     SHOWN[_name] = dict(group="addon", provides=_set, status="experimental", doc="docs/FMTOM.md",
@@ -356,8 +356,8 @@ LINES = {
              "De nouveaux sons sur le pad 6 de CH et OH : charleys métalliques, CH coupe OH"),
     "fmcy": ("snd", "New sounds on CC pad 7 and RC pad 9: crash and ride",
              "De nouveaux sons sur le pad 7 de CC et le pad 9 de RC : crash et ride"),
-    "fmtom": ("snd", "New sounds on LT, MT and HT: pad 10 = sine with sub bass, pad 11 = FM attack",
-              "De nouveaux sons sur LT, MT et HT : pad 10 = sinus avec du sub, pad 11 = attaque FM"),
+    "fmtom": ("snd", "New sounds on LT, MT and HT: pads 10 and 11 = FM toms, pads 12 and 13 = zaps",
+              "De nouveaux sons sur LT, MT et HT : pads 10 et 11 = toms FM, pads 12 et 13 = zaps"),
     "usbmidi": ("live", "The pattern stays even when a computer is connected by USB",
                 "Le pattern reste régulier quand un ordinateur est branché en USB"),
 }
