@@ -1187,6 +1187,7 @@ is the cross-cutting summary, with what each failure teaches.
 - The curve of TUNE is a parabola through three pitches. The amplitude envelope also sets the FM depth, which goes down where the pitch is high.
 - The scratch folder was emptied during this work: the measuring scripts for the unit are now one file, `work/unit/unit.py`, outside git.
 - Build 71 on the owner's unit: pads, pitch, time, level and velocity agree with the emulator, and four minutes of play pass [unit] (FMTOM.md, "Results on the unit"). The owner accepts the sound, the kit change and the power cycle: into the public beta.
+- Pushed to `beta/fm-bd` (commit `5904d8e`), online, and announced on issue #7: <https://github.com/yo1frenchtoast/tr8-re/issues/7#issuecomment-8158204013>.
 - **Pitfall:** in the first measurement the toms went silent. Not the build: the script pressed pads 1 to 16, and pad 16 in INST steps a stored value that switches the sound off at 2 (FINDINGS section 10, "Pad 16 in INST").
   The earlier tests did the same press and left the value 1 or 2 on the toms of kit 8 and 1 on BD and SD of kit 1. The toms of kit 8 are at 0 again (the factory value is -1).
 
