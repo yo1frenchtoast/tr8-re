@@ -1160,6 +1160,7 @@ is the cross-cutting summary, with what each failure teaches.
 - Build 69 on the owner's unit [unit]: pads, pitch, length and four minutes of play with all FM drums pass. LT was 4 dB too quiet, MT and HT 2.5 dB too loud.
 - **Pitfall:** I took the strength of a MIDI note from a measurement of 2026-12-05 (22.1 on LT, 9 on MT and HT). Now a note gives the three toms the same strength, about 12.25 at velocity 100. Measure it again on the day.
 - Build 70, one curve for the three toms: levels within 0.6 dB of the emulator [unit] (FMTOM.md, "Results on the unit"). The owner accepts the sound, the kit change and the power cycle: into the public beta.
+- Pushed to `beta/fm-bd` (commit `2ee7a1b`), online, and announced on issue #7: <https://github.com/yo1frenchtoast/tr8-re/issues/7#issuecomment-8153492405>.
 
 ## 7. External sources
 
