@@ -16,7 +16,7 @@
 #           ended. -j 1 runs the jobs one after the other, each line as it comes.
 #   --only LIST    only these jobs: a comma-separated list of job names, globs on job names
 #           ('kitlock-*') or sections (motion, motion2, solo, fxfocus, usbmidi, poly, chain, cond, kitlink, kitlock, efx,
-#           fxcc, addon, midimon, cpuprobe, fmbd, fmsd, fmrs, fmhh, fmcy, fmtom, combo, probe, periph, tools, credits, site)
+#           fxcc, addon, midimon, cpuprobe, fmbd, fmsd, fmhc, fmrs, fmhh, fmcy, fmtom, combo, probe, periph, tools, credits, site)
 #   --changed REF  only the jobs that concern the files changed since REF (commits, staged,
 #           unstaged and new files). The function changed_sections below maps a file to its
 #           sections; a file that every build uses (tr8patch.py, the header...) selects all.
@@ -285,6 +285,24 @@ j_fmsd_midimon() {
     also fmsd emu_fmsd.py work/patched_fmsd_midimon/appA.bin
 }
 job fmsd-midimon  "fmsd midimon"     j_fmsd_midimon
+j_fmhc() {        # the FM shaker, alone and with the two other FM drums of the main processor
+    run fmhc patched_fmhc emu_fmhc.py work/patched_stock/appA.bin
+    also "pad 8" emu_fmpad.py work/patched_fmhc/appA.bin work/patched_stock/appA.bin hc
+    also "7X7" emu_fm7x7.py work/patched_fmhc/appA.bin work/patched_fmhc/appB.bin work/patched_stock/appA.bin work/patched_stock/appB.bin fmhc
+}
+job fmhc          "fmhc"             j_fmhc
+j_fmhc_all() {
+    run fmbd-fmsd-fmhc patched_fmbd_fmsd_fmhc emu_fmhc.py
+    also fmbd emu_fmbd.py work/patched_fmbd_fmsd_fmhc/appA.bin
+    also fmsd emu_fmsd.py work/patched_fmbd_fmsd_fmhc/appA.bin
+    also "pad 8" emu_fmpad.py work/patched_fmbd_fmsd_fmhc/appA.bin work/patched_stock/appA.bin bd sd hc
+}
+job fmhc-all      "fmhc fmsd fmbd"   j_fmhc_all
+j_fmhc_midimon() {
+    run fmbd-fmsd-fmhc-midimon patched_fmbd_fmsd_fmhc_midimon emu_midimon.py
+    also fmhc emu_fmhc.py work/patched_fmbd_fmsd_fmhc_midimon/appA.bin
+}
+job fmhc-midimon  "fmhc midimon"     j_fmhc_midimon
 j_fmrs() {        # RS plays on the second processor: its image has the program and the selector
     build work/TR8_UPD_fmrs.BIN work/patched_fmrs --patch fmrs
     printf '%-14s ' fmrs; $PY tests/emu_fmrs.py work/patched_fmrs/appB.bin work/patched_stock/appB.bin work/patched_fmrs/appA.bin work/patched_stock/appA.bin | show
@@ -356,12 +374,12 @@ job fmtom-three        "fmtom"           j_fmtom_3
 job fmtom-four         "fmtom"           j_fmtom_4
 job fmtom-all          "fmtom"           j_fmtom_5
 j_fmtom_full() {  # with every other mod, all the FM drums included
-    local f=poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2__solo__fxfocus__usbmidi__fmbd_fmsd__fmrs_fmhh_fmcy_fmtom
-    build "work/TR8_UPD_$f.BIN" "work/patched_$f" --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2 --patch solo --patch fxfocus --patch usbmidi --patch fmbd-fmsd --patch fmrs-fmhh-fmcy-fmtom
+    local f=poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2__solo__fxfocus__usbmidi__fmbd_fmsd_fmhc__fmrs_fmhh_fmcy_fmtom
+    build "work/TR8_UPD_$f.BIN" "work/patched_$f" --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2 --patch solo --patch fxfocus --patch usbmidi --patch fmbd-fmsd-fmhc --patch fmrs-fmhh-fmcy-fmtom
     printf '%-14s ' "every mod + toms"; $PY tests/emu_fm7x7.py "work/patched_$f/appA.bin" "work/patched_$f/appB.bin" work/patched_stock/appA.bin work/patched_stock/appB.bin | show
-    printf '%-14s ' "  pads";          $PY tests/emu_fmpad.py "work/patched_$f/appA.bin" work/patched_stock/appA.bin bd sd rs ch oh cc rc lt mt ht | show
+    printf '%-14s ' "  pads";          $PY tests/emu_fmpad.py "work/patched_$f/appA.bin" work/patched_stock/appA.bin bd sd hc rs ch oh cc rc lt mt ht | show
 }
-job addon-fmtom-full   "fmtom fmcy fmrs fmhh addon" j_fmtom_full
+job addon-fmtom-full   "fmtom fmcy fmrs fmhh fmhc addon" j_fmtom_full
 site_ref work/TR8_UPD_fmdrums.BIN --patch fmdrums      # the flasher has all the FM drums as one mod
 site_ref work/TR8_UPD_poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2__solo__fxfocus__usbmidi__fmdrums.BIN --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2 --patch solo --patch fxfocus --patch usbmidi --patch fmdrums
 j_fmtom_midimon() {

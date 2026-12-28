@@ -17,7 +17,7 @@ sys.path[:0] = [os.path.join(sys.argv[1], "asm"), os.path.join(sys.argv[1], "exa
 import asm, cy, disasm, dspprogs, hh, isa, tom
 TABLE = isa.Table.load()
 read = lambda p: open(os.path.join(ROOT, "patches", p)).read()
-VOICES = {**{n: read(p) for n, p in (("BD 8", "fmbd/fmbd.s"), ("BD 9", "fmbd/fmbd_hard.s"), ("SD 8", "fmsd/fmsd.s"), ("RS 6", "fmrs/fmrs.s"))},
+VOICES = {**{n: read(p) for n, p in (("BD 8", "fmbd/fmbd.s"), ("BD 9", "fmbd/fmbd_hard.s"), ("SD 8", "fmsd/fmsd.s"), ("HC 8", "fmhc/fmhc.s"), ("RS 6", "fmrs/fmrs.s"))},
           "CH 6": hh.source("CH"), "OH 6": hh.source("OH"), "CC 7": cy.source("CC"), "RC 9": cy.source("RC"),
           **{f"{d} {10 + i}": tom.source(d, v) for d in tom.DRUMS for i, v in enumerate("ABCD")}}
 NUMBER = r"#(-?[\d.]+(?:e-?\d+)?)"

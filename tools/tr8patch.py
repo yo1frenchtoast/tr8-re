@@ -358,7 +358,8 @@ USBMIDI_IMAGE = (SOLO_IMAGE[0] - 0x100, SOLO_IMAGE[0])           # usbmidi: 256 
 TONEPAD_IMAGE = (USBMIDI_IMAGE[0] - 0x40, USBMIDI_IMAGE[0])       # fmbd, fmsd: 64 bytes
 FMRS_IMAGE = (TONEPAD_IMAGE[0] - 0x40, TONEPAD_IMAGE[0])         # fmrs: 64 bytes
 FMTOM_IMAGE = (FMRS_IMAGE[0] - 0x40, FMRS_IMAGE[1])               # fmtom, alone or with fmrs, fmhh, fmcy: 128 bytes
-ADDON_FREE = (MOTION2_IMAGE[1], FMTOM_IMAGE[0])                  # 25408 bytes for new add-ons: take them from the top
+FMHC_IMAGE = (FMTOM_IMAGE[0] - 0x300, FMTOM_IMAGE[0])            # fmhc, alone or with fmbd and fmsd: 768 bytes
+ADDON_FREE = (MOTION2_IMAGE[1], FMHC_IMAGE[0])                   # 24640 bytes for new add-ons: take them from the top
 PATCHES["motion2"] = {
     "doc": "Motion v2: per-pattern motion in flash; TR-REC: hold a step pad and turn a control (docs/MOTION2.md)",
     "payload": "patches/motion2/payload.json",
@@ -439,7 +440,7 @@ PATCHES["fxfocus"] = {
         _addon_pool,
     ],
 }
-ADDONS = ("efx", "fxcc", "efx-fxcc", "motion2", "solo", "fxfocus", "usbmidi", "fmbd", "fmsd", "fmbd-fmsd", "fmrs", "fmhh", "fmrs-fmhh",
+ADDONS = ("efx", "fxcc", "efx-fxcc", "motion2", "solo", "fxfocus", "usbmidi", "fmbd", "fmsd", "fmbd-fmsd", "fmhc", "fmbd-fmsd-fmhc", "fmrs", "fmhh", "fmrs-fmhh",
           "fmcy", "fmrs-fmcy", "fmhh-fmcy", "fmrs-fmhh-fmcy", "fmtom", "fmrs-fmtom", "fmhh-fmtom", "fmcy-fmtom", "fmrs-fmhh-fmtom",
           "fmrs-fmcy-fmtom", "fmhh-fmcy-fmtom", "fmrs-fmhh-fmcy-fmtom")
 
@@ -524,6 +525,31 @@ PATCHES["fmbd-fmsd"] = {
     "sites": _fmbd_sites + _fmsd_sites + _tonepad_sites + [_addon_pool],
 }
 
+# FM shaker on HC pad 8 (patches/fmhc, docs/FMHC.md, issue #7): an eighth tone, so no stock tone is replaced. The two tables of program records have two empty
+# entries after HC tone 7. Eight switches choose what HC does by its tone: "cmp #7" becomes "cmp #8", and the padding byte after each "tbb" table becomes the
+# byte of HC tone 2, whose knob functions the shaker uses. (address of the tbb, the 4 bytes before it, the bytes for tones 5 to 8). BD and SD share the pads' code.
+FMHC_RECORD = FMHC_IMAGE[0] + 0x48
+_HC_TBB = [(0x6002386E, "072828d2", "181d2200"), (0x600239D8, "072828d2", "181d2200"), (0x6002449E, "072c7bd2", "aab1b800"),
+              (0x600244EA, "072c35d2", "20272e00"), (0x60024684, "072a28d2", "181d2200"), (0x600246E0, "072a28d2", "181d2200"),
+              (0x6002473C, "072a28d2", "181d2200"), (0x60024798, "072a28d2", "181d2200")]
+_fmhc_sites = [(0x6008FD48, bytes(4), struct.pack("<I", FMHC_RECORD)), (0x6008FD6C, bytes(4), struct.pack("<I", 0x6008D7E4))] + \
+              [(a - 4, bytes.fromhex(c), b"\x08" + bytes.fromhex(c)[1:]) for a, c, _ in _HC_TBB] + \
+              [(a + 8, bytes.fromhex(w), bytes.fromhex(w)[:3] + new) for (a, _, w), new in zip(_HC_TBB, (b"\x09", b"\x09", b"\x95", b"\x0b", b"\x09", b"\x09", b"\x09", b"\x09"))]
+PATCHES["fmhc"] = {
+    "doc": "FM shaker on HC pad 8, an experiment (docs/FMHC.md)",
+    "payload": "patches/fmhc/payload.json",
+    "allowed": [FMHC_IMAGE],
+    "keep": [],
+    "sites": _fmhc_sites + _tonepad_sites + [_addon_pool],
+}
+PATCHES["fmbd-fmsd-fmhc"] = {
+    "doc": "all FM drums of the main processor: bass drums, snare, shaker (docs/FMDRUMS.md)",
+    "payload": "patches/fmhc/payload_fmbd_fmsd_fmhc.json",
+    "allowed": _fmbd_room + _fmsd_room + [FMHC_IMAGE],
+    "keep": [],
+    "sites": _fmbd_sites + _fmsd_sites + _fmhc_sites + _tonepad_sites + [_addon_pool],
+}
+
 # FM clave and bell on RS pad 6 (patches/fmrs, docs/FMRS.md, issue #7): a sixth tone, so no stock tone is replaced. RS plays on the second processor:
 # "b" is what changes in its image (appB). The way to a tone above the stock ones there is andrdobr666's (tr8-samples, MIT): the selector
 # at the limit check of the tone change and at the kit load, code at 0x60110000, the start of the RTOS memory pool moved above it.
@@ -588,7 +614,7 @@ for _name in (n for n in ADDONS if n.endswith("fmtom")):
         ", an experiment" if len(_drums) == 1 else ", with " + ", ".join({"fmrs": "FM clave", "fmhh": "FM hi-hats", "fmcy": "FM cymbals"}[d] for d in _drums[:-1])) + " (docs/FMTOM.md)", FMTOM_IMAGE)
 
 # One name for several patches: all the FM drums (docs/FMDRUMS.md). The web flasher offers only this one, as one mod.
-BUNDLES = {"fmdrums": ("fmbd-fmsd", "fmrs-fmhh-fmcy-fmtom")}
+BUNDLES = {"fmdrums": ("fmbd-fmsd-fmhc", "fmrs-fmhh-fmcy-fmtom")}
 
 # MIDI monitor, a research tool (patches/midimon/midimon.c, docs/MIDIMON.md): SysEx requests
 # F0 7D 54 38 ... read the unit's memory and its trace. The stock SysEx dispatcher's first call
@@ -762,7 +788,7 @@ def apply_all(app, names, tables=None):
         mine = [(r["addr"], r["addr"] + len(r["data"]) // 2) for r in load_payload(PATCHES[name])["regions"]]
         if any(lo < h and l < hi for lo, hi in mine for l, h in used):
             sys.exit(f"{name}: its code uses the same free memory as a patch before it: these patches "
-                     "cannot be combined (efx + fxcc: use efx-fxcc; fmbd + fmsd: use fmbd-fmsd; fmrs, fmhh, fmcy, fmtom: one patch with these names in this order, as fmrs-fmhh)")
+                     "cannot be combined (efx + fxcc: use efx-fxcc; fmbd + fmsd: use fmbd-fmsd, with fmhc: fmbd-fmsd-fmhc; fmrs, fmhh, fmcy, fmtom: one patch with these names in this order, as fmrs-fmhh)")
         used += mine
         app = apply(app, PATCHES[name], tables)
     return app

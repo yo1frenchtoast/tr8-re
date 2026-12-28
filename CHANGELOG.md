@@ -66,6 +66,12 @@ Request by [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt) (issue #7). Same 
 - **New, experimental:** LT, MT and HT pad 10 select a sine tom with sub bass, pad 11 the same with an FM attack. Every original sound stays. Unit: 2026-12-28, one TR-8 without the 7X7, by measurement and by ear.
 - **New, experimental:** LT, MT and HT pad 12 select a zap, a sine that falls fast, and pad 13 the same with FM, like a laser. Unit: 2026-12-28, one TR-8 without the 7X7, by measurement and by ear.
 
+### FM shaker, beta ([docs/FMHC.md](docs/FMHC.md))
+
+Request by [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt) (issue #7). Same idea and request for an FM engine ([yesfuckingplease](https://github.com/yesfuckingplease), [wtkdwc](https://github.com/wtkdwc)), made possible by [cold-inferno](https://github.com/cold-inferno) and [enorrmann](https://github.com/enorrmann).
+
+- **New, experimental:** HC pad 8 selects a shaker made of random grains. TUNE = brightness, DECAY = length. Every original sound stays. Unit: 2026-12-28, one TR-8 without the 7X7, by measurement and by ear.
+
 ### Other changes
 
 - Web flasher: the FM drums are one mod, with one tutorial, instead of six. On the command line: `--patch fmdrums`; the single patches are still there.

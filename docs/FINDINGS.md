@@ -1701,6 +1701,10 @@ So a kit can hold a number that the panel cannot select. What the stock code doe
 
 In the `appA` checks, a number out of range becomes 0 (tone 1).
 
+**The switches of HC** [code; emulation]: eight `tbb` tables choose by its tone, at `0x6002386E`, `0x600239D8`, `0x6002449E`, `0x600244EA`, `0x60024684` (LEVEL), `0x600246E0`, `0x6002473C` (TUNE) and `0x60024798` (DECAY).
+Each has seven entries, a check `cmp #7`, and one padding byte that can serve an eighth tone. Tone 2 writes TUNE to `C027` (-1/3 to 1/3), DECAY to `C023` (0.99932 to 0.99967) and `C026` (0 to 4), LEVEL to `C022` (0 to 0.063).
+Stock levels at velocity 20 / 60 / 100 / 127, knobs in the middle [unit, 2026-12-28] (loudest 100 ms with K-weighting): tone 1 -43.7 / -43.1 / -36.8 / -30.5, tone 2 -50.2 / -44.6 / -38.3 / -33.1.
+
 **Correction after each kit load** [code; unit, 2026-12-27]: `FUN_6001AA9C` copies the kit into the working slot, then calls `FUN_60051098` (only caller, `0x6001AABA`). When Setup[5] is
 not 1, it compares the 11 tones with a second copy of the first table (`0x6007D618`, literal at `0x60051110`) and writes the default (tone 1) over each one above it, in the working slot
 only: the stored kit keeps the number. With the 7X7 it does nothing. On the owner's unit, BD and SD tone 8 were stored in the kit but tone 1 played after a power cycle.
@@ -2077,7 +2081,7 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
 - **Add-on region (`efx`, `fxcc`, `motion2`, `solo`, `fxfocus`; after v1.6).** `0x60290988`-`0x602A0987`
   (64 KB) above the 64 KB, with the RTOS pool start moved to `0x602A0988`. Its parts:
   `0x60290988` efx and fxcc (256 bytes), `0x60290A88` motion v2 (36 KB; its payload ends at
-  `0x60298F1D`), `0x60299A88` free (25472 bytes; `ADDON_FREE`), `0x6029FE08` the pad of the FM clave (64 bytes; `FMRS_IMAGE`), `0x6029FE48` the pads of the FM drums (64 bytes; `TONEPAD_IMAGE`), `0x6029FE88` USB MIDI timing (256 bytes; `USBMIDI_IMAGE`), `0x6029FF88` solo
+  `0x60298F1D`), `0x60299A88` free (24640 bytes; `ADDON_FREE`), `0x6029FAC8` the FM shaker (768 bytes; `FMHC_IMAGE`), `0x6029FDC8` the pads of the FM toms (64 bytes more than those of the clave; `FMTOM_IMAGE`), `0x6029FE08` the pad of the FM clave (64 bytes; `FMRS_IMAGE`), `0x6029FE48` the pads of the FM drums (64 bytes; `TONEPAD_IMAGE`), `0x6029FE88` USB MIDI timing (256 bytes; `USBMIDI_IMAGE`), `0x6029FF88` solo
   (1 KB; `SOLO_IMAGE`), `0x602A0388` FX focus (1 KB; `FXFOCUS_IMAGE`), `0x602A0788` free
   (512 bytes). Its patches have their own hook sites
   and are applied after any other build (`ADDON_IMAGE` in `tools/tr8patch.py`; DEVELOPING.md,

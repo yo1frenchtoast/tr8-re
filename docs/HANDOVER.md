@@ -50,6 +50,7 @@ Last update: 2026-12-28. Update it at the end of each piece of work (section 9).
 | FM hi-hats (`fmhh`, `fmrs-fmhh`), an experiment, issue #7 | `beta/fm-bd` (2026-12-28) | CH and OH pad 6 = our own DSP programs, CH cuts OH (FMHH.md, journal 6.47); in the public beta | Build 67 on the unit; sound, kit change and power cycle accepted by the owner | yesfuckingplease (FM), wtkdwc (issue #7); method by andrdobr666 (tr8-samples) |
 | FM cymbals (`fmcy`, and with `fmrs`, `fmhh`), an experiment, issue #7 | `beta/fm-bd` (2026-12-28) | CC pad 7, RC pad 9 = our own DSP programs (FMCY.md, journal 6.49); in the public beta | Build 68 on the unit; sound, kit change and power cycle accepted by the owner | yesfuckingplease (FM), wtkdwc (issue #7); method by andrdobr666 (tr8-samples) |
 | FM toms (`fmtom`, and with `fmrs`, `fmhh`, `fmcy`), an experiment, issue #7 | `beta/fm-bd` (2026-12-28) | LT, MT, HT pads 10 and 11 = toms, 12 and 13 = zaps, our own DSP programs (FMTOM.md, journal 6.53 and 6.55); in the public beta | Builds 70 and 71 on the owner's unit: levels, sound, kit change and power cycle pass; no unit with the 7X7 yet |
+| FM shaker (`fmhc`, and `fmbd-fmsd-fmhc`), an experiment, issue #7 | `beta/fm-bd` (2026-12-28) | HC pad 8 = our own DSP program (FMHC.md, journal 6.57); in the public beta | Build 73 on the owner's unit: levels, sound, kit change and power cycle pass; no unit with the 7X7 yet | h7g8yf7n6t-alt (shaker), yesfuckingplease (FM), wtkdwc (issue #7) |
 | Pads of your choice for the hidden delay types (`efx-pick` table) | `main` (v1.6; made on `beta/efx-pick`, then `beta/efx`) | Owner's idea (2026-12-06): the type of each DELAY pad 9-16 is chosen at build time. `efx_pick` = 8 bytes in the efx payload (32 bytes now, 200 with fxcc); `tables` in the patch spec and in `site/patches.json`; `--efx-pick` in the patcher; a list per pad under the cards in the flasher (EN/FR, kept in the browser). Effect sheets page (claude.ai, private) to collect the descriptions | Emulation (`emu_efx_pads.py --pick`, `site_check.mjs` with a table and two refusals); flasher seen in headless Firefox. Build 39 = `efx-fxcc-midimon --efx-pick 16,9,10,11,13,14,15,8` (pads 9 and 16 swapped) passed on the owner's unit 2026-12-11: table read by the monitor, pad values traced, pad 9 = type 16 and pad 16 = type 8 measured in the USB capture (EFX.md) | (owner) |
 | Solo (`solo`), issue #9 | `main` (v1.8, 2026-12-21) | Add-on: INST PLAY/REC, TAP + step 16 = SOLO mode, pads 1-11 solo, CLEAR + step 16 clears; on top of the stock mutes (docs/SOLO.md) | Builds 47, 48 and 49 passed on the unit | yesfuckingplease (issue #9) |
 | Steady timing over USB (`usbmidi`) | `main` (v1.11, 2026-12-27) | Add-on without a gesture: no 200 ms waits when nobody reads the USB MIDI (USBMIDI.md) | Build 58: timing passed on the unit; DAW clock, cable and DIN open | amplogik found the cause (tr8-bridge) |
@@ -123,10 +124,10 @@ Open requests:
 ## 3. Next steps, in order
 
 **FM drums (issue #7), 2026-12-28:**
-1. Requests of [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt) on issue #7 (2026-12-28): an FM or noise shaker (credit them if it is built). Their sine FM tom with sub bass and their zap are done (`fmtom`, 6.53 and 6.55).
+1. Requests of [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt) on issue #7 (2026-12-28): all done: the sine FM tom with sub bass and the zap (`fmtom`, 6.53 and 6.55), the shaker (`fmhc`, 6.57).
 2. A report from a unit with the 7X7, before a release. Think about a check of the tone numbers in every build, as proposed in tr8-samples pull request 1.
-3. On the owner's unit, not done yet: Roland's file over a kit with an FM tone; the sequencer's own weak and accented steps on RS, CH, OH, CC and RC.
-4. New sounds, if the owner wants them: the shaker (not studied), then a clap (HC, not studied).
+3. On the owner's unit, not done yet: Roland's file over a kit with an FM tone; the sequencer's own weak and accented steps on RS, HC, CH, OH, CC and RC.
+4. New sounds, if the owner wants them: a clap. HC has no simple place left (FMHC.md).
 5. The measuring scripts for the unit are not in the repository, only their method (DEVELOPING.md section 5, "Voices for the DSP").
 
 **Older items:**
@@ -1196,6 +1197,14 @@ is the cross-cutting summary, with what each failure teaches.
 - Asked by the owner. The six cards (17 patches in `site/patches.json`) are one, `fmdrums`: the code of `fmbd-fmsd` and `fmrs-fmhh-fmcy-fmtom` merged by `tools/build_site.py`. `tr8patch.BUNDLES` gives the same name to the
   command line, so `site_check.mjs` compares the two outputs. The single patches and their tests stay.
 - The card has the credits of the six features (`features` in `SHOWN`), each person and role once; `tests/check_credits.py` checks the role too.
+
+### 6.57 FM shaker on HC pad 8 (2026-12-28)
+
+- Request of [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt). Two models for the owner: A, a soft breath, and B, random grains. The owner chose B.
+- HC has two empty entries in its program tables and one padding byte in each of its eight switches, so an eighth tone needs no new table (FINDINGS section 10, "The switches of HC"). `patches/fmhc/`: 74 instructions.
+- **Pitfall, caught by the build script:** `.balign 16` moved the code by 8 bytes against its declared address.
+- Build 72: the sound agrees with the emulator, but 6 dB too quiet, and velocity 20 was 38 dB below velocity 127. The stock HC tones have 13 to 17 dB. Build 73: a new curve; level and velocities agree with the stock tones,
+  four minutes of play pass [unit] (FMHC.md, "Results on the unit"). The owner accepts the sound, the kit change and the power cycle: into the public beta. `fmdrums` holds the shaker too: 21 sounds on all eleven instruments.
 
 ## 7. External sources
 

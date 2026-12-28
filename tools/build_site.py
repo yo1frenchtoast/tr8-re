@@ -245,15 +245,15 @@ SHOWN["fxfocus"] = dict(group="addon", provides=["fxfocus"], status="tested", do
 # The FM drums (docs/FMDRUMS.md, issue #7): one mod for all of them. It is made of two patches, one for each processor (tr8patch.BUNDLES); "features" = the
 # features of tools/credits.py whose credits are on its card.
 SHOWN["fmdrums"] = dict(
-    group="addon", provides=["fmdrums"], features=["fmbd", "fmsd", "fmrs", "fmhh", "fmcy", "fmtom"], status="experimental", doc="docs/FMDRUMS.md",
+    group="addon", provides=["fmdrums"], features=["fmbd", "fmsd", "fmrs", "fmhh", "fmcy", "fmtom", "fmhc"], status="experimental", doc="docs/FMDRUMS.md",
     title={"en": "FM drums", "fr": "Sons FM"},
-    text={"en": "20 new sounds on ten instruments, calculated live by the TR-8's own sound chips. BD pad 8: FM bass drum, pad 9: industrial. SD pad 8: snare. "
-                "LT, MT and HT pad 10: sine tom with sub bass, 11: FM attack, 12: zap, 13: laser. RS pad 6: clave to bell. CH and OH pad 6: hi-hats. CC pad 7: crash. RC pad 9: ride. "
+    text={"en": "21 new sounds on the eleven instruments, calculated live by the TR-8's own sound chips. BD pad 8: FM bass drum, pad 9: industrial. SD pad 8: snare. "
+                "LT, MT and HT pad 10: sine tom with sub bass, 11: FM attack, 12: zap, 13: laser. RS pad 6: clave to bell. HC pad 8: shaker. CH and OH pad 6: hi-hats. CC pad 7: crash. RC pad 9: ride. "
                 "The knobs work as usual; ATTACK of the BD sets the amount of FM, SNAPPY of the SD the noise. All the original sounds stay. "
                 "Some sounds go lower and others start higher than the original ones: turn your speakers down first. "
                 "Experimental: they ran on one TR-8 only. If the sound stops or the unit hangs, start with step [1] held and flash Roland's file again.",
-          "fr": "20 nouveaux sons sur dix instruments, calculés en direct par les puces sonores de la TR-8. BD pad 8 : grosse caisse FM, pad 9 : industrielle. SD pad 8 : caisse claire. "
-                "LT, MT et HT pad 10 : tom sinus avec du sub, 11 : attaque FM, 12 : zap, 13 : laser. RS pad 6 : de la clave à la cloche. CH et OH pad 6 : charleys. CC pad 7 : crash. RC pad 9 : ride. "
+          "fr": "21 nouveaux sons sur les onze instruments, calculés en direct par les puces sonores de la TR-8. BD pad 8 : grosse caisse FM, pad 9 : industrielle. SD pad 8 : caisse claire. "
+                "LT, MT et HT pad 10 : tom sinus avec du sub, 11 : attaque FM, 12 : zap, 13 : laser. RS pad 6 : de la clave à la cloche. HC pad 8 : shaker. CH et OH pad 6 : charleys. CC pad 7 : crash. RC pad 9 : ride. "
                 "Les potards marchent comme d'habitude ; ATTACK de la BD règle la quantité de FM, SNAPPY de la SD le bruit. Tous les sons d'origine restent. "
                 "Certains sons descendent plus bas et d'autres partent plus haut que ceux d'origine : baissez d'abord vos enceintes. "
                 "Expérimental : ils n'ont tourné que sur une seule TR-8. Si le son s'arrête ou si la machine se bloque, allumez-la avec le pas [1] maintenu et reflashez le fichier de Roland."})
@@ -293,8 +293,8 @@ LINES = {
                 "Envoie une piste dans la reverb ou le delay tant que son bouton est maintenu"),
     "solo": ("live", "Hear only the instruments you choose",
              "N'entendre que les instruments choisis"),
-    "fmdrums": ("snd", "20 new sounds on ten instruments: drums, cymbals, sub toms and zaps",
-                "20 nouveaux sons sur dix instruments : caisses, cymbales, toms sub et zaps"),
+    "fmdrums": ("snd", "21 new sounds on all the instruments: drums, cymbals, toms, zaps, shaker",
+                "21 nouveaux sons, sur tous les instruments : caisses, cymbales, toms, zaps, shaker"),
     "usbmidi": ("live", "The pattern stays even when a computer is connected by USB",
                 "Le pattern reste régulier quand un ordinateur est branché en USB"),
 }

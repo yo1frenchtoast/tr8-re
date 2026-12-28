@@ -152,9 +152,9 @@ add-on (`--patch <build> --patch efx-fxcc`; group `"addon"` in `site/patches.jso
 moves the pool start to `0x602A0988`; when two patches of one build move it, `apply()` keeps the
 higher start (`POOL_SITE`), in either order (`tests/check_addon.py`). `efx` and `fxcc` use its
 first 256 bytes (`EFX_IMAGE`) and motion v2 the next 36 KB, up to `0x60299A87` (`MOTION2_IMAGE`).
-Then 25472 bytes are free (`ADDON_FREE`, `0x60299A88`-`0x6029FE07`), then come the pad of the FM clave (64 bytes, `FMRS_IMAGE`), the pads of the FM drums (64 bytes, `TONEPAD_IMAGE`), USB MIDI timing (256 bytes, `USBMIDI_IMAGE`), solo (1 KB,
+Then 24640 bytes are free (`ADDON_FREE`, `0x60299A88`-`0x6029FAC7`), then come the FM shaker (768 bytes, `FMHC_IMAGE`), the pads of the FM toms (64 bytes more, `FMTOM_IMAGE`), the pad of the FM clave (64 bytes, `FMRS_IMAGE`), the pads of the FM drums (64 bytes, `TONEPAD_IMAGE`), USB MIDI timing (256 bytes, `USBMIDI_IMAGE`), solo (1 KB,
 `SOLO_IMAGE`), FX focus (1 KB, `FXFOCUS_IMAGE`) and 512 free bytes. A new add-on takes its part from
-the top of `ADDON_FREE`, below the FM clave's part, so that motion v2 can still grow; lower the end of
+the top of `ADDON_FREE`, below the FM shaker's part, so that motion v2 can still grow; lower the end of
 `ADDON_FREE` in the same change.
 
 **The second processor.** LT, MT, HT, RS, CH, OH, CC and RC play on it, from its own image (`appB`). A patch that changes it has a `"b"` part in its spec, with its own payload, `sites`, `allowed`
@@ -471,6 +471,8 @@ the way to add a tone on the second processor is [andrdobr666](https://github.co
 | A lower limit on the level of a hit | weak steps 8 to 15 dB wrong | triggers 0.5, 4, 12.25 and 36.5 |
 | The velocity curve of another instrument (hi-hats and cymbals: 11 to 17 dB; RS: 38 dB) | weak hits much too quiet or too loud | measure the stock curve first |
 | The peak as a measure of loudness | 5 dB wrong for the snare | loudest 100 ms with K-weighting |
+| `.balign 16` in a payload whose region starts at a multiple of 8 | the linker moves the code by 8 bytes, but the payload keeps the old address | `patches/fmhc/build.py` compares the linked program and the record's address |
+| A draw that compares the noise with a limit | too many or no grains if the real noise is not as in the emulator | noise of half the size and of another shape |
 | Phase reset or a step in the envelope on a new hit | a click in a roll | hits every 60 to 125 ms with a long DECAY |
 
 **On the unit**

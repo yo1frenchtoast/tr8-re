@@ -58,7 +58,7 @@ export const TUTORIALS = {
     doc: "docs/FMDRUMS.md",
     en: {
       tab: "FM drums",
-      intro: "20 FM sounds that the TR-8's own sound chips calculate live, on new pads of ten instruments. HC has none.",
+      intro: "21 FM sounds that the TR-8's own sound chips calculate live, on new pads of the eleven instruments.",
       steps: [
         "Turn your speakers down for the first try. Press [[INST]] (DRUM SELECT), then an instrument button, then the pad of the sound: [[BD]] and pad [[8]] for the FM bass drum.",
         "Do the same for the other instruments: each one has its own choice. The table below has all the pads.",
@@ -73,6 +73,7 @@ export const TUTORIALS = {
         ["[[LT]], [[MT]], [[HT]], pad [[10]] or [[11]]", "Sine tom with sub bass, or the same with an FM attack"],
         ["[[LT]], [[MT]], [[HT]], pad [[12]] or [[13]]", "Zap, or laser: the same with FM"],
         ["[[RS]], pad [[6]]", "[[DECAY]] goes from a dry clave to a bell"],
+        ["[[HC]], pad [[8]]", "Shaker; [[TUNE]] sets the brightness"],
         ["[[CH]], [[OH]], pad [[6]]", "Closed and open hi-hat; CH cuts OH"],
         ["[[CC]], pad [[7]]", "Crash"],
         ["[[RC]], pad [[9]]", "Ride"],
@@ -88,7 +89,7 @@ export const TUTORIALS = {
     },
     fr: {
       tab: "Sons FM",
-      intro: "20 sons FM que les puces sonores de la TR-8 calculent en direct, sur de nouveaux pads de dix instruments. HC n'en a pas.",
+      intro: "21 sons FM que les puces sonores de la TR-8 calculent en direct, sur de nouveaux pads des onze instruments.",
       steps: [
         "Baissez vos enceintes pour le premier essai. Appuyez sur [[INST]] (DRUM SELECT), puis sur un bouton d'instrument, puis sur le pad du son : [[BD]] et le pad [[8]] pour la grosse caisse FM.",
         "Faites de même pour les autres instruments : chacun a son propre choix. Le tableau ci-dessous donne tous les pads.",
@@ -103,6 +104,7 @@ export const TUTORIALS = {
         ["[[LT]], [[MT]], [[HT]], pad [[10]] ou [[11]]", "Tom sinus avec du sub, ou le même avec une attaque FM"],
         ["[[LT]], [[MT]], [[HT]], pad [[12]] ou [[13]]", "Zap, ou laser : le même avec de la FM"],
         ["[[RS]], pad [[6]]", "[[DECAY]] va d'une clave sèche à une cloche"],
+        ["[[HC]], pad [[8]]", "Shaker ; [[TUNE]] règle la brillance"],
         ["[[CH]], [[OH]], pad [[6]]", "Charley fermé et ouvert ; CH coupe OH"],
         ["[[CC]], pad [[7]]", "Crash"],
         ["[[RC]], pad [[9]]", "Ride"],

@@ -1,11 +1,11 @@
 # The FM drums: overview and test record
 
-Twenty FM sounds on ten instruments, calculated live by the DSP of the TR-8, for [issue #7](https://github.com/yo1frenchtoast/tr8-re/issues/7).
+Twenty-one FM sounds on the eleven instruments, calculated live by the DSP of the TR-8, for [issue #7](https://github.com/yo1frenchtoast/tr8-re/issues/7).
 [**wtkdwc**](https://github.com/wtkdwc) asked for more drum engines, and [**yesfuckingplease**](https://github.com/yesfuckingplease) had the idea of an FM engine.
 [**cold-inferno**](https://github.com/cold-inferno) found the DSP programs in the firmware and told us how the sequencer triggers a voice.
 [**enorrmann**](https://github.com/enorrmann) documented the instruction set and wrote the assembler and the emulator
 ([roland-plugout-reveng](https://github.com/enorrmann/roland-plugout-reveng), MIT). **Andrei Dabrakou** ([**andrdobr666**](https://github.com/andrdobr666)) found how to
-add a tone on the second processor ([tr8-samples](https://github.com/andrdobr666/tr8-samples), MIT). [**h7g8yf7n6t-alt**](https://github.com/h7g8yf7n6t-alt) asked for the sine tom with sub bass and for the zap.
+add a tone on the second processor ([tr8-samples](https://github.com/andrdobr666/tr8-samples), MIT). [**h7g8yf7n6t-alt**](https://github.com/h7g8yf7n6t-alt) asked for the sine tom with sub bass, for the zap and for the shaker.
 
 **Status (2026-12-28): experimental, in the public beta** <https://yo1frenchtoast.github.io/tr8-re/beta/fm-bd/>, not in `main`. All run on one TR-8, the owner's, without the 7X7.
 
@@ -27,15 +27,14 @@ No stock tone is replaced. Choose a sound with INST, the instrument, the pad.
 | Toms, FM attack | LT, MT, HT 11 | `fmtom` | 9 | 111 (210) | [FMTOM.md](FMTOM.md) |
 | Zaps, sine | LT, MT, HT 12 | `fmtom` | 9 | 90 (210) | [FMTOM.md](FMTOM.md) |
 | Zaps, laser | LT, MT, HT 13 | `fmtom` | 9 | 111 (210) | [FMTOM.md](FMTOM.md) |
+| Shaker | HC 8 | `fmhc` | 2 | 74 (146) | [FMHC.md](FMHC.md) |
 
-HC has no FM sound.
-
-**Two places for a new tone.** BD and SD have complete stock tones that no pad selects: our program takes the place of one of them. The instruments of the second processor have none: a selector puts our
+**Two places for a new tone.** BD and SD have complete stock tones that no pad selects: our program takes the place of one of them. HC has an empty entry after its last tone, in each table. The instruments of the second processor have none: a selector puts our
 program record in the place of a stock tone's record, in RAM, while our tone is selected.
 
-**Which patches to combine.** Patches that share a hook or memory have one common patch: `fmbd-fmsd` for the main processor; for the second one, the names in the order `fmrs`, `fmhh`, `fmcy`, `fmtom`
+**Which patches to combine.** Patches that share a hook or memory have one common patch: `fmbd-fmsd`, or `fmbd-fmsd-fmhc` with the shaker, for the main processor; for the second one, the names in the order `fmrs`, `fmhh`, `fmcy`, `fmtom`
 (`fmrs-fmhh`, `fmhh-fmcy`, `fmrs-fmhh-fmcy`...). The web flasher has one mod, "FM drums", with all of them; on the command line that is
-`--patch fmdrums`, the same as `--patch fmbd-fmsd --patch fmrs-fmhh-fmcy-fmtom`. The single patches are on the command line only.
+`--patch fmdrums`, the same as `--patch fmbd-fmsd-fmhc --patch fmrs-fmhh-fmcy-fmtom`. The single patches are on the command line only.
 
 ## Test record
 
@@ -60,6 +59,8 @@ Each result has its table in the document of the sound. All on the owner's unit,
 | 69 | 2026-12-28 | toms on pads 10 and 11 | passes, but LT 4 dB too quiet, MT and HT 2.5 dB too loud |
 | 70 | 2026-12-28 | one velocity curve for the toms | passes, accepted |
 | 71 | 2026-12-28 | zaps on pads 12 and 13 | passes, accepted |
+| 72 | 2026-12-28 | shaker on HC pad 8 | passes, but 6 dB too quiet, and weak hits nearly silent |
+| 73 | 2026-12-28 | level and velocity curve of the shaker | passes, accepted |
 
 What each sound passed:
 
@@ -75,9 +76,9 @@ What each sound passed:
 | Roland's file flashed again over a kit with this tone | no | no | no | no | no | no |
 
 **Heaviest load tested** (build 68, four minutes): FM on BD (pad 9), RS, CH, OH, CC and RC, LT, MT and HT on tone 2, with knob changes, reverb, delay and scatter. The FM snare was not selected in this test.
-Build 69, four minutes: the same with the FM snare and the FM toms.
+Build 69, four minutes: the same with the FM snare and the FM toms. Build 73, four minutes: an FM sound on all eleven instruments.
 
-**In emulation:** `tests/run_all.sh`, 111 jobs, 0 failed (2026-12-28): each patch alone, the sets, and all of them with every other mod.
+**In emulation:** `tests/run_all.sh`, 121 jobs, 0 failed (2026-12-28): each patch alone, the sets, and all of them with every other mod.
 
 ### The 7X7 in emulation
 
@@ -99,7 +100,7 @@ Build 69, four minutes: the same with the FM snare and the FM toms.
 - **The 7X7.** The stock tables have more tones there. In emulation they work beside our sounds (above). No unit has confirmed it.
 - **The free time of each DSP core.** We only keep each voice shorter than the longest stock program of the same instrument.
 - **What a TR-8 with the 7X7 does in the case below, "Going back".** Known from the code only.
-- **The sequencer's own weak and accented steps** on RS, CH, OH, CC and RC: measured with MIDI notes only.
+- **The sequencer's own weak and accented steps** on RS, HC, CH, OH, CC and RC: measured with MIDI notes only.
 
 ## Going back
 
@@ -110,7 +111,7 @@ A kit keeps the number of the tone after a flash. **Before you flash a build wit
 | BD 8, BD 9, SD 8 | tone 1 | Roland's own hidden tone, a complete one |
 | RS 6, CH 6, OH 6, CC 7 | tone 1 | the kit load reads the next table: the program of another instrument |
 | LT, MT, HT 10 to 13 | tone 1 | the kit load reads the next table: a block of 8 bytes of data of one of the same tom's tones 1 to 4, not a program |
-| RC 9 | tone 1 | the kit load reads an empty address |
+| RC 9, HC 8 | tone 1 | the kit load reads an empty address |
 
 The last three rows are not tried on a unit. The sound can stop, or the unit can hang. andrdobr666 saw hangs with numbers above the tables (FINDINGS section 10, "Tone numbers"). To repair it: start with step [1] held, flash
 the build with the FM drums again, choose other tones in these kits, then flash the other file.

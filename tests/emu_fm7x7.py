@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The FM drums, the toms (docs/FMTOM.md) included, with the tones of the 7X7 (docs/FMDRUMS.md "The 7X7 in emulation"): both processors, against the stock image.
 
-  python3 tests/emu_fm7x7.py work/patched_X/appA.bin work/patched_X/appB.bin work/patched_stock/appA.bin work/patched_stock/appB.bin [fmbd-fmsd] [fmrs-fmhh-fmcy-fmtom]
+  python3 tests/emu_fm7x7.py work/patched_X/appA.bin work/patched_X/appB.bin work/patched_stock/appA.bin work/patched_stock/appB.bin [fmbd-fmsd-fmhc] [fmrs-fmhh-fmcy-fmtom]
 
 The last arguments are the FM patches in the build (none given: all). Setup[5] (1 = with the 7X7) is given to the stock functions; nothing changes it in an image. Each machine keeps its
 memory from one event to the next: the selectors of the second processor write in a table in RAM, so the order of the events counts.
@@ -15,9 +15,9 @@ import dspprogs
 BASE, RET = 0x60000000, 0x7000F000
 NAMES = "BD SD LT MT HT RS HC CH OH CC RC".split()
 LAST7 = 0x600614D0                                             # last tone of the panel with the 7X7, from 0
-FM = {"BD": {7: 2, 8: 2}, "SD": {7: 1}, "RS": {5: 2}, "CH": {5: 4}, "OH": {5: 4}, "CC": {6: 5}, "RC": {8: 0},
+FM = {"BD": {7: 2, 8: 2}, "SD": {7: 1}, "HC": {7: 1}, "RS": {5: 2}, "CH": {5: 4}, "OH": {5: 4}, "CC": {6: 5}, "RC": {8: 0},
       "LT": {9: 8, 10: 8, 11: 8, 12: 8}, "MT": {9: 8, 10: 8, 11: 8, 12: 8}, "HT": {9: 8, 10: 8, 11: 8, 12: 8}}   # our tone: the tone whose knobs it uses
-PARTS = {"fmbd": ["BD"], "fmsd": ["SD"], "fmrs": ["RS"], "fmhh": ["CH", "OH"], "fmcy": ["CC", "RC"], "fmtom": ["LT", "MT", "HT"]}
+PARTS = {"fmbd": ["BD"], "fmsd": ["SD"], "fmhc": ["HC"], "fmrs": ["RS"], "fmhh": ["CH", "OH"], "fmcy": ["CC", "RC"], "fmtom": ["LT", "MT", "HT"]}
 if len(sys.argv) > 5:
     FM = {n: FM[n] for a in sys.argv[5:] for p in a.split("-") for n in PARTS[p]}
 imgA, imgB, stockA, stockB = (open(p, "rb").read() for p in sys.argv[1:5])
@@ -121,7 +121,7 @@ for n, tones in FM.items():
         d = pairs[SIDE[n]][1]
         r = ours.get((n, t), 0)
         words = dspprogs.stream(d, w32(d, r + 8), w32(d, r + 4)) if valid(d, r) else []
-        trigger = spec[n][2] if n in spec else {"BD": 0xA100, "SD": 0xA101}[n]
+        trigger = spec[n][2] if n in spec else {"BD": 0xA100, "SD": 0xA101, "HC": 0xA102}[n]
         check(f"{n} {t + 1}: loads a complete program that reads the trigger of {n}", trigger in words)
         if n in spec:
             table, dsp, _ = spec[n]
@@ -150,7 +150,7 @@ for n in NAMES:
                 x, y = a.change(n, like(n, t), path), b.change(n, t, path)
                 count += 1
                 loaded += bool(y[1])
-                same = fields(a) == fields(b) or n in ("BD", "SD") and t in FM.get(n, ())    # BD and SD keep their own number, with the same knobs
+                same = fields(a) == fields(b) or not second and t in FM.get(n, ())    # BD, SD and HC keep their own number, with the same knobs
                 if x[0] is not True or y[0] is not True or y[2] != x[2] or y[1] != expected(n, x[1], t, ours) or not same:
                     bad.append((before + 1, after + 1, t + 1, path, x[0], y[0], [hex(r) for r in y[1]]))
     check(f"{n}: every order of its {len(TONES[n])} tones ({count} calls, {loaded} programs loaded), as stock except ours", (bad, loaded > 0), ([], True))
@@ -176,8 +176,8 @@ def kit_pair(a, b, second, kit):
     for i, n in enumerate(names):
         if kit[n] in FM.get(n, ()):
             want[fixed + i] = ours[n, kit[n]]
-            if not second:                                     # BD and SD: start values of our own tone number
-                want[fixed + len(names) + i] = w32(imgA, {"BD": 0x6008FCC0, "SD": 0x6008FD0C}[n] + 4 * kit[n])
+            if not second:                                     # BD, SD and HC: start values of our own tone number
+                want[fixed + len(names) + i] = w32(imgA, {"BD": 0x6008FCC0, "SD": 0x6008FD0C, "HC": 0x6008FD50}[n] + 4 * kit[n])
     if x[0] is not True or y[0] is not True or y[1] != want or fixed != (8 if second else 3):
         return kit, x[0], y[0], [hex(r) for r in y[1]], [hex(r) for r in want]
     d = b.image
@@ -191,7 +191,7 @@ for second in (False, True):
     check(f"kit load, {'second' if second else 'main'} processor: {len(kits)} kits that mix the tones of the 7X7 and the FM drums", bad[:2], [])
 
 # 4. A long session: kit loads, tone changes and knobs in any order, without a restart
-KNOBS = {"LT": range(0x53, 0x56), "MT": range(0x58, 0x5B), "HT": range(0x5D, 0x60), "BD": range(0x45, 0x4A), "SD": range(0x4C, 0x51), "RS": range(0x62, 0x65), "CH": range(0x6C, 0x6F), "OH": range(0x71, 0x74), "CC": range(0x76, 0x79), "RC": range(0x7B, 0x7E)}
+KNOBS = {"LT": range(0x53, 0x56), "MT": range(0x58, 0x5B), "HT": range(0x5D, 0x60), "BD": range(0x45, 0x4A), "SD": range(0x4C, 0x51), "HC": range(0x67, 0x6A), "RS": range(0x62, 0x65), "CH": range(0x6C, 0x6F), "OH": range(0x71, 0x74), "CC": range(0x76, 0x79), "RC": range(0x7B, 0x7E)}
 for second in (False, True):
     a, b = (Machine(d, second) for d in pairs[second])
     names, bad, n_events, ours_seen = [n for n in NAMES if SIDE[n] == second], [], [0, 0, 0], 0

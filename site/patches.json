@@ -15975,7 +15975,8 @@
     "fmrs",
     "fmhh",
     "fmcy",
-    "fmtom"
+    "fmtom",
+    "fmhc"
    ],
    "status": "experimental",
    "doc": "docs/FMDRUMS.md",
@@ -15984,8 +15985,8 @@
     "fr": "Sons FM"
    },
    "text": {
-    "en": "20 new sounds on ten instruments, calculated live by the TR-8's own sound chips. BD pad 8: FM bass drum, pad 9: industrial. SD pad 8: snare. LT, MT and HT pad 10: sine tom with sub bass, 11: FM attack, 12: zap, 13: laser. RS pad 6: clave to bell. CH and OH pad 6: hi-hats. CC pad 7: crash. RC pad 9: ride. The knobs work as usual; ATTACK of the BD sets the amount of FM, SNAPPY of the SD the noise. All the original sounds stay. Some sounds go lower and others start higher than the original ones: turn your speakers down first. Experimental: they ran on one TR-8 only. If the sound stops or the unit hangs, start with step [1] held and flash Roland's file again.",
-    "fr": "20 nouveaux sons sur dix instruments, calcul\u00e9s en direct par les puces sonores de la TR-8. BD pad 8 : grosse caisse FM, pad 9 : industrielle. SD pad 8 : caisse claire. LT, MT et HT pad 10 : tom sinus avec du sub, 11 : attaque FM, 12 : zap, 13 : laser. RS pad 6 : de la clave \u00e0 la cloche. CH et OH pad 6 : charleys. CC pad 7 : crash. RC pad 9 : ride. Les potards marchent comme d'habitude ; ATTACK de la BD r\u00e8gle la quantit\u00e9 de FM, SNAPPY de la SD le bruit. Tous les sons d'origine restent. Certains sons descendent plus bas et d'autres partent plus haut que ceux d'origine : baissez d'abord vos enceintes. Exp\u00e9rimental : ils n'ont tourn\u00e9 que sur une seule TR-8. Si le son s'arr\u00eate ou si la machine se bloque, allumez-la avec le pas [1] maintenu et reflashez le fichier de Roland."
+    "en": "21 new sounds on the eleven instruments, calculated live by the TR-8's own sound chips. BD pad 8: FM bass drum, pad 9: industrial. SD pad 8: snare. LT, MT and HT pad 10: sine tom with sub bass, 11: FM attack, 12: zap, 13: laser. RS pad 6: clave to bell. HC pad 8: shaker. CH and OH pad 6: hi-hats. CC pad 7: crash. RC pad 9: ride. The knobs work as usual; ATTACK of the BD sets the amount of FM, SNAPPY of the SD the noise. All the original sounds stay. Some sounds go lower and others start higher than the original ones: turn your speakers down first. Experimental: they ran on one TR-8 only. If the sound stops or the unit hangs, start with step [1] held and flash Roland's file again.",
+    "fr": "21 nouveaux sons sur les onze instruments, calcul\u00e9s en direct par les puces sonores de la TR-8. BD pad 8 : grosse caisse FM, pad 9 : industrielle. SD pad 8 : caisse claire. LT, MT et HT pad 10 : tom sinus avec du sub, 11 : attaque FM, 12 : zap, 13 : laser. RS pad 6 : de la clave \u00e0 la cloche. HC pad 8 : shaker. CH et OH pad 6 : charleys. CC pad 7 : crash. RC pad 9 : ride. Les potards marchent comme d'habitude ; ATTACK de la BD r\u00e8gle la quantit\u00e9 de FM, SNAPPY de la SD le bruit. Tous les sons d'origine restent. Certains sons descendent plus bas et d'autres partent plus haut que ceux d'origine : baissez d'abord vos enceintes. Exp\u00e9rimental : ils n'ont tourn\u00e9 que sur une seule TR-8. Si le son s'arr\u00eate ou si la machine se bloque, allumez-la avec le pas [1] maintenu et reflashez le fichier de Roland."
    },
    "credits": [
     {
@@ -16056,6 +16057,16 @@
      "role": {
       "en": "Request for a sine FM tom with sub bass, and for a zap, by",
       "fr": "Demande d'un tom FM en sinus avec du sub, et d'un zap, de"
+     }
+    },
+    {
+     "feature": "fmhc",
+     "doc": "docs/FMHC.md",
+     "name": "h7g8yf7n6t-alt",
+     "login": "h7g8yf7n6t-alt",
+     "role": {
+      "en": "Request for an FM shaker by",
+      "fr": "Demande d'un shaker FM de"
      }
     }
    ],
@@ -16271,6 +16282,132 @@
      }
     },
     {
+     "addr": 1611201864,
+     "orig": "00000000",
+     "repl": {
+      "bytes": "10fb2960"
+     }
+    },
+    {
+     "addr": 1611201900,
+     "orig": "00000000",
+     "repl": {
+      "bytes": "e4d70860"
+     }
+    },
+    {
+     "addr": 1610758250,
+     "orig": "072828d2",
+     "repl": {
+      "bytes": "082828d2"
+     }
+    },
+    {
+     "addr": 1610758612,
+     "orig": "072828d2",
+     "repl": {
+      "bytes": "082828d2"
+     }
+    },
+    {
+     "addr": 1610761370,
+     "orig": "072c7bd2",
+     "repl": {
+      "bytes": "082c7bd2"
+     }
+    },
+    {
+     "addr": 1610761446,
+     "orig": "072c35d2",
+     "repl": {
+      "bytes": "082c35d2"
+     }
+    },
+    {
+     "addr": 1610761856,
+     "orig": "072a28d2",
+     "repl": {
+      "bytes": "082a28d2"
+     }
+    },
+    {
+     "addr": 1610761948,
+     "orig": "072a28d2",
+     "repl": {
+      "bytes": "082a28d2"
+     }
+    },
+    {
+     "addr": 1610762040,
+     "orig": "072a28d2",
+     "repl": {
+      "bytes": "082a28d2"
+     }
+    },
+    {
+     "addr": 1610762132,
+     "orig": "072a28d2",
+     "repl": {
+      "bytes": "082a28d2"
+     }
+    },
+    {
+     "addr": 1610758262,
+     "orig": "181d2200",
+     "repl": {
+      "bytes": "181d2209"
+     }
+    },
+    {
+     "addr": 1610758624,
+     "orig": "181d2200",
+     "repl": {
+      "bytes": "181d2209"
+     }
+    },
+    {
+     "addr": 1610761382,
+     "orig": "aab1b800",
+     "repl": {
+      "bytes": "aab1b895"
+     }
+    },
+    {
+     "addr": 1610761458,
+     "orig": "20272e00",
+     "repl": {
+      "bytes": "20272e0b"
+     }
+    },
+    {
+     "addr": 1610761868,
+     "orig": "181d2200",
+     "repl": {
+      "bytes": "181d2209"
+     }
+    },
+    {
+     "addr": 1610761960,
+     "orig": "181d2200",
+     "repl": {
+      "bytes": "181d2209"
+     }
+    },
+    {
+     "addr": 1610762052,
+     "orig": "181d2200",
+     "repl": {
+      "bytes": "181d2209"
+     }
+    },
+    {
+     "addr": 1610762144,
+     "orig": "181d2200",
+     "repl": {
+      "bytes": "181d2209"
+     }
+    },
+    {
      "addr": 1610704904,
      "orig": "04f07ef9",
      "repl": "tone_last"
@@ -16334,8 +16471,8 @@
      1611187822
     ],
     [
-     1613364808,
-     1613364872
+     1613363912,
+     1613364680
     ],
     [
      1613364680,
@@ -16360,9 +16497,14 @@
      "data": "71ff063ae21fe00f01a11660e02f030c04094c011e273004050852b80000b204ae47e128e08f030c030c4b014e01e03f30440409cff75313f2440508ca2e0400030c83c04d01e0cf0c0c02091080030a030a003000b01084e08f030c030c4f015201e02f9204040800c201001084030a04090000b4083044030a5839003410c1e07f030c060816c03400d275018000b8030a8b4f0280d0f1e03f030c030854010300c734c4b4041b5101e09fd0b0030a030c00345301e0bfe05f030c040956010780f07d030844dd0500475544d5041b5301e0bf50d1030a030c00345501e0df304504099a99594210c1030a030c00345a01e06fb0650409daacfa2f84e5041b5501e0df90e1030a030c00345901e0efe02f030c030a5801004290a090a4030a04090000aa0a7055050842b00500b254fc54552fe0df030c03095701004810041080030a030900300030100eb02404090000006290a0030a041b0030e0ef0284030c59016001e02f90a0030a030a0042000090a4b065040942b0aa0ab2640508552f0600030cfc545f01e0efe01f030c040913c07a007014040948e1cc2c70240308cdcc01008624e04f030c04095c018537b0740308b81e07000045e4ce020ae0cf030c030c5b015e01e07fc0750308020a0200030ce7fe5d01e0ffd49e020a501e030902090030020a01050708d09e360072149a9999439a99194301040209b2150708992536007a149a99030848e107000174e7fe020ad79e020a501e030902090030020ac1050708d09e360072149a9999439a9919430104020905040209e01f030c030c4f0117c0e04f43140209701404090000003044040308030c000018c0e07f1004030902098045030c070408a1e08f70ff031a0100f800"
     },
     {
-     "section": ".tonepad",
-     "addr": 1613364808,
-     "data": "072c08d319b1012905d1072c00e0082c01d8204670477af553beddf8e8c0bcf1070f0ad38c2904d08d2906d1bcf1070f01e0bcf1080f00d870476ff5d3bd"
+     "section": ".fmhc",
+     "addr": 1613363912,
+     "data": "072c07d30a2905d80ca2525c944201d8204670477bf514b8ddf8e8c0bcf1070f0ad3a1f18c030a2b06d810b403a4e35c10bc9c4500d870476ff594bf080700000000070000000000003d0000f00100001cfb2960"
+    },
+    {
+     "section": ".dsp_hc",
+     "addr": 1613363996,
+     "data": "71ff063ae21fe00f02a11660e02f030c040915021e273074050852b80700b274ae47e128e0ff030c030c14021702e04f32440508662e0400020a6666030ce4ce1602e0cfd4ee020ab06d0409736891af90e5030a040900005062b065030c00001902e05f50d1030a04090030ab2f7055020a569f030c46d51802e0dfe02f030c04081b0201009204030a00c20000108410240309030a0048003090a030440409c286a707304d0409295c8f2210c1030a02090034030c024523c0e06f906d0309040900b0e330b0650409f8530c00b06d030cc91f26c0e07ff265050801000600040a46be0280b0e1030c179f1d02e03fc6340308041b0300e09fc4b4030a1a020034d0b0e0bf030c030c1c021f02e07fd0f1030a030a00340000d0f5f21407083c0036004c00d0f2020992050308cf2c07008174e0ff030c030c1e0227c0e01f7224070851233600de2385eb0209d200040981241122b02c040a0534cc24b0a0030ccdcc1402e06fb2150608662e160000306666e04f030c0308210204008144e4ce020ae0cf030c050820020400b245cdcccc28e4ce020ad49e020a501e030902090030020a01050708d09e360072149a9999439a9919430104020952550608004234009a9999190504020907040209e07f030c020922c004090704333b3004030c333309a1e08f70ff031a0100f800"
     },
     {
      "section": ".fmtom",
@@ -16371,8 +16513,8 @@
     }
    ],
    "symbols": {
-    "tone_last": 1613364809,
-    "tone_keep": 1613364835,
+    "tone_last": 1613363913,
+    "tone_keep": 1613363937,
     "tom_last": 1613364681,
     "tom_read": 1613364711
    },
@@ -16524,8 +16666,8 @@
    },
    "family": "snd",
    "short": {
-    "en": "20 new sounds on ten instruments: drums, cymbals, sub toms and zaps",
-    "fr": "20 nouveaux sons sur dix instruments : caisses, cymbales, toms sub et zaps"
+    "en": "21 new sounds on all the instruments: drums, cymbals, toms, zaps, shaker",
+    "fr": "21 nouveaux sons, sur tous les instruments : caisses, cymbales, toms, zaps, shaker"
    }
   },
   "usbmidi": {
