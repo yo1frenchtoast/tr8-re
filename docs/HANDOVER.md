@@ -1204,7 +1204,8 @@ is the cross-cutting summary, with what each failure teaches.
 - HC has two empty entries in its program tables and one padding byte in each of its eight switches, so an eighth tone needs no new table (FINDINGS section 10, "The switches of HC"). `patches/fmhc/`: 74 instructions.
 - **Pitfall, caught by the build script:** `.balign 16` moved the code by 8 bytes against its declared address.
 - Build 72: the sound agrees with the emulator, but 6 dB too quiet, and velocity 20 was 38 dB below velocity 127. The stock HC tones have 13 to 17 dB. Build 73: a new curve; level and velocities agree with the stock tones,
-  four minutes of play pass [unit] (FMHC.md, "Results on the unit"). The owner accepts the sound, the kit change and the power cycle: into the public beta. `fmdrums` holds the shaker too: 21 sounds on all eleven instruments.
+  four minutes of play pass [unit] (FMHC.md, "Results on the unit"). The owner accepts the sound, the kit change and the power cycle: into the public beta, announced on issue #7
+  (<https://github.com/yo1frenchtoast/tr8-re/issues/7#issuecomment-8160727779>). `fmdrums` holds the shaker too: 21 sounds on all eleven instruments.
 
 ## 7. External sources
 
