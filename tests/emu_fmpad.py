@@ -4,7 +4,7 @@
   python3 tests/emu_fmpad.py work/patched_fmbd_fmsd/appA.bin work/patched_stock/appA.bin [bd] [sd] [rs] [ch] [oh] [cc] [rc]
 
 bd, sd, rs, ch, oh, cc, rc: the drums in the build (none given: bd and sd). RS, CH, OH, CC and RC (docs/FMRS.md, docs/FMHH.md, docs/FMCY.md): the panel and the kit load only; their knobs are in tests/emu_fmrs.py and emu_fmhh.py. The firmware's own functions run in emulation."""
-import os, struct, sys
+import os, random, struct, sys
 from unicorn import (Uc, UcError, UC_ARCH_ARM, UC_MODE_THUMB, UC_MODE_MCLASS, UC_HOOK_CODE, UC_HOOK_MEM_WRITE)
 from unicorn.arm_const import *
 
@@ -83,8 +83,8 @@ for flag in (0, 1):
 # 2. After each kit load, power-on included, FUN_60051098 puts tones above the panel's limit back to tone 1 on a unit without the 7X7
 # (found on the unit, build 61). The parameter reads and writes are given here; everything else runs.
 def kept(image, flag, tone):
-    """The tones after a kit load, where the kit holds this tone for all 11 instruments."""
-    uc, tones = machine(image), [tone] * 11
+    """The tones after a kit load. tone: for all 11 instruments, or a list of 11."""
+    uc, tones = machine(image), list(tone) if isinstance(tone, (list, tuple)) else [tone] * 11
 
     def param(u, a, n, d):
         pid, r2 = u.reg_read(UC_ARM_REG_R1), u.reg_read(UC_ARM_REG_R2)
@@ -103,6 +103,12 @@ for flag in (0, 1):
     want = {t: [t if t in opened.get(i, ()) else v for i, v in enumerate(row)] for t, row in want.items()}
     check(f"{'with' if flag else 'without'} the 7X7: a kit load keeps {NAMES}, all other tones as stock",
           {t: kept(img, flag, t) for t in range(16)}, want)
+rng = random.Random(7)                                        # kits that mix the tones of the 7X7 and ours
+last7 = [w32(stock, 0x600614D0 + 4 * i) for i in range(11)]
+mixed = [[rng.choice(opened[i]) if i in opened and rng.random() < .5 else rng.randrange(n + 1) for i, n in enumerate(last7)] for _ in range(60)]
+check("with the 7X7: a kit load keeps every tone of 60 mixed kits", [k for k in mixed if kept(img, 1, k) != k], [])
+check("without the 7X7: the same kits keep ours, and the tones of the 7X7 become tone 1", [k for k in mixed if kept(img, 0, k) != [
+    t if t in opened.get(i, ()) else s for i, (t, s) in enumerate(zip(k, kept(stock, 0, k)))]], [])
 
 # 3. The knobs and the tone change write the same DSP registers as the stock tone whose knobs the drum uses.
 def writes(uc):

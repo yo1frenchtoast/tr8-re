@@ -70,9 +70,24 @@ What each sound passed:
 
 **In emulation:** `tests/run_all.sh`, 111 jobs, 0 failed (2026-12-28): each patch alone, the sets, and all of them with every other mod.
 
+### The 7X7 in emulation
+
+`tests/emu_fm7x7.py` and `tests/emu_fmpad.py`, on the build with every mod, against the stock image, with Setup[5] = 1 given to the stock functions [emulation, 2026-12-28]. All pass:
+
+| Test | Amount |
+|---|---|
+| The panel opens our pads and all pads of the 7X7, no other | all 16 pads of 11 instruments |
+| Tone changes, every tone after every other one, FM drums included | 11 instruments, 2,640 calls |
+| Kit load on each processor: kits that mix the tones of the 7X7 and the FM drums | 504 kits |
+| Kits, tone changes and knobs in any order, without a restart | 3,000 events on each processor |
+| The correction after a kit load keeps every tone of a mixed kit | 60 kits |
+
+"Pass" = the same program records and the same writes to the DSP as stock, with our program in the place of the tone whose knobs we use. Four builds with a deliberate error fail the test.
+**Not covered:** the sound, the DSP's time, the display, the storage of kits, and how the firmware sets Setup[5]. One object that SD tone 1 calls is replaced by an empty one, because the start of the firmware is not emulated.
+
 ## What is not known
 
-- **The 7X7.** The stock tables have more tones there. In emulation our pads open and the kit keeps them, with Setup[5] at both values. No unit has confirmed it.
+- **The 7X7.** The stock tables have more tones there. In emulation they work beside our sounds (above). No unit has confirmed it.
 - **The free time of each DSP core.** We only keep each voice shorter than the longest stock program of the same instrument.
 - **What a TR-8 with the 7X7 does in the case below, "Going back".** Known from the code only.
 - **The sequencer's own weak and accented steps** on RS, CH, OH, CC and RC: measured with MIDI notes only.

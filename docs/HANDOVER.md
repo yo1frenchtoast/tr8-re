@@ -1135,6 +1135,12 @@ is the cross-cutting summary, with what each failure teaches.
   reads past its tables (FINDINGS section 10, "Tone numbers") [code, emulation]. Corrected in the documents and in the flasher. **Lesson:** a sentence that is copied from one document to the next is not checked again.
 - Also corrected: the clave has 98 instructions, not 100; FEASIBILITY section F and FINDINGS section 13 still said that no FM had run on a unit or that no patch changes `appB`.
 
+### 6.51 The FM drums with the tones of the 7X7, in emulation (2026-12-28)
+
+- New `tests/emu_fm7x7.py`, in the job `addon-fmcy-full`; mixed kits added to `tests/emu_fmpad.py`. Results and limits: FMDRUMS.md, "The 7X7 in emulation". No fault found, so no patch changed.
+- The machines keep their memory between events, because our selectors write in a table in RAM: a stale record would show only after a certain order of kits and tones. Four broken builds fail.
+- The owner's unit has no 7X7. So a report from an owner of the 7X7 is still needed.
+
 ## 7. External sources
 
 - enorrmann, "roland-plugout-reveng" (SYSTEM-8, SYSTEM-1; MIT): the DSP's instruction set, an assembler,

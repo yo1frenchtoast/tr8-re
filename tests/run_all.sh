@@ -341,6 +341,7 @@ j_fmcy_full() {   # with every other mod, all the FM drums included
     build "work/TR8_UPD_$f.BIN" "work/patched_$f" --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2 --patch solo --patch fxfocus --patch usbmidi --patch fmbd-fmsd --patch fmrs-fmhh-fmcy
     printf '%-14s ' "every mod + all FM"; $PY tests/emu_fmhh.py "work/patched_$f/appB.bin" work/patched_stock/appB.bin fmrs-fmhh-fmcy | show
     printf '%-14s ' "  pads";          $PY tests/emu_fmpad.py "work/patched_$f/appA.bin" work/patched_stock/appA.bin bd sd rs ch oh cc rc | show
+    printf '%-14s ' "  tones of the 7X7"; $PY tests/emu_fm7x7.py "work/patched_$f/appA.bin" "work/patched_$f/appB.bin" work/patched_stock/appA.bin work/patched_stock/appB.bin | show
 }
 job addon-fmcy-full "fmcy fmrs fmhh addon" j_fmcy_full
 site_ref work/TR8_UPD_fmcy.BIN --patch fmcy
