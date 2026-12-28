@@ -471,49 +471,35 @@ function fxRelease() {
   ], 6);
 }
 
-// FM drums (docs/FMBD.md and docs/FMSD.md, "Use"): DRUM SELECT INST, BD or SD, the pad; the chosen tone's pad blinks. Then a beat.
+// FM drums (docs/FMDRUMS.md): DRUM SELECT INST, the instrument, the pad; the chosen tone's pad blinks. Then a beat with the BD.
 const TONE = (n) => set(OFF, n - 1, "B");
-function fmDrum(inst, tone, en, fr, beat, turns) {
-  const chosen = ["inst", inst], play = [...chosen, "start"], pads = TONE(tone);
+function fmDrums() {
+  const chosen = ["inst", "BD"], play = [...chosen, "start"], pads = TONE(8);
   const bar = (badge, knobs) => Array.from({ length: 16 }, (_, i) => ({
-    lit: play, pads, cursor: i, sound: beat(i) ? [inst] : [], knobs, ms: 150, ...(i === 0 ? { badge } : {}) }));
+    lit: play, pads, cursor: i, sound: i % 4 === 0 ? ["BD"] : [], knobs, ms: 150, ...(i === 0 ? { badge } : {}) }));
+  const turn = (knob, left, right) => step({ lit: play, pads, knobs: { [knob]: LEFT } },
+    [...bar(left, { [knob]: LEFT }), ...bar(right, { [knob]: RIGHT })], 18);
+  const pick = (inst, tone, en, fr) => [{ tap: [inst], lit: ["inst", inst], pads: TONE(1), ms: 700 },
+    { tap: [`pad${tone}`], lit: ["inst", inst], pads: TONE(tone), badge: both(`${inst} ${tone}: ${en}`, `${inst} ${tone} : ${fr}`), ms: 1600 }];
   return [
     step({}, [
       { tap: ["inst"], lit: ["inst"], ms: 1100 },
-      { tap: [inst], lit: chosen, pads: TONE(1), badge: both(`${inst} tone 1`, `Son ${inst} 1`), ms: 1300 },
-      { tap: [`pad${tone}`], pads, badge: both(`${inst} tone ${tone}: ${en}`, `Son ${inst} ${tone} : ${fr}`), ms: 2000 },
+      { tap: ["BD"], lit: chosen, pads: TONE(1), badge: both("BD tone 1", "Son BD 1"), ms: 1300 },
+      { tap: ["pad8"], lit: chosen, pads, badge: both("BD tone 8: FM bass drum", "Son BD 8 : grosse caisse FM"), ms: 2000 },
     ]),
+    step({ lit: chosen, pads }, [...pick("SD", 8, "snare", "caisse claire"), ...pick("LT", 10, "sub tom", "tom sub"), ...pick("HT", 12, "zap", "zap"),
+      ...pick("OH", 6, "open hi-hat", "charley ouvert")], 5),
+    step({ lit: chosen, pads }, [{ tap: ["start"], lit: play, ms: 300 }, ...bar(both("The FM drum plays", "La caisse FM joue"), {})], 2),
+    turn("bdattack", both("ATTACK left: a pure tone", "ATTACK à gauche : un son pur"), both("ATTACK right: the most FM", "ATTACK à droite : FM au maximum")),
+    turn("bdtune", both("TUNE left: low", "TUNE à gauche : grave"), both("TUNE right: high", "TUNE à droite : aigu")),
     step({ lit: chosen, pads }, [
-      { tap: ["start"], lit: play, ms: 300 }, ...bar(both("The FM drum plays", "La caisse FM joue"), {}),
-    ], beat(0) ? 2 : 6),
-    ...turns.map(([knob, left, right]) => step({ lit: play, pads, knobs: { [knob]: LEFT } },
-      [...bar(left, { [knob]: LEFT }), ...bar(right, { [knob]: RIGHT })], 18)),
-    step({ lit: chosen, pads }, [
-      { tap: ["pad1"], pads: TONE(1), badge: both(`${inst} tone 1 again`, `De nouveau le son ${inst} 1`), ms: 2000 },
+      { tap: ["pad1"], pads: TONE(1), badge: both("BD tone 1 again", "De nouveau le son BD 1"), ms: 2000 },
     ]),
   ];
 }
-const LOW_HIGH = [both("TUNE left: low", "TUNE à gauche : grave"), both("TUNE right: high", "TUNE à droite : aigu")];
 
 export const SCENES = {
-  fmbd: fmDrum("BD", 8, "the FM drum", "la caisse FM", (i) => i % 4 === 0, [
-    ["bdattack", both("ATTACK left: a pure tone", "ATTACK à gauche : un son pur"), both("ATTACK right: the most FM", "ATTACK à droite : FM au maximum")],
-    ["bdtune", ...LOW_HIGH]]),
-  fmsd: fmDrum("SD", 8, "the FM snare", "la caisse claire FM", (i) => i % 8 === 4, [
-    ["sdsnappy", both("SNAPPY left: the shell alone", "SNAPPY à gauche : le fût seul"), both("SNAPPY right: the most noise", "SNAPPY à droite : le plus de bruit")],
-    ["sdtune", ...LOW_HIGH]]),
-  fmrs: fmDrum("RS", 6, "the FM clave", "la clave FM", (i) => [0, 3, 6, 10, 12].includes(i), [
-    ["rsdecay", both("DECAY left: a dry clave", "DECAY à gauche : une clave sèche"), both("DECAY right: a bell", "DECAY à droite : une cloche")],
-    ["rstune", ...LOW_HIGH]]),
-  fmhh: fmDrum("OH", 6, "the FM open hi-hat", "le charley ouvert FM", (i) => i % 4 === 2, [
-    ["ohdecay", both("DECAY left: short", "DECAY à gauche : court"), both("DECAY right: long", "DECAY à droite : long")],
-    ["ohtune", ...LOW_HIGH]]),
-  fmcy: fmDrum("CC", 7, "the FM crash", "la crash FM", (i) => i === 0, [
-    ["ccdecay", both("DECAY left: short", "DECAY à gauche : court"), both("DECAY right: long", "DECAY à droite : long")],
-    ["cctune", ...LOW_HIGH]]),
-  fmtom: fmDrum("LT", 10, "the FM low tom", "le tom grave FM", (i) => [0, 6, 12].includes(i), [
-    ["ltdecay", both("DECAY left: short", "DECAY à gauche : court"), both("DECAY right: a long sub", "DECAY à droite : un long sub")],
-    ["lttune", ...LOW_HIGH]]),
+  fmdrums: fmDrums(),
   fxfocus: [fxStart(), fxHold(), fxBoth(), fxRelease()],
   solo: [soloStart(), soloMode(), soloChoose(), soloLeave(), soloClear()],
   chain: [makeBars(), recordBars(), makeB(), playSides(), watchBars(), otherPattern()],

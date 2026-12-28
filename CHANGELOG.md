@@ -68,6 +68,7 @@ Request by [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt) (issue #7). Same 
 
 ### Other changes
 
+- Web flasher: the FM drums are one mod, with one tutorial, instead of six. On the command line: `--patch fmdrums`; the single patches are still there.
 - MIDI monitor (developer tool): press and release the panel's buttons by MIDI ([docs/MIDIMON.md](docs/MIDIMON.md)). Unit: 2026-12-27.
 - Web flasher: on a beta page, the links to the documents open the beta's own branch.
 - FM drums: an overview with the test record ([docs/FMDRUMS.md](docs/FMDRUMS.md)), a guide to write a voice for the DSP ([docs/DEVELOPING.md](docs/DEVELOPING.md), section 5) and a check of the instruction forms

@@ -587,6 +587,9 @@ for _name in (n for n in ADDONS if n.endswith("fmtom")):
     PATCHES[_name] = _fm2("fmtom/payload" + _tail, _drums, "tom_last", "tom_read", FMTOM_B_IMAGE, "FM toms and zaps on LT, MT and HT pads 10 to 13" + (
         ", an experiment" if len(_drums) == 1 else ", with " + ", ".join({"fmrs": "FM clave", "fmhh": "FM hi-hats", "fmcy": "FM cymbals"}[d] for d in _drums[:-1])) + " (docs/FMTOM.md)", FMTOM_IMAGE)
 
+# One name for several patches: all the FM drums (docs/FMDRUMS.md). The web flasher offers only this one, as one mod.
+BUNDLES = {"fmdrums": ("fmbd-fmsd", "fmrs-fmhh-fmcy-fmtom")}
+
 # MIDI monitor, a research tool (patches/midimon/midimon.c, docs/MIDIMON.md): SysEx requests
 # F0 7D 54 38 ... read the unit's memory and its trace. The stock SysEx dispatcher's first call
 # (to FUN_60007F62) goes to the payload, which passes every other message on. Three trace hooks:
@@ -782,7 +785,7 @@ def apply_all_b(img, names):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("input", nargs="?"); ap.add_argument("output", nargs="?")
-    ap.add_argument("--patch", action="append", choices=sorted(PATCHES), help="default: motion")
+    ap.add_argument("--patch", action="append", choices=sorted([*PATCHES, *BUNDLES]), help="default: motion")
     ap.add_argument("--check", action="store_true", help="only verify the input file")
     ap.add_argument("--efx-pick", metavar="T9,...,T16",
                     help="efx: the delay types (0-16) of DELAY pads 9-16, default 8,9,10,11,13,14,15,16")
@@ -792,7 +795,10 @@ def main():
     if a.list:
         for name, spec in PATCHES.items():
             print(f"{name:14s} {spec['doc']}")
+        for name, parts in BUNDLES.items():
+            print(f"{name:14s} = {' + '.join(parts)}")
         return
+    names = [p for n in a.patch or ["motion"] for p in BUNDLES.get(n, (n,))]
     if not a.input: ap.error("input file required")
     img = open(a.input, "rb").read()
     check_container(img)
@@ -806,10 +812,10 @@ def main():
             tables["efx-pick"] = [int(v) for v in a.efx_pick.split(",")]
         except ValueError:
             ap.error("--efx-pick: comma-separated numbers")
-        if not any("efx-pick" in PATCHES[n].get("tables", {}) for n in a.patch or ["motion"]):
+        if not any("efx-pick" in PATCHES[n].get("tables", {}) for n in names):
             ap.error("--efx-pick needs a patch with the hidden delay types (efx)")
-    app = apply_all(app, a.patch or ["motion"], tables)
-    app_b = apply_all_b(img, a.patch or ["motion"])
+    app = apply_all(app, names, tables)
+    app_b = apply_all_b(img, names)
     tr8fw.pack(img, "appA", bytes(app), a.output)
     if app_b is not None:
         tr8fw.pack(open(a.output, "rb").read(), "appB", bytes(app_b), a.output)

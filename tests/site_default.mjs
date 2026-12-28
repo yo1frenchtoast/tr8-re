@@ -88,7 +88,7 @@ for (const lang of ["en", "fr"]) {
 // The conflict logic, also on a v1.6-like list, where the hidden types and the effects by CC combine with nothing else.
 // The message names the mod that does not combine, not the others (owner's report, 2026-12-12).
 // Only the mods of v1.6: a later one would change which mods combine with less than half of the others.
-const LATER = ["motion2", "solo", "fxfocus", "usbmidi", "fmbd", "fmsd", "fmrs", "fmhh", "fmcy", "fmtom"];
+const LATER = ["motion2", "solo", "fxfocus", "usbmidi", "fmdrums"];
 const v16 = { ...manifest, patches: Object.fromEntries(Object.entries(manifest.patches)
   .filter(([, p]) => !p.provides.some((f) => LATER.includes(f)))
   .map(([n, p]) => [n, p.group === "addon" ? { ...p, group: "cave" } : p])) };

@@ -22,41 +22,12 @@ for (const [mod, scene] of Object.entries(SCENES)) {
   expect(`${mod}: every step has its still frame`, scene.every((s) => s.frames[s.still] && s.frames.every((f) => f.ms > 0)));
 }
 
-// FM bass drum (docs/FMBD.md): the tone is chosen with INST, BD, pad 8, and only BD plays
-const fm = SCENES.fmbd;
-expect("fmbd: INST, BD, pad 8 in this order", fm[0].frames.flatMap((f) => f.tap).join() === "inst,BD,pad8");
-expect("fmbd: only BD plays, with tone 8 selected",
+// FM drums (docs/FMDRUMS.md): INST, BD, pad 8; then the pads of other instruments; only the BD plays, with tone 8 selected
+const fm = SCENES.fmdrums;
+expect("fmdrums: INST, BD, pad 8 in this order", fm[0].frames.flatMap((f) => f.tap).join() === "inst,BD,pad8");
+expect("fmdrums: the pads of the other instruments", fm[1].frames.flatMap((f) => f.tap).join() === "SD,pad8,LT,pad10,HT,pad12,OH,pad6");
+expect("fmdrums: only BD plays, with tone 8 selected",
        fm.every((s) => s.frames.every((f) => !f.sound.length || (f.sound.join() === "BD" && f.pads[7] === "B"))));
-
-// FM snare drum (docs/FMSD.md): the tone is chosen with INST, SD, pad 8, and only SD plays
-const fs = SCENES.fmsd;
-expect("fmsd: INST, SD, pad 8 in this order", fs[0].frames.flatMap((f) => f.tap).join() === "inst,SD,pad8");
-expect("fmsd: only SD plays, with tone 8 selected",
-       fs.every((s) => s.frames.every((f) => !f.sound.length || (f.sound.join() === "SD" && f.pads[7] === "B"))));
-
-// FM clave and bell (docs/FMRS.md): the tone is chosen with INST, RS, pad 6, and only RS plays
-const fr = SCENES.fmrs;
-expect("fmrs: INST, RS, pad 6 in this order", fr[0].frames.flatMap((f) => f.tap).join() === "inst,RS,pad6");
-expect("fmrs: only RS plays, with tone 6 selected",
-       fr.every((s) => s.frames.every((f) => !f.sound.length || (f.sound.join() === "RS" && f.pads[5] === "B"))));
-
-// FM hi-hats (docs/FMHH.md): the scene shows OH, chosen with INST, OH, pad 6
-const fh = SCENES.fmhh;
-expect("fmhh: INST, OH, pad 6 in this order", fh[0].frames.flatMap((f) => f.tap).join() === "inst,OH,pad6");
-expect("fmhh: only OH plays, with tone 6 selected",
-       fh.every((s) => s.frames.every((f) => !f.sound.length || (f.sound.join() === "OH" && f.pads[5] === "B"))));
-
-// FM cymbals (docs/FMCY.md): the scene shows CC, chosen with INST, CC, pad 7
-const fc = SCENES.fmcy;
-expect("fmcy: INST, CC, pad 7 in this order", fc[0].frames.flatMap((f) => f.tap).join() === "inst,CC,pad7");
-expect("fmcy: only CC plays, with tone 7 selected",
-       fc.every((s) => s.frames.every((f) => !f.sound.length || (f.sound.join() === "CC" && f.pads[6] === "B"))));
-
-// FM toms (docs/FMTOM.md): the scene shows LT, chosen with INST, LT, pad 10
-const ft = SCENES.fmtom;
-expect("fmtom: INST, LT, pad 10 in this order", ft[0].frames.flatMap((f) => f.tap).join() === "inst,LT,pad10");
-expect("fmtom: only LT plays, with tone 10 selected",
-       ft.every((s) => s.frames.every((f) => !f.sound.length || (f.sound.join() === "LT" && f.pads[9] === "B"))));
 
 // The gestures of the conditional trigs (docs/COND.md "Use")
 const cond = SCENES.cond;

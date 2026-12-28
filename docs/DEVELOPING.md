@@ -497,7 +497,8 @@ the way to add a tone on the second processor is [andrdobr666](https://github.co
 6. Before a pull request, read section 7 (if the patch stores data), the pitfalls in section 5
    and [CLAUDE.md](../CLAUDE.md) "Review criteria": a review checks the same list.
 7. Flash, test, record the result.
-8. To offer it on the web flasher, add it to `SHOWN` in `tools/build_site.py`, and its line in the
+8. To offer it on the web flasher, add it to `SHOWN` in `tools/build_site.py` (several patches as one mod: `BUNDLES` in
+   `tools/tr8patch.py`, and `features` in `SHOWN` so that the card has all their credits), and its line in the
    list (family and one short sentence, EN and FR) to `LINES`, run
    `python3 -I tools/build_site.py`, then `node tools/site_pages.mjs`, and commit `site/`. The second
    one writes what search engines read: the head and the static list of `site/index.html`, the

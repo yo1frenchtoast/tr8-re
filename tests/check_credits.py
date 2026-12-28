@@ -32,7 +32,7 @@ for c in CREDITS:
     expect(f"{who}: introduction of {c['doc']}", link in read(c["doc"]).split("\n## ", 1)[0])
     expect(f"{who}: CHANGELOG", link in changelog)
     expect(f"{who}: web flasher card of {c['feature']}",
-           any(p["provides"] == [c["feature"]] and who in [x["login"] for x in p.get("credits", [])]
+           any(c["feature"] in p.get("features", p["provides"]) and (who, c["role"]) in [(x["login"], x["role"]) for x in p.get("credits", [])]
                for p in cards))
 expect("web flasher: the page draws the credits", "p.credits" in read("site/app.js")
        and 'class="mod-credit"' in read("site/index.html"))
@@ -40,7 +40,7 @@ expect("web flasher: the page draws the credits", "p.credits" in read("site/app.
 for page in ("site/index.html", "site/fr/index.html"):   # the list that is there without JavaScript
     html = read(page)
     for c in CREDITS:
-        if any(p["provides"] == [c["feature"]] for p in cards):
+        if any(c["feature"] in p.get("features", p["provides"]) for p in cards):
             expect(f"{c['login']}: {page} without JavaScript", f'href="https://github.com/{c["login"]}"' in html)
 
 print("FAILED" if fails else "ALL PASS")

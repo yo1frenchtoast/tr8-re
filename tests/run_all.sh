@@ -252,7 +252,6 @@ j_fmbd() {
     also "pad 8" emu_fmpad.py work/patched_fmbd/appA.bin work/patched_stock/appA.bin bd
 }
 job fmbd          "fmbd"             j_fmbd
-site_ref work/TR8_UPD_fmbd.BIN --patch fmbd
 j_fmbd_full() {   # with every other mod: the program and its record stay as they are alone
     local f=poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2__solo__fxfocus__fmbd
     build "work/TR8_UPD_$f.BIN" "work/patched_$f" --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2 --patch solo --patch fxfocus --patch fmbd
@@ -261,7 +260,6 @@ j_fmbd_full() {   # with every other mod: the program and its record stay as the
     printf '%-14s ' "  fxfocus";        $PY tests/emu_fxfocus.py "work/patched_$f/appA.bin" | show
 }
 job addon-fmbd-full "fmbd addon"      j_fmbd_full
-site_ref work/TR8_UPD_poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2__solo__fxfocus__fmbd.BIN --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2 --patch solo --patch fxfocus --patch fmbd
 j_fmbd_midimon() {
     run fmbd-midimon patched_fmbd_midimon emu_midimon.py
     also fmbd emu_fmbd.py work/patched_fmbd_midimon/appA.bin
@@ -281,9 +279,7 @@ j_fmsd_full() {   # with every other mod, the FM bass drum included
     printf '%-14s ' "  pad 8";          $PY tests/emu_fmpad.py "work/patched_$f/appA.bin" work/patched_stock/appA.bin | show
 }
 job addon-fmsd-full "fmsd addon"      j_fmsd_full
-site_ref work/TR8_UPD_fmsd.BIN --patch fmsd
 site_ref work/TR8_UPD_usbmidi.BIN --patch usbmidi
-site_ref work/TR8_UPD_poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2__solo__fxfocus__usbmidi__fmbd_fmsd.BIN --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2 --patch solo --patch fxfocus --patch usbmidi --patch fmbd-fmsd
 j_fmsd_midimon() {
     run fmsd-midimon patched_fmsd_midimon emu_midimon.py
     also fmsd emu_fmsd.py work/patched_fmsd_midimon/appA.bin
@@ -314,9 +310,6 @@ j_fmhh_full() {   # with every other mod, all the FM drums included
     printf '%-14s ' "  pads";          $PY tests/emu_fmpad.py "work/patched_$f/appA.bin" work/patched_stock/appA.bin bd sd rs ch oh | show
 }
 job addon-fmhh-full "fmrs fmhh addon"  j_fmhh_full
-site_ref work/TR8_UPD_fmrs.BIN --patch fmrs
-site_ref work/TR8_UPD_fmhh.BIN --patch fmhh
-site_ref work/TR8_UPD_poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2__solo__fxfocus__usbmidi__fmbd_fmsd__fmrs_fmhh.BIN --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2 --patch solo --patch fxfocus --patch usbmidi --patch fmbd-fmsd --patch fmrs-fmhh
 j_fmhh_midimon() {
     run fmrs-fmhh-midimon patched_fmrs_fmhh_midimon emu_midimon.py
     also fmhh emu_fmhh.py work/patched_fmrs_fmhh_midimon/appB.bin work/patched_stock/appB.bin fmrs-fmhh
@@ -344,9 +337,6 @@ j_fmcy_full() {   # with every other mod, all the FM drums included
     printf '%-14s ' "  tones of the 7X7"; $PY tests/emu_fm7x7.py "work/patched_$f/appA.bin" "work/patched_$f/appB.bin" work/patched_stock/appA.bin work/patched_stock/appB.bin fmbd-fmsd fmrs-fmhh-fmcy | show
 }
 job addon-fmcy-full "fmcy fmrs fmhh addon" j_fmcy_full
-site_ref work/TR8_UPD_fmcy.BIN --patch fmcy
-site_ref work/TR8_UPD_fmhh_fmcy.BIN --patch fmhh-fmcy
-site_ref work/TR8_UPD_poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2__solo__fxfocus__usbmidi__fmbd_fmsd__fmrs_fmhh_fmcy.BIN --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2 --patch solo --patch fxfocus --patch usbmidi --patch fmbd-fmsd --patch fmrs-fmhh-fmcy
 j_fmtom() {       # the FM toms with $1 = the other FM drums of the second processor (- between them), then the instruments of that patch
     local p=${1:+$1-}fmtom; shift
     local d=patched_${p//-/_}
@@ -372,9 +362,8 @@ j_fmtom_full() {  # with every other mod, all the FM drums included
     printf '%-14s ' "  pads";          $PY tests/emu_fmpad.py "work/patched_$f/appA.bin" work/patched_stock/appA.bin bd sd rs ch oh cc rc lt mt ht | show
 }
 job addon-fmtom-full   "fmtom fmcy fmrs fmhh addon" j_fmtom_full
-site_ref work/TR8_UPD_fmtom.BIN --patch fmtom
-site_ref work/TR8_UPD_fmhh_fmtom.BIN --patch fmhh-fmtom
-site_ref work/TR8_UPD_poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2__solo__fxfocus__usbmidi__fmbd_fmsd__fmrs_fmhh_fmcy_fmtom.BIN --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2 --patch solo --patch fxfocus --patch usbmidi --patch fmbd-fmsd --patch fmrs-fmhh-fmcy-fmtom
+site_ref work/TR8_UPD_fmdrums.BIN --patch fmdrums      # the flasher has all the FM drums as one mod
+site_ref work/TR8_UPD_poly_chain_cond_kitlink_kitlock__efx_fxcc__motion2__solo__fxfocus__usbmidi__fmdrums.BIN --patch poly-chain-cond-kitlink-kitlock --patch efx-fxcc --patch motion2 --patch solo --patch fxfocus --patch usbmidi --patch fmdrums
 j_fmtom_midimon() {
     run fmrs-fmhh-fmcy-fmtom-midimon patched_fmrs_fmhh_fmcy_fmtom_midimon emu_midimon.py
     also toms emu_fm7x7.py work/patched_fmrs_fmhh_fmcy_fmtom_midimon/appA.bin work/patched_fmrs_fmhh_fmcy_fmtom_midimon/appB.bin work/patched_stock/appA.bin work/patched_stock/appB.bin fmrs-fmhh-fmcy-fmtom

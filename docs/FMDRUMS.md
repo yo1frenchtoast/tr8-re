@@ -34,7 +34,8 @@ HC has no FM sound.
 program record in the place of a stock tone's record, in RAM, while our tone is selected.
 
 **Which patches to combine.** Patches that share a hook or memory have one common patch: `fmbd-fmsd` for the main processor; for the second one, the names in the order `fmrs`, `fmhh`, `fmcy`, `fmtom`
-(`fmrs-fmhh`, `fmhh-fmcy`, `fmrs-fmhh-fmcy`...). The flasher chooses the right one. Everything: `--patch fmbd-fmsd --patch fmrs-fmhh-fmcy-fmtom`.
+(`fmrs-fmhh`, `fmhh-fmcy`, `fmrs-fmhh-fmcy`...). The web flasher has one mod, "FM drums", with all of them; on the command line that is
+`--patch fmdrums`, the same as `--patch fmbd-fmsd --patch fmrs-fmhh-fmcy-fmtom`. The single patches are on the command line only.
 
 ## Test record
 

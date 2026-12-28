@@ -1191,6 +1191,12 @@ is the cross-cutting summary, with what each failure teaches.
 - **Pitfall:** in the first measurement the toms went silent. Not the build: the script pressed pads 1 to 16, and pad 16 in INST steps a stored value that switches the sound off at 2 (FINDINGS section 10, "Pad 16 in INST").
   The earlier tests did the same press and left the value 1 or 2 on the toms of kit 8 and 1 on BD and SD of kit 1. The toms of kit 8 are at 0 again (the factory value is -1).
 
+### 6.56 The FM drums as one mod in the flasher (2026-12-28)
+
+- Asked by the owner. The six cards (17 patches in `site/patches.json`) are one, `fmdrums`: the code of `fmbd-fmsd` and `fmrs-fmhh-fmcy-fmtom` merged by `tools/build_site.py`. `tr8patch.BUNDLES` gives the same name to the
+  command line, so `site_check.mjs` compares the two outputs. The single patches and their tests stay.
+- The card has the credits of the six features (`features` in `SHOWN`), each person and role once; `tests/check_credits.py` checks the role too.
+
 ## 7. External sources
 
 - enorrmann, "roland-plugout-reveng" (SYSTEM-8, SYSTEM-1; MIT): the DSP's instruction set, an assembler,

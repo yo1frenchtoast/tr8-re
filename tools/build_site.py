@@ -242,74 +242,21 @@ SHOWN["fxfocus"] = dict(group="addon", provides=["fxfocus"], status="tested", do
                                     "plusieurs boutons pour plusieurs pistes. Les autres pistes gardent leurs pas "
                                     "d'effet programmés."})
 
-# FM bass drum and FM snare drum (docs/FMBD.md, docs/FMSD.md, issue #7): DSP programs on BD pads 8 and 9 and SD pad 8, in the place of tones that no pad selects.
-# Add-ons; the two share the code that opens the pad, so fmbd-fmsd is a patch too.
-_FM_END = {"en": "All the original sounds stay. Experimental: the sound ran on one TR-8 only. If the sound stops or the unit hangs, start with step [1] held and flash Roland's file again.",
-           "fr": "Tous les sons d'origine restent. Expérimental : le son n'a tourné que sur une seule TR-8. Si le son s'arrête ou si la machine se bloque, allumez-la avec le pas [1] maintenu et reflashez le fichier de Roland."}
-_FMBD_TEXT = {"en": "BD pad 8 selects a two-operator FM bass drum, calculated live by the TR-8's sound chip. ATTACK sets the amount of FM, TUNE the "
-                    "pitch, DECAY the length. BD pad 9 selects a hard, industrial one with the same knobs. ",
-              "fr": "Le pad 8 de la BD choisit une grosse caisse FM à deux opérateurs, calculée en direct par la puce sonore de la TR-8. ATTACK règle la "
-                    "quantité de FM, TUNE la hauteur, DECAY la longueur. Le pad 9 en choisit une version dure, industrielle, avec les mêmes potards. "}
-_FMSD_TEXT = {"en": "SD pad 8 selects an FM snare drum, calculated live by the TR-8's sound chip. TUNE sets the pitch, SNAPPY the noise, DECAY the length. ",
-              "fr": "Le pad 8 de la SD choisit une caisse claire FM, calculée en direct par la puce sonore de la TR-8. TUNE règle la hauteur, SNAPPY le "
-                    "bruit, DECAY la longueur. "}
-SHOWN["fmbd"] = dict(group="addon", provides=["fmbd"], status="experimental", doc="docs/FMBD.md",
-                     title={"en": "FM bass drum", "fr": "Grosse caisse FM"}, text={k: _FMBD_TEXT[k] + _FM_END[k] for k in _FM_END})
-SHOWN["fmsd"] = dict(group="addon", provides=["fmsd"], status="experimental", doc="docs/FMSD.md",
-                     title={"en": "FM snare drum", "fr": "Caisse claire FM"}, text={k: _FMSD_TEXT[k] + _FM_END[k] for k in _FM_END})
-SHOWN["fmbd-fmsd"] = dict(group="addon", provides=["fmbd", "fmsd"], status="experimental", doc="docs/FMSD.md",
-                          title={"en": "FM bass drum + FM snare drum", "fr": "Grosse caisse FM + caisse claire FM"},
-                          text={k: _FMBD_TEXT[k] + _FMSD_TEXT[k] + _FM_END[k] for k in _FM_END})
-
-# FM clave and bell (docs/FMRS.md, issue #7): a sixth tone for RS, which plays on the second processor. Its own code, so it combines with the two above.
-SHOWN["fmrs"] = dict(group="addon", provides=["fmrs"], status="experimental", doc="docs/FMRS.md",
-                     title={"en": "FM clave and bell", "fr": "Clave et cloche FM"},
-                     text={"en": "RS pad 6 selects an FM percussion, calculated live by the TR-8's second sound chip. DECAY goes from a dry clave to a bell, "
-                                 "TUNE sets the pitch. All the original sounds stay. Experimental: it ran on one TR-8 only. If the sound stops or the unit "
-                                 "hangs, start with step [1] held and flash Roland's file again.",
-                           "fr": "Le pad 6 du RS choisit une percussion FM, calculée en direct par la seconde puce sonore de la TR-8. DECAY va d'une clave sèche à "
-                                 "une cloche, TUNE règle la hauteur. Tous les sons d'origine restent. Expérimental : elle n'a tourné que sur une seule TR-8. Si le son "
-                                 "s'arrête ou si la machine se bloque, allumez-la avec le pas [1] maintenu et reflashez le fichier de Roland."})
-
-# FM hi-hats (docs/FMHH.md, issue #7): a sixth tone for CH and OH. They share hook sites and memory with fmrs, so fmrs-fmhh is a patch too.
-_FMHH_TEXT = {"en": "CH pad 6 and OH pad 6 select a closed and an open FM hi-hat, calculated live by the TR-8's second sound chip. They have the same metallic sound, and "
-                    "CH cuts OH. TUNE sets the pitch, DECAY the length. All the original sounds stay. ",
-              "fr": "Le pad 6 de CH et le pad 6 de OH choisissent un charley FM fermé et un charley FM ouvert, calculés en direct par la seconde puce sonore de la TR-8. Ils ont "
-                    "le même son métallique, et CH coupe OH. TUNE règle la hauteur, DECAY la longueur. Tous les sons d'origine restent. "}
-_FMHH_END = {"en": "Experimental: they ran on one TR-8 only. If the sound stops or the unit hangs, start with step [1] held and flash Roland's file again.",
-             "fr": "Expérimental : ils n'ont tourné que sur une seule TR-8. Si le son s'arrête ou si la machine se bloque, allumez-la avec le pas [1] maintenu et reflashez le fichier de Roland."}
-SHOWN["fmhh"] = dict(group="addon", provides=["fmhh"], status="experimental", doc="docs/FMHH.md",
-                     title={"en": "FM hi-hats", "fr": "Charleys FM"}, text={k: _FMHH_TEXT[k] + _FMHH_END[k] for k in _FMHH_END})
-SHOWN["fmrs-fmhh"] = dict(group="addon", provides=["fmrs", "fmhh"], status="experimental", doc="docs/FMHH.md",
-                          title={"en": "FM clave and bell + FM hi-hats", "fr": "Clave et cloche FM + charleys FM"},
-                          text={"en": "RS pad 6 selects an FM clave and bell. " + _FMHH_TEXT["en"] + _FMHH_END["en"],
-                                "fr": "Le pad 6 du RS choisit une clave et cloche FM. " + _FMHH_TEXT["fr"] + _FMHH_END["fr"]})
-
-# FM cymbals (docs/FMCY.md, issue #7): CC tone 7 and RC tone 9. They share hook sites and memory with fmrs and fmhh, so each set is a patch.
-_FMCY_TEXT = {"en": "CC pad 7 selects an FM crash and RC pad 9 an FM ride, calculated live by the TR-8's second sound chip. The crash starts bright and ends darker; the ride has a "
-                    "short ping on a metallic ring. TUNE sets the pitch, DECAY the length. All the original sounds stay. ",
-              "fr": "Le pad 7 de CC choisit une crash FM et le pad 9 de RC une ride FM, calculées en direct par la seconde puce sonore de la TR-8. La crash commence brillante et finit "
-                    "plus sombre ; la ride a un ping court sur un fond métallique. TUNE règle la hauteur, DECAY la longueur. Tous les sons d'origine restent. "}
-_FMCY_END = {"en": "Experimental: they ran on one TR-8 only. If the sound stops or the unit hangs, start with step [1] held and flash Roland's file again.",
-             "fr": "Expérimental : elles n'ont tourné que sur une seule TR-8. Si le son s'arrête ou si la machine se bloque, allumez-la avec le pas [1] maintenu et reflashez le fichier de Roland."}
-_FMRS_TEXT = {"en": "RS pad 6 selects an FM clave and bell. ", "fr": "Le pad 6 du RS choisit une clave et cloche FM. "}
-_FM2_TITLE = {"fmrs": {"en": "FM clave and bell", "fr": "Clave et cloche FM"}, "fmhh": {"en": "FM hi-hats", "fr": "Charleys FM"}, "fmcy": {"en": "FM cymbals", "fr": "Cymbales FM"}}
-for _set in (("fmcy",), ("fmrs", "fmcy"), ("fmhh", "fmcy"), ("fmrs", "fmhh", "fmcy")):
-    SHOWN["-".join(_set)] = dict(group="addon", provides=list(_set), status="experimental", doc="docs/FMCY.md",
-                                 title={k: " + ".join(_FM2_TITLE[m][k] for m in _set) for k in ("en", "fr")},
-                                 text={k: "".join({"fmrs": _FMRS_TEXT, "fmhh": _FMHH_TEXT, "fmcy": _FMCY_TEXT}[m][k] for m in _set) + _FMCY_END[k] for k in ("en", "fr")})
-
-# FM toms (docs/FMTOM.md, issue #7): two more tones for LT, MT and HT, again a patch for each set.
-_FMTOM_TEXT = {"en": "Four new sounds for LT, MT and HT, calculated live by the TR-8's second sound chip. Pad 10: a round sine with sub bass. Pad 11: the same low end with an FM attack. Pad 12: a zap, a sine that falls fast. Pad 13: the same with FM, like a laser. "
-                     "TUNE sets the pitch, DECAY the length. The toms go lower than the original ones and the zaps start high: turn your speakers down first. All the original sounds stay. ",
-               "fr": "Quatre nouveaux sons pour LT, MT et HT, calculés en direct par la seconde puce sonore de la TR-8. Pad 10 : un sinus rond avec du sub. Pad 11 : le même grave avec une attaque FM. Pad 12 : un zap, un sinus qui chute très vite. Pad 13 : le même avec de la FM, façon laser. "
-                     "TUNE règle la hauteur, DECAY la longueur. Les toms descendent plus bas que ceux d'origine et les zaps partent des aigus : baissez d'abord vos enceintes. Tous les sons d'origine restent. "}
-_FM2_TITLE["fmtom"] = {"en": "FM toms and zaps", "fr": "Toms et zaps FM"}
-for _name in (n for n in tr8patch.ADDONS if n.endswith("fmtom")):
-    _set = _name.split("-")
-    SHOWN[_name] = dict(group="addon", provides=_set, status="experimental", doc="docs/FMTOM.md",
-                        title={k: " + ".join(_FM2_TITLE[m][k] for m in _set) for k in ("en", "fr")},
-                        text={k: "".join({"fmrs": _FMRS_TEXT, "fmhh": _FMHH_TEXT, "fmcy": _FMCY_TEXT, "fmtom": _FMTOM_TEXT}[m][k] for m in _set) + _FMHH_END[k] for k in ("en", "fr")})
+# The FM drums (docs/FMDRUMS.md, issue #7): one mod for all of them. It is made of two patches, one for each processor (tr8patch.BUNDLES); "features" = the
+# features of tools/credits.py whose credits are on its card.
+SHOWN["fmdrums"] = dict(
+    group="addon", provides=["fmdrums"], features=["fmbd", "fmsd", "fmrs", "fmhh", "fmcy", "fmtom"], status="experimental", doc="docs/FMDRUMS.md",
+    title={"en": "FM drums", "fr": "Sons FM"},
+    text={"en": "20 new sounds on ten instruments, calculated live by the TR-8's own sound chips. BD pad 8: FM bass drum, pad 9: industrial. SD pad 8: snare. "
+                "LT, MT and HT pad 10: sine tom with sub bass, 11: FM attack, 12: zap, 13: laser. RS pad 6: clave to bell. CH and OH pad 6: hi-hats. CC pad 7: crash. RC pad 9: ride. "
+                "The knobs work as usual; ATTACK of the BD sets the amount of FM, SNAPPY of the SD the noise. All the original sounds stay. "
+                "Some sounds go lower and others start higher than the original ones: turn your speakers down first. "
+                "Experimental: they ran on one TR-8 only. If the sound stops or the unit hangs, start with step [1] held and flash Roland's file again.",
+          "fr": "20 nouveaux sons sur dix instruments, calculés en direct par les puces sonores de la TR-8. BD pad 8 : grosse caisse FM, pad 9 : industrielle. SD pad 8 : caisse claire. "
+                "LT, MT et HT pad 10 : tom sinus avec du sub, 11 : attaque FM, 12 : zap, 13 : laser. RS pad 6 : de la clave à la cloche. CH et OH pad 6 : charleys. CC pad 7 : crash. RC pad 9 : ride. "
+                "Les potards marchent comme d'habitude ; ATTACK de la BD règle la quantité de FM, SNAPPY de la SD le bruit. Tous les sons d'origine restent. "
+                "Certains sons descendent plus bas et d'autres partent plus haut que ceux d'origine : baissez d'abord vos enceintes. "
+                "Expérimental : ils n'ont tourné que sur une seule TR-8. Si le son s'arrête ou si la machine se bloque, allumez-la avec le pas [1] maintenu et reflashez le fichier de Roland."})
 
 # Steady timing over USB (docs/USBMIDI.md): an add-on in its own part of the add-on region, combines with every build.
 SHOWN["usbmidi"] = dict(group="addon", provides=["usbmidi"], status="tested", doc="docs/USBMIDI.md",
@@ -346,18 +293,8 @@ LINES = {
                 "Envoie une piste dans la reverb ou le delay tant que son bouton est maintenu"),
     "solo": ("live", "Hear only the instruments you choose",
              "N'entendre que les instruments choisis"),
-    "fmbd": ("snd", "New sounds on BD pads 8 and 9: ATTACK = amount of FM",
-             "De nouveaux sons sur les pads 8 et 9 de la BD : ATTACK = quantité de FM"),
-    "fmsd": ("snd", "A new sound on SD pad 8: SNAPPY = noise",
-             "Un nouveau son sur le pad 8 de la SD : SNAPPY = bruit"),
-    "fmrs": ("snd", "A new sound on RS pad 6: DECAY = from clave to bell",
-             "Un nouveau son sur le pad 6 du RS : DECAY = de la clave à la cloche"),
-    "fmhh": ("snd", "New sounds on CH and OH pad 6: metallic hi-hats, CH cuts OH",
-             "De nouveaux sons sur le pad 6 de CH et OH : charleys métalliques, CH coupe OH"),
-    "fmcy": ("snd", "New sounds on CC pad 7 and RC pad 9: crash and ride",
-             "De nouveaux sons sur le pad 7 de CC et le pad 9 de RC : crash et ride"),
-    "fmtom": ("snd", "New sounds on LT, MT and HT: pads 10 and 11 = FM toms, pads 12 and 13 = zaps",
-              "De nouveaux sons sur LT, MT et HT : pads 10 et 11 = toms FM, pads 12 et 13 = zaps"),
+    "fmdrums": ("snd", "20 new sounds on ten instruments: drums, cymbals, sub toms and zaps",
+                "20 nouveaux sons sur dix instruments : caisses, cymbales, toms sub et zaps"),
     "usbmidi": ("live", "The pattern stays even when a computer is connected by USB",
                 "Le pattern reste régulier quand un ordinateur est branché en USB"),
 }
@@ -386,22 +323,43 @@ def code(spec, pay):
                 allowed=spec["allowed"], keep=spec["keep"],
                 regions=pay["regions"], symbols=pay["symbols"], ram=pay.get("ram", []))
 
+def merged(parts):
+    """The code of several patches as one: they share no memory and no symbol."""
+    out = {}
+    for part in parts:
+        for key, value in part.items():
+            if key == "symbols":
+                assert not set(value) & set(out.get(key, {})), "two patches with the same symbol"
+                out[key] = {**out.get(key, {}), **value}
+            else:
+                out[key] = [*out.get(key, []), *value]
+    return out
+
+def credits_of(meta):
+    """The credits of a card, each person and role once."""
+    seen = {}
+    for c in CREDITS:
+        if c["feature"] in meta.get("features", meta["provides"]):
+            seen.setdefault((c["login"], c["role"]["en"]), c)
+    return list(seen.values())
+
 def main():
     out = {"app_sha256": tr8patch.APPA_SHA256, "appb_sha256": tr8patch.APPB_SHA256, "app_name": "TR-8:Appli      18-0926_11:19:43",
            "version": "1.61", "release": tr8patch.RELEASE, "patches": {}}
     for name, meta in SHOWN.items():
-        spec = tr8patch.PATCHES[name]
-        pay = json.load(open(os.path.join(ROOT, spec["payload"])))
-        out["patches"][name] = dict(meta, credits=[c for c in CREDITS if c["feature"] in meta["provides"]], **code(spec, pay))
-        if "b" in spec:                          # what changes in the second processor's image
-            out["patches"][name]["b"] = code(spec["b"], tr8patch.load_payload(spec["b"]))
+        specs = [tr8patch.PATCHES[n] for n in tr8patch.BUNDLES.get(name, (name,))]
+        out["patches"][name] = dict(meta, credits=credits_of(meta), **merged(code(spec, tr8patch.load_payload(spec)) for spec in specs))
+        second = [code(spec["b"], tr8patch.load_payload(spec["b"])) for spec in specs if "b" in spec]
+        if second:                               # what changes in the second processor's image
+            out["patches"][name]["b"] = merged(second)
         if len(meta["provides"]) == 1:
             family, en, fr = LINES[meta["provides"][0]]
             out["patches"][name].update(family=family, short={"en": en, "fr": fr})
             if news(meta["provides"][0]):
                 out["patches"][name]["news"] = news(meta["provides"][0])
-        if spec.get("tables"):
-            out["patches"][name]["tables"] = spec["tables"]
+        for spec in specs:
+            if spec.get("tables"):
+                out["patches"][name]["tables"] = spec["tables"]
     path = os.path.join(ROOT, "site", "patches.json")
     with open(path, "w") as f:
         json.dump(out, f, indent=1)
