@@ -40,6 +40,8 @@ If the patched firmware does not start, or behaves badly:
 2. Do the update again with the original `TR8_UPD.BIN`.
 3. Restore your patterns and kits from the USB backup if necessary.
 
+If a kit uses a sound of the FM drums and the unit has the 7X7, choose another sound in this kit before you go back to Roland's file. If the unit has no sound or hangs after that, see [FMDRUMS.md](FMDRUMS.md), "Going back".
+
 The only case this does not cover is a power cut while the updater writes flash. Roland says the unit then needs service.
 
 Step [1] at power-on reaches the updater even when the application is modified: the boot loader tests the button (GPIO input 12) before it loads the application. This path was used for every hardware test of the motion patch.

@@ -159,8 +159,8 @@ the top of `ADDON_FREE`, below the FM clave's part, so that motion v2 can still 
 
 **The second processor.** LT, MT, HT, RS, CH, OH, CC and RC play on it, from its own image (`appB`). A patch that changes it has a `"b"` part in its spec, with its own payload, `sites`, `allowed`
 and `keep`; the patcher and the flasher then recompress both modules (`apply_all_b`, `site/tr8patch.js`). The method and the memory (code from `0x60110000`, the two words of the pool start moved
-above it) are andrdobr666's, from tr8-samples. Never write the image's copy of the fast code (`0x600FE740`): the boot has copied it, and the RAM behind it is in use. `fmrs` is the first
-such patch (FMRS.md).
+above it) are andrdobr666's, from tr8-samples. Never write the image's copy of the fast code (`0x600FE740`): the boot has copied it, and the RAM behind it is in use. `fmrs`, `fmhh` and
+`fmcy` do this (FMRS.md, FMHH.md, FMCY.md). They share the kit-load hook, the pad code and the memory, so each set of them is one patch (`_fm2` in `tools/tr8patch.py`; `patches/fmhh/build.py` builds all sets).
 
 Data that must survive power off can go in unused pattern parameters, as the poly patch does
 ([POLY.md](POLY.md) "Storage"). A feature that needs neither method can use a new free region
@@ -426,6 +426,8 @@ The beta page reads the payloads committed on the branch, so push again after ev
 - A value that the stock panel cannot give (a tone number, an effect type) can be put back to the default by
   the kit load. A limit table can exist twice: search the image for its values, not only for its address. Test: load a kit that holds the
   value, in emulation; on the unit, change the kit and turn the power off and on. (FM drums, build 61: `FUN_60051098`.)
+- Say what a stored value does after a reflash **on each kind of unit**. The kit load has a check without the 7X7 and none with it, so "the kit plays tone 1" was true on the owner's unit only (FM drums of
+  the second processor, found on 2026-12-28 after the beta). Test: run the stock kit load with the new value, in emulation, with Setup[5] at 0 and at 1.
 - A drum voice gets other trigger strengths from the sequencer than from MIDI notes. Test: normal, accented and weak steps of a
   pattern, with ACCENT at both ends, against the stock tone. (FM bass drum, build 62; found by cold-inferno.)
 - Two patches applied one after the other must not write the same free memory. The add-ons
@@ -434,6 +436,50 @@ The beta page reads the payloads committed on the branch, so push again after ev
   wrote `--patch efx --patch fxcc` without a word, fxcc's code over efx's; `apply_all` in
   `tools/tr8patch.py` and `build` in `site/tr8patch.js` now refuse it. Test:
   `tests/check_addon.py` and `tests/site_check.mjs`, "same free memory".
+
+### Voices for the DSP
+
+What the eight FM drums ([FMDRUMS.md](FMDRUMS.md)) taught us. The instruction set, the assembler and the emulator are [enorrmann](https://github.com/enorrmann)'s
+([roland-plugout-reveng](https://github.com/enorrmann/roland-plugout-reveng), commit `83ead8f`, with `tools/dsp/emu_tr8.patch`); [cold-inferno](https://github.com/cold-inferno) gave the rules about hangs and triggers;
+the way to add a tone on the second processor is [andrdobr666](https://github.com/andrdobr666)'s.
+
+**The order of work**
+
+1. Measure the stock tones of the instrument on the unit: level, length at both ends of DECAY, spectrum, and at least six velocities.
+2. Read the interface of the tones in FINDINGS section 10: trigger, parameters, output, state cells, longest program, limit check. Choose the stock tone whose knob values suit the voice.
+3. Make a model on the computer, write a sound file and let the owner listen. Nothing is built before that.
+4. Write the voice, then run `tools/dsp/check_forms.py CLONE` and an emulator test (`tools/dsp/emu_*.py`).
+5. Add the ARM code and its tests, the documents and the flasher card, run `tests/run_all.sh`, then give a build with the monitor.
+6. On the unit: all 11 instruments, then the cases of step 1, tone changes while playing, four minutes of loaded play. The owner checks the sound, a kit change and a power cycle.
+
+**Limits that we keep**
+
+- The program is not longer than the longest stock program of the same instrument. The free time of a core is not known.
+- State only in the cells that the stock tones of the instrument use. Two words for each value: the memory moves by one word per sample.
+- No condition flags, no jumps, no reciprocal. Only instruction forms that one of Roland's 100 programs has.
+
+**Mistakes that we made, and their test**
+
+| Mistake | Effect | Test |
+|---|---|---|
+| `subxy a, b` is b - a, so `subxy r, r, #1` is 1 - r (made twice: snare, crash) | an envelope grows, or a knob does nothing | length at both ends of each knob |
+| The two constants of a `mac_p1` can share bits; constants of 512 and more do not exist | wrong level or pitch, without a message | `check_forms.py` reads them back |
+| A form that Roland never uses, such as `max` of two registers without a store | works in the emulator, unknown on the DSP | `check_forms.py` |
+| `ph_*` with a middle register other than r3 | another operation is encoded | the emulator tests check the text |
+| Another tone's values in the cells when the voice is loaded | a burst up to 19 times full scale, or a click | run with the cells full of 500, -500 and 37.3 |
+| The limit before the amplitude and not after the mix | one very loud sample | the same test, from the first sample |
+| A lower limit on the level of a hit | weak steps 8 to 15 dB wrong | triggers 0.5, 4, 12.25 and 36.5 |
+| The velocity curve of another instrument (hi-hats and cymbals: 11 to 17 dB; RS: 38 dB) | weak hits much too quiet or too loud | measure the stock curve first |
+| The peak as a measure of loudness | 5 dB wrong for the snare | loudest 100 ms with K-weighting |
+| Phase reset or a step in the envelope on a new hit | a click in a roll | hits every 60 to 125 ms with a long DECAY |
+
+**On the unit**
+
+- Read the panel mode (`0x60143DBC`), the kit and the pattern before a measurement, and give all of them back after it. Accept every mode: one script refused to start because the unit was in INST PLAY.
+- Read the tone word after each pad press; do not trust the press.
+- A note needs a gate of 20 ms. Record the TR-8's own USB audio, with the other instruments, reverb and delay at 0.
+- The levels of the emulator and of the unit agree within about 1 dB for our voices. For some stock tones they do not: measure the stock on the unit.
+- A test from the computer does not find a fault of the kit load at power-on. Ask for the power cycle.
 
 ## 6. Adding a patch: checklist
 

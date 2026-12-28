@@ -62,6 +62,9 @@ Same idea and request ([yesfuckingplease](https://github.com/yesfuckingplease), 
 
 - MIDI monitor (developer tool): press and release the panel's buttons by MIDI ([docs/MIDIMON.md](docs/MIDIMON.md)). Unit: 2026-12-27.
 - Web flasher: on a beta page, the links to the documents open the beta's own branch.
+- FM drums: an overview with the test record ([docs/FMDRUMS.md](docs/FMDRUMS.md)), a guide to write a voice for the DSP ([docs/DEVELOPING.md](docs/DEVELOPING.md), section 5) and a check of the instruction forms
+  (`tools/dsp/check_forms.py`).
+- **Corrected warning for units with the 7X7:** choose other sounds in the kits that use the FM drums before you flash a build without them. The documents said that such a kit plays sound 1; that is true without the 7X7 only.
 
 ## v1.11 (2026-12-27)
 

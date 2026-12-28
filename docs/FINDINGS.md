@@ -1202,7 +1202,7 @@ read with `FUN_6001B12E(0x60149F38, 0, 0)`.
   pads 1-11 = instruments, 12-15 = the roll bits (Setup[0xE]), 16 = MUTE (Setup[0xD]). So
   2 = INST PLAY (button 0x13) [code; unit: TR-REC + INST PLAY opens the step loop]. Mode 5 shows the effect type on pads 1-8 for the RV, EC
   and SC rows (section 6, "Effects"), as the manual says for DRUM SELECT INST: 5 = INST
-  (button 0x16) [code]. 1 = PTN SELECT (0x12) and 4 = KIT (0x15) [hyp: the remaining buttons;
+  (button 0x16) [code; unit, 2026-12-28: the button gives 5]. 1 = PTN SELECT (0x12) [unit, 2026-12-28: the button gives 1] and 4 = KIT (0x15) [hyp: the remaining button;
   0x12 held + pad selects a pattern (`FUN_6004CCEC`) and 0x15 is the case that the lock and recall hooks (`kitlink_kit`);
   mode 1 shows pattern values Setup[2], [3]].
 - `FUN_6004D21C`, `FUN_6004D7C0` and `FUN_6004D814` seem to set 6 and 7.
@@ -1707,7 +1707,18 @@ number]. Range checks for every instrument and a build with only these checks ar
 [tr8-samples pull request 1](https://github.com/andrdobr666/tr8-samples/pull/1), in emulation only.
 
 Consequence for patches: a patch that lets a kit hold a higher tone number must say what the
-stock firmware does with that kit after a reflash.
+stock firmware does with that kit after a reflash. For the FM drums, the stock kit load of `appB` with one number above its table (it loads two records per instrument, program and start values)
+[code, emulation, 2026-12-28]:
+
+| Tone (index) | Program record read | Start-value record read |
+|---|---|---|
+| RS 6 (5) | `0x6002BBF8`, the start values of RS 1 | `0x6002A9AC`, the program of CH 1 |
+| CH 6 (5) | `0x6002A9DC`, the start values of CH 1 | `0x6002AF40`, the program of OH 1 |
+| OH 6 (5) | `0x6002AF64`, the start values of OH 1 | `0x6002B7BC`, the program of CC 1 |
+| CC 7 (6) | `0x6002B7EC`, the start values of CC 1 | `0x6002C278`, the program of RC 1 |
+| RC 9 (8) | null | null |
+
+On a unit without the 7X7, the main processor puts these numbers back to tone 1 first (above). With the 7X7 it does not: the effect on a unit is not known.
 
 **RS on the second processor** [code]. Five tones, all of them selected by the panel with the 7X7. Program records: table `0x60039E38` (`appB`, five pointers, in RAM; a record is DSP address
 `0x2100`, length, program). A tone change is limited at `0x600081AE`; the kit load takes the tone at `0x60006E7A`, from `sp+0x18`. Model word `0x6003A414`. Knob functions by tone: TUNE id `0x62`,
@@ -1726,7 +1737,7 @@ DECAY `0x63`, LEVEL `0x64`. For tone 3 they write `C016` (-0.5 to 1), `C017` (1.
 **CC and RC on the second processor.** Found with the method of andrdobr666 (tr8-samples). Records: CC `0x60039EB0`, 6 tones (DSP `0x3D00`, 117 to 220 instructions);
 RC `0x60039EE0`, 8 tones and an empty ninth entry (`0x5900`, 101 to 151) [code]. Limit checks of the tone change: `0x60008CD6` (CC, `cmp r4, #6`), `0x6000901A` (RC, `cmp r4, #9`) [code].
 Model words: `0x6003A420` (CC), `0x6003A424` (RC). The kit load has the tones at `sp+0x24` and `sp+0x28` at `0x60006E7A` [code, emulation]. Triggers `6014` (CC), `6015` (RC); outputs `2002`, `2003`.
-State cells: CC `0190`-`01E5`, RC `0226`-`0259`. Knob ids: CC `0x76`/`0x77`/`0x78`, RC `0x7B`/`0x7C`/`0x7D` (TUNE, DECAY, LEVEL).
+State cells: CC `0190`-`01E5`, RC `0226`-`0259`. RC tone 5 also reads the trigger of CC (`6014`): its use is not studied. Knob ids: CC `0x76`/`0x77`/`0x78`, RC `0x7B`/`0x7C`/`0x7D` (TUNE, DECAY, LEVEL).
 Knobs that suit a new voice, for 0, 128, 255 [code, set functions in emulation]:
 
 | Knob | CC tone 6 | RC tone 1 |
@@ -2061,6 +2072,12 @@ the same. The MIDI monitor ([MIDIMON.md](MIDIMON.md)) uses it.
   small pieces; the largest is `0x60039E90`-`0x6003A77F` (2288 bytes) [hyp: unused; a pointer
   computed at run time is not seen]. Not worth it while the regions above have room.
 
+### Space of the second processor (2026-12-28)
+
+The image of `appB` ends at `0x6010662C`. Its RTOS memory pool starts at `0x6010D760` (words `0x6000443C` and `0x601017AC`); the word before the first one is `0x60800000`, the end of the pool [hyp], so about 7 MB.
+andrdobr666 found that the start can move and put code at `0x60110000` (tr8-samples). Our patches do the same: the pool starts at `0x60111000`, or `0x60112000` with the FM cymbals (4400 bytes of code with all five drums).
+Four minutes of play with the higher start and all these drums pass [unit, build 68].
+
 ### Space budget (2026-12-21)
 
 Static analysis of the stock v1.61 file and of build 50 (every add-on, `poly`, `chain`, `cond`,
@@ -2080,7 +2097,7 @@ The zeros between the stock image and `0x60281200` cost 162,723 bytes of compres
 
 ## 13. Open questions
 
-1. Panel mode values 6 and 7; confirm 1 = PTN SELECT and 4 = KIT.
+1. Panel mode values 6 and 7; confirm 4 = KIT.
 2. Where the step callback (+0x14) is installed.
 3. Is the 16-step limit only in the application, or also in the sound engine (fast code, second
    processor)?
@@ -2103,8 +2120,9 @@ The zeros between the stock image and `0x60281200` cost 162,723 bytes of compres
 10. Effects (section 6, "Effects"): what the value -1 means; whether the setup-mode KIT button writes System id `0x16`. Scatter: what
     the 0x124-byte type records hold.
 11. ~~How does the DSP receive its code?~~ Answered: the ARM loads a program for each tone and delay
-    type (section 10, "The DSP programs") [code]. Open: which core runs the effects, how much of
-    each core's time is free, and whether the instructions do on the TR-8 what enorrmann measured. ARM code can also send audio samples, the
+    type (section 10, "The DSP programs") [code]. Our own programs run on both chips: eight FM voices
+    ([FMDRUMS.md](FMDRUMS.md)) [unit]. Open: which core runs the effects, how much of
+    each core's time is free, and whether the instructions that our voices do not use do on the TR-8 what enorrmann measured. ARM code can also send audio samples, the
     wave servers do (section 10, "Sample tones and the wave servers") [code; unit, andrdobr666].
     What calls them is known: the audio interrupt of each program, one word per voice and per call,
     probably at 96 kHz (section 10, "The audio interrupt") [code; rate hyp]. Still open: the CPU

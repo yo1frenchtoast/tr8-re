@@ -15,19 +15,19 @@ Last update: 2026-12-28. Update it at the end of each piece of work (section 9).
 | Sources, documents, tests, payload JSON | `github.com/yo1frenchtoast/tr8-re` (`main`, `beta/*`) | Yes |
 | Web flasher (stable) | <https://yo1frenchtoast.github.io/tr8-re/> (GitHub Pages from `main`) | Yes |
 | Web flasher (betas) | `https://yo1frenchtoast.github.io/tr8-re/beta/<name>/`, one per remote `beta/*` branch | Yes |
-| Releases | git tags `v1.0`, `v1.1`, `v1.2`, `v1.3`, `v1.4` (sources only, see CHANGELOG) | Yes |
-| Requests and replies | GitHub issues #2-#7, pull request #1 | Yes |
+| Releases | git tags `v1.0` to `v1.11` (sources only, see CHANGELOG) | Yes |
+| Requests and replies | GitHub issues #2-#10, pull request #1 | Yes |
 | Roland firmware `TR8_UPD.BIN` v1.61 | Roland's site (`tr8_sys_v161.zip`); never in git | Download again |
 | `work/` (extracted modules, built images), `analysis/` (Ghidra output) | git-ignored, rebuilt by the commands in DEVELOPING.md section 1 | Rebuild |
-| MIDI links on the owner's machine | TR-8 USB: `hw:4,0,1` = "TR-8 MIDI 2", the monitor's best port (2026-12-05). ESI MIDIMATE eX (DIN): `hw:2,0,0` = from the TR-8's MIDI OUT, `hw:2,0,1` = to its MIDI IN. The numbers can change (`amidi -l`). TR-8 on MIDI channel 12 | - |
+| MIDI links on the owner's machine | TR-8 USB: `hw:4,0,1` = "TR-8 MIDI 2", the monitor's best port (2026-12-05). ESI MIDIMATE eX (DIN): `hw:2,0,0` = from the TR-8's MIDI OUT, `hw:2,0,1` = to its MIDI IN. The numbers can change (`amidi -l`; 2026-12-28: `hw:3,0,1`). TR-8 on MIDI channel 10 since 2026-12-11 (12 before) | - |
 | Test firmwares given to the owner | `~/Téléchargements/tr8-tests/` on the owner's machine (`0_stock_TR8_UPD.BIN` is the stock file; `N_<label>_<patch>_TR8_UPD.BIN` are builds for hardware tests) | No: rebuild with `tools/tr8patch.py` |
-| Branches on GitHub | `main` only (2026-12-26: local `beta/copy-ba` merged for v1.10 and deleted; 2026-12-21: `beta/fxfocus` merged for v1.9 and deleted, `beta/solo` merged for v1.8 and deleted; 2026-12-16: `beta/efx-all` merged for v1.7 and deleted; 2026-12-11: `beta/efx` merged for v1.6 and deleted; `beta/kitlink` merged for v1.5 and deleted, `beta/efx-pick` merged into `beta/efx` and deleted; 2026-12-04: local `beta/motion-fix` and `beta/midimon` merged into `main` for v1.4, then deleted; cleaned 2026-12-02: `beta/kitlock` merged then deleted, `archive/kitlock-on-kitlink` deleted, local `animated-tutorials` deleted, it was merged). The branch rules for everyone are in the README, "Branches" | Yes |
+| Branches on GitHub | `main` and `beta/fm-bd` (the FM drums, 2026-12-28; locally `beta/fm-sd` is the same commit). Before (2026-12-26: local `beta/copy-ba` merged for v1.10 and deleted; 2026-12-21: `beta/fxfocus` merged for v1.9 and deleted, `beta/solo` merged for v1.8 and deleted; 2026-12-16: `beta/efx-all` merged for v1.7 and deleted; 2026-12-11: `beta/efx` merged for v1.6 and deleted; `beta/kitlink` merged for v1.5 and deleted, `beta/efx-pick` merged into `beta/efx` and deleted; 2026-12-04: local `beta/motion-fix` and `beta/midimon` merged into `main` for v1.4, then deleted; cleaned 2026-12-02: `beta/kitlock` merged then deleted, `archive/kitlock-on-kitlink` deleted, local `animated-tutorials` deleted, it was merged). The branch rules for everyone are in the README, "Branches" | Yes |
 | GitHub "About" box (description, website, topics) | Repository settings, set with `gh repo edit --description ... --homepage ... --add-topic ...`. Update the description when a feature is released | Yes |
 | Branch `poly-euclid` (WIP euclidean fill, commit `829767a`, 2026-11-19) | Local only, never pushed; set aside by the owner (2026-12-02), maybe resumed later | **No** |
 | Branch `beta/samples` (four commits, 2026-12-03: tr8-samples by andrdobr666 integrated here, with the web flasher port `site/samples.js`) | Local only, never pushed; kept by the owner (2026-12-21), but no longer the way to start (section 6, "Contributions to tr8-samples") | **No** |
 | PDF manuals (Owner's Manual e02, MIDI chart v1.11, cheatsheet, EFX list) | Owner's downloads; sources in section 7 | Download again |
 
-## 2. State of each feature (2026-12-04)
+## 2. State of each feature (2026-12-28)
 
 | Feature | Branch | State | Unit tests | Requested by |
 |---|---|---|---|---|
@@ -68,7 +68,8 @@ Open requests:
   **released in v1.10 (2026-12-26)**, without a public beta, at the owner's request. Marizu has a
   TR-8 and can still report on it.
   Release reply posted (<https://github.com/yo1frenchtoast/tr8-re/issues/6#issuecomment-8093621068>); issue closed 2026-12-26.
-- **#7 (more drum engines).** Answered: a new synthesis engine is not possible today (the ACB
+- **#7 (more drum engines).** **State (2026-12-28): eight FM sounds on seven instruments, in the public beta `beta/fm-bd`** ([FMDRUMS.md](FMDRUMS.md): sounds, test record, what is not known).
+  Last announcement: the cymbals (journal 6.49). Waiting for a report from a unit with the 7X7. History: our first answer was that a new synthesis engine is not possible (the ACB
   sounds are on the DSP side; FINDINGS, "limits for new sound engines"). andrdobr666 made a
   sample-based experiment outside this repository (`github.com/andrdobr666/tr8-samples`).
   wtkdwc may test it. 2026-12-14: their findings are in FINDINGS section 10 ("Sample tones and the
@@ -119,6 +120,15 @@ Open requests:
   Release reply posted (<https://github.com/yo1frenchtoast/tr8-re/issues/9#issuecomment-7926436974>), issue closed 2026-12-21.
 
 ## 3. Next steps, in order
+
+**FM drums (issue #7), 2026-12-28:**
+1. Requests of [h7g8yf7n6t-alt](https://github.com/h7g8yf7n6t-alt) on issue #7 (2026-12-28): a sine FM tom with sub bass, a "zap", an FM or noise shaker. Credit them if one is built.
+2. A report from a unit with the 7X7, before a release. Think about a check of the tone numbers in every build, as proposed in tr8-samples pull request 1.
+3. On the owner's unit, not done yet: Roland's file over a kit with an FM tone; the sequencer's own weak and accented steps on RS, CH, OH, CC and RC.
+4. New sounds, if the owner wants them: toms on pad 10 (studied in 6.43), then the zap and the shaker (not studied), then a clap (HC, not studied).
+5. The measuring scripts for the unit are not in the repository, only their method (DEVELOPING.md section 5, "Voices for the DSP").
+
+**Older items:**
 
 0. **Research.**
    Use the MIDI monitor for every unit question: it reads RAM over USB MIDI at about 25 KB/s
@@ -1116,6 +1126,14 @@ is the cross-cutting summary, with what each failure teaches.
 - Build 68 on the owner's unit [unit]: levels, lengths and velocities agree with the emulation within about 1 dB (FMCY.md, "Results"). Sound, kit change and power cycle accepted by the owner [unit, owner, 2026-12-28].
   In the public beta since 2026-12-28, at the owner's request. Announced on issue #7
   (<https://github.com/yo1frenchtoast/tr8-re/issues/7#issuecomment-8133572579>). Open: a unit with the 7X7. Next idea: FM toms.
+
+### 6.50 Documentation of the FM drums (2026-12-28)
+
+- New: [FMDRUMS.md](FMDRUMS.md) (overview, record of builds 54 to 68, what is not known) and DEVELOPING.md section 5, "Voices for the DSP" (method, limits, mistakes and their tests).
+- New tool `tools/dsp/check_forms.py`: forms and constants of all eight voices against the 100 programs of `appA` and `appB`. Before, this check was a scratch script that read the 43 programs of `appA` only. All eight pass.
+- **Error found while writing:** FMRS.md, FMHH.md, FMCY.md and the tutorials said that a kit with one of these tones plays tone 1 after a reflash. True without the 7X7 only. With it, the stock kit load of `appB`
+  reads past its tables (FINDINGS section 10, "Tone numbers") [code, emulation]. Corrected in the documents and in the flasher. **Lesson:** a sentence that is copied from one document to the next is not checked again.
+- Also corrected: the clave has 98 instructions, not 100; FEASIBILITY section F and FINDINGS section 13 still said that no FM had run on a unit or that no patch changes `appB`.
 
 ## 7. External sources
 

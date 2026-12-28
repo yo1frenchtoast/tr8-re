@@ -131,7 +131,7 @@ export const TUTORIALS = {
         ["RS [[LEVEL]]", "As on the original sounds"],
       ],
       notes: [
-        "All the original sounds stay, with or without the 7X7 expansion. If you flash without this mod, choose another sound in the kits set to pad 6: they play sound 1.",
+        "All the original sounds stay, with or without the 7X7 expansion. Before you flash without this mod, choose another sound in the kits set to pad 6. Without the 7X7 they would play sound 1; with the 7X7 the original firmware does not check this number and the sound can stop.",
         "Accents make it louder and brighter.",
         "Experimental: it ran on one TR-8 only, without the 7X7, and was checked by measurement and by ear.",
         "If the sound stops or the unit hangs: hold step [[1]] at power-on and flash Roland's original file.",
@@ -155,7 +155,7 @@ export const TUTORIALS = {
         ["[[LEVEL]] du RS", "Comme sur les sons d'origine"],
       ],
       notes: [
-        "Tous les sons d'origine restent, avec ou sans l'extension 7X7. Si vous flashez sans ce mod, choisissez un autre son dans les kits réglés sur le pad 6 : ils jouent le son 1.",
+        "Tous les sons d'origine restent, avec ou sans l'extension 7X7. Avant de flasher sans ce mod, choisissez un autre son dans les kits réglés sur le pad 6. Sans le 7X7, ils joueraient le son 1 ; avec le 7X7, le firmware d'origine ne vérifie pas ce numéro et le son peut s'arrêter.",
         "Les accents la rendent plus forte et plus brillante.",
         "Expérimental : elle a tourné sur une seule TR-8, sans le 7X7, vérifiée par des mesures et à l'oreille.",
         "Si le son s'arrête ou si la machine se bloque : maintenez le pas [[1]] à l'allumage et reflashez le fichier d'origine de Roland.",
@@ -183,7 +183,7 @@ export const TUTORIALS = {
         ["[[LEVEL]]", "As on the original sounds"],
       ],
       notes: [
-        "All the original sounds stay, with or without the 7X7 expansion. If you flash without this mod, choose another sound in the kits set to pad 6: they play sound 1.",
+        "All the original sounds stay, with or without the 7X7 expansion. Before you flash without this mod, choose another sound in the kits set to pad 6. Without the 7X7 they would play sound 1; with the 7X7 the original firmware does not check this number and the sound can stop.",
         "The FM open hi-hat is cut by CH whatever the sound of CH.",
         "Experimental: they ran on one TR-8 only, without the 7X7, and were checked by measurement and by ear.",
         "If the sound stops or the unit hangs: hold step [[1]] at power-on and flash Roland's original file.",
@@ -207,7 +207,7 @@ export const TUTORIALS = {
         ["[[LEVEL]]", "Comme sur les sons d'origine"],
       ],
       notes: [
-        "Tous les sons d'origine restent, avec ou sans l'extension 7X7. Si vous flashez sans ce mod, choisissez un autre son dans les kits réglés sur le pad 6 : ils jouent le son 1.",
+        "Tous les sons d'origine restent, avec ou sans l'extension 7X7. Avant de flasher sans ce mod, choisissez un autre son dans les kits réglés sur le pad 6. Sans le 7X7, ils joueraient le son 1 ; avec le 7X7, le firmware d'origine ne vérifie pas ce numéro et le son peut s'arrêter.",
         "Le charley ouvert FM est coupé par CH quel que soit le son de CH.",
         "Expérimental : ils ont tourné sur une seule TR-8, sans le 7X7, vérifiés par des mesures et à l'oreille.",
         "Si le son s'arrête ou si la machine se bloque : maintenez le pas [[1]] à l'allumage et reflashez le fichier d'origine de Roland.",
@@ -235,7 +235,7 @@ export const TUTORIALS = {
         ["[[LEVEL]]", "As on the original sounds"],
       ],
       notes: [
-        "All the original sounds stay, with or without the 7X7 expansion. If you flash without this mod, choose another sound in the kits that use these pads: they play sound 1.",
+        "All the original sounds stay, with or without the 7X7 expansion. Before you flash without this mod, choose another sound in the kits that use these pads. Without the 7X7 they would play sound 1; with the 7X7 the original firmware does not check this number and the sound can stop.",
         "Experimental: they ran on one TR-8 only, without the 7X7, and were checked by measurement and by ear.",
         "If the sound stops or the unit hangs: hold step [[1]] at power-on and flash Roland's original file.",
         "Tell us how they sound in issue #7.",
@@ -258,7 +258,7 @@ export const TUTORIALS = {
         ["[[LEVEL]]", "Comme sur les sons d'origine"],
       ],
       notes: [
-        "Tous les sons d'origine restent, avec ou sans l'extension 7X7. Si vous flashez sans ce mod, choisissez un autre son dans les kits qui utilisent ces pads : ils jouent le son 1.",
+        "Tous les sons d'origine restent, avec ou sans l'extension 7X7. Avant de flasher sans ce mod, choisissez un autre son dans les kits qui utilisent ces pads. Sans le 7X7, ils joueraient le son 1 ; avec le 7X7, le firmware d'origine ne vérifie pas ce numéro et le son peut s'arrêter.",
         "Expérimental : elles ont tourné sur une seule TR-8, sans le 7X7, vérifiées par des mesures et à l'oreille.",
         "Si le son s'arrête ou si la machine se bloque : maintenez le pas [[1]] à l'allumage et reflashez le fichier d'origine de Roland.",
         "Dites-nous comment elles sonnent dans l'issue #7.",

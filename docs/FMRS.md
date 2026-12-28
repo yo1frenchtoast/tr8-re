@@ -47,10 +47,11 @@ Second processor (`appB`), which plays RS:
   (`0x60039E40`, in RAM) and goes on with tone 3. So the knob functions are those of tone 3. For all other tones it writes the stock record back.
 - **Tasks:** `rs_last` runs in the tasks of its stock callers, `rs_read` in the kit load; both read registers and the caller's stack only. `rs_select` and `rs_kit` run in the task of `appB` that
   receives the parameters, the only one that reads this table entry [code]. No flash access.
-- **Program:** `patches/fmrs/fmrs.s`, 100 instructions with the end words, 608 bytes; the longest stock RS program has 120 [code]. Two operators, 1 : 2.76. Trigger `6011`, parameters `C016` (TUNE),
+- **Program:** `patches/fmrs/fmrs.s`, 98 instructions with the end words, 608 bytes; the longest stock RS program has 120 [code]. Two operators, 1 : 2.76. Trigger `6011`, parameters `C016` (TUNE),
   `C017` (DECAY), `C014` (LEVEL), output `2001`. Its state is in the words `00FA`-`0109`, which the stock RS tones use too. All instructions have a form that Roland's programs use.
-- **Stored data:** none. A kit stores the tone number as before, now 6. With another build or the stock firmware, the kit plays RS tone 1. A power cut loses nothing.
-- **Combines** with every other build: it is an add-on with 64 bytes of the add-on region (`FMRS_IMAGE`), and the only patch of this branch that changes `appB`. It does not combine with
+- **Stored data:** none. A kit stores the tone number as before, now 6. Without the 7X7, another build or the stock firmware plays tone 1. **With the 7X7, choose another tone in these kits before you flash a build without this patch:** nothing checks the number there, and
+  the stock firmware loads a wrong program or an empty address (FMDRUMS.md, "Going back"). A power cut loses nothing.
+- **Combines** with every other build: it is an add-on with 64 bytes of the add-on region (`FMRS_IMAGE`), and it changes `appB`, as the FM hi-hats and the FM cymbals do: with them, use one patch, `fmrs-fmhh`, `fmrs-fmcy` or `fmrs-fmhh-fmcy`. It does not combine with
   tr8-samples, which uses the same memory of `appB`.
 
 ## Build

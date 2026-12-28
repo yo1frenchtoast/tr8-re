@@ -201,7 +201,8 @@ with the knobs, that can be saved as new machines next to the 808 and the 909. T
 by **andrdobr666**: the wave servers that [tr8-samples](https://github.com/andrdobr666/tr8-samples)
 uses.
 
-Report of 2026-12-26, from the code and in emulation. Nothing is checked on a unit.
+Report of 2026-12-26, from the code and in emulation. **Result (2026-12-28): the first way below works.** Eight FM sounds on seven instruments run as DSP programs on the owner's TR-8 [unit]
+([FMDRUMS.md](FMDRUMS.md)). They are fixed voices with the stock knobs. An FM engine with its own controls and saved "machines" is still not made: "What it needs" below stays true for it.
 
 ### Answer
 
@@ -210,7 +211,7 @@ Report of 2026-12-26, from the code and in emulation. Nothing is checked on a un
   ([comment](https://github.com/yo1frenchtoast/tr8-re/issues/7#issuecomment-8103032140)):
   it is the instruction set that **enorrmann** documented for the SYSTEM-8 and the SYSTEM-1, and
   cold-inferno runs their own Game Boy style engine on a TR-8. The format is confirmed in our image
-  (FINDINGS section 10, "The DSP programs") [code]. Nobody has run FM on a unit. This is now the first way to
+  (FINDINGS section 10, "The DSP programs") [code]. This is the first way to
   study: the sound stays where Roland makes it, and the trigger and the knobs can keep their routines.
   What a BD tone reads and writes is known (FINDINGS section 10, "The interface of a tone"): the trigger
   `A100`, four parameters set by the stock knobs, the output `A107`. enorrmann's repository has
@@ -219,7 +220,7 @@ Report of 2026-12-26, from the code and in emulation. Nothing is checked on a un
   **A fixed FM voice runs on the owner's TR-8** [unit, 2026-12-27]: `patches/fmbd/fmbd.s`, 76
   instructions, 496 bytes with the end words, against 103 instructions and 954 bytes for BD model 2. It has the same
   trigger, knobs and output: TUNE and DECAY follow the stock tone, ATTACK sets the FM depth. The unit
-  gives the emulator's figures. The patch `fmbd` puts it in the place of BD tone 3
+  gives the emulator's figures. That build had it in the place of BD tone 3; the patch `fmbd` now puts it on pad 8 and keeps the stock tones
   ([FMBD.md](FMBD.md)). Build 56 passes the ten-minute test, without the click of build 55 [unit].
 - **FM computed by the ARM, in place of an instrument's sample tone: not excluded.** The path
   exists and is known (FINDINGS section 10, "The audio interrupt"). The CPU time left is not known.
@@ -240,8 +241,8 @@ Report of 2026-12-26, from the code and in emulation. Nothing is checked on a un
 
 ### What it needs
 
-1. **Two chips.** BD, SD and HC are in `appA`; the eight others are in `appB`. No patch of this
-   repository changes `appB` yet; tr8-samples does.
+1. **Two chips.** BD, SD and HC are in `appA`; the eight others are in `appB`. tr8-samples changes `appB`, and since
+   2026-12-27 `fmrs`, `fmhh` and `fmcy` do it too, with andrdobr666's method.
 2. **Controls.** Most instruments have only TUNE and DECAY. An FM voice needs at least a ratio, an FM
    depth and a depth envelope, so a second function for the knobs, or an edit screen. The knob values
    of the eight `appB` instruments already reach that chip (FINDINGS section 10, "Knobs to

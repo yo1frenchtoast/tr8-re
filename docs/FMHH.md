@@ -49,8 +49,9 @@ Second processor (`appB`):
 - **The selectors** put our program record in the place of tone 5's (`0x60039E70`, `0x60039E98`, in RAM) and go on with tone 5, so the knob functions are those of tone 5. Any other tone puts the stock record back.
 - **Tasks:** the same as `fmrs`: the panel and kit-load code reads registers and the caller's stack only; the selectors run in the task of `appB` that receives the parameters, the only one that reads
   these table entries [code]. No flash access.
-- **Stored data:** none. A kit stores the tone number, now 6. With another build or the stock firmware, the kit plays tone 1. A power cut loses nothing.
-- **Combines** with every other build. With the FM clave, use `--patch fmrs-fmhh`: the two share the kit-load hook and the pad code. It does not combine with tr8-samples (same memory).
+- **Stored data:** none. A kit stores the tone number, now 6. Without the 7X7, another build or the stock firmware plays tone 1. **With the 7X7, choose another tone in these kits before you flash a build without this patch:** nothing checks the number there, and
+  the stock firmware loads a wrong program or an empty address (FMDRUMS.md, "Going back"). A power cut loses nothing.
+- **Combines** with every other build. With the FM clave, use `--patch fmrs-fmhh`: the two share the kit-load hook and the pad code. With the FM cymbals: `fmhh-fmcy` or `fmrs-fmhh-fmcy` (FMCY.md). It does not combine with tr8-samples (same memory).
 
 ## Build
 

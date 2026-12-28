@@ -192,6 +192,7 @@ tests/run_all.sh "$F"                                # build every patch, run al
 | [docs/COND.md](docs/COND.md) | Conditional trigs: use, combinations, how it works, storage, hardware checklists |
 | [docs/SOLO.md](docs/SOLO.md) | Solo: gestures, how it works, tasks, hardware checklist |
 | [docs/FXFOCUS.md](docs/FXFOCUS.md) | FX focus: gestures, how it works, tasks, hardware checklist |
+| [docs/FMDRUMS.md](docs/FMDRUMS.md) | The FM drums: overview, test record, what is not known; then [FMBD](docs/FMBD.md), [FMSD](docs/FMSD.md), [FMRS](docs/FMRS.md), [FMHH](docs/FMHH.md), [FMCY](docs/FMCY.md) |
 | [docs/USBMIDI.md](docs/USBMIDI.md) | Steady timing over USB: the bug, how the patch works, tasks, results on the unit |
 | [docs/DEVELOPING.md](docs/DEVELOPING.md) | Guide for writing new features |
 | [docs/MIDIMON.md](docs/MIDIMON.md) | MIDI monitor: read the unit's memory over MIDI, for research and unit tests |
